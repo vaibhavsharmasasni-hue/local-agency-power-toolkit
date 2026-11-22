@@ -27,6 +27,7 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-store/
+.npm-cache/
 .build/
 dist/
 dist-ssr/

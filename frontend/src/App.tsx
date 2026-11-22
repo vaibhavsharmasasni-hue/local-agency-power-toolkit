@@ -36,7 +36,7 @@ function NavLink({ module }: { module: Module }) {
 function ModuleCard({ module }: { module: Module }) {
   return (
     <article className="card">
-      <div style={{ display: "flex", alignItems: "baseline", gap: 0.5rem }}>
+      <div style={{ display: "flex", alignItems: "baseline", gap: "0.5rem" }}>
         <h3>{module.label}</h3>
         <span className="placeholder-badge">Not implemented yet</span>
       </div>
