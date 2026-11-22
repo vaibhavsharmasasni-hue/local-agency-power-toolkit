@@ -169,3 +169,96 @@ y' type` in `setItems((prev) => ...)` callbacks.
 ---
 
 **Overall:** All seven areas maintained or improved. No regressions. Ready for next command.
+
+---
+
+## Command 015-V1 — Local Server Startup & Browser Access Verification
+**Date:** 2026-11-22  
+**Project:** D:\vam ai agency  
+**Git HEAD:** 18a97bb (docs: add KILO_LEARNINGS.md continuous engineering log)
+
+---
+
+### 1. Root Cause of Connection Refusals
+
+**Symptom:** `127.0.0.1:8000/health` and `127.0.0.1:5173/` both returned `ERR_CONNECTION_REFUSED` in the user's browser.
+
+**Root cause:** Neither the backend (FastAPI/Uvicorn) nor the frontend (Vite dev server) was running. Both ports 8000 and 5173 were unoccupied — no process was listening on either port. The connection refusal was not caused by firewall, CORS, code errors, or configuration issues. It was caused by the absence of server processes.
+
+**Verification:** `netstat -ano` confirmed no listeners on ports 8000 or 5173 before startup.
+
+---
+
+### 2. Lesson: Build/Test Passing ≠ Browser Accessibility
+
+A successful `tsc --noEmit` (zero TypeScript errors), `vite build` (successful production bundle), and backend API tests (70/70 passing) do **NOT** establish that an application is accessible in a browser. Type-level correctness and API correctness are necessary but not sufficient. The application must actually be running as server processes on the expected ports for browser access to work.
+
+**Key insight:** Deployment/startup is a separate concern from code correctness. Always verify runtime accessibility independently of build/test results.
+
+---
+
+### 3. Reliable Local Startup and Readiness-Check Workflow
+
+**Backend startup:**
+1. `cd D:\vam ai agency\backend`
+2. `python -m uvicorn app.main:app --host 127.0.0.1 --port 8000`
+3. Wait for `Uvicorn running on http://127.0.0.1:8000`
+4. Verify: `curl http://127.0.0.1:8000/health` → HTTP 200
+
+**Frontend startup:**
+1. `cd D:\vam ai agency\frontend`
+2. `npx vite` (vite.config.js configured with `host: "127.0.0.1"`, `port: 5173`, `strictPort: true`)
+3. Wait for `Local: http://127.0.0.1:5173/`
+4. Verify: `curl http://127.0.0.1:5173/` → HTTP 200
+
+**Connectivity verification:**
+1. `curl -OPTIONS http://127.0.0.1:8000/api/v1/prospect-companies/` with `Origin: http://127.0.0.1:5173` → HTTP 200 (CORS preflight)
+2. `netstat -ano` confirms both ports listening on `127.0.0.1` only (no public exposure)
+
+**Safety checks:**
+- RAM > 1 GB free before and after startup
+- No LLMs, speech models, Docker containers, or unnecessary processes started
+- Unrelated processes (n8n, Hermes, JOHN) preserved
+- `bootstrap_enabled` remains `False` (no unrestricted tenant bootstrap)
+- No public network binding (both services on 127.0.0.1 only)
+
+---
+
+### 4. vite.config.js Change
+
+Added `server` configuration to `vite.config.js`:
+```js
+server: {
+  host: "127.0.0.1",
+  port: 5173,
+  strictPort: true,
+}
+```
+This ensures Vite binds to localhost only, uses port 5173 explicitly, and fails fast if the port is occupied (rather than silently switching ports).
+
+---
+
+### Five-Item Checklist for Future Local Startup
+
+- [ ] Backend: `python -m uvicorn app.main:app --host 127.0.0.1 --port 8000`
+- [ ] Backend readiness: `curl http://127.0.0.1:8000/health` → HTTP 200
+- [ ] Frontend: `npx vite` (with strictPort config in vite.config.js)
+- [ ] Frontend readiness: `curl http://127.0.0.1:5173/` → HTTP 200
+- [ ] CORS: Preflight OPTIONS from frontend origin → HTTP 200
+
+---
+
+## Seven-Area Improvement Scorecard (Command 015-V1)
+
+| Area | Score | Evidence |
+|------|-------|----------|
+| 1. Coding Ability & Code Quality | MAINTAINED | vite.config.js server config added; no code regressions |
+| 2. Evidence-First Debugging | IMPROVED | Identified root cause via netstat (no listeners), not assumed CORS/firewall |
+| 3. Code Architecture | MAINTAINED | No architectural changes needed; startup was the missing piece |
+| 4. Security Engineering | MAINTAINED | 127.0.0.1-only binding, bootstrap_enabled=False, no public exposure |
+| 5. Meaningful Automated Testing | MAINTAINED | Backend 70/70, frontend typecheck + build all pass |
+| 6. Independent Self-Verification | IMPROVED | Real HTTP verification of both services, CORS preflight, netstat port check |
+| 7. Git & Project Safety | MAINTAINED | Working tree clean, no secrets, no unrelated processes affected |
+
+**Overall:** All seven areas maintained or improved. Connection refusals resolved by starting server processes. No code changes were needed beyond vite.config.js server configuration.
+
