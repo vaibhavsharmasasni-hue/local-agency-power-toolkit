@@ -19,12 +19,18 @@ import { api } from "./client";
 
 // ---------- Prospect companies ----------
 export async function listProspectCompanies(
-  params?: { limit?: number; offset?: number; verification_status?: string }
+  params?: {
+    limit?: number;
+    offset?: number;
+    verification_status?: string;
+    search?: string;
+  }
 ): Promise<PaginatedResponse<ProspectCompanyRead>> {
   const qs = new URLSearchParams();
   if (params?.limit !== undefined) qs.set("limit", String(params.limit));
   if (params?.offset !== undefined) qs.set("offset", String(params.offset));
   if (params?.verification_status) qs.set("verification_status", params.verification_status);
+  if (params?.search) qs.set("search", params.search);
   const query = qs.toString() ? `?${qs.toString()}` : "";
   return api.get<PaginatedResponse<ProspectCompanyRead>>(`/prospect-companies/${query}`);
 }

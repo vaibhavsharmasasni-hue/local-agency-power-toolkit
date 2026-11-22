@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.api import deps
 from app.crud import prospect_company, client_company, audit_event
+from app.models.prospect_company import ProspectCompany
 from app.schemas import (
     ProspectCompanyCreate,
     ProspectCompanyRead,
@@ -73,15 +74,23 @@ def list_prospect_companies(
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     verification_status: Optional[str] = Query(None, max_length=50),
+    search: Optional[str] = Query(None, max_length=255),
 ) -> Any:
     items = prospect_company.get_multi(
-        db, client_company_id=current_client_id, limit=limit, offset=offset
+        db,
+        client_company_id=current_client_id,
+        limit=limit,
+        offset=offset,
+        order_by=ProspectCompany.name.asc(),
+        search=search,
     )
     if verification_status:
         items = [
             i for i in items if i.verification_status == verification_status
         ]
-    total = len(items)
+    total = prospect_company.count(
+        db, client_company_id=current_client_id, search=search
+    )
     return PaginatedResponse(
         items=items, total=total, limit=limit, offset=offset
     )

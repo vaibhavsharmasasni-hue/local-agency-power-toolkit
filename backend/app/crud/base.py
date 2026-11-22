@@ -52,27 +52,33 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         *,
         limit: int = 50,
         offset: int = 0,
+        order_by=None,
+        search: Optional[str] = None,
     ) -> list[ModelType]:
-        return (
-            db.query(self.model)
-            .filter(
-                self.model.client_company_id == client_company_id,
-                self._active_filter(),
-            )
-            .offset(offset)
-            .limit(limit)
-            .all()
+        query = db.query(self.model).filter(
+            self.model.client_company_id == client_company_id,
+            self._active_filter(),
         )
+        if search is not None and _has_column(self.model, "name"):
+            query = query.filter(self.model.name.ilike(f"%{search}%"))
+        if order_by is not None:
+            query = query.order_by(order_by)
+        return query.offset(offset).limit(limit).all()
 
-    def count(self, db: Session, client_company_id: str) -> int:
-        return (
-            db.query(self.model)
-            .filter(
-                self.model.client_company_id == client_company_id,
-                self._active_filter(),
-            )
-            .count()
+    def count(
+        self,
+        db: Session,
+        client_company_id: str,
+        *,
+        search: Optional[str] = None,
+    ) -> int:
+        query = db.query(self.model).filter(
+            self.model.client_company_id == client_company_id,
+            self._active_filter(),
         )
+        if search is not None and _has_column(self.model, "name"):
+            query = query.filter(self.model.name.ilike(f"%{search}%"))
+        return query.count()
 
     def create(
         self,

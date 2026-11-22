@@ -33,8 +33,10 @@ export default function ProspectCompanies() {
   const [showForm, setShowForm] = useState(false);
   const [offset, setOffset] = useState(0);
   const limit = 20;
+  const [search, setSearch] = useState("");
   const abortRef = useRef<AbortController | null>(null);
   const formRef = useRef<HTMLDivElement>(null);
+  const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Scroll the create form into view when it opens so it is visible
   // on small screens where it may render below the fold.
@@ -51,7 +53,7 @@ export default function ProspectCompanies() {
     setLoading(true);
     setError(null);
     try {
-      const res = await listProspectCompanies({ limit, offset });
+      const res = await listProspectCompanies({ limit, offset, search });
       setItems(res.items);
       setTotal(res.total);
     } catch (err) {
@@ -63,12 +65,13 @@ export default function ProspectCompanies() {
     } finally {
       if (!ac.signal.aborted) setLoading(false);
     }
-  }, [limit, offset]);
+  }, [limit, offset, search]);
 
   useEffect(() => {
     fetchData();
     return () => {
       if (abortRef.current) abortRef.current.abort();
+      if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
     };
   }, [fetchData]);
 
@@ -101,6 +104,15 @@ export default function ProspectCompanies() {
         [field]: e.target.value,
       }));
     };
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearch(e.target.value);
+    setOffset(0);
+    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+    searchDebounceRef.current = setTimeout(() => {
+      fetchData();
+    }, 300);
+  };
 
   const loadMore = () => {
     if (loading || items.length >= total) return;
@@ -136,6 +148,8 @@ export default function ProspectCompanies() {
               <input
                 type="text"
                 placeholder="Search by name…"
+                value={search}
+                onChange={handleSearchChange}
                 style={{
                   padding: "0.5rem 0.75rem",
                   background: "var(--bg)",
