@@ -1,0 +1,90 @@
+:root {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface-hover: #334155;
+  --text: #f8fafc;
+  --text-muted: #94a3b8;
+  --accent: #38bdf8;
+  --accent-hover: #7dd3fc;
+  --border: #334155;
+  --danger: #f87171;
+  --success: #4ade80;
+  --radius: 0.5rem;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body, #root { height: 100%; }
+body {
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+a { color: inherit; text-decoration: none; }
+button { cursor: pointer; font: inherit; background: none; border: none; color: inherit; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.layout { display: flex; flex-direction: column; height: 100%; }
+
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0.75rem 1.5rem;
+  display: flex; align-items: center; gap: 1rem;
+}
+.brand { font-weight: 700; font-size: 1.125rem; letter-spacing: -0.01em; }
+.brand span { color: var(--accent); }
+.status-chip {
+  margin-left: auto; font-size: 0.875rem; padding: 0.18rem 0.5rem;
+  border: 1px solid var(--border); border-radius: 999px; color: var(--text-muted);
+}
+
+main { flex: 1; overflow: auto; padding: 1.5rem; }
+
+nav {
+  max-width: 720px; margin: 0 auto 1.5rem;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.5rem;
+}
+.nav-link {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 0.75rem 1rem; text-align: left;
+  font-size: 0.875rem; transition: border-color 0.2s, background 0.2s;
+}
+.nav-link:hover { border-color: var(--accent); background: var(--surface-hover); }
+.nav-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.nav-link.unavailable { opacity: 0.6; cursor: not-allowed; }
+.nav-link.unavailable:hover { border-color: var(--border); background: var(--surface); }
+
+.module { max-width: 720px; margin: 0 auto; }
+.module h2 { font-size: 1.25rem; margin-bottom: 0.5rem; color: var(--accent); }
+.module p { color: var(--text-muted); margin-bottom: 1rem; }
+
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 0.75rem;
+}
+.card h3 { font-size: 1rem; margin-bottom: 0.25rem; }
+.card p { font-size: 0.9rem; color: var(--text-muted); }
+
+.placeholder-badge {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  font-size: 0.75rem; padding: 0.12rem 0.5rem; border: 1px solid var(--border);
+  border-radius: 999px; color: var(--text-muted); margin-bottom: 0.5rem;
+}
+
+footer {
+  background: var(--surface); border-top: 1px solid var(--border);
+  padding: 0.75rem 1.5rem; font-size: 0.8rem; color: var(--text-muted);
+}
+
+@media (max-width: 640px) {
+  main { padding: 1rem; }
+  nav { grid-template-columns: 1fr; }
+  .nav-link { padding: 0.6rem 0.8rem; }
+}
