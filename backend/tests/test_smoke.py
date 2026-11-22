@@ -31,7 +31,7 @@ def test_health_response_contains_service_identity():
     payload = response.json()
     assert payload["status"] == "ok"
     assert payload["service"] == "ai-sales-agency-backend"
-    assert payload["stage"] == "foundation"
+    assert payload["stage"] == "crm-foundation"
 
 
 def test_no_outreach_or_payment_endpoints_exist():
