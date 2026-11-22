@@ -37,6 +37,15 @@ export default function SalesPipeline() {
   const limit = 20;
   const [filterStage, setFilterStage] = useState<string | undefined>();
   const abortRef = useRef<AbortController | null>(null);
+  const formRef = useRef<HTMLDivElement>(null);
+
+  // Scroll the create form into view when it opens so it is visible
+  // on small screens where it may render below the fold.
+  useEffect(() => {
+    if (showForm && formRef.current) {
+      formRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [showForm]);
 
   const fetchData = useCallback(async () => {
     if (abortRef.current) abortRef.current.abort();
@@ -239,7 +248,7 @@ export default function SalesPipeline() {
       </section>
 
       {showForm && (
-        <section className="module">
+        <section className="module" ref={formRef}>
           <h2>Create Deal</h2>
           <p style={{ color: "var(--text-muted)", marginBottom: "1rem", fontSize: "0.875rem" }}>
             A deal must be linked to an existing lead ID. Deal WON does not mean

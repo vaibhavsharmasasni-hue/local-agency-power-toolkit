@@ -34,6 +34,15 @@ export default function ProspectCompanies() {
   const [offset, setOffset] = useState(0);
   const limit = 20;
   const abortRef = useRef<AbortController | null>(null);
+  const formRef = useRef<HTMLDivElement>(null);
+
+  // Scroll the create form into view when it opens so it is visible
+  // on small screens where it may render below the fold.
+  useEffect(() => {
+    if (showForm && formRef.current) {
+      formRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [showForm]);
 
   const fetchData = useCallback(async () => {
     if (abortRef.current) abortRef.current.abort();
@@ -169,8 +178,8 @@ export default function ProspectCompanies() {
         )}
       </section>
 
-      {showForm && (
-        <section className="module">
+{showForm && (
+  <section className="module" ref={formRef}>
           <h2>Create Prospect Company</h2>
           <form onSubmit={handleCreate} style={{ maxWidth: "500px" }}>
             <FormInput

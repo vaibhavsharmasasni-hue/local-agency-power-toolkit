@@ -32,6 +32,15 @@ export default function CrmActivities() {
   const limit = 20;
   const [leadFilter, setLeadFilter] = useState<string | undefined>();
   const abortRef = useRef<AbortController | null>(null);
+  const formRef = useRef<HTMLDivElement>(null);
+
+  // Scroll the create form into view when it opens so it is visible
+  // on small screens where it may render below the fold.
+  useEffect(() => {
+    if (showForm && formRef.current) {
+      formRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [showForm]);
 
   const fetchData = useCallback(async () => {
     if (abortRef.current) abortRef.current.abort();
@@ -171,7 +180,7 @@ export default function CrmActivities() {
       </section>
 
       {showForm && (
-        <section className="module">
+        <section className="module" ref={formRef}>
           <h2>Create CRM Activity</h2>
           <p style={{ color: "var(--text-muted)", marginBottom: "1rem", fontSize: "0.875rem" }}>
             Manual activity creation. This is distinct from future AI-generated activity.

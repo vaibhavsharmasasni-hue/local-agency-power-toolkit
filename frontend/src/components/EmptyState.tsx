@@ -18,6 +18,7 @@ export function EmptyState({
       <p style={{ color: "var(--text-muted)", marginBottom: "1.5rem" }}>{description}</p>
       {actionLabel && onAction && (
         <button
+          type="button"
           onClick={onAction}
           className="btn"
           style={{ color: "var(--accent)", border: "1px solid var(--border)" }}

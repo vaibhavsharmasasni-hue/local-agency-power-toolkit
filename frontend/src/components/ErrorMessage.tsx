@@ -17,6 +17,7 @@ export function ErrorMessage({ error, onRetry, retryLabel = "Try again" }: Error
       <p style={{ color: "var(--text-muted)", marginBottom: "1rem" }}>{detail}</p>
       {onRetry && (
         <button
+          type="button"
           onClick={onRetry}
           className="btn"
           style={{ color: "var(--accent)", border: "1px solid var(--border)" }}
