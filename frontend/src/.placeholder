@@ -1,0 +1,14 @@
+Frontend source placeholder. React + TypeScript + Tailwind dashboard scaffold configured in package.json/tsconfig.json. Not installed or built in Week 1.
+
+Planned modules:
+- Dashboard overview
+- Lead Hunter monitor
+- Sales Expert monitor
+- CRM pipeline
+- Live calls
+- Sales analytics
+- Commission tracking
+- AI training laboratory
+- Compliance controls
+
+No real CRM data, call history, performance metrics, or payment records invented.
