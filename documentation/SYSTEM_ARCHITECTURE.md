@@ -2,73 +2,63 @@
 
 ## Overview
 
-Frontend (React + TypeScript + Tailwind) communicates with Backend (Python + FastAPI) over HTTP. PostgreSQL is the final CRM database. SQLite is an optional temporary development/test database. n8n provides self-hosted workflow orchestration.
+Frontend (React + TypeScript + Tailwind CSS) communicates with Backend (Python + FastAPI) over HTTP. SQLite is the development/test database. The frontend connects to the backend via CORS-configured HTTP requests from `http://127.0.0.1:5173` (Vite dev server) to `http://127.0.0.1:8000` (FastAPI).
 
 ## Component relationships
 
 ```mermaid
 flowchart LR
     subgraph FE [Frontend]
-      A[React Dashboard]
+      A[React Dashboard — Vite]
     end
     subgraph BE [Backend]
       B[FastAPI API]
-      C[Agents]
     end
-    subgraph DB [(PostgreSQL CRM)]
-      D[(Leads, Calls, Payments)]
-    end
-    subgraph N8N [n8n Workflows]
-      E[Workflows]
-    end
-    subgraph VOICE [Voice]
-      F[STT / TTS]
+    subgraph DB [(SQLite CRM)]
+      D[(Leads, Contacts, Deals, Activities)]
     end
     A <--> B
-    B <--> C
     B <--> D
-    B <--> E
-    C <--> F
 ```
 
-## Database
+## Frontend
 
-- Final CRM database: PostgreSQL (self-hosted via Docker).
-- Temporary development/test database: SQLite (optional, file-based). Does not change the final PostgreSQL architecture.
-- Tables: leads, calls, conversions, payments, commissions, evaluations.
+- Framework: React 18 + TypeScript + Vite
+- Styling: Tailwind CSS (dark theme)
+- API layer: Typed TypeScript contracts (`src/api/types.ts`) matching FastAPI Pydantic schemas, centralized fetch helper (`src/api/client.ts`) with abort/timeout support, endpoint functions (`src/api/endpoints.ts`)
+- Routing: Hash-based client-side routing (`#/crm`, `#/contacts`, `#/leads`, `#/activities`, `#/pipeline`)
+- Port: 5173 (Vite default, CORS-allowed)
 
-## Agent 1 — Lead Hunter pipeline
+## Backend
 
-Research → verify → qualify → score → record source → check outreach eligibility → handoff to CRM → Agent 2.
+- Framework: FastAPI + SQLAlchemy 2.x
+- Database: SQLite (`crm_dev.db`) via synchronous SQLAlchemy sessions
+- Migrations: Versioned SQL migrations (`app/migrations/001_initial_schema.sql`), sole source of truth for schema
+- Tenant isolation: Backend-resolved `dev_tenant_id`, `X-Client-Id` header NOT trusted
+- Bootstrap: `bootstrap_enabled` defaults to `False`; `POST /client-companies/` returns 403 when disabled
+- CORS: Restricted to localhost origins only (3000, 5173)
+- Port: 8000
 
-## Agent 2 — Sales Expert pipeline
+## API Endpoints (v1)
 
-Inbound lead → voice conversation (Hindi/English/Hinglish) → consultative selling → qualification → objection handling → ethical negotiation → conversion/follow-up → payment collection (authorized) → call analysis → evaluation → strategy update.
+| Resource | Endpoints |
+|----------|-----------|
+| Client companies | POST, GET, GET/{id}, PUT/{id} |
+| Prospect companies | POST, GET, GET/{id} |
+| Contacts | POST, GET, GET/{id} (no update/delete) |
+| Leads | POST, GET, GET/{id}, PUT/{id}/stage |
+| Deals | POST, GET, GET/{id}, PUT/{id}/stage |
+| CRM activities | POST, GET, GET/{id}, GET/leads/{id} |
+| Audit events | GET, GET/{id} (read-only) |
 
-## CRM event architecture
+Lead stages: new, qualified, contacted, converted, lost
+Deal stages: open, qualified, proposal, negotiation, won, lost
 
-Lead created → assigned → contacted → converted → paid → commission attributed → evaluated.
+## Security
 
-## Real-time dashboard update mechanism
+- Tenant identity resolved by backend, never from request headers
+- `bootstrap_enabled` defaults to `False`
+- No unauthenticated client creation in normal operation
+- CORS restricted to localhost development origins
+- No payment, calling, or AI agent logic implemented
 
-Backend emits events; frontend polls or subscribes via SSE/WebSocket for activity, call status, leads, conversions, payments, commissions, performance.
-
-## Voice framework integration
-
-STT (faster-whisper) → LLM reasoning → TTS (Hindi/Hinglish). Integration point only; not implemented in Week 1.
-
-## Calling-permission verification
-
-Outbound calls only after explicit consent and telecom compliance check. No real calls without authorization.
-
-## Payment verification and commission attribution
-
-Payment received → verified → commission attributed to agent/lead. Sandbox first; real payments require authorization.
-
-## Call-evaluation feedback loop
-
-Call recorded → transcribed → evaluated → coaching feedback → strategy update (controlled).
-
-## Human approval and emergency-stop mechanisms
-
-Human-in-the-loop for payments and strategy changes. Emergency-stop halts outbound activity immediately.

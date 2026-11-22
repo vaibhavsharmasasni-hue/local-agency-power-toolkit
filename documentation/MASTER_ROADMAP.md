@@ -7,7 +7,8 @@ Locked eight-week development sequence. Do not alter stages without authorizatio
 | Week | Milestone | Focus |
 |------|-----------|-------|
 | Week 1 | Environment audit and project foundation | Hardware/software audit, resource diagnostics, project scaffold, Git, FastAPI health endpoint, frontend config |
-| Week 2 | Integrated CRM and live dashboard | PostgreSQL schema, CRM data layer, React dashboard, live activity display |
+| Week 2 | CRM Backend — DEVELOPMENT ACCEPTED | PostgreSQL schema, CRM data layer |
+| Week 2 | CRM Frontend — COMPLETE | React dashboard connected to FastAPI CRM API |
 | Week 3 | AI Lead Hunter | Agent 1: prospect research, qualification, scoring, CRM handoff |
 | Week 4 | AI Sales Expert reasoning and sales training | Agent 2: consultative sales, objection handling, ethical negotiation, call analysis |
 | Week 5 | Hindi/Hinglish browser voice agent | STT/TTS integration, voice conversation pipeline, latency benchmarking |
