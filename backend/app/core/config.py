@@ -24,6 +24,12 @@ class Settings(BaseSettings):
     dev_mode: bool = True
     dev_tenant_id: str = "dev-client-00000000-0000-0000-0000-000000000001"
 
+    # Bootstrap mode controls whether the public POST /client-companies/ API
+    # can create new tenants. In local development this may be enabled for
+    # convenience. In production it must remain False — tenant creation is
+    # handled by a controlled administrative process, not a public endpoint.
+    bootstrap_enabled: bool = False
+
     @property
     def database_connect_args(self) -> dict:
         if self.database_url.startswith("sqlite"):

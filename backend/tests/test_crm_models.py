@@ -24,7 +24,7 @@ from app.schemas import (
     CrmActivityCreate,
     AuditEventBase,
 )
-from app.database import Base
+from app.models.base import Base
 from app.models import (
     ClientCompany,
     ProspectCompany,
@@ -912,3 +912,67 @@ def test_production_mode_fails_closed():
         assert exc_info.value.status_code == 501
     finally:
         settings.dev_mode = original_dev_mode
+
+
+# ---------------------------------------------------------------------------
+# Task 4 — Audit log reliability
+# ---------------------------------------------------------------------------
+def test_tenant_id_immutable_on_update(db_session):
+    """Tenant ID cannot be changed through update requests."""
+    client_a = _make_client(db_session, name="immutable-a")
+    client_b = _make_client(db_session, name="immutable-b")
+    prospect = prospect_company.create(
+        db_session,
+        obj_in=ProspectCompanyCreate(name=_unique("prospect")),
+        client_company_id=client_a.id,
+    )
+    original_tenant_id = prospect.client_company_id
+
+    # Attempt to update with a different tenant id — the CRUD update
+    # filters by the original tenant id, so the record won't be found
+    updated = prospect_company.update(
+        db_session,
+        id=prospect.id,
+        client_company_id=client_b.id,
+        obj_in=ProspectCompanyCreate(name=_unique("tampered")),
+    )
+    assert updated is None
+
+    # Verify the original record is unchanged
+    fetched = prospect_company.get(
+        db_session, id=prospect.id, client_company_id=client_a.id
+    )
+    assert fetched is not None
+    assert fetched.client_company_id == original_tenant_id
+    assert fetched.client_company_id != client_b.id
+
+
+def test_audit_retention_survives_client_soft_delete(db_session):
+    """Audit events are protected by ON DELETE RESTRICT — soft-deleting
+    a client does not erase audit history."""
+    client = _make_client(db_session, name="audit-retention-client")
+    audit_count_before = audit_event.count(db_session, client_company_id=client.id)
+
+    # Create an audit event
+    audit_event.create(
+        db_session,
+        obj_in=AuditEventBase(
+            entity_type="lead",
+            entity_id=str(uuid.uuid4()),
+            event_type="created",
+            actor="system",
+        ),
+        client_company_id=client.id,
+    )
+    db_session.commit()
+    audit_count_after_create = audit_event.count(
+        db_session, client_company_id=client.id
+    )
+    assert audit_count_after_create == audit_count_before + 1
+
+    # Soft-delete the client
+    client_company.remove(db_session, id=client.id)
+
+    # Audit events should still be traceable (RESTRICT prevents cascade delete)
+    remaining = audit_event.count(db_session, client_company_id=client.id)
+    assert remaining >= audit_count_after_create

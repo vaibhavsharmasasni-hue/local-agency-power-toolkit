@@ -2,11 +2,13 @@
 
 Uses an isolated SQLite database file under backend/tests/test_data/
 so tests do not touch any production data.
+
+Schema is created via versioned migrations (sole source of truth),
+not SQLAlchemy create_all().
 """
 
 import os
 import sys
-import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -14,7 +16,7 @@ import pytest
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 
-from app.database import Base
+from app.migrations.manager import run_migrations
 from app.models import (  # noqa: F401  register all models with Base.metadata
     ClientCompany,
     ProspectCompany,
@@ -24,6 +26,7 @@ from app.models import (  # noqa: F401  register all models with Base.metadata
     CrmActivity,
     AuditEvent,
 )
+from app.models.base import Base  # noqa: F401  import for conftest compatibility
 
 
 TEST_DB_PATH = os.path.join(
@@ -50,7 +53,7 @@ def db_session():
         cursor.execute("PRAGMA foreign_keys=ON")
         cursor.close()
 
-    Base.metadata.create_all(bind=test_engine)
+    run_migrations(test_engine)
     TestSessionLocal = sessionmaker(bind=test_engine)
     db = TestSessionLocal()
     try:

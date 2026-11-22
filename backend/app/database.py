@@ -9,8 +9,8 @@ from typing import Generator
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.bootstrap import ensure_dev_tenant
 from app.core.config import settings
-from app.models.base import Base  # shared Base — all models register here
 from app.migrations.manager import run_migrations
 
 
@@ -48,11 +48,28 @@ def get_db() -> Generator[Session, None, None]:
 
 
 def init_db() -> None:
-    """Create all tables defined on Base, then apply pending migrations.
+    """Initialize the database by applying versioned migrations.
 
-    Intended for development/test use. Production migrations are managed
-    separately under backend/migrations. Migration SQL uses IF NOT EXISTS
-    so it is safe to run after create_all().
+    Migrations are the sole source of truth for schema creation and
+    upgrades. SQLAlchemy create_all() is intentionally NOT used here to
+    avoid duplicate-column conflicts with migration ALTER TABLE statements.
+
+    In development mode, attempts to ensure the dev tenant exists.
+    If bootstrap is disabled and the tenant is missing, startup continues
+    — the fail-closed behavior is enforced at the route level (all CRM
+    operations return 404 when the tenant context does not resolve).
+
+    Safe to call multiple times — already-applied migrations are skipped.
     """
-    Base.metadata.create_all(bind=engine)
     run_migrations(engine)
+
+    if settings.dev_mode:
+        db = SessionLocal()
+        try:
+            ensure_dev_tenant(db)
+        except RuntimeError:
+            # Dev tenant missing and bootstrap disabled — fail closed at
+            # the route level, not at startup.
+            pass
+        finally:
+            db.close()

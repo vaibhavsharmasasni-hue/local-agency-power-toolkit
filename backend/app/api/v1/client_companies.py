@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.api import deps
+from app.core.config import settings
 from app.crud import client_company, audit_event
 from app.schemas import (
     ClientCompanyCreate,
@@ -33,6 +34,12 @@ def create_client_company(
     db: Session = Depends(deps.get_db),
     obj_in: ClientCompanyCreate,
 ) -> Any:
+    if not settings.bootstrap_enabled:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Client creation is disabled. Use the administrative "
+            "bootstrap process to create tenants.",
+        )
     existing = client_company.get_by_name(db, name=obj_in.name)
     if existing:
         raise HTTPException(
