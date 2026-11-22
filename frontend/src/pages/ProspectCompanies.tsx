@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import Layout from "../components/Layout";
 import { EmptyState } from "../components/EmptyState";
 import { ErrorMessage } from "../components/ErrorMessage";
 import { Loading } from "../components/Loading";
@@ -100,7 +99,7 @@ export default function ProspectCompanies() {
   };
 
   return (
-    <Layout title="Prospect Companies">
+    <>
       <section className="module" style={{ marginBottom: "2rem" }}>
         <h2>Prospect Companies</h2>
         <p style={{ color: "var(--text-muted)", marginBottom: "1rem" }}>
@@ -215,6 +214,6 @@ export default function ProspectCompanies() {
           </form>
         </section>
       )}
-    </Layout>
+    </>
   );
 }

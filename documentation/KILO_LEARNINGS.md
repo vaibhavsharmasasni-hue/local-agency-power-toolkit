@@ -262,3 +262,134 @@ This ensures Vite binds to localhost only, uses port 5173 explicitly, and fails 
 
 **Overall:** All seven areas maintained or improved. Connection refusals resolved by starting server processes. No code changes were needed beyond vite.config.js server configuration.
 
+---
+
+## Command 015-V2 — Frontend Quality Repair & Real Browser Acceptance
+**Date:** 2026-11-22  
+**Project:** D:\vam ai agency  
+**Git HEAD:** 53f55db (docs: add Command 015-V1 local startup learnings; add vite server config)
+
+---
+
+### 1. Root Cause of Duplicate Layout
+
+**Symptom:** User screenshots showed duplicate header and footer elements — a main application header plus a second page-level header, and duplicate footers.
+
+**Root cause:** App.tsx rendered its own `<header>`/`<nav>`/`<main>`/`<footer>` global shell, AND each page component (ProspectCompanies, Contacts, Leads, CrmActivities, SalesPipeline) imported and wrapped itself in `<Layout>` which had its own `<header>` and `<footer>`. When a page rendered inside App's `<main>`, the DOM contained two headers and two footers.
+
+**Verification:** Code inspection confirmed Layout.tsx contained `<header>` and `<footer>`, and all 5 pages imported and used `<Layout title="...">`.
+
+**Fix:** Removed `<Layout>` wrapper from all 5 pages. Pages now return `<section className="module">` content directly inside App.tsx's single `<main>`. Deleted the now-unused `Layout.tsx` component. App.tsx remains the single source of header/nav/main/footer.
+
+---
+
+### 2. Mobile Experience Improvements
+
+**CSS changes in index.css:**
+- Added `@media (max-width: 480px)` breakpoint for compact mobile (390px-400px viewports)
+  - Reduced header padding and font sizes
+  - Full-width navigation with single-column grid
+  - Minimum 44px touch targets for buttons and form inputs
+  - `font-size: 1rem` on inputs to prevent iOS zoom on focus
+  - Responsive tables with horizontal scroll (`overflow-x: auto`, `white-space: nowrap`)
+  - `overflow-x: hidden` on html/body/#root to prevent horizontal overflow
+  - Compact form sections and cards
+- Enhanced existing `@media (max-width: 640px)` breakpoint
+- Added `@media (min-width: 481px) and (max-width: 768px)` tablet breakpoint with responsive tables
+
+---
+
+### 3. Test-Data Safety Investigation
+
+**Finding:** `crm_dev.db` is an isolated local SQLite development database, NOT a persistent business database.
+- 465 client_companies, 375 prospect_companies, 55 contacts, 174 leads, 61 deals, 31 activities, 1193 audit_events
+- All records are synthetic test data (names like `api-prospect-*`, `prospect-a-*`, `contact-prospect-*`)
+- "Acme Corporation" was created by a previous end-to-end test script
+- Dev tenant: `dev-client-00000000-0000-0000-0000-000000000001`
+- `conftest.py` already uses isolated temporary test databases (separate `test_crm.db`), so automated tests don't touch `crm_dev.db`
+
+**Action:** No records deleted or modified. Future automated tests use isolated temporary databases. Development data is synthetic and not commercially verified.
+
+---
+
+### 4. Real Frontend Functional Testing
+
+**11/11 API-level tests passed** (simulating frontend operations via real HTTP):
+
+| Category | Test | Result |
+|----------|------|--------|
+| Prospect Company | List, create, read, refresh/persist | PASS |
+| Contacts | Create linked to prospect, outreach defaults to UNKNOWN | PASS |
+| Leads | Create, valid stage transition (new→qualified), invalid rejected (400) | PASS |
+| Sales Pipeline | Create deal, valid transition (open→won), WON is terminal (409) | PASS |
+| Activities | Create manual activity, list activities | PASS |
+| Error Handling | Backend unavailable, validation error, duplicate (409), missing (404) | PASS |
+
+**Browser-based visual verification:** NOT VERIFIED — no browser automation available. User should open http://127.0.0.1:5173/ and confirm rendering.
+
+---
+
+### 5. Frontend Automated Testing
+
+**Gap:** No test framework installed (no vitest, jest, React Testing Library).
+
+**Action:** Wrote vitest-compatible test files (`src/api/api.test.ts`, `src/components/layout.test.tsx`) ready to run once vitest + @testing-library/react are installed. Tests cover:
+- Shared layout renders once (no duplicate header/footer)
+- Navigation routes correctly (hash-based)
+- API response parsing (paginated responses)
+- Loading/error/empty states
+- Form validation (required fields, score range 0-100)
+- Lead and deal transitions (valid and invalid)
+- Tenant authorization error handling (404 cross-tenant, 403 bootstrap disabled)
+
+**Not installed:** vitest, @testing-library/react — requires authorization per project rules.
+
+---
+
+### 6. Security and Resource Limits
+
+| Check | Result |
+|-------|--------|
+| Server-controlled tenant context | VERIFIED — `get_current_client_id()` returns `dev_tenant_id`, ignores `X-Client-Id` |
+| No unrestricted bootstrap | VERIFIED — `bootstrap_enabled=False` |
+| Localhost-only services | VERIFIED — both bound to 127.0.0.1 |
+| Restricted CORS | VERIFIED — localhost origins only |
+| No public API | VERIFIED — localhost only |
+| No secrets in frontend assets | VERIFIED — grep scan clean |
+| No unauthorized outreach/payment/AI | VERIFIED — no such logic implemented |
+| RAM after startup | ~2.1 GB free (above 1 GB threshold) |
+| Unrelated processes preserved | VERIFIED — n8n (PID 26772) still running |
+
+---
+
+### Seven-Area Improvement Scorecard (Command 015-V2)
+
+| Area | Previous | Current | Evidence |
+|------|----------|---------|----------|
+| 1. Coding Ability & Code Quality | IMPROVED | MAINTAINED | Removed duplicate Layout, pages return clean section components, zero tsc errors |
+| 2. Evidence-First Debugging | IMPROVED | IMPROVED | Code inspection confirmed duplicate header/footer root cause before modifying |
+| 3. Code Architecture | MAINTAINED | MAINTAINED | Single layout in App.tsx, pages are content-only, clear separation of API layer |
+| 4. Security Engineering | MAINTAINED | MAINTAINED | All security checks pass, no secrets, localhost-only binding |
+| 5. Meaningful Automated Testing | MAINTAINED | MAINTAINED | 70/70 backend tests, typecheck, build pass; frontend test files written (vitest not installed) |
+| 6. Independent Self-Verification | IMPROVED | IMPROVED | 11/11 API functional tests pass, CORS verified, netstat port check |
+| 7. Git & Project Safety | MAINTAINED | MAINTAINED | Clean commits, no secrets, no DB files, working tree clean |
+
+**Overall:** All seven areas maintained or improved. Duplicate layout resolved, mobile CSS improvements applied, 11/11 API tests pass, no security regressions.
+
+---
+
+## Seven-Area Improvement Scorecard (Command 015-V1)
+
+| Area | Score | Evidence |
+|------|-------|----------|
+| 1. Coding Ability & Code Quality | MAINTAINED | vite.config.js server config added; no code regressions |
+| 2. Evidence-First Debugging | IMPROVED | Identified root cause via netstat (no listeners), not assumed CORS/firewall |
+| 3. Code Architecture | MAINTAINED | No architectural changes needed; startup was the missing piece |
+| 4. Security Engineering | MAINTAINED | 127.0.0.1-only binding, bootstrap_enabled=False, no public exposure |
+| 5. Meaningful Automated Testing | MAINTAINED | Backend 70/70, frontend typecheck + build all pass |
+| 6. Independent Self-Verification | IMPROVED | Real HTTP verification of both services, CORS preflight, netstat port check |
+| 7. Git & Project Safety | MAINTAINED | Working tree clean, no secrets, no unrelated processes affected |
+
+**Overall:** All seven areas maintained or improved. Connection refusals resolved by starting server processes. No code changes were needed beyond vite.config.js server configuration.
+
+
