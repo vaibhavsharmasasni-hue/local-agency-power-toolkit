@@ -6,17 +6,14 @@ import { Button } from "../components/FormElements";
 import {
   listResearchCandidates,
   submitReviewDecision,
-  importApprovedCandidate,
   type ResearchCandidateRead,
 } from "../api";
 
 export default function HumanReview() {
   const [items, setItems] = useState<ResearchCandidateRead[]>([]);
-  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
-  const [offset, setOffset] = useState(0);
-  const limit = 20;
+  const [submitting, setSubmitting] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
   const fetchData = useCallback(async () => {
@@ -26,15 +23,9 @@ export default function HumanReview() {
     setLoading(true);
     setError(null);
     try {
-      const res = await listResearchCandidates({
-        limit,
-        offset,
-        research_job_id: "",
-      });
-      // Filter to review_ready candidates only
-      const reviewReady = res.items.filter((c) => c.research_stage === "review_ready");
+      const res = await listResearchCandidates({ limit: 50, offset: 0 });
+      const reviewReady = res.items.filter((c) => c.research_status === "review_ready");
       setItems(reviewReady);
-      setTotal(reviewReady.length);
     } catch (err) {
       if (err instanceof Error && err.name === "ApiError") {
         setError(err as unknown as Error);
@@ -44,7 +35,7 @@ export default function HumanReview() {
     } finally {
       if (!ac.signal.aborted) setLoading(false);
     }
-  }, [limit, offset]);
+  }, []);
 
   useEffect(() => {
     fetchData();
@@ -53,45 +44,16 @@ export default function HumanReview() {
     };
   }, [fetchData]);
 
-  const handleApprove = async (candidateId: string) => {
+  const handleReviewDecision = async (candidateId: string, decision: "approved" | "rejected") => {
     setSubmitting(true);
     setError(null);
     try {
       await submitReviewDecision(candidateId, {
         reviewer_actor: "test-reviewer",
-        decision: "approved",
-        reason: "Approved after review",
+        decision,
+        reason: decision === "approved" ? "Approved after review" : "Rejected after review",
+        crm_import_reference: null,
       });
-      setItems((prev) => prev.filter((c) => c.id !== candidateId));
-    } catch (err) {
-      setError(err instanceof Error ? err : new Error(String(err)));
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleReject = async (candidateId: string) => {
-    setSubmitting(true);
-    setError(null);
-    try {
-      await submitReviewDecision(candidateId, {
-        reviewer_actor: "test-reviewer",
-        decision: "rejected",
-        reason: "Rejected after review",
-      });
-      setItems((prev) => prev.filter((c) => c.id !== candidateId));
-    } catch (err) {
-      setError(err instanceof Error ? err : new Error(String(err)));
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleImport = async (candidateId: string) => {
-    setSubmitting(true);
-    setError(null);
-    try {
-      await importApprovedCandidate(candidateId);
       setItems((prev) => prev.filter((c) => c.id !== candidateId));
     } catch (err) {
       setError(err instanceof Error ? err : new Error(String(err)));
@@ -102,12 +64,14 @@ export default function HumanReview() {
 
   return (
     <section className="module" style={{ marginBottom: "2rem" }}>
-      <h2>Human Review</h2>
-      <p style={{ color: "var(--text-muted)", marginBottom: "1rem" }}>
-        Review candidates that have passed automated qualification. Approve
-        candidates to import them as CRM prospects, or reject them if they don't
-        meet your criteria.
-      </p>
+      <div style={{ display: "flex", alignItems: "baseline", gap: "0.5rem", marginBottom: "1rem" }}>
+        <h2>Human Review</h2>
+        <p style={{ color: "var(--text-muted)", marginBottom: "1rem" }}>
+          Review candidates that have passed automated qualification. Approve
+          candidates to import them as CRM prospects, or reject them if they don't
+          meet your criteria.
+        </p>
+      </div>
 
       {loading && <Loading message="Loading reviews…" />}
 
@@ -140,12 +104,12 @@ export default function HumanReview() {
               <tr key={c.id} style={{ borderBottom: "1px solid var(--border)" }}>
                 <td style={{ padding: "0.75rem", color: "var(--text)", fontWeight: 500 }}>{c.company_name}</td>
                 <td style={{ padding: "0.75rem", color: "var(--text-muted)" }}>{c.industry ?? "—"}</td>
-                <td style={{ padding: "0.75rem", color: "var(--text-muted)" }}>{c.research_stage}</td>
+                <td style={{ padding: "0.75rem", color: "var(--text-muted)" }}>{c.research_status}</td>
                 <td style={{ padding: "0.75rem", color: "var(--text-muted)" }}>{c.qualification_score}</td>
                 <td style={{ padding: "0.75rem" }}>
                   <div style={{ display: "flex", gap: "0.5rem" }}>
                     <Button
-                      onClick={() => handleApprove(c.id)}
+                      onClick={() => handleReviewDecision(c.id, "approved")}
                       disabled={submitting}
                       variant="primary"
                       style={{ fontSize: "0.8rem", padding: "0.4rem 0.8rem" }}
@@ -153,7 +117,7 @@ export default function HumanReview() {
                       Approve
                     </Button>
                     <Button
-                      onClick={() => handleReject(c.id)}
+                      onClick={() => handleReviewDecision(c.id, "rejected")}
                       disabled={submitting}
                       variant="danger"
                       style={{ fontSize: "0.8rem", padding: "0.4rem 0.8rem" }}

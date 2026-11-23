@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import Dashboard from "./pages/Dashboard";
-import LeadHunter from "./pages/LeadHunter";
 import ProspectCompanies from "./pages/ProspectCompanies";
 import Contacts from "./pages/Contacts";
 import Leads from "./pages/Leads";
 import CrmActivities from "./pages/CrmActivities";
 import SalesPipeline from "./pages/SalesPipeline";
+import LeadHunter from "./pages/LeadHunter";
 
 type Module = {
   id: string;
@@ -96,31 +96,28 @@ export default function App() {
             <Dashboard />
           </section>
         )}
-
         {currentRoute === "crm" && (
           <section className="module" aria-labelledby="crm-heading">
             <h2 id="crm-heading">CRM — Prospect Companies</h2>
             <ProspectCompanies />
           </section>
         )}
-
         {currentRoute === "pipeline" && (
           <section className="module" aria-labelledby="pipeline-heading">
             <h2 id="pipeline-heading">Sales Pipeline — Deals</h2>
             <SalesPipeline />
           </section>
         )}
-
         {currentRoute === "lead-hunter" && (
           <section className="module" aria-labelledby="lead-hunter-heading">
             <h2 id="lead-hunter-heading">Lead Hunter — Research Workspace</h2>
             <LeadHunter />
           </section>
         )}
-
         {currentRoute !== "overview" &&
           currentRoute !== "crm" &&
           currentRoute !== "pipeline" &&
+          currentRoute !== "lead-hunter" &&
           PageComponent && (
           <section className="module">
             <h2>{currentRoute}</h2>
@@ -134,4 +131,3 @@ export default function App() {
     </div>
   );
 }
-

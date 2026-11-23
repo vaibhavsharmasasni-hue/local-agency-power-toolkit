@@ -51,3 +51,31 @@ def get_current_client_id() -> str:
         status_code=status.HTTP_501_NOT_IMPLEMENTED,
         detail="Tenant authentication not implemented for production",
     )
+
+
+def get_research_reviewer() -> str:
+    """Resolve a TRUSTED human reviewer identity for Lead Hunter review/import.
+
+    SECURITY (fail-closed):
+    There is currently NO trusted reviewer authentication in this system.
+    A client-supplied ``reviewer_actor`` field in the request body is data
+    only and MUST NOT grant reviewer authorization. This dependency
+    therefore rejects every real review/import operation until genuine
+    reviewer authentication is implemented.
+
+    Read-only inspection endpoints do NOT depend on this and remain
+    available within the existing tenant scope.
+
+    Tests may override this dependency via FastAPI
+    ``app.dependency_overrides`` to supply a synthetic trusted reviewer
+    identity. That override lives only in the in-process test application
+    and cannot be triggered by any real HTTP caller (there is no header,
+    query flag, or body field that reaches it).
+    """
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail=(
+            "Trusted reviewer authentication is not implemented; "
+            "human review and CRM import are disabled"
+        ),
+    )

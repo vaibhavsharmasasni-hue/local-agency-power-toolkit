@@ -24,13 +24,18 @@ def import_approved_candidate(
     db: Session = Depends(deps.get_db),
     candidate_id: str,
     current_client_id: str = Depends(deps.get_current_client_id),
+    reviewer_actor: str = Depends(deps.get_research_reviewer),
 ) -> Any:
     """Import an approved candidate as a CRM prospect company.
 
-    Requires an existing approved review decision. The created
-    prospect has verification_status='unverified' and
+    Requires an existing approved review decision AND a trusted reviewer
+    identity resolved server-side by ``get_research_reviewer``. The
+    created prospect has verification_status='unverified' and
     outreach_eligibility defaults to 'UNKNOWN' — no outreach
     permission is granted automatically.
+
+    SECURITY: fail-closed. Until real reviewer authentication exists,
+    ``get_research_reviewer`` rejects all calls (403).
     """
     crm = CRMIntegration(db, current_client_id)
     try:

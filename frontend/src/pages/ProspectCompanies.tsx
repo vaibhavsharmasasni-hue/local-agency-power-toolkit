@@ -8,8 +8,8 @@ import {
   createProspectCompany,
   type ProspectCompanyRead,
   type ProspectCompanyCreate,
-  type ApiError,
 } from "../api";
+import { ApiError } from "../api/client";
 
 const INITIAL_FORM: ProspectCompanyCreate = {
   name: "",
@@ -53,14 +53,20 @@ export default function ProspectCompanies() {
     setLoading(true);
     setError(null);
     try {
-      const res = await listProspectCompanies({ limit, offset, search });
+      const res = await listProspectCompanies({
+        limit,
+        offset,
+        search: search.trim() ? search.trim() : undefined,
+      });
+      if (ac.signal.aborted) return;
       setItems(res.items);
       setTotal(res.total);
     } catch (err) {
-      if (err instanceof Error && err.name === "ApiError") {
-        setError(err as unknown as ApiError);
-      } else if (!ac.signal.aborted) {
-        setError({ detail: String(err), status: 0 } as ApiError);
+      if (ac.signal.aborted) return;
+      if (err instanceof ApiError) {
+        setError(err);
+      } else {
+        setError(new ApiError(String(err), 0));
       }
     } finally {
       if (!ac.signal.aborted) setLoading(false);
@@ -86,10 +92,10 @@ export default function ProspectCompanies() {
       setForm({ ...INITIAL_FORM });
       setShowForm(false);
     } catch (err) {
-      if (err instanceof Error && err.name === "ApiError") {
-        setError(err as unknown as ApiError);
+      if (err instanceof ApiError) {
+        setError(err);
       } else {
-        setError({ detail: String(err), status: 0 } as ApiError);
+        setError(new ApiError(String(err), 0));
       }
     } finally {
       setSubmitting(false);

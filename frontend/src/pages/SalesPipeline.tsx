@@ -9,8 +9,8 @@ import {
   updateDealStage,
   type DealRead,
   type DealCreate,
-  type ApiError,
 } from "../api";
+import { ApiError } from "../api/client";
 
 const INITIAL_FORM: DealCreate = {
   lead_id: "",
@@ -62,10 +62,10 @@ export default function SalesPipeline() {
       setItems(res.items);
       setTotal(res.total);
     } catch (err) {
-      if (err instanceof Error && err.name === "ApiError") {
-        setError(err as unknown as ApiError);
+      if (err instanceof ApiError) {
+        setError(err);
       } else if (!ac.signal.aborted) {
-        setError({ detail: String(err), status: 0 } as ApiError);
+        setError(new ApiError(String(err), 0));
       }
     } finally {
       if (!ac.signal.aborted) setLoading(false);
@@ -96,10 +96,10 @@ export default function SalesPipeline() {
       setForm({ ...INITIAL_FORM });
       setShowForm(false);
     } catch (err) {
-      if (err instanceof Error && err.name === "ApiError") {
-        setError(err as unknown as ApiError);
+      if (err instanceof ApiError) {
+        setError(err);
       } else {
-        setError({ detail: String(err), status: 0 } as ApiError);
+        setError(new ApiError(String(err), 0));
       }
     } finally {
       setSubmitting(false);
@@ -141,10 +141,10 @@ export default function SalesPipeline() {
         prev.map((item) => (item.id === dealId ? updated : item))
       );
     } catch (err) {
-      if (err instanceof Error && err.name === "ApiError") {
-        setError(err as unknown as ApiError);
+      if (err instanceof ApiError) {
+        setError(err);
       } else {
-        setError({ detail: String(err), status: 0 } as ApiError);
+        setError(new ApiError(String(err), 0));
       }
     } finally {
       setLoading(false);

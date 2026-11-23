@@ -236,6 +236,8 @@ export interface ResearchJobBase {
 
 export interface ResearchJobCreate extends ResearchJobBase {}
 
+export interface ResearchJobUpdate extends ResearchJobBase {}
+
 export interface ResearchJobRead extends ResearchJobBase {
   id: string;
   client_company_id: string;
@@ -267,6 +269,8 @@ export interface ResearchCandidateBase {
 }
 
 export interface ResearchCandidateCreate extends ResearchCandidateBase {}
+
+export interface ResearchCandidateUpdate extends ResearchCandidateBase {}
 
 export interface ResearchCandidateRead extends ResearchCandidateBase {
   id: string;

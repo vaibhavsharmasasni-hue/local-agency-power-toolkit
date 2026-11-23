@@ -28,14 +28,18 @@ def submit_review_decision(
     candidate_id: str,
     obj_in: ResearchReviewCreate,
     current_client_id: str = Depends(deps.get_current_client_id),
+    reviewer_actor: str = Depends(deps.get_research_reviewer),
 ) -> Any:
     """Submit a review decision for a research candidate.
 
     Only 'approved' decisions permit CRM import via the import
     endpoint. 'rejected' and 'pending' decisions do not import.
 
-    The reviewer_actor is accepted from the request but the tenant
-    context is always server-resolved.
+    SECURITY: This endpoint is fail-closed. It requires a TRUSTED
+    reviewer identity resolved server-side by ``get_research_reviewer``.
+    The ``reviewer_actor`` field in the request body is NOT trusted for
+    authorization. Until real reviewer authentication exists, this
+    dependency rejects all calls (403).
     """
     from app.crud.research_candidate import research_candidate
 
@@ -56,7 +60,7 @@ def submit_review_decision(
             detail="Invalid decision: must be 'approved', 'rejected', or 'pending'",
         )
 
-    review_in = obj_in
+    review_in = obj_in.model_copy(update={"reviewer_actor": reviewer_actor})
     review = research_review.create(
         db,
         obj_in=review_in,
@@ -75,6 +79,8 @@ def submit_review_decision(
             obj_in=update,
         )
 
+    db.commit()
+    db.refresh(review)
     return review
 
 

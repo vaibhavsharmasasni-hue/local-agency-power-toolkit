@@ -2,30 +2,20 @@ export {
   listProspectCompanies,
   createProspectCompany,
   readProspectCompany,
-} from "./endpoints";
-export {
   listContacts,
   createContact,
   readContact,
-} from "./endpoints";
-export {
   listLeads,
   createLead,
   readLead,
   updateLeadStage,
-} from "./endpoints";
-export {
   listDeals,
   createDeal,
   readDeal,
   updateDealStage,
-} from "./endpoints";
-export {
   listCrmActivities,
   listCrmActivitiesForLead,
   createCrmActivity,
-} from "./endpoints";
-export {
   listAuditEvents,
   getDashboardSummary,
   listResearchJobs,
@@ -40,6 +30,9 @@ export {
   submitReviewDecision,
   importApprovedCandidate,
 } from "./endpoints";
+
+export { api, ApiError } from "./client";
+
 export type {
   ProspectCompanyRead,
   ContactRead,
@@ -48,7 +41,6 @@ export type {
   CrmActivityRead,
   AuditEventRead,
   PaginatedResponse,
-  ApiError,
   ContactCreate,
   LeadCreate,
   DealCreate,
@@ -66,4 +58,7 @@ export type {
   ResearchEvidenceCreate,
   ResearchReviewRead,
   ResearchReviewCreate,
+  ResearchEvidenceRead as ResearchEvidenceReadType,
 } from "./types";
+
+export type { ApiError as ApiErrorType } from "./types";

@@ -8,8 +8,8 @@ import {
   createContact,
   type ContactRead,
   type ContactCreate,
-  type ApiError,
 } from "../api";
+import { ApiError } from "../api/client";
 
 const INITIAL_FORM: ContactCreate = {
   prospect_company_id: "",
@@ -67,10 +67,10 @@ export default function Contacts() {
       setItems(res.items);
       setTotal(res.total);
     } catch (err) {
-      if (err instanceof Error && err.name === "ApiError") {
-        setError(err as unknown as ApiError);
+      if (err instanceof ApiError) {
+        setError(err);
       } else if (!ac.signal.aborted) {
-        setError({ detail: String(err), status: 0 } as ApiError);
+        setError(new ApiError(String(err), 0));
       }
     } finally {
       if (!ac.signal.aborted) setLoading(false);
@@ -95,10 +95,10 @@ export default function Contacts() {
       setForm({ ...INITIAL_FORM });
       setShowForm(false);
     } catch (err) {
-      if (err instanceof Error && err.name === "ApiError") {
-        setError(err as unknown as ApiError);
+      if (err instanceof ApiError) {
+        setError(err);
       } else {
-        setError({ detail: String(err), status: 0 } as ApiError);
+        setError(new ApiError(String(err), 0));
       }
     } finally {
       setSubmitting(false);

@@ -840,3 +840,47 @@ All 17 Lead Hunter acceptance tests pass using an isolated synthetic test databa
 | 7. Git & Project Safety | None | Clean commits, isolated test DBs, no secrets | Working tree clean | None | Continue small commits |
 
 **Overall:** All seven areas maintained or improved. Lead Hunter research engine fully implemented with tenant isolation, SSRF protection, review-first CRM import, and 17/17 acceptance tests. No security regressions.
+
+---
+
+## Command 018-R3 — CRM Search Fix + Lead Hunter Security Tests
+
+### Summary
+Independent QA (018-R2) found: CRM prospect search regression (frontend dropped the `search` param), zero dedicated Lead Hunter tests, no trusted reviewer authentication, and unverified SSRF/redirect safety. This command repaired the search regression, added executable Lead Hunter + security test coverage, made reviewer-gated operations fail-closed, and verified the full stack.
+
+### Search Regression Root Cause
+- Backend `prospect_companies.py` accepts `search` (list + count).
+- Frontend still rendered the search input, state, and debounce handler, but `listProspectCompanies()` no longer forwarded `search`.
+- Fix: restored optional `search` in the `endpoints.ts` signature, forwarded trimmed search, reset offset on search change, and guarded stale responses via `AbortController.signal.aborted`.
+
+### Test Inventory Added (48 new tests)
+- `tests/test_prospect_search.py` — 6 tests: match/no-match/empty/pagination/tenant-scope/filtered-total.
+- `tests/test_research_pipeline.py` — jobs, candidates, normalized names, tenant FK enforcement, evidence provenance, qualification scoring/explanation, duplicate detection (documented symmetric behavior + CRM match), review transitions, import rules, idempotency, outreach-permission absence, CRM record preservation.
+- `tests/test_research_security.py` — 19 SSRF parametrized cases (private/loopback/link-local/metadata/non-http/localhost rejected; public allowed) + fail-closed reviewer auth, body-actor grants nothing, trusted-override-only import, read-only inspection stays open, cross-tenant 404.
+
+### Security Change (fail-closed)
+- Added `deps.get_research_reviewer()` — rejects all real review/import with 403 until trusted reviewer auth exists.
+- Wired into `research_reviews.submit_review_decision` and `research_import.import_approved_candidate`.
+- Server-resolved reviewer identity overrides any body `reviewer_actor`.
+- Read-only inspection endpoints remain open.
+- Also fixed a real defect: `submit_review_decision` never committed, so approved reviews were invisible to the subsequent import request. Added `db.commit()`.
+
+### Verification Results
+- pytest: 118 passed (70 → 118, +48), 0 failed, exit 0.
+- tsc --noEmit: exit 0.
+- vite build: exit 0.
+- Migration 002 applied; 4 Lead Hunter tables present with composite tenant FKs.
+
+### Seven-Area Scorecard (Command 018-R3)
+
+| Area | Improvement | Evidence | Remaining Weakness | Next Target |
+|------|-------------|----------|--------------------|-------------|
+| 1. Coding Quality | Fixed search regression with minimal change | tsc/vite exit 0 | Stray scripts in src/pages | Remove after user review |
+| 2. Evidence-First Debugging | Root-caused search to dropped param; found uncommitted review bug | Diff + failing test → fix | — | — |
+| 3. Architecture | Typed API contract restored; fail-closed dep added | endpoints.ts + deps.py | No prod auth | Implement trusted auth |
+| 4. Security Engineering | Reviewer auth fail-closed; SSRF negative tests execute | 25 security tests pass | Redirect/DNS/size not runtime-tested | Add redirect/DNS tests |
+| 5. Automated Testing | +48 real Lead Hunter/security tests | 118 passed | No frontend test framework | Install vitest when authorized |
+| 6. Self-Verification | Corrected 197→70→118 counts; no browser claims | Honest reporting | Browser unverified | Manual user QA |
+| 7. Git & Project Safety | Safe R3 backup; excluded dangerous scripts | 018-R3 backup created | Worktree still dirty | Minimal reviewed commit |
+
+**Overall:** CRM search regression fixed and covered by tests; Lead Hunter now has executable pipeline + security coverage; reviewer-gated operations fail closed. No production readiness claimed.

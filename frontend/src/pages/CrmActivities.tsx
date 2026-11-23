@@ -9,8 +9,8 @@ import {
   createCrmActivity,
   type CrmActivityRead,
   type CrmActivityCreate,
-  type ApiError,
 } from "../api";
+import { ApiError } from "../api/client";
 
 const INITIAL_FORM: CrmActivityCreate = {
   activity_type: "research",
@@ -52,13 +52,13 @@ export default function CrmActivities() {
       const res = leadFilter
         ? await listCrmActivitiesForLead(leadFilter, { limit, offset })
         : await listCrmActivities({ limit, offset });
-      setItems(res.items);
+      setItems(res.items as CrmActivityRead[]);
       setTotal(res.total);
     } catch (err) {
-      if (err instanceof Error && err.name === "ApiError") {
-        setError(err as unknown as ApiError);
+      if (err instanceof ApiError) {
+        setError(err);
       } else if (!ac.signal.aborted) {
-        setError({ detail: String(err), status: 0 } as ApiError);
+        setError(new ApiError(String(err), 0));
       }
     } finally {
       if (!ac.signal.aborted) setLoading(false);
@@ -86,10 +86,10 @@ export default function CrmActivities() {
       setForm({ ...INITIAL_FORM });
       setShowForm(false);
     } catch (err) {
-      if (err instanceof Error && err.name === "ApiError") {
-        setError(err as unknown as ApiError);
+      if (err instanceof ApiError) {
+        setError(err);
       } else {
-        setError({ detail: String(err), status: 0 } as ApiError);
+        setError(new ApiError(String(err), 0));
       }
     } finally {
       setSubmitting(false);

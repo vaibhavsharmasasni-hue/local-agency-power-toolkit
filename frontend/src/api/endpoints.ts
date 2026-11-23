@@ -1,31 +1,30 @@
-// API endpoint functions for the CRM backend.
-// Each function returns typed data matching the FastAPI Pydantic schemas.
-
-import {
-  ContactCreate,
-  ContactRead,
-  CrmActivityCreate,
-  CrmActivityRead,
-  DealCreate,
-  DealRead,
-  LeadCreate,
-  LeadRead,
+import { api } from "./client";
+import type {
   ProspectCompanyCreate,
   ProspectCompanyRead,
-  PaginatedResponse,
+  ContactCreate,
+  ContactRead,
+  LeadCreate,
+  LeadRead,
+  DealCreate,
+  DealRead,
+  CrmActivityCreate,
+  CrmActivityRead,
   AuditEventRead,
   DashboardResponse,
+  PaginatedResponse,
+  ResearchJobRead,
+  ResearchJobCreate,
+  ResearchJobUpdate,
+  ResearchCandidateRead,
+  ResearchCandidateUpdate,
+  ResearchEvidenceRead,
+  ResearchReviewRead,
+  ResearchReviewCreate,
 } from "./types";
-import { api } from "./client";
 
-// ---------- Prospect companies ----------
 export async function listProspectCompanies(
-  params?: {
-    limit?: number;
-    offset?: number;
-    verification_status?: string;
-    search?: string;
-  }
+  params?: { limit?: number; offset?: number; verification_status?: string; search?: string }
 ): Promise<PaginatedResponse<ProspectCompanyRead>> {
   const qs = new URLSearchParams();
   if (params?.limit !== undefined) qs.set("limit", String(params.limit));
@@ -36,9 +35,7 @@ export async function listProspectCompanies(
   return api.get<PaginatedResponse<ProspectCompanyRead>>(`/prospect-companies/${query}`);
 }
 
-export async function createProspectCompany(
-  data: ProspectCompanyCreate
-): Promise<ProspectCompanyRead> {
+export async function createProspectCompany(data: ProspectCompanyCreate): Promise<ProspectCompanyRead> {
   return api.post<ProspectCompanyRead>("/prospect-companies/", data);
 }
 
@@ -46,7 +43,6 @@ export async function readProspectCompany(id: string): Promise<ProspectCompanyRe
   return api.get<ProspectCompanyRead>(`/prospect-companies/${id}`);
 }
 
-// ---------- Contacts ----------
 export async function listContacts(
   params?: { limit?: number; offset?: number; outreach_eligibility?: string }
 ): Promise<PaginatedResponse<ContactRead>> {
@@ -66,10 +62,6 @@ export async function readContact(id: string): Promise<ContactRead> {
   return api.get<ContactRead>(`/contacts/${id}`);
 }
 
-// Note: No update/delete API exists for contacts. Do not expose
-// edit/delete UI actions for contacts.
-
-// ---------- Leads ----------
 export async function listLeads(
   params?: { limit?: number; offset?: number; lead_stage?: string }
 ): Promise<PaginatedResponse<LeadRead>> {
@@ -89,14 +81,10 @@ export async function readLead(id: string): Promise<LeadRead> {
   return api.get<LeadRead>(`/leads/${id}`);
 }
 
-export async function updateLeadStage(
-  id: string,
-  leadStage: string
-): Promise<LeadRead> {
+export async function updateLeadStage(id: string, leadStage: string): Promise<LeadRead> {
   return api.put<LeadRead>(`/leads/${id}/stage?lead_stage=${encodeURIComponent(leadStage)}`);
 }
 
-// ---------- Deals ----------
 export async function listDeals(
   params?: { limit?: number; offset?: number; deal_stage?: string }
 ): Promise<PaginatedResponse<DealRead>> {
@@ -116,14 +104,10 @@ export async function readDeal(id: string): Promise<DealRead> {
   return api.get<DealRead>(`/deals/${id}`);
 }
 
-export async function updateDealStage(
-  id: string,
-  dealStage: string
-): Promise<DealRead> {
+export async function updateDealStage(id: string, dealStage: string): Promise<DealRead> {
   return api.put<DealRead>(`/deals/${id}/stage?deal_stage=${encodeURIComponent(dealStage)}`);
 }
 
-// ---------- CRM activities ----------
 export async function listCrmActivities(
   params?: { limit?: number; offset?: number }
 ): Promise<PaginatedResponse<CrmActivityRead>> {
@@ -137,12 +121,12 @@ export async function listCrmActivities(
 export async function listCrmActivitiesForLead(
   leadId: string,
   params?: { limit?: number; offset?: number }
-): Promise<PaginatedResponse<CrmActivityRead>> {
+): Promise<PaginatedResponse<ResearchEvidenceRead>> {
   const qs = new URLSearchParams();
   if (params?.limit !== undefined) qs.set("limit", String(params.limit));
   if (params?.offset !== undefined) qs.set("offset", String(params.offset));
   const query = qs.toString() ? `?${qs.toString()}` : "";
-  return api.get<PaginatedResponse<CrmActivityRead>>(
+  return api.get<PaginatedResponse<ResearchEvidenceRead>>(
     `/crm-activities/leads/${leadId}/${query}`
   );
 }
@@ -151,7 +135,6 @@ export async function createCrmActivity(data: CrmActivityCreate): Promise<CrmAct
   return api.post<CrmActivityRead>("/crm-activities/", data);
 }
 
-// ---------- Audit events (read-only) ----------
 export async function listAuditEvents(
   params?: { limit?: number; offset?: number; entity_type?: string; entity_id?: string }
 ): Promise<PaginatedResponse<AuditEventRead>> {
@@ -164,12 +147,10 @@ export async function listAuditEvents(
   return api.get<PaginatedResponse<AuditEventRead>>(`/audit-events/${query}`);
 }
 
-// ---------- Dashboard (read-only) ----------
 export async function getDashboardSummary(): Promise<DashboardResponse> {
   return api.get<DashboardResponse>("/dashboard/summary");
 }
 
-// ---------- Research Jobs ----------
 export async function listResearchJobs(
   params?: { limit?: number; offset?: number }
 ): Promise<PaginatedResponse<ResearchJobRead>> {
@@ -188,62 +169,40 @@ export async function readResearchJob(id: string): Promise<ResearchJobRead> {
   return api.get<ResearchJobRead>(`/research-jobs/${id}`);
 }
 
-export async function updateResearchJob(
-  id: string,
-  obj_in: ResearchJobUpdate
-): Promise<ResearchJobRead> {
-  return api.put<ResearchJobRead>(`/research-jobs/${id}`, obj_in);
+export async function updateResearchJob(id: string, objIn: ResearchJobUpdate): Promise<ResearchJobRead> {
+  return api.put<ResearchJobRead>(`/research-jobs/${id}`, objIn);
 }
 
-// ---------- Research Candidates ----------
 export async function listResearchCandidates(
-  params?: {
-    limit?: number;
-    offset?: number;
-    research_job_id?: string;
-  }
+  params?: { limit?: number; offset?: number; research_job_id?: string }
 ): Promise<PaginatedResponse<ResearchCandidateRead>> {
   const qs = new URLSearchParams();
   if (params?.limit !== undefined) qs.set("limit", String(params.limit));
   if (params?.offset !== undefined) qs.set("offset", String(params.offset));
   if (params?.research_job_id) qs.set("research_job_id", params.research_job_id);
   const query = qs.toString() ? `?${qs.toString()}` : "";
-  return api.get<PaginatedResponse<ResearchCandidateRead>>(
-    `/research-candidates/${query}`
-  );
+  return api.get<PaginatedResponse<ResearchCandidateRead>>(`/research-candidates/${query}`);
 }
 
-export async function readResearchCandidate(
-  id: string
-): Promise<ResearchCandidateRead> {
+export async function readResearchCandidate(id: string): Promise<ResearchCandidateRead> {
   return api.get<ResearchCandidateRead>(`/research-candidates/${id}`);
 }
 
-export async function updateResearchCandidate(
-  id: string,
-  obj_in: ResearchCandidateUpdate
-): Promise<ResearchCandidateRead> {
-  return api.put<ResearchCandidateRead>(
-    `/research-candidates/${id}`,
-    obj_in
-  );
+export async function updateResearchCandidate(id: string, objIn: ResearchCandidateUpdate): Promise<ResearchCandidateRead> {
+  return api.put<ResearchCandidateRead>(`/research-candidates/${id}`, objIn);
 }
 
-// ---------- Research Evidence ----------
 export async function listResearchEvidence(
-  candidateId: string,
+  leadId: string,
   params?: { limit?: number; offset?: number }
 ): Promise<PaginatedResponse<ResearchEvidenceRead>> {
   const qs = new URLSearchParams();
   if (params?.limit !== undefined) qs.set("limit", String(params.limit));
   if (params?.offset !== undefined) qs.set("offset", String(params.offset));
   const query = qs.toString() ? `?${qs.toString()}` : "";
-  return api.get<PaginatedResponse<ResearchEvidenceRead>>(
-    `/research-candidates/${candidateId}/evidence/${query}`
-  );
+  return api.get<PaginatedResponse<ResearchEvidenceRead>>(`/research-evidence/${leadId}/${query}`);
 }
 
-// ---------- Research Reviews ----------
 export async function listResearchReviews(
   candidateId: string,
   params?: { limit?: number; offset?: number }
@@ -252,25 +211,17 @@ export async function listResearchReviews(
   if (params?.limit !== undefined) qs.set("limit", String(params.limit));
   if (params?.offset !== undefined) qs.set("offset", String(params.offset));
   const query = qs.toString() ? `?${qs.toString()}` : "";
-  return api.get<PaginatedResponse<ResearchReviewRead>>(
-    `/research-candidates/${candidateId}/reviews/${query}`
-  );
+  return api.get<PaginatedResponse<ResearchReviewRead>>(`/research-candidates/${candidateId}/reviews/${query}`);
 }
 
 export async function submitReviewDecision(
   candidateId: string,
-  obj_in: ResearchReviewCreate
+  objIn: ResearchReviewCreate
 ): Promise<ResearchReviewRead> {
-  return api.post<ResearchReviewRead>(
-    `/research-candidates/${candidateId}/reviews/`,
-    obj_in
-  );
+  return api.post<ResearchReviewRead>(`/research-candidates/${candidateId}/reviews/`, objIn);
 }
 
-// ---------- Research Import ----------
-export async function importApprovedCandidate(
-  candidateId: string
-): Promise<{
+export async function importApprovedCandidate(candidateId: string): Promise<{
   prospect_id: string;
   prospect_name: string;
   verification_status: string;
