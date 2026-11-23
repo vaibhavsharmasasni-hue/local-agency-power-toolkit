@@ -1218,3 +1218,40 @@ Final Week 3 acceptance assessment: built the evidence-based requirements matrix
 | 7. Git & Project Safety | 94 dirty | Reviewed staging; QA DB removed | This commit | Backups/scripts untracked | User curation |
 
 **Overall:** Week 3 Lead Hunter is functionally complete for LOCAL development over synthetic/fixture data: job creation, offline execution, candidate/evidence/qualification, human review (fail-closed auth), and crash recovery are implemented and browser-verified. The remaining blockers to REAL public-source research are: (1) no user-approved source domain, (2) no production reviewer/executor authentication. Backend 236/236, frontend green. Week 3 NOT marked complete pending ChatGPT review + explicit source approval; no production readiness claimed.
+
+---
+
+## Command 018-R13 — India Official Open-Data Research Integration
+
+### Summary
+Built a secure, bounded offline ingestion pipeline for officially licensed Indian company data (data.gov.in Company Master Data), with manifest/checksum validation, streaming parse, field mapping, dedup, provenance, and staging preview. Real-data pilot BLOCKED because required access conditions (exact resource ID, API key, access limits) are not publicly verifiable and must not be invented.
+
+### What Was Delivered
+- **Ingestion module** (`ingestion.py`): `SourceManifest` + `validate_manifest` (fail-closed: authorization flag, approved source_id allowlist, license_id, file existence, size cap, SHA-256 checksum); streaming CSV/JSON parser with row/file bounds; ZIP safety (path traversal, decompression bounds); case/space-insensitive field mapping (CIN, company name, status, class, category, incorporation date, state, RoC); duplicate detection by CIN; staging research job creation; detailed `IngestionReport` (imported/rejected/duplicates/errors).
+- **Field mapping** only source-supported fields; website/domain/contacts/buying-intent NOT inferred (stay UNKNOWN/null).
+- **Provenance:** imported records persist `data_source=REAL_PUBLIC_SOURCE`; synthetic stays `SYNTHETIC_FIXTURE`. No CRM stage change, no outreach permission.
+- **Tests** (`test_company_ingestion.py`, 11 tests): happy path, missing CIN, missing name, duplicate CIN idempotent, unauthorized manifest, unapproved source, checksum mismatch, malformed CSV, zip bomb, JSON, no-outreach.
+
+### Official Source Contract (verified from data.gov.in catalog page)
+- Publisher: Ministry of Corporate Affairs; Dataset: Company Master Data; URL: data.gov.in/catalog/company-master-data; License: GODL-India + NDSAP; Published 15/09/2015, Updated 13/10/2026; Fields: CIN, Company Name, Status, Class, Category, Authorized/Paid-up Capital, Date of Registration, Registered State, RoC.
+- **BLOCKED items:** catalog showed "No Result Found" for resources, "Catalog API not available"; data.gov.in API access requires registration/API key (not publicly confirmable). GODL license page URL 404'd.
+
+### Evidence (actual)
+- **Backend pytest: 247 passed, 0 failed, exit 0** (236 → 247, +11 ingestion tests).
+- **Frontend tsc --noEmit: exit 0. vite build: exit 0** (`index-Cw2O7dmw.js 216.62 kB`).
+- Ingestion tested with SYNTHETIC fixtures only (no real MCA/data.gov.in records fetched).
+- QA/staging isolated; `crm_dev.db` untouched.
+
+### Seven-Area Scorecard (Command 018-R13)
+
+| Area | Previous Weakness | Improvement | Evidence | Remaining Limitation | Next Target |
+|------|-------------------|-------------|----------|----------------------|-------------|
+| 1. Coding Quality | No ingestion path | Bounded manifest+parser | 247 pass | — | Streaming DB bulk upsert |
+| 2. Evidence-First Debugging | — | Real file/format/DB errors surfaced | 11 tests | — | — |
+| 3. Architecture | No licensed-data path | Ingestion module + provenance | Clean separation | No real source yet | Authorized resource |
+| 4. Security Engineering | — | Checksum, zip/path bounds, no outreach | Security tests | No API-key verification | Verify API key with user |
+| 5. Automated Testing | 236 | +11 = 247 | 247 passed | No frontend framework | vitest when authorized |
+| 6. Self-Verification | — | Distinguished synthetic vs real | Honest report | Real-data BLOCKED | User-authorized dataset |
+| 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
+
+**Overall:** A secure, bounded offline ingestion pipeline for licensed India company data is implemented and tested with synthetic fixtures. Real-data pilot is BLOCKED: data.gov.in resource IDs/API key/access limits are not publicly verifiable and must not be invented. `APPROVED_SOURCES` remains empty; live fetch disabled; no outreach. Backend 247/247, frontend green. Week 3 NOT marked complete; no production readiness claimed.
