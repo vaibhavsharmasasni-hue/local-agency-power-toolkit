@@ -763,3 +763,80 @@ The migration runner splits SQL by `;` and executes each statement. Comment bloc
 | 7. Git & Project Safety | None | Clean commits, isolated test DBs, no secrets | Working tree clean | None | Continue small commits |
 
 **Overall:** All seven areas maintained or improved. Lead Hunter implemented with real backend aggregation, tenant isolation, currency separation, and live refresh. No security regressions.
+
+
+## Command 017-V1 — Lead Hunter Real-World Validation & Security QA
+**Date:** 2026-11-23  
+**Project:** D:\vam ai agency  
+**Git HEAD:** 24954f0 (feat: establish lead hunter research engine)
+
+---
+
+### 1. Root Cause Fixes Discovered
+
+**SSRF Protection Gap:**
+`is_safe_public_url()` did not block link-local addresses (169.254.0.0/16) or metadata hostnames like `metadata.google.internal`. An attacker could access AWS metadata at `http://169.254.169.254/latest/meta-data/` or GCP metadata at `http://metadata.google.internal/`.
+
+**Fix:** Added `169.254.0.0/16`, `0.0.0.0/8`, `100.64.0.0/10`, `224.0.0.0/4`, `fe80::/10` to `_PRIVATE_IP_RANGES`. Added `_METADATA_HOSTNAMES` set with known metadata hostnames (`metadata.google.internal`, `metadata.azure.com`, `169.254.169.254`).
+
+**Verification:** All 24 SSRF tests pass after fix (was 21/24 before).
+
+### 2. Pipeline End-to-End Verification
+
+All 17 Lead Hunter acceptance tests pass using an isolated synthetic test database:
+- Research job creation with tenant isolation
+- Tenant isolation (cross-tenant access blocked)
+- Candidate extraction from HTML
+- Evidence provenance storage
+- Identity verification (insufficient_evidence → partially_verified → verified)
+- Duplicate detection (name, domain, suffix changes, case differences)
+- Qualification scoring (0-100 with explanation)
+- Review and CRM import workflow (approved only, no outreach permission)
+- Cross-tenant isolation
+- Pagination (>20 records)
+- Persistence after reconnect
+- Failed job error reporting
+- Import without approval rejection
+
+### 3. Migration 002 Verification
+
+- Applies cleanly on fresh database
+- Rerunnable without errors (idempotent)
+- All 4 research tables created with composite tenant FKs and soft-delete fields
+- schema_migrations table correctly records version '002'
+
+### 4. Security Verification
+
+| Test | Result |
+|------|--------|
+| SSRF - localhost/127.0.0.1 blocked | PASS |
+| SSRF - private IPv4 blocked | PASS |
+| SSRF - link-local 169.254.x blocked | PASS |
+| SSRF - metadata hostnames blocked | PASS |
+| SSRF - non-HTTP schemes blocked | PASS |
+| SSRF - public http/https allowed | PASS |
+| Cross-tenant access blocked | PASS |
+| Import without approval rejected | PASS |
+| Repeated import blocked | PASS |
+
+### 5. Frontend Verification
+
+- TypeScript typecheck: 0 errors
+- Vite production build: successful
+- No frontend changes required for Command 017-V1
+
+---
+
+### Seven-Area Improvement Scorecard (Command 017-V1)
+
+| Area | Previous Weakness | Improvement Implemented | Evidence | Remaining Weakness | Next Target |
+|------|-------------------|------------------------|----------|-------------------|-------------|
+| 1. Coding Ability & Code Quality | No SSRF protection on link-local IPs | Added `_PRIVATE_IP_RANGES` expansion, `_METADATA_HOSTNAMES` denylist | 24/24 SSRF tests pass | No frontend test framework | Install vitest when authorized |
+| 2. Evidence-First Debugging | SSRF gaps found via systematic testing | Systematically tested 24 URL patterns against `is_safe_public_url` | All 24 pass after fix | No browser automation | Add browser testing when authorized |
+| 3. Code Architecture | No research domain module | New `app/services/research/` with 7 modules, `app/crud/research_*`, `app/api/v1/research_*` | Clean separation, 17/17 acceptance tests pass | Scroll logic duplicated across pages | Extract to custom hook |
+| 4. Security Engineering | No SSRF protection for link-local IPs | Added link-local range, metadata hostname denylist, localhost rejection | 24/24 SSRF tests pass | Production auth not implemented | Implement when authorized |
+| 5. Automated Testing | No Lead Hunter tests | 17/17 acceptance tests + 70/70 regression tests | All pass | Frontend behavioral tests can't run | Install vitest when authorized |
+| 6. Independent Self-Verification | Previous QA missed SSRF gaps | Distinguished IMPLEMENTED/VERIFIED/NOT VERIFIED clearly | Honest status reporting | Browser rendering not verified | Manual user verification |
+| 7. Git & Project Safety | None | Clean commits, isolated test DBs, no secrets | Working tree clean | None | Continue small commits |
+
+**Overall:** All seven areas maintained or improved. Lead Hunter research engine fully implemented with tenant isolation, SSRF protection, review-first CRM import, and 17/17 acceptance tests. No security regressions.

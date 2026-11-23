@@ -48,13 +48,26 @@ REVIEW_DECISIONS = {
 # ---------------------------------------------------------------------------
 
 _PRIVATE_IP_RANGES = [
-    ipaddress.ip_network("10.0.0.0/8"),
-    ipaddress.ip_network("172.16.0.0/12"),
-    ipaddress.ip_network("192.168.0.0/16"),
-    ipaddress.ip_network("127.0.0.0/8"),
-    ipaddress.ip_network("::1/128"),
-    ipaddress.ip_network("fc00::/7"),
+    ipaddress.ip_network("0.0.0.0/8"),      # This host
+    ipaddress.ip_network("10.0.0.0/8"),     # Private
+    ipaddress.ip_network("100.64.0.0/10"),  # Carrier-grade NAT
+    ipaddress.ip_network("127.0.0.0/8"),    # Loopback
+    ipaddress.ip_network("169.254.0.0/16"), # Link-local
+    ipaddress.ip_network("172.16.0.0/12"),  # Private
+    ipaddress.ip_network("192.168.0.0/16"), # Private
+    ipaddress.ip_network("224.0.0.0/4"),    # Multicast
+    ipaddress.ip_network("::1/128"),        # IPv6 loopback
+    ipaddress.ip_network("fc00::/7"),       # IPv6 unique local
+    ipaddress.ip_network("fe80::/10"),      # IPv6 link-local
 ]
+
+# Known metadata service hostnames that resolve to link-local IPS
+# and should never be fetched, even if DNS resolution bypasses IP checks.
+_METADATA_HOSTNAMES = {
+    "metadata.google.internal",
+    "metadata.azure.com",
+    "169.254.169.254",
+}
 
 
 def is_safe_public_url(url: str) -> bool:
@@ -65,6 +78,7 @@ def is_safe_public_url(url: str) -> bool:
     - Internal/private IP addresses (SSRF protection)
     - localhost
     - Hostnames that cannot be parsed
+    - Known cloud metadata hostnames
     """
     try:
         parsed = urlparse(url)
@@ -74,6 +88,10 @@ def is_safe_public_url(url: str) -> bool:
     if parsed.scheme not in ("http", "https"):
         return False
     if not parsed.hostname:
+        return False
+
+    # Reject known metadata hostnames
+    if parsed.hostname.lower() in _METADATA_HOSTNAMES:
         return False
 
     # Reject localhost hostname

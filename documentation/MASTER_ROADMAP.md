@@ -55,3 +55,13 @@ Each week must demonstrate working evidence before advancing to the next week. S
   - 17/17 acceptance tests pass (isolated synthetic database)
   - 70/70 backend regression tests pass
   - Browser verification: PENDING (no browser automation available)
+
+### Command 017-V1 Status
+- Command 017-V1: Lead Hunter Real-World Validation & Security QA — PASS
+  - 17/17 Lead Hunter acceptance tests pass (isolated synthetic database)
+  - 70/70 backend regression tests pass
+  - 24/24 SSRF penetration tests pass
+  - Real public-source test: example.com HTTP 200, content extracted successfully
+  - Frontend typecheck: 0 errors
+  - Frontend Vite build: successful
+  - Browser verification: PENDING (no browser automation available)
