@@ -1255,3 +1255,34 @@ Built a secure, bounded offline ingestion pipeline for officially licensed India
 | 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
 
 **Overall:** A secure, bounded offline ingestion pipeline for licensed India company data is implemented and tested with synthetic fixtures. Real-data pilot is BLOCKED: data.gov.in resource IDs/API key/access limits are not publicly verifiable and must not be invented. `APPROVED_SOURCES` remains empty; live fetch disabled; no outreach. Backend 247/247, frontend green. Week 3 NOT marked complete; no production readiness claimed.
+
+---
+
+## Command 018-R13-AMENDMENT — 16-Stage Lead Hunter V2 Roadmap Lock + Continued R13
+
+### Summary
+Locked the permanent 16-stage Lead Hunter V2 Opportunity Intelligence Architecture addendum into MASTER_ROADMAP.md (preserving the original 8-week structure, two core agents, competitor-inspired features). Continued the authorized R13 India official-data pilot; re-verified data.gov.in API status and confirmed real retrieval remains BLOCKED (API key required, not available; must not be invented).
+
+### What Was Delivered
+- **MASTER_ROADMAP.md**: appended permanent "LOCKED FEATURE ADDENDUM — AI LEAD HUNTER V2: 16-STAGE OPPORTUNITY INTELLIGENCE ARCHITECTURE" with all 16 stages, mapping to Weeks 3/7/8, a per-stage status matrix (IMPLEMENTED/PARTIAL/NOT STARTED/BLOCKED/DEFERRED), and explicit deferred acceptance requirements. No stage marked complete from design alone. Original 8 weeks, two agents, and competitor features preserved.
+- **R13 continuation**: re-verified data.gov.in `/apis` page — API access requires a registered API Key; Company Master Data API shows "0-0 of 0 APIs / No Result Found". Resource ID / API key / rate limits unresolved → real retrieval BLOCKED (no invention).
+
+### Evidence (actual)
+- **Backend pytest: 247 passed, 0 failed, exit 0.**
+- **Frontend tsc --noEmit: exit 0. vite build: exit 0** (`index-Cw2O7dmw.js 216.62 kB`).
+- Real company records obtained: **0** (blocked).
+- `APPROVED_SOURCES` remains `{}`; live fetch disabled.
+
+### Seven-Area Scorecard (Command 018-R13-AMENDMENT)
+
+| Area | Previous Weakness | Improvement | Evidence | Remaining Limitation | Next Target |
+|------|-------------------|-------------|----------|----------------------|-------------|
+| 1. Coding Quality | — | 16-stage roadmap locked | MASTER_ROADMAP.md | Stages 3/7/9/14/16 deferred | Implement in phase |
+| 2. Evidence-First Debugging | — | Verified API-key requirement from source | data.gov.in /apis | No key | User provides key |
+| 3. Architecture | Ad-hoc stages | 16-stage opportunity architecture | Matrix | Deferred stages | Phase-mapped |
+| 4. Security Engineering | — | No invented endpoints/keys | BLOCKED documented | Real source access | Authorized retrieval |
+| 5. Automated Testing | 247 | unchanged | 247 passed | No frontend framework | vitest when authorized |
+| 6. Self-Verification | — | Honest BLOCKED status | Honest report | Real-data BLOCKED | User-authorized dataset |
+| 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
+
+**Overall:** The 16-stage Lead Hunter V2 roadmap is permanently locked (original 8 weeks, two agents, competitor features preserved), with a per-stage status matrix and explicit deferred requirements. The R13 India official-data pilot remains BLOCKED: data.gov.in requires an API key that is not available and must not be invented; zero real records fetched. Backend 247/247, frontend green. Week 3 NOT marked complete; no production readiness claimed.
