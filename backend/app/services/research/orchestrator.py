@@ -167,11 +167,15 @@ class ResearchOrchestrator:
         for url in seed_urls:
             if not is_safe_public_url(url):
                 continue
+            domain = self._extract_domain(url)
+            # Use a non-empty placeholder derived from the domain; the real
+            # company name is filled in during extraction.
+            placeholder = (domain or url).split(".")[0] or "unknown"
             candidate = self._create_candidate(
                 job,
-                company_name="",
+                company_name=placeholder,
                 website=url,
-                domain=self._extract_domain(url),
+                domain=domain,
                 data_source="discovery",
                 source_url=url,
             )
@@ -295,6 +299,79 @@ class ResearchOrchestrator:
         self.db.commit()
 
     # ------------------------------------------------------------------
+    # Offline fixture execution
+    # ------------------------------------------------------------------
+
+    def run_offline(self, job: ResearchJob) -> dict[str, Any]:
+        """Execute the full pipeline using ONLY bundled synthetic fixtures.
+
+        No network access is performed. Drives the job through every
+        stage (discovery -> validation -> extraction -> verification ->
+        deduplication -> qualification -> review-ready -> completed),
+        persisting each status transition, and returns a summary.
+
+        Fixtures are synthetic (example.com domains); results are clearly
+        marked data_source='fixture' and must NOT be represented as real
+        discovered companies or commercial results.
+        """
+        from app.services.research.fixture_adapter import FixtureSourceAdapter
+
+        fixture_adapter = FixtureSourceAdapter()
+        # Inject the fixture adapter for this run only.
+        self.adapters = [fixture_adapter]
+
+        transitions: list[str] = []
+
+        # Stage 1: discovery from fixture seed URLs.
+        job = self.advance_job(job, next_stage=STAGE_DISCOVERY)
+        transitions.append(STAGE_DISCOVERY)
+        candidates = self.run_discovery(job, seed_urls=fixture_adapter.seed_urls())
+
+        # Stage 2: validation (offline string-only SSRF check).
+        job = self.advance_job(job, next_stage=STAGE_VALIDATION)
+        transitions.append(STAGE_VALIDATION)
+        candidates = self.run_validation(job, candidates)
+
+        # Stage 3: extraction from fixture HTML + evidence creation.
+        job = self.advance_job(job, next_stage=STAGE_EXTRACTION)
+        transitions.append(STAGE_EXTRACTION)
+        candidates = self.run_extraction(job, candidates)
+
+        # Stage 4: verification.
+        job = self.advance_job(job, next_stage=STAGE_VERIFICATION)
+        transitions.append(STAGE_VERIFICATION)
+        candidates = self.run_verification(job, candidates)
+
+        # Stage 5: deduplication.
+        job = self.advance_job(job, next_stage=STAGE_DEDUPLICATION)
+        transitions.append(STAGE_DEDUPLICATION)
+        candidates = self.run_deduplication(job, candidates)
+
+        # Stage 6: qualification.
+        job = self.advance_job(job, next_stage=STAGE_QUALIFICATION)
+        transitions.append(STAGE_QUALIFICATION)
+        candidates = self.run_qualification(job, candidates)
+
+        # Stage 7: review-ready.
+        job = self.advance_job(job, next_stage=STAGE_REVIEW_READY)
+        transitions.append(STAGE_REVIEW_READY)
+        self.mark_review_ready(job, candidates)
+
+        # Complete the job.
+        job = self.advance_job(job, next_stage=STAGE_COMPLETED)
+        transitions.append(STAGE_COMPLETED)
+        self.db.commit()
+
+        return {
+            "job_id": job.id,
+            "final_status": job.research_status,
+            "transitions": transitions,
+            "candidate_count": len(candidates),
+            "candidate_ids": [c.id for c in candidates],
+            "candidate_names": [c.company_name for c in candidates],
+        }
+
+    # ------------------------------------------------------------------
     # Helpers
     # ------------------------------------------------------------------
 
@@ -360,7 +437,7 @@ class ResearchOrchestrator:
         evidence_in = ResearchEvidenceCreate(
             source_url=result.url,
             source_title=result.source_title,
-            source_classification=company.source_classification
+            source_classification=getattr(company, "source_classification", None)
             or "unknown",
             fact_supported=company.business_description
             or f"Company discovered at {result.url}",

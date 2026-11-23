@@ -962,3 +962,39 @@ Completed the Lead Hunter research workspace into a navigable, functional local 
 | 7. Git & Project Safety | 94 dirty entries | Reviewed staging | This commit | Backups/scripts untracked | User curation |
 
 **Overall:** Lead Hunter is now a navigable, functional local research workspace over real stored records. Job creation, candidate explorer, evidence/qualification display, human review queue (read-only, fail-closed), and activities all work and are browser-verified. No live research executes; reviewer approval/import remain 403. Week 3 NOT marked complete (no research execution adapter, no production reviewer auth); no production readiness claimed.
+
+---
+
+## Command 018-R6 — Offline Research Execution Pipeline (Populated Data)
+
+### Summary
+Implemented an OFFLINE fixture-based research execution pipeline so jobs actually run end-to-end using bundled synthetic data (no network), producing persisted candidates, evidence, and qualification. Verified with populated data in the browser.
+
+### What Was Delivered
+- **`FixtureSourceAdapter`** (`backend/app/services/research/fixture_adapter.py`): concrete SourceAdapter serving bundled synthetic HTML (example.com domains). No sockets/HTTP/DNS; string-only SSRF validation. 3 fixtures (manufacturing, software x2).
+- **`ResearchOrchestrator.run_offline(job)`**: drives the full pipeline (discovery -> validation -> extraction -> verification -> deduplication -> qualification -> review-ready -> completed), persisting each status transition.
+- **`POST /research-jobs/{id}/run`** endpoint: tenant-scoped; runs offline fixtures; rejects non-pending/failed jobs (400); 404 for missing.
+- **Latent bug fixes exposed by first real execution:** discovery placeholder company_name (schema requires ≥1 char); `_create_evidence` referenced non-existent `ExtractedCompany.source_classification` (now `getattr`).
+
+### Evidence (actual)
+- **Offline execution:** job `8a378f1a…` -> `final_status=completed`, `candidate_count=3` (Acme/Globex/Initech Fixture), transitions persisted `discovery -> ... -> completed`.
+- **Persistence:** job re-fetch shows `completed`; 3 candidates listed; first `Acme Fixture Manufacturing Co` score=65 status=review_ready.
+- **Evidence/qualification:** 1 evidence record with `source_url=https://acme-fixture.example.com/`, `observation_timestamp`, and explanation "Qualification score: 65/100 …".
+- **Browser (real Chrome):** Candidates tab shows 3 clickable "View details"; Candidate Details renders identity, Score 65/100, full explanation, evidence with observed timestamp; Human Review shows 3 candidates with disabled Approve/Reject + auth messaging.
+- **Live 403:** review -> 403, import -> 403 after execution (no bypass).
+- **Backend pytest: 144 passed, 0 failed, exit 0** (137 -> 144, +7 offline-run tests: transitions, persistence, evidence/qualification, review queue, no-import-authorization, no-rerun, 404, fixture provenance).
+- **Frontend tsc --noEmit: exit 0.**
+
+### Seven-Area Scorecard (Command 018-R6)
+
+| Area | Previous Weakness | Improvement | Evidence | Remaining Limitation | Next Target |
+|------|-------------------|-------------|----------|----------------------|-------------|
+| 1. Coding Quality | No execution path | Offline runner + adapter | 144 pass | — | Real adapter later |
+| 2. Evidence-First Debugging | Latent bugs hidden | Real run surfaced 2 bugs, fixed | Tests pass | — | — |
+| 3. Architecture | No concrete adapter | FixtureSourceAdapter + run endpoint | Clean separation | Offline only | Authorized live adapter |
+| 4. Security Engineering | — | No network; fail-closed preserved | 403 live | No prod reviewer auth | Trusted auth |
+| 5. Automated Testing | 137 | +7 = 144 | 144 passed | No frontend framework | vitest when authorized |
+| 6. Self-Verification | Data unpopulated | Populated + browser-verified | Real Chrome | — | — |
+| 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
+
+**Overall:** Offline research execution now works end-to-end over synthetic fixtures, producing persisted candidates/evidence/qualification, browser-verified in Candidate Details. Reviewer approval/import remain fail-closed (403). No live network research; no production reviewer auth. Week 3 NOT marked complete; no production readiness claimed.

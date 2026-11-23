@@ -68,6 +68,50 @@ def list_research_jobs(
     )
 
 
+@router.post(
+    "/{job_id}/run",
+    summary="Run a research job offline using bundled fixtures",
+)
+def run_research_job(
+    *,
+    db: Session = Depends(deps.get_db),
+    job_id: str,
+    current_client_id: str = Depends(deps.get_current_client_id),
+) -> Any:
+    """Execute a research job using ONLY bundled synthetic fixtures.
+
+    This is an OFFLINE execution path: it performs no network access and
+    uses clearly-marked synthetic (example.com) fixtures. It drives the
+    job through every pipeline stage and persists each status transition.
+    Results are synthetic and must not be treated as real company research.
+    """
+    from app.services.research.orchestrator import ResearchOrchestrator
+
+    job = research_job.get(
+        db,
+        id=job_id,
+        client_company_id=current_client_id,
+    )
+    if not job:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Research job not found",
+        )
+
+    if job.research_status not in ("pending", "failed"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=(
+                "Job must be in pending or failed state to run; "
+                f"current status is '{job.research_status}'"
+            ),
+        )
+
+    orchestrator = ResearchOrchestrator(db, current_client_id)
+    summary = orchestrator.run_offline(job)
+    return summary
+
+
 @router.get(
     "/{job_id}",
     response_model=ResearchJobRead,
