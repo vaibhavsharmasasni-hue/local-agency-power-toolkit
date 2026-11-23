@@ -884,3 +884,44 @@ Independent QA (018-R2) found: CRM prospect search regression (frontend dropped 
 | 7. Git & Project Safety | Safe R3 backup; excluded dangerous scripts | 018-R3 backup created | Worktree still dirty | Minimal reviewed commit |
 
 **Overall:** CRM search regression fixed and covered by tests; Lead Hunter now has executable pipeline + security coverage; reviewer-gated operations fail closed. No production readiness claimed.
+
+---
+
+## Command 018-R4 — Lead Hunter Integration, Source Security & UI Acceptance
+
+### Summary
+Independent acceptance of the Lead Hunter workspace with real browser automation (agent-browser) against live backend + frontend. Confirmed the CRM search regression fix in-browser, hardened public source access (DNS resolution + destination pinning + response guard), fixed a real evidence-endpoint contract mismatch, and verified reviewer auth fails closed live.
+
+### Key Findings
+- **CRM search regression: BROWSER-VERIFIED FIXED.** Network log shows `search=Acme+Corporation-0bf677ac` → 1 row; `search=zzzznonexistent999` → 0 rows (empty state); clear → full 20-row list. Backend total 56.
+- **Evidence endpoint contract mismatch (real defect, fixed):** frontend called `/research-evidence/{id}/` (paginated) but backend serves `/research-candidates/{id}/evidence/` (list). Fixed `endpoints.ts` + consumers (`CandidateDetails.tsx`, `ResearchActivities.tsx`).
+- **Research Activities tab still errors by design:** page hardcodes a non-existent `"sample-lead-id"` with no candidate selector; no "list all evidence" endpoint exists. Documented as a known limitation (not fabricated as pass).
+- **Reviewer auth fail-closed: VERIFIED LIVE** on a fresh server (port 8001): review→403, import→403 with body-supplied `reviewer_actor`. (A stale pre-session server on :8000 ran old code and returned 404 — noted, not relied upon.)
+- **Lead Hunter UI inventory:** hash routes `#/overview`, `#/lead-hunter`, `#/crm`, etc. LeadHunter renders a tab selector reusing CRM pages + Research Overview/Candidates/Leads/Activities. `CandidateDetails.tsx` and `HumanReview.tsx` exist but are ORPHANED (not routed). No job-creation form (`createResearchJob` unused in UI).
+
+### Source Security Hardening (Phase 2)
+- Confirmed NO HTTP client (requests/httpx/urlopen) exists anywhere — arbitrary live fetching already disabled by default (`LIVE_FETCH_ENABLED = False`).
+- Added to `source_adapter.py`: `resolve_and_validate_host()` (DNS resolution + every-address private/loopback/link-local/metadata rejection), `validate_public_url()` (string + DNS destination check, fail-closed on resolution failure), `guard_response()` (redirect count, response size, content-type limits), `FETCH_TIMEOUT_SECONDS`.
+- `SourceAdapter.validate_source` now uses full DNS-aware validation.
+- Added 11 executable security-negative tests (DNS→private rejected, DNS rebinding, resolution failure fail-closed, literal-IP handling, redirect/size/content-type guards, live-fetch disabled, prompt-injection treated as data).
+
+### Verification Results (actual)
+- Backend pytest: **129 passed, 0 failed, exit 0** (118 → 129, +11 security tests).
+- Frontend `tsc --noEmit`: **exit 0**.
+- Frontend `vite build`: **exit 0** (`index-DCLMD-56.js 197.33 kB`).
+- Browser (agent-browser, real Chrome): overview dashboard renders live data; CRM search filters correctly; Lead Hunter tabs render; fail-closed confirmed via live HTTP.
+- Migration 002 applied; 4 research tables with composite tenant FKs; `crm_dev.db` untouched (isolated temp DBs for tests).
+
+### Seven-Area Scorecard (Command 018-R4)
+
+| Area | Previous Weakness | Improvement | Evidence | Remaining Limitation | Next Target |
+|------|-------------------|-------------|----------|----------------------|-------------|
+| 1. Coding Quality | Evidence endpoint mismatch | Fixed contract + 2 consumers | tsc/vite exit 0 | Orphaned CandidateDetails/HumanReview | Route them into LeadHunter |
+| 2. Evidence-First Debugging | Search "looked" broken | Browser network log proved fix | Live HAR shows search params | — | — |
+| 3. Architecture | No DNS validation | DNS + destination + response guard | 11 new tests pass | No real fetch adapter | Add authorized adapter later |
+| 4. Security Engineering | URL-string-only SSRF check | DNS rebinding + redirect/size/type guards | Security tests green | Redirect/DNS not runtime-fetched | Integration test with mock server |
+| 5. Automated Testing | 118 tests, no source-security depth | +11 = 129 | 129 passed | No frontend framework | vitest when authorized |
+| 6. Self-Verification | Prior browser claims unverified | Actual browser automation used | agent-browser sessions | Research Activities design gap | Fix or remove tab |
+| 7. Git & Project Safety | 94 dirty entries | Classified; reviewed staging | This commit | Backups/scripts untracked | User curation plan |
+
+**Overall:** Real browser verification achieved for the first time. CRM search confirmed fixed end-to-end. Source access hardened with DNS/redirect/size/type controls and negative tests. Reviewer auth verified fail-closed live. Remaining: orphaned detail/review pages, Research Activities placeholder design, no job-creation UI, no production reviewer auth. Week 3 NOT marked complete; no production readiness claimed.

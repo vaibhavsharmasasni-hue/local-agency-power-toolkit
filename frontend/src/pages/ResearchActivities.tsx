@@ -21,7 +21,7 @@ export default function ResearchActivities() {
     setError(null);
     try {
       const res = await listResearchEvidence("sample-lead-id", { limit: 20, offset: 0 });
-      setItems(res.items);
+      setItems(res);
     } catch (err) {
       if (err instanceof Error && err.name === "ApiError") {
         setError(err as unknown as Error);

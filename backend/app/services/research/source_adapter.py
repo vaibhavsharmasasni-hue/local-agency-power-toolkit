@@ -18,6 +18,7 @@ from typing import Any, Optional
 from urllib.parse import urlparse
 import ipaddress
 import re
+import socket
 
 # ---------------------------------------------------------------------------
 # Status enums
@@ -113,6 +114,119 @@ def is_safe_public_url(url: str) -> bool:
 
 
 # ---------------------------------------------------------------------------
+# DNS resolution + connection-destination validation
+# ---------------------------------------------------------------------------
+
+# Live arbitrary URL fetching is DISABLED by default. There is no concrete
+# SourceAdapter that performs outbound HTTP, and no HTTP client dependency is
+# present. This flag exists so a future, explicitly-authorized adapter must
+# opt in AND pass the full validation gauntlet below.
+LIVE_FETCH_ENABLED = False
+
+# Safe-fetch policy limits (used by any future authorized adapter).
+MAX_RESPONSE_BYTES = 2_000_000      # 2 MB hard cap
+MAX_REDIRECTS = 3                   # reject long/looping redirect chains
+ALLOWED_CONTENT_TYPES = {"text/html", "application/xhtml+xml"}
+FETCH_TIMEOUT_SECONDS = 10
+
+
+def _is_ip_private(ip_str: str) -> bool:
+    """Return True if the given IP string is in any blocked range."""
+    try:
+        ip = ipaddress.ip_address(ip_str)
+    except ValueError:
+        return True  # unparseable → treat as unsafe
+    for private_range in _PRIVATE_IP_RANGES:
+        if ip in private_range:
+            return True
+    return False
+
+
+def resolve_and_validate_host(hostname: str) -> tuple[bool, list[str]]:
+    """Resolve a hostname and verify EVERY resolved address is public.
+
+    Returns (is_safe, resolved_addresses). This defends against:
+    - DNS resolving to private/loopback/link-local addresses
+    - DNS rebinding where validation-time and use-time resolution differ
+      (callers should pin to the validated addresses at connect time)
+
+    Resolution failures are treated as unsafe (fail-closed).
+    """
+    try:
+        infos = socket.getaddrinfo(hostname, None)
+    except Exception:
+        return False, []
+
+    addresses = sorted({info[4][0] for info in infos})
+    if not addresses:
+        return False, []
+
+    for addr in addresses:
+        if _is_ip_private(addr):
+            return False, addresses
+    return True, addresses
+
+
+def validate_public_url(url: str, *, resolve_dns: bool = True) -> bool:
+    """Full SSRF validation: URL string + optional DNS destination check.
+
+    This is the recommended entry point for any code that needs to decide
+    whether a URL may be fetched. It combines:
+
+    1. Scheme/hostname/metadata/localhost checks (is_safe_public_url)
+    2. DNS resolution + destination validation (resolve_and_validate_host),
+       which blocks hostnames that resolve to private addresses and
+       mitigates DNS rebinding when callers pin to the resolved addresses.
+
+    Set resolve_dns=False only for pure string validation (e.g. unit tests
+    of URL parsing) — never for an actual fetch decision.
+    """
+    if not is_safe_public_url(url):
+        return False
+    if not resolve_dns:
+        return True
+
+    parsed = urlparse(url)
+    hostname = parsed.hostname
+    if not hostname:
+        return False
+
+    # Literal IPs are already fully checked by is_safe_public_url.
+    try:
+        ipaddress.ip_address(hostname)
+        return True
+    except ValueError:
+        pass
+
+    is_safe, _ = resolve_and_validate_host(hostname)
+    return is_safe
+
+
+def guard_response(
+    *,
+    status_code: int,
+    content_type: Optional[str],
+    content_length: Optional[int],
+    redirect_count: int,
+) -> tuple[bool, Optional[str]]:
+    """Validate an HTTP response against the safe-fetch policy.
+
+    Returns (is_allowed, reason). Enforces:
+    - redirect count within MAX_REDIRECTS
+    - content-type in ALLOWED_CONTENT_TYPES
+    - declared content-length within MAX_RESPONSE_BYTES
+    """
+    if redirect_count > MAX_REDIRECTS:
+        return False, f"too many redirects (> {MAX_REDIRECTS})"
+    if content_length is not None and content_length > MAX_RESPONSE_BYTES:
+        return False, f"response too large (> {MAX_RESPONSE_BYTES} bytes)"
+    base_type = (content_type or "").split(";")[0].strip().lower()
+    if base_type and base_type not in ALLOWED_CONTENT_TYPES:
+        return False, f"unsupported content-type: {base_type}"
+    return True, None
+
+
+# ---------------------------------------------------------------------------
 # Data classes
 # ---------------------------------------------------------------------------
 
@@ -191,7 +305,9 @@ class SourceAdapter(ABC):
     def validate_source(self, url: str) -> bool:
         """Validate that the source may be accessed.
 
-        Default implementation checks SSRF safety only. Subclasses may
+        Uses full SSRF validation: URL string checks plus DNS destination
+        validation to block hostnames resolving to private/loopback/
+        link-local addresses and to mitigate DNS rebinding. Subclasses may
         add robots.txt, rate-limit, or terms-of-service checks.
         """
-        return is_safe_public_url(url)
+        return validate_public_url(url, resolve_dns=True)

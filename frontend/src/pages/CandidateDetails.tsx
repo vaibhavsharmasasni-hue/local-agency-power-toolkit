@@ -40,7 +40,7 @@ export default function CandidateDetails({
         listResearchReviews(candidateId),
       ]);
       setCandidate(c);
-      setEvidence(ev.items);
+      setEvidence(ev);
       setReviews(rv.items);
     } catch (err) {
       if (err instanceof Error && err.name === "ApiError") {
