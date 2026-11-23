@@ -21,7 +21,7 @@ export default function ResearchLeads() {
     setError(null);
     try {
       const res = await listResearchCandidates({ limit: 50, offset: 0 });
-      const qualified = res.items.filter(
+      const qualified = res.filter(
         (c) =>
           c.research_status === "qualified" ||
           c.research_status === "approved" ||

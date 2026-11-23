@@ -153,12 +153,12 @@ export async function getDashboardSummary(): Promise<DashboardResponse> {
 
 export async function listResearchJobs(
   params?: { limit?: number; offset?: number }
-): Promise<PaginatedResponse<ResearchJobRead>> {
+): Promise<ResearchJobRead[]> {
   const qs = new URLSearchParams();
   if (params?.limit !== undefined) qs.set("limit", String(params.limit));
   if (params?.offset !== undefined) qs.set("offset", String(params.offset));
   const query = qs.toString() ? `?${qs.toString()}` : "";
-  return api.get<PaginatedResponse<ResearchJobRead>>(`/research-jobs/${query}`);
+  return api.get<ResearchJobRead[]>(`/research-jobs/${query}`);
 }
 
 export async function createResearchJob(data: ResearchJobCreate): Promise<ResearchJobRead> {
@@ -175,13 +175,13 @@ export async function updateResearchJob(id: string, objIn: ResearchJobUpdate): P
 
 export async function listResearchCandidates(
   params?: { limit?: number; offset?: number; research_job_id?: string }
-): Promise<PaginatedResponse<ResearchCandidateRead>> {
+): Promise<ResearchCandidateRead[]> {
   const qs = new URLSearchParams();
   if (params?.limit !== undefined) qs.set("limit", String(params.limit));
   if (params?.offset !== undefined) qs.set("offset", String(params.offset));
   if (params?.research_job_id) qs.set("research_job_id", params.research_job_id);
   const query = qs.toString() ? `?${qs.toString()}` : "";
-  return api.get<PaginatedResponse<ResearchCandidateRead>>(`/research-candidates/${query}`);
+  return api.get<ResearchCandidateRead[]>(`/research-candidates/${query}`);
 }
 
 export async function readResearchCandidate(id: string): Promise<ResearchCandidateRead> {
@@ -208,12 +208,12 @@ export async function listResearchEvidence(
 export async function listResearchReviews(
   candidateId: string,
   params?: { limit?: number; offset?: number }
-): Promise<PaginatedResponse<ResearchReviewRead>> {
+): Promise<ResearchReviewRead[]> {
   const qs = new URLSearchParams();
   if (params?.limit !== undefined) qs.set("limit", String(params.limit));
   if (params?.offset !== undefined) qs.set("offset", String(params.offset));
   const query = qs.toString() ? `?${qs.toString()}` : "";
-  return api.get<PaginatedResponse<ResearchReviewRead>>(`/research-candidates/${candidateId}/reviews/${query}`);
+  return api.get<ResearchReviewRead[]>(`/research-candidates/${candidateId}/reviews/${query}`);
 }
 
 export async function submitReviewDecision(

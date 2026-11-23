@@ -1,51 +1,104 @@
 import { useState } from "react";
-import Dashboard from "./Dashboard";
-import ProspectCompanies from "./ProspectCompanies";
-import Contacts from "./Contacts";
-import Leads from "./Leads";
-import CrmActivities from "./CrmActivities";
-import SalesPipeline from "./SalesPipeline";
 import ResearchOverview from "./ResearchOverview";
+import ResearchJobs from "./ResearchJobs";
 import ResearchCandidates from "./ResearchCandidates";
-import ResearchLeads from "./ResearchLeads";
+import CandidateDetails from "./CandidateDetails";
+import HumanReview from "./HumanReview";
 import ResearchActivities from "./ResearchActivities";
 
+type View =
+  | "overview"
+  | "jobs"
+  | "candidates"
+  | "candidate-detail"
+  | "review"
+  | "activities";
+
+const TABS: { id: View; label: string }[] = [
+  { id: "overview", label: "Overview" },
+  { id: "jobs", label: "Research Jobs" },
+  { id: "candidates", label: "Candidates" },
+  { id: "review", label: "Human Review" },
+  { id: "activities", label: "Activities" },
+];
+
 export default function LeadHunter() {
-  const [selectedTab, setSelectedTab] = useState("overview");
+  const [view, setView] = useState<View>("overview");
+  const [selectedCandidateId, setSelectedCandidateId] = useState<string | null>(null);
 
-  const tabs = [
-    { id: "overview", label: "Overview", component: Dashboard },
-    { id: "prospect-companies", label: "Prospect Companies", component: ProspectCompanies },
-    { id: "contacts", label: "Contacts", component: Contacts },
-    { id: "leads", label: "Leads", component: Leads },
-    { id: "crm-activities", label: "CRM Activities", component: CrmActivities },
-    { id: "sales-pipeline", label: "Sales Pipeline", component: SalesPipeline },
-    { id: "research-overview", label: "Research Overview", component: ResearchOverview },
-    { id: "research-candidates", label: "Research Candidates", component: ResearchCandidates },
-    { id: "research-leads", label: "Research Leads", component: ResearchLeads },
-    { id: "research-activities", label: "Research Activities", component: ResearchActivities },
-  ];
+  const openCandidate = (candidateId: string) => {
+    if (candidateId === "__list__") {
+      setView("candidates");
+      setSelectedCandidateId(null);
+      return;
+    }
+    setSelectedCandidateId(candidateId);
+    setView("candidate-detail");
+  };
 
-  const selectedTabData = tabs.find((tab) => tab.id === selectedTab);
-  const SelectedComponent = selectedTabData?.component;
+  const activeTab: View =
+    view === "candidate-detail" ? "candidates" : view;
 
   return (
-    <section className="module" aria-labelledby="lead-hunter-heading">
-      <h2 id="lead-hunter-heading">Lead Hunter — Research Workspace</h2>
-      
-      <div style={{ marginBottom: "1rem" }}>
-        <select
-          value={selectedTab}
-          onChange={(e) => setSelectedTab(e.target.value)}
-          style={{ minWidth: "200px", padding: "0.5rem" }}
-        >
-          {tabs.map((tab) => (
-            <option key={tab.id} value={tab.id}>{tab.label}</option>
-          ))}
-        </select>
+    <div>
+      <div
+        role="tablist"
+        aria-label="Lead Hunter sections"
+        style={{
+          display: "flex",
+          gap: "0.5rem",
+          flexWrap: "wrap",
+          marginBottom: "1.25rem",
+          borderBottom: "1px solid var(--border)",
+          paddingBottom: "0.75rem",
+        }}
+      >
+        {TABS.map((tab) => {
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => {
+                setView(tab.id);
+                if (tab.id !== "candidates") setSelectedCandidateId(null);
+              }}
+              className="btn"
+              style={{
+                color: isActive ? "var(--accent)" : "var(--text-muted)",
+                border: isActive ? "1px solid var(--accent)" : "1px solid var(--border)",
+                fontWeight: isActive ? 600 : 400,
+              }}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
       </div>
 
-      {SelectedComponent && <SelectedComponent />}
-    </section>
+      {view === "overview" && <ResearchOverview />}
+
+      {view === "jobs" && <ResearchJobs />}
+
+      {view === "candidates" && (
+        <ResearchCandidates onSelect={openCandidate} selectedId={selectedCandidateId} />
+      )}
+
+      {view === "candidate-detail" && selectedCandidateId && (
+        <CandidateDetails
+          candidateId={selectedCandidateId}
+          onBack={() => {
+            setView("candidates");
+            setSelectedCandidateId(null);
+          }}
+        />
+      )}
+
+      {view === "review" && <HumanReview onSelect={openCandidate} />}
+
+      {view === "activities" && <ResearchActivities onSelect={openCandidate} />}
+    </div>
   );
 }

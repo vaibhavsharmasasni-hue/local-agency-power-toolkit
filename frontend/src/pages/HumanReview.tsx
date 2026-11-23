@@ -5,15 +5,17 @@ import { Loading } from "../components/Loading";
 import { Button } from "../components/FormElements";
 import {
   listResearchCandidates,
-  submitReviewDecision,
   type ResearchCandidateRead,
 } from "../api";
 
-export default function HumanReview() {
+export default function HumanReview({
+  onSelect,
+}: {
+  onSelect?: (candidateId: string) => void;
+}) {
   const [items, setItems] = useState<ResearchCandidateRead[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
-  const [submitting, setSubmitting] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
   const fetchData = useCallback(async () => {
@@ -24,12 +26,16 @@ export default function HumanReview() {
     setError(null);
     try {
       const res = await listResearchCandidates({ limit: 50, offset: 0 });
-      const reviewReady = res.items.filter((c) => c.research_status === "review_ready");
+      if (ac.signal.aborted) return;
+      const reviewReady = res.filter(
+        (c) => c.research_status === "review_ready" || c.research_status === "qualified"
+      );
       setItems(reviewReady);
     } catch (err) {
+      if (ac.signal.aborted) return;
       if (err instanceof Error && err.name === "ApiError") {
         setError(err as unknown as Error);
-      } else if (!ac.signal.aborted) {
+      } else {
         setError(err instanceof Error ? err : new Error(String(err)));
       }
     } finally {
@@ -44,32 +50,28 @@ export default function HumanReview() {
     };
   }, [fetchData]);
 
-  const handleReviewDecision = async (candidateId: string, decision: "approved" | "rejected") => {
-    setSubmitting(true);
-    setError(null);
-    try {
-      await submitReviewDecision(candidateId, {
-        reviewer_actor: "test-reviewer",
-        decision,
-        reason: decision === "approved" ? "Approved after review" : "Rejected after review",
-        crm_import_reference: null,
-      });
-      setItems((prev) => prev.filter((c) => c.id !== candidateId));
-    } catch (err) {
-      setError(err instanceof Error ? err : new Error(String(err)));
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
   return (
     <section className="module" style={{ marginBottom: "2rem" }}>
-      <div style={{ display: "flex", alignItems: "baseline", gap: "0.5rem", marginBottom: "1rem" }}>
-        <h2>Human Review</h2>
-        <p style={{ color: "var(--text-muted)", marginBottom: "1rem" }}>
-          Review candidates that have passed automated qualification. Approve
-          candidates to import them as CRM prospects, or reject them if they don't
-          meet your criteria.
+      <h2>Human Review</h2>
+      <p style={{ color: "var(--text-muted)", marginBottom: "1rem" }}>
+        Candidates that have reached a review-ready stage. Read-only inspection
+        is available. Approval and CRM import require an authenticated authorized
+        reviewer and are disabled in this environment.
+      </p>
+
+      <div
+        style={{
+          marginBottom: "1rem",
+          padding: "0.75rem",
+          background: "var(--surface)",
+          border: "1px solid var(--border)",
+          borderRadius: "var(--radius)",
+        }}
+      >
+        <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--text-muted)" }}>
+          Approval and CRM import require an authenticated authorized reviewer.
+          The backend returns HTTP 403 for unauthorized approval/import, so no
+          review decision or import can be performed here.
         </p>
       </div>
 
@@ -82,9 +84,9 @@ export default function HumanReview() {
       {!loading && !error && items.length === 0 && (
         <EmptyState
           title="No pending reviews."
-          description="All candidates have been reviewed, or no candidates are ready for review yet."
+          description="No candidates are currently in a review-ready stage."
           actionLabel="View Candidates"
-          onAction={() => window.location.hash = "#/research-candidates"}
+          onAction={() => onSelect?.("__list__")}
         />
       )}
 
@@ -95,39 +97,41 @@ export default function HumanReview() {
               <th style={{ padding: "0.75rem" }}>Company</th>
               <th style={{ padding: "0.75rem" }}>Industry</th>
               <th style={{ padding: "0.75rem" }}>Stage</th>
-              <th style={{ padding: "0.75rem" }}>Qualification</th>
+              <th style={{ padding: "0.75rem" }}>Score</th>
               <th style={{ padding: "0.75rem" }}>Actions</th>
             </tr>
           </thead>
           <tbody>
-            {items.map((c) => (
-              <tr key={c.id} style={{ borderBottom: "1px solid var(--border)" }}>
-                <td style={{ padding: "0.75rem", color: "var(--text)", fontWeight: 500 }}>{c.company_name}</td>
-                <td style={{ padding: "0.75rem", color: "var(--text-muted)" }}>{c.industry ?? "—"}</td>
-                <td style={{ padding: "0.75rem", color: "var(--text-muted)" }}>{c.research_status}</td>
-                <td style={{ padding: "0.75rem", color: "var(--text-muted)" }}>{c.qualification_score}</td>
-                <td style={{ padding: "0.75rem" }}>
-                  <div style={{ display: "flex", gap: "0.5rem" }}>
-                    <Button
-                      onClick={() => handleReviewDecision(c.id, "approved")}
-                      disabled={submitting}
-                      variant="primary"
-                      style={{ fontSize: "0.8rem", padding: "0.4rem 0.8rem" }}
-                    >
-                      Approve
-                    </Button>
-                    <Button
-                      onClick={() => handleReviewDecision(c.id, "rejected")}
-                      disabled={submitting}
-                      variant="danger"
-                      style={{ fontSize: "0.8rem", padding: "0.4rem 0.8rem" }}
-                    >
-                      Reject
-                    </Button>
-                  </div>
-                </td>
-              </tr>
-            ))}
+            {items.map((c) => {
+              const explanation = c.qualification_explanation ?? "No explanation recorded.";
+              return (
+                <tr key={c.id} style={{ borderBottom: "1px solid var(--border)" }}>
+                  <td style={{ padding: "0.75rem", color: "var(--text)", fontWeight: 500 }}>{c.company_name}</td>
+                  <td style={{ padding: "0.75rem", color: "var(--text-muted)" }}>{c.industry ?? "—"}</td>
+                  <td style={{ padding: "0.75rem", color: "var(--text-muted)" }}>{c.research_status}</td>
+                  <td style={{ padding: "0.75rem", color: "var(--text-muted)" }} title={explanation}>
+                    {c.qualification_score}
+                  </td>
+                  <td style={{ padding: "0.75rem" }}>
+                    <div style={{ display: "flex", gap: "0.5rem" }}>
+                      <Button
+                        onClick={() => onSelect?.(c.id)}
+                        variant="secondary"
+                        style={{ fontSize: "0.8rem", padding: "0.4rem 0.8rem" }}
+                      >
+                        View details
+                      </Button>
+                      <Button disabled variant="primary" style={{ fontSize: "0.8rem", padding: "0.4rem 0.8rem" }}>
+                        Approve
+                      </Button>
+                      <Button disabled variant="danger" style={{ fontSize: "0.8rem", padding: "0.4rem 0.8rem" }}>
+                        Reject
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       )}

@@ -7,8 +7,6 @@ import {
   readResearchCandidate,
   listResearchEvidence,
   listResearchReviews,
-  submitReviewDecision,
-  importApprovedCandidate,
   type ResearchCandidateRead,
   type ResearchEvidenceRead,
   type ResearchReviewRead,
@@ -16,15 +14,16 @@ import {
 
 export default function CandidateDetails({
   candidateId,
+  onBack,
 }: {
   candidateId: string;
+  onBack?: () => void;
 }) {
   const [candidate, setCandidate] = useState<ResearchCandidateRead | null>(null);
   const [evidence, setEvidence] = useState<ResearchEvidenceRead[]>([]);
   const [reviews, setReviews] = useState<ResearchReviewRead[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
-  const [submitting, setSubmitting] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
   const fetchData = useCallback(async () => {
@@ -39,13 +38,15 @@ export default function CandidateDetails({
         listResearchEvidence(candidateId),
         listResearchReviews(candidateId),
       ]);
+      if (ac.signal.aborted) return;
       setCandidate(c);
       setEvidence(ev);
-      setReviews(rv.items);
+      setReviews(rv);
     } catch (err) {
+      if (ac.signal.aborted) return;
       if (err instanceof Error && err.name === "ApiError") {
         setError(err as unknown as Error);
-      } else if (!ac.signal.aborted) {
+      } else {
         setError(err instanceof Error ? err : new Error(String(err)));
       }
     } finally {
@@ -58,45 +59,23 @@ export default function CandidateDetails({
     return () => {
       if (abortRef.current) abortRef.current.abort();
     };
-  }, [candidateId]);
+  }, [fetchData]);
 
-  const handleReviewDecision = async (decision: "approved" | "rejected", reason: string) => {
-    setSubmitting(true);
-    setError(null);
-    try {
-      await submitReviewDecision(candidateId, {
-        reviewer_actor: "test-reviewer",
-        decision,
-        reason,
-        crm_import_reference: null,
-      });
-      fetchData();
-    } catch (err) {
-      setError(err instanceof Error ? err : new Error(String(err)));
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleImport = async () => {
-    setSubmitting(true);
-    setError(null);
-    try {
-      const result = await importApprovedCandidate(candidateId);
-      setSubmitting(false);
-      setError(null);
-      alert(`Imported as CRM prospect: ${result.prospect_name} (${result.prospect_id})`);
-      fetchData();
-    } catch (err) {
-      setError(err instanceof Error ? err : new Error(String(err)));
-      setSubmitting(false);
-    }
-  };
+  const header = (
+    <div style={{ display: "flex", alignItems: "baseline", gap: "0.75rem", marginBottom: "1rem" }}>
+      <h2>Candidate Details</h2>
+      {onBack && (
+        <Button onClick={onBack} variant="secondary" style={{ marginLeft: "auto" }}>
+          Back to candidates
+        </Button>
+      )}
+    </div>
+  );
 
   if (loading) {
     return (
       <section className="module">
-        <h2>Candidate Details</h2>
+        {header}
         <Loading message="Loading candidate…" />
       </section>
     );
@@ -105,7 +84,7 @@ export default function CandidateDetails({
   if (error) {
     return (
       <section className="module">
-        <h2>Candidate Details</h2>
+        {header}
         <ErrorMessage error={error} onRetry={fetchData} />
       </section>
     );
@@ -114,10 +93,10 @@ export default function CandidateDetails({
   if (!candidate) {
     return (
       <section className="module">
-        <h2>Candidate Details</h2>
+        {header}
         <EmptyState
           title="Candidate not found."
-          description="The candidate may have been deleted."
+          description="The candidate may have been deleted or is outside the current tenant scope."
         />
       </section>
     );
@@ -128,16 +107,17 @@ export default function CandidateDetails({
   const companyDomain = candidate.domain ?? "—";
   const companyIndustry = candidate.industry ?? "—";
   const companyLocation = [candidate.city, candidate.region].filter(Boolean).join(", ") || "—";
-  const companyDataSource = candidate.data_source ?? "—";
   const companyVerificationStatus = candidate.verification_status;
   const companyQualificationScore = candidate.qualification_score;
-  const companyQualificationConfidence = candidate.qualification_confidence ?? "—";
-  const companyData = candidate.data_source ?? "—";
+  const companyQualificationExplanation = candidate.qualification_explanation ?? "No explanation recorded.";
+  const researchStatus = candidate.research_status;
 
   return (
     <section className="module" style={{ marginBottom: "2rem" }}>
-      <div style={{ display: "flex", alignItems: "baseline", gap: "0.5rem", marginBottom: "1rem" }}>
-        <h2>Candidate: {companyName}</h2>
+      {header}
+
+      <div style={{ display: "flex", alignItems: "baseline", gap: "0.5rem", marginBottom: "1rem", flexWrap: "wrap" }}>
+        <h3 style={{ margin: 0 }}>{companyName}</h3>
         {candidate.is_duplicate && (
           <span style={{ color: "var(--danger)", fontSize: "0.85rem", fontWeight: 600, padding: "0.2rem 0.5rem", border: "1px solid var(--danger)", borderRadius: "var(--radius)" }}>
             Duplicate of {candidate.duplicate_of}
@@ -156,91 +136,84 @@ export default function CandidateDetails({
           <h3 style={{ color: "var(--accent)", fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.5rem" }}>Classification</h3>
           <p style={{ color: "var(--text-muted)", fontSize: "0.875rem", margin: 0 }}>{companyIndustry}</p>
           <p style={{ color: "var(--text-muted)", fontSize: "0.875rem", margin: 0 }}>{companyLocation}</p>
-          <p style={{ color: "var(--text-muted)", fontSize: "0.875rem", margin: 0 }}>{companyDataSource}</p>
+          <p style={{ color: "var(--text-muted)", fontSize: "0.875rem", margin: 0 }}>Source: {candidate.data_source ?? "—"}</p>
         </div>
         <div className="card">
           <h3 style={{ color: "var(--accent)", fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.5rem" }}>Verification</h3>
           <p style={{ color: "var(--text-muted)", fontSize: "0.875rem", fontWeight: 600, margin: 0 }}>{companyVerificationStatus}</p>
-          <p style={{ color: "var(--text-muted)", fontSize: "0.875rem", margin: 0 }}>{companyData}</p>
+          <p style={{ color: "var(--text-muted)", fontSize: "0.875rem", margin: 0 }}>Research stage: {researchStatus}</p>
         </div>
         <div className="card">
           <h3 style={{ color: "var(--accent)", fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.5rem" }}>Qualification</h3>
-          <p style={{ color: "var(--text-muted)", fontSize: "0.875rem", fontWeight: 600, margin: 0 }}>{companyQualificationScore}</p>
-          <p style={{ color: "var(--text-muted)", fontSize: "0.875rem", margin: 0 }}>{companyQualificationConfidence}</p>
+          <p style={{ color: "var(--text-muted)", fontSize: "0.875rem", fontWeight: 600, margin: 0 }}>Score: {companyQualificationScore} / 100</p>
         </div>
       </div>
 
       <div className="card" style={{ marginBottom: "1.5rem" }}>
-        <div style={{ display: "flex", alignItems: "baseline", gap: "0.5rem", marginBottom: "0.75rem" }}>
-          <h3 style={{ color: "var(--accent)", fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em" }}>Evidence</h3>
-        </div>
+        <h3 style={{ color: "var(--accent)", fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.75rem" }}>Qualification Explanation</h3>
+        <p style={{ color: "var(--text-muted)", fontSize: "0.875rem", margin: 0, whiteSpace: "pre-wrap" }}>{companyQualificationExplanation}</p>
+      </div>
+
+      <div className="card" style={{ marginBottom: "1.5rem" }}>
+        <h3 style={{ color: "var(--accent)", fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.75rem" }}>Evidence</h3>
         {evidence.length === 0 ? (
-          <p style={{ color: "var(--text-muted)", fontSize: "0.875rem" }}>{candidate.business_description ?? "No evidence records."}</p>
+          <p style={{ color: "var(--text-muted)", fontSize: "0.875rem" }}>
+            {candidate.business_description ?? "No evidence records stored for this candidate."}
+          </p>
         ) : (
           <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
-            {evidence.map((e) => (
-              <li key={e.id} style={{ padding: "0.5rem 0", borderBottom: "1px solid var(--border)", fontSize: "0.875rem" }}>
-                <p style={{ fontWeight: 600, margin: 0 }}>{e.fact_supported}</p>
-                <p style={{ color: "var(--text-muted)", fontSize: "0.75rem", margin: 0 }}>{e.source_url}</p>
-                <p style={{ color: "var(--text-muted)", fontSize: "0.75rem", margin: 0 }}>{e.confidence} confidence · {e.verification_outcome}</p>
-              </li>
-            ))}
+            {evidence.map((e) => {
+              const observed = e.observation_timestamp
+                ? new Date(e.observation_timestamp).toLocaleString()
+                : "—";
+              return (
+                <li key={e.id} style={{ padding: "0.5rem 0", borderBottom: "1px solid var(--border)", fontSize: "0.875rem" }}>
+                  <p style={{ fontWeight: 600, margin: 0 }}>{e.fact_supported}</p>
+                  <p style={{ color: "var(--text-muted)", fontSize: "0.75rem", margin: 0 }}>{e.source_url}</p>
+                  <p style={{ color: "var(--text-muted)", fontSize: "0.75rem", margin: 0 }}>
+                    {e.confidence ?? "unknown"} confidence · {e.verification_outcome ?? "unverified"} · observed {observed}
+                  </p>
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>
 
-      <div className="card">
-        <div style={{ display: "flex", alignItems: "baseline", gap: "0.5rem", marginBottom: "0.75rem" }}>
-          <h3 style={{ color: "var(--accent)", fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em" }}>Human Review</h3>
-        </div>
+      <div className="card" style={{ marginBottom: "1.5rem" }}>
+        <h3 style={{ color: "var(--accent)", fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.75rem" }}>Human Review</h3>
         {reviews.length === 0 ? (
-          <p style={{ color: "var(--text-muted)", fontSize: "0.875rem" }}>{candidate.research_status ?? "No reviews yet."}</p>
+          <p style={{ color: "var(--text-muted)", fontSize: "0.875rem" }}>
+            No review decisions recorded yet. Current research stage: {researchStatus}.
+          </p>
         ) : (
           <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
-            {reviews.map((r) => (
-              <li key={r.id} style={{ padding: "0.5rem 0", borderBottom: "1px solid var(--border)", fontSize: "0.875rem" }}>
-                <p style={{ fontWeight: 600, margin: 0 }}>{r.decision}</p>
-                <p style={{ color: "var(--text-muted)", fontSize: "0.75rem", margin: 0 }}>{r.reviewer_actor} · {r.reason}</p>
-              </li>
-            ))}
+            {reviews.map((r) => {
+              const when = r.created_at ? new Date(r.created_at).toLocaleString() : "—";
+              return (
+                <li key={r.id} style={{ padding: "0.5rem 0", borderBottom: "1px solid var(--border)", fontSize: "0.875rem" }}>
+                  <p style={{ fontWeight: 600, margin: 0 }}>{r.decision}</p>
+                  <p style={{ color: "var(--text-muted)", fontSize: "0.75rem", margin: 0 }}>
+                    {r.reviewer_actor} · {r.reason ?? "no reason"} · {when}
+                  </p>
+                </li>
+              );
+            })}
           </ul>
         )}
-        <div style={{ marginTop: "1rem" }}>
-          {candidate.research_status !== "approved" && (
-            <>
-              <Button
-                onClick={() => handleReviewDecision("approved", "Approved after review")}
-                disabled={submitting}
-                variant="primary"
-              >
-                Approve
-              </Button>
-              <Button
-                onClick={() => handleReviewDecision("rejected", "Rejected after review")}
-                disabled={submitting}
-                variant="danger"
-              >
-                Reject
-              </Button>
-              <p style={{ color: "var(--text-muted)", fontSize: "0.8rem", marginTop: "0.5rem" }}>
-                Approving imports this candidate as a CRM prospect company.
-              </p>
-            </>
-          )}
-          {candidate.research_status === "approved" && (
-            <>
-              <p style={{ color: "var(--success)", fontSize: "0.875rem", fontWeight: 600, marginBottom: "0.5rem" }}>
-                Approved — ready for CRM import
-              </p>
-              <Button
-                onClick={handleImport}
-                disabled={submitting || candidate.is_imported_to_crm}
-                variant="primary"
-              >
-                {candidate.is_imported_to_crm ? "Already Imported" : "Import to CRM"}
-              </Button>
-            </>
-          )}
+        <div style={{ marginTop: "1rem", padding: "0.75rem", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius)" }}>
+          <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--text-muted)" }}>
+            Approval and CRM import require an authenticated authorized reviewer.
+            These actions are disabled because trusted reviewer authentication is
+            not configured in this environment.
+          </p>
+          <div style={{ marginTop: "0.5rem", display: "flex", gap: "0.5rem" }}>
+            <Button disabled variant="primary">Approve</Button>
+            <Button disabled variant="danger">Reject</Button>
+            <Button disabled variant="secondary">
+              {candidate.is_imported_to_crm ? "Already imported" : "Import to CRM"}
+            </Button>
+          </div>
         </div>
       </div>
     </section>

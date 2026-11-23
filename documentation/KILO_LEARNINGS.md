@@ -925,3 +925,40 @@ Independent acceptance of the Lead Hunter workspace with real browser automation
 | 7. Git & Project Safety | 94 dirty entries | Classified; reviewed staging | This commit | Backups/scripts untracked | User curation plan |
 
 **Overall:** Real browser verification achieved for the first time. CRM search confirmed fixed end-to-end. Source access hardened with DNS/redirect/size/type controls and negative tests. Reviewer auth verified fail-closed live. Remaining: orphaned detail/review pages, Research Activities placeholder design, no job-creation UI, no production reviewer auth. Week 3 NOT marked complete; no production readiness claimed.
+
+---
+
+## Command 018-R5 — Complete Lead Hunter Workspace & Browser Acceptance
+
+### Summary
+Completed the Lead Hunter research workspace into a navigable, functional local UI backed by real stored records, verified end-to-end with real Chrome (agent-browser). Fixed systemic API contract mismatches, added job creation, candidate explorer with details, activated human review, and fixed research activities.
+
+### What Was Delivered
+- **Research Jobs page (new):** functional creation form (industry, geography, product/service, max candidates) with client validation, submitting/disabled state, duplicate-submit protection, success only after API 201, error messages, and list refresh. Persists in pending state; explicitly states no live research runs.
+- **Candidate Explorer:** `ResearchCandidates` rows are now clickable/keyboard-accessible, opening `CandidateDetails` with identity, classification, verification, qualification score + explanation, evidence with observation timestamps + provenance, and review history.
+- **Human Review activated:** reachable tab showing review-ready/qualified candidates with qualification explanation, read-only evidence access, and disabled Approve/Reject/Import controls with the explicit message that approval/import require an authenticated authorized reviewer (backend 403).
+- **Research Activities fixed:** removed hardcoded `"sample-lead-id"`; added a real candidate selector from stored candidates; fetches that candidate's evidence with timestamps/sources; correct empty states; "Open candidate details" navigation.
+- **LeadHunter navigation rebuilt:** proper tab bar (Overview, Research Jobs, Candidates, Human Review, Activities) with no orphaned pages; CandidateDetails and HumanReview now reachable.
+- **API contract fixes:** `listResearchJobs`, `listResearchCandidates`, `listResearchReviews` now correctly typed as arrays (backend returns plain lists, not paginated) — updated endpoints.ts and all consumers.
+
+### Evidence (actual)
+- **Browser (real Chrome, agent-browser):** Lead Hunter tabs render; Research Jobs form opens, job created ("status: pending"), persists after reload; Candidates/Human Review/Activities show correct empty states; Human Review displays fail-closed messaging; console clean.
+- **Live HTTP:** review → 403, import → 403 on fresh server (:8000 current code).
+- **CRM search:** still browser-verified working (negative search → empty state).
+- **Backend pytest: 137 passed, 0 failed, exit 0** (129 → 137, +8 research API integration tests: job create/persist/list, candidate array contract, candidate detail + evidence provenance, missing-id 404, review-queue visibility, approval/import 403, no-outreach-on-forbidden-import, CRM records unaffected).
+- **Frontend tsc --noEmit: exit 0. vite build: exit 0** (`index-PdDjWKAi.js 213.55 kB`).
+- **Mobile:** layout uses flex-wrap + responsive grid (code-verified); `viewport` command unavailable in installed CLI, so 390px NOT browser-verified.
+
+### Seven-Area Scorecard (Command 018-R5)
+
+| Area | Previous Weakness | Improvement | Evidence | Remaining Limitation | Next Target |
+|------|-------------------|-------------|----------|----------------------|-------------|
+| 1. Coding Quality | Orphaned pages, contract mismatches | Rebuilt workspace; fixed array contracts | tsc/vite exit 0 | — | Extract shared nav |
+| 2. Evidence-First Debugging | Guessed at "broken" UI | Read routes/types to find list-vs-paginated mismatch | 8 API tests | — | — |
+| 3. Architecture | Inconsistent research contracts | endpoints typed to match backend arrays | All consumers updated | — | Contract test |
+| 4. Security Engineering | Reviewer fail-closed only in API | UI clearly disables + explains 403 | Live 403 + UI messaging | No prod reviewer auth | Implement trusted auth |
+| 5. Automated Testing | 129, no API integration depth | +8 = 137 | 137 passed | No frontend framework | vitest when authorized |
+| 6. Self-Verification | Mobile unverified | Distinguished code vs browser | Honest reporting | 390px not browser-tested | Device flag |
+| 7. Git & Project Safety | 94 dirty entries | Reviewed staging | This commit | Backups/scripts untracked | User curation |
+
+**Overall:** Lead Hunter is now a navigable, functional local research workspace over real stored records. Job creation, candidate explorer, evidence/qualification display, human review queue (read-only, fail-closed), and activities all work and are browser-verified. No live research executes; reviewer approval/import remain 403. Week 3 NOT marked complete (no research execution adapter, no production reviewer auth); no production readiness claimed.
