@@ -1172,3 +1172,49 @@ Hardened the custom HTTP transport with strict HTTP/1.x protocol parsing (chunke
 | 7. Git & Project Safety | 94 dirty | Reviewed staging; QA DB removed | This commit | Backups/scripts untracked | User curation |
 
 **Overall:** HTTP transport now correctly parses chunked/Content-Length/1xx and fails closed on ambiguity/malformed/compressed; TLS positive+negative verified; interrupted jobs recover without duplicate candidates/evidence. Backend 234/234, frontend green, desktop+390px mobile verified. No live external sites fetched; source approval still empty. Week 3 NOT marked complete; no production readiness claimed.
+
+---
+
+## Command 018-R12 — Final Acceptance & Real-Source Approval Gate
+
+### Summary
+Final Week 3 acceptance assessment: built the evidence-based requirements matrix, closed the one remaining reliability gap (genuine process-boundary crash testing — R11 only swapped sessionmakers), verified the full end-to-end workflow at desktop + 390px mobile, and produced a decision-ready India source-approval dossier. No source approved; live fetch remains disabled.
+
+### What Was Delivered
+- **Genuine process-boundary crash test** (`test_process_crash.py`, 2 tests): a REAL separate OS process (multiprocessing spawn) creates a job, advances it to `extraction`, then `os._exit(0)` WITHOUT completing — a faithful mid-execution interruption. Parent reconnects to the same file DB and confirms the job is persisted at `extraction` and resumable to `completed`. Also verifies two independent orchestrator runs do NOT duplicate candidates (idempotent = 3, not 6).
+- **Full browser journey** (real Chrome, isolated R12 QA DB): overview renders; CRM search matches ("231126" → 3 hits) and non-matches (empty state); Lead Hunter Human Review login qa_r12 → 2 review-ready candidates → Approve → "Decision recorded: approved" → Logout → sign-in returns; 390px mobile login → queue renders with enabled actions.
+- **Source dossier** (see report §K/L): 3 India-focused candidate source categories with terms/robots/rate-limit/feasibility, all PENDING user approval.
+
+### Evidence (actual)
+- **Backend pytest: 236 passed, 0 failed, exit 0** (234 → 236, +2 genuine process-crash tests).
+- **Frontend tsc --noEmit: exit 0. vite build: exit 0** (`index-Cw2O7dmw.js 216.62 kB`).
+- **Desktop + 390px mobile browser journey verified** end-to-end (not just page rendering).
+- QA DB removed; `crm_dev.db` untouched; no live external fetch; `APPROVED_SOURCES={}`.
+
+### Week 3 Requirements Matrix (abridged)
+| Requirement | Impl | API | Browser | Real-data | Security | Blocker |
+|-------------|------|-----|---------|-----------|----------|---------|
+| Job creation | Y | Y | Y | fixture | Y | — |
+| Job execution | Y | Y | Y | fixture | Y | — |
+| Source retrieval | Y | Y | Y | mock | Y | no approved real source |
+| Identity/enrichment | Y | Y | Y | fixture | Y | extractor limits |
+| Qualification + explain | Y | Y | Y | fixture | Y | — |
+| Dedup | Y | Y | Y | fixture | Y | — |
+| Review queue + auth | Y | Y | Y | fixture | Y | no prod reviewer auth |
+| Safe CRM import | gated | Y | disabled | fixture | Y | no trusted import auth |
+| Tenant isolation | Y | Y | — | fixture | Y | — |
+| Crash recovery | Y | Y | — | fixture | Y | 24x7 platform future |
+
+### Seven-Area Scorecard (Command 018-R12)
+
+| Area | Previous Weakness | Improvement | Evidence | Remaining Limitation | Next Target |
+|------|-------------------|-------------|----------|----------------------|-------------|
+| 1. Coding Quality | Restart only simulated | Real process-crash test | 236 pass | — | — |
+| 2. Evidence-First Debugging | — | Matrix from real evidence | Honest matrix | — | — |
+| 3. Architecture | — | Full E2E verified | Browser journey | No live source | Approved-source test |
+| 4. Security Engineering | — | Auth/import fail-closed verified | Live 403 | No prod IdP/import auth | Prod auth |
+| 5. Automated Testing | 234 | +2 = 236 | 236 passed | No frontend framework | vitest when authorized |
+| 6. Self-Verification | — | Distinguished fixture vs real | Honest matrix | 24x7 platform future | Durable queue |
+| 7. Git & Project Safety | 94 dirty | Reviewed staging; QA DB removed | This commit | Backups/scripts untracked | User curation |
+
+**Overall:** Week 3 Lead Hunter is functionally complete for LOCAL development over synthetic/fixture data: job creation, offline execution, candidate/evidence/qualification, human review (fail-closed auth), and crash recovery are implemented and browser-verified. The remaining blockers to REAL public-source research are: (1) no user-approved source domain, (2) no production reviewer/executor authentication. Backend 236/236, frontend green. Week 3 NOT marked complete pending ChatGPT review + explicit source approval; no production readiness claimed.
