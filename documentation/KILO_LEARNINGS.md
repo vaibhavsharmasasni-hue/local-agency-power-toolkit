@@ -1100,3 +1100,40 @@ Closed the critical logout/token-replay gap with DB-backed server-side session r
 | 7. Git & Project Safety | 94 dirty | Reviewed staging; QA DB removed | This commit | Backups/scripts untracked | User curation |
 
 **Overall:** Session tokens are now revoked server-side on logout (copied-token replay rejected), and the public adapter is gated by an empty/disabled source-approval config. Backend 195/195, frontend green, browser + live-API verified. No live external sites fetched. Week 3 NOT marked complete; no production readiness claimed.
+
+---
+
+## Command 018-R10 — Lead Hunter Real Transport Integration & Final Preflight
+
+### Summary
+Established that the existing stdlib HTTP transport in `PublicSourceAdapter._http_get_pinned` actually performs bounded retrieval (real socket, TLS hostname verification, pinned IP, manual redirects, streaming size cap) by exercising it against a controlled loopback server — without touching any external website. Added reliability/recovery and 390px mobile browser verification.
+
+### What Was Delivered
+- **Real local HTTP transport harness** (`test_public_source_transport.py`, 14 tests): a `ThreadingHTTPServer` on loopback; a test-only host mapping ("testserver.local" → 127.0.0.1) so the REAL socket path runs while production SSRF validation still rejects loopback/private for real hosts. Covers 200 HTML, 403/404/429/500, multi-hop redirect, redirect-to-private blocked, excessive redirects, oversized body, invalid content-type, truncated response, TLS-handshake-against-plain-server (no TLS weakening), production loopback still rejected, source-approval gate blocks unapproved.
+- **Source-to-candidate integration** (`test_transport_to_candidate.py`): transport → extract → persist job/candidate → qualification → tenant isolation.
+- **Reliability/recovery** (`test_reliability_recovery.py`, 5 tests): revoked session stays revoked across a simulated restart (DB-backed); active session survives restart; pending job survives reconnect; failed job is a valid re-run state; completed job not re-runnable.
+- **Mobile QA:** corrected earlier claim — agent-browser DOES support `set viewport 390 844`; verified review queue renders at 390px with enabled Approve/Reject.
+
+### Evidence (actual)
+- **Backend pytest: 215 passed, 0 failed, exit 0** (195 → 215, +20: 14 transport + 1 integration + 5 reliability).
+- **Frontend tsc --noEmit: exit 0. vite build: exit 0** (`index-Cw2O7dmw.js 216.62 kB`).
+- **Desktop browser (real Chrome, isolated R10 QA DB):** login qa_r10 → 2 review-ready candidates with enabled Approve/Reject.
+- **390px mobile browser:** `set viewport 390 844` → review queue renders with candidates + enabled actions (MOBILE QA now verified, not pending).
+- QA DB removed after testing; `crm_dev.db` untouched.
+
+### Transport Implementation Path (Phase 1)
+`PublicSourceAdapter.fetch` → `_validate_url_hard` (scheme/creds/host/IP/SSRF string) → `_resolve_public` (DNS resolution, every address public, pinned) → `_http_get_pinned` (raw `socket.create_connection` to pinned IP; `ssl.wrap_socket(server_hostname=orig host)` for TLS; `Connection: close`; reads with 2×MAX cap) → `guard_response` (redirect count, content-type, size) → manual redirect re-validation loop. **No decompression** (raw bytes, so no decompression bomb). Live fetch disabled by default (`LIVE_FETCH_ENABLED=False`, `APPROVED_SOURCES={}`).
+
+### Seven-Area Scorecard (Command 018-R10)
+
+| Area | Previous Weakness | Improvement | Evidence | Remaining Limitation | Next Target |
+|------|-------------------|-------------|----------|----------------------|-------------|
+| 1. Coding Quality | Transport unverified | Real loopback harness | 215 pass | — | — |
+| 2. Evidence-First Debugging | Mobile "unavailable" claim | Found `set viewport`; verified 390px | Real Chrome 390px | — | — |
+| 3. Architecture | Transport vs URL-validation blurred | Distinct states documented | Integration test | No live source | User-authorized source |
+| 4. Security Engineering | No real socket proof | Pinned IP + TLS verify + guards proven | 14 transport tests | No live external fetch | Approved-source test |
+| 5. Automated Testing | 195 | +20 = 215 | 215 passed | No frontend framework | vitest when authorized |
+| 6. Self-Verification | Corrected mobile claim | Honest 390px verification | Real Chrome | — | — |
+| 7. Git & Project Safety | 94 dirty | Reviewed staging; QA DB removed | This commit | Backups/scripts untracked | User curation |
+
+**Overall:** The real stdlib HTTP transport is now proven against a controlled loopback server (bounded, pinned, TLS-verified, redirects re-validated), source-to-candidate integration and restart/recovery are tested, and 390px mobile QA is verified. Backend 215/215, frontend green. No external website contacted; live fetch remains disabled; source approval still empty. Week 3 NOT marked complete; no production readiness claimed.
