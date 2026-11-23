@@ -1,0 +1,404 @@
+"""Research orchestrator.
+
+Drives the Lead Hunter research pipeline through explicit stages:
+
+    source_discovery -> source_validation -> extraction ->
+    verification -> duplicate_detection -> qualification ->
+    review_ready -> (human review) -> crm_import
+
+Each stage is a separate, testable function. The orchestrator never
+performs outbound network calls itself — it delegates to source adapters.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, Optional
+from uuid import uuid4
+
+from app.crud import (
+    research_job,
+    research_candidate,
+    research_evidence,
+    research_review,
+)
+from app.models.research_candidate import ResearchCandidate
+from app.models.research_evidence import ResearchEvidence
+from app.models.research_job import ResearchJob
+from app.models.research_review import ResearchReview
+from app.schemas.research_candidate import ResearchCandidateCreate
+from app.schemas.research_evidence import ResearchEvidenceCreate
+from app.schemas.research_job import ResearchJobCreate, ResearchJobUpdate
+from app.schemas.research_review import ResearchReviewCreate
+from app.services.research.source_adapter import (
+    SourceAdapter,
+    ExtractedCompany,
+    SourceFetchResult,
+    is_safe_public_url,
+)
+from app.services.research.duplicate_detector import DuplicateDetector
+from app.services.research.extractor import CompanyExtractor
+from app.services.research.qualifier import LeadQualifier
+from app.services.research.verifier import IdentityVerifier
+
+# ---------------------------------------------------------------------------
+# Stage constants
+# ---------------------------------------------------------------------------
+
+STAGE_PENDING = "pending"
+STAGE_DISCOVERY = "discovery"
+STAGE_VALIDATION = "validation"
+STAGE_EXTRACTION = "extraction"
+STAGE_VERIFICATION = "verification"
+STAGE_DEDUPLICATION = "deduplication"
+STAGE_QUALIFICATION = "qualification"
+STAGE_REVIEW_READY = "review_ready"
+STAGE_COMPLETED = "completed"
+STAGE_FAILED = "failed"
+
+VALID_TRANSITIONS = {
+    STAGE_PENDING: {STAGE_DISCOVERY, STAGE_FAILED},
+    STAGE_DISCOVERY: {STAGE_VALIDATION, STAGE_FAILED},
+    STAGE_VALIDATION: {STAGE_EXTRACTION, STAGE_FAILED},
+    STAGE_EXTRACTION: {STAGE_VERIFICATION, STAGE_FAILED},
+    STAGE_VERIFICATION: {STAGE_DEDUPLICATION, STAGE_FAILED},
+    STAGE_DEDUPLICATION: {STAGE_QUALIFICATION, STAGE_FAILED},
+    STAGE_QUALIFICATION: {STAGE_REVIEW_READY, STAGE_FAILED},
+    STAGE_REVIEW_READY: {STAGE_COMPLETED, STAGE_FAILED},
+}
+
+
+class ResearchOrchestrator:
+    """Orchestrates the Lead Hunter research pipeline.
+
+    The orchestrator is stateless with respect to external services —
+    all side effects go through the CRUD layer and injected adapters.
+    """
+
+    def __init__(
+        self,
+        db,
+        client_company_id: str,
+        adapters: Optional[list[SourceAdapter]] = None,
+    ):
+        self.db = db
+        self.client_company_id = client_company_id
+        self.adapters = adapters or []
+        self.extractor = CompanyExtractor()
+        self.verifier = IdentityVerifier()
+        self.qualifier = LeadQualifier()
+        self.deduplicator = DuplicateDetector(db, client_company_id)
+
+    # ------------------------------------------------------------------
+    # Job lifecycle
+    # ------------------------------------------------------------------
+
+    def create_job(
+        self,
+        *,
+        target_industry: Optional[str] = None,
+        target_geography: Optional[str] = None,
+        target_product_service: Optional[str] = None,
+        max_candidates: int = 25,
+    ) -> ResearchJob:
+        """Create a new research job in pending status."""
+        from app.schemas.research_job import ResearchJobCreate
+
+        job_in = ResearchJobCreate(
+            target_industry=target_industry,
+            target_geography=target_geography,
+            target_product_service=target_product_service,
+            max_candidates=max_candidates,
+            research_status=STAGE_PENDING,
+        )
+        return research_job.create(
+            self.db,
+            obj_in=job_in,
+            client_company_id=self.client_company_id,
+        )
+
+    def advance_job(
+        self,
+        job: ResearchJob,
+        *,
+        next_stage: str,
+        error_details: Optional[str] = None,
+    ) -> ResearchJob:
+        """Transition a job to the next pipeline stage.
+
+        Raises ValueError if the transition is invalid.
+        """
+        from app.schemas.research_job import ResearchJobUpdate
+
+        current = job.research_status
+        allowed = VALID_TRANSITIONS.get(current, set())
+        if next_stage not in allowed:
+            raise ValueError(
+                f"Invalid stage transition {current} -> {next_stage}"
+            )
+
+        update = ResearchJobUpdate(
+            research_status=next_stage,
+            error_details=error_details,
+        )
+        return research_job.update(
+            self.db,
+            id=job.id,
+            client_company_id=self.client_company_id,
+            obj_in=update,
+        )
+
+    # ------------------------------------------------------------------
+    # Pipeline stages
+    # ------------------------------------------------------------------
+
+    def run_discovery(
+        self,
+        job: ResearchJob,
+        *,
+        seed_urls: list[str],
+    ) -> list[ResearchCandidate]:
+        """Stage 1: source discovery — collect candidate URLs.
+
+        Returns candidate URLs discovered from seed URLs. The actual
+        fetching happens in the validation stage.
+        """
+        candidates = []
+        for url in seed_urls:
+            if not is_safe_public_url(url):
+                continue
+            candidate = self._create_candidate(
+                job,
+                company_name="",
+                website=url,
+                domain=self._extract_domain(url),
+                data_source="discovery",
+                source_url=url,
+            )
+            candidates.append(candidate)
+        return candidates
+
+    def run_validation(
+        self,
+        job: ResearchJob,
+        candidates: list[ResearchCandidate],
+    ) -> list[ResearchCandidate]:
+        """Stage 2: source access validation.
+
+        Validates each candidate's source URL via source adapters.
+        Removes candidates whose sources cannot be accessed.
+        """
+        valid = []
+        for candidate in candidates:
+            if not candidate.website:
+                continue
+            adapter = self._find_adapter(candidate.website)
+            if adapter is None:
+                continue
+            if not adapter.validate_source(candidate.website):
+                continue
+            valid.append(candidate)
+        return valid
+
+    def run_extraction(
+        self,
+        job: ResearchJob,
+        candidates: list[ResearchCandidate],
+    ) -> list[ResearchCandidate]:
+        """Stage 3: company data extraction.
+
+        Fetches each valid source URL and extracts company facts.
+        Creates evidence records for every extracted fact.
+        """
+        extracted = []
+        for candidate in candidates:
+            if not candidate.source_url:
+                continue
+            adapter = self._find_adapter(candidate.source_url)
+            if adapter is None:
+                continue
+            result = adapter.fetch(candidate.source_url)
+            if not result.success:
+                continue
+
+            company = self.extractor.extract(
+                result.html_content or "", candidate.source_url
+            )
+            self._apply_extraction(candidate, company)
+            self._create_evidence(candidate, result, company)
+            extracted.append(candidate)
+        return extracted
+
+    def run_verification(
+        self,
+        job: ResearchJob,
+        candidates: list[ResearchCandidate],
+    ) -> list[ResearchCandidate]:
+        """Stage 4: identity verification.
+
+        Verifies each candidate's identity using extracted evidence.
+        Returns candidates with updated verification_status.
+        """
+        verified = []
+        for candidate in candidates:
+            evidence = self._get_evidence(candidate)
+            result = self.verifier.verify(candidate, evidence)
+            candidate.verification_status = result["status"]
+            candidate.qualification_confidence = result["confidence"]
+            verified.append(candidate)
+        self.db.commit()
+        return verified
+
+    def run_deduplication(
+        self,
+        job: ResearchJob,
+        candidates: list[ResearchCandidate],
+    ) -> list[ResearchCandidate]:
+        """Stage 5: duplicate detection.
+
+        Flags candidates that duplicate existing CRM prospects or
+        other candidates in the same job.
+        """
+        deduped = self.deduplicator.deduplicate(candidates)
+        for c in deduped:
+            self.db.add(c)
+        self.db.commit()
+        return deduped
+
+    def run_qualification(
+        self,
+        job: ResearchJob,
+        candidates: list[ResearchCandidate],
+    ) -> list[ResearchCandidate]:
+        """Stage 6: lead qualification.
+
+        Scores each candidate and produces an explanation.
+        """
+        qualified = []
+        for candidate in candidates:
+            result = self.qualifier.score(candidate)
+            candidate.qualification_score = result["score"]
+            candidate.qualification_explanation = result["explanation"]
+            qualified.append(candidate)
+        self.db.commit()
+        return qualified
+
+    def mark_review_ready(
+        self,
+        job: ResearchJob,
+        candidates: list[ResearchCandidate],
+    ) -> None:
+        """Stage 7: mark all candidates as ready for human review."""
+        for candidate in candidates:
+            candidate.research_status = STAGE_REVIEW_READY
+            self.db.add(candidate)
+        self.db.commit()
+
+    # ------------------------------------------------------------------
+    # Helpers
+    # ------------------------------------------------------------------
+
+    def _create_candidate(
+        self,
+        job: ResearchJob,
+        *,
+        company_name: str,
+        website: Optional[str],
+        domain: Optional[str],
+        data_source: str,
+        source_url: Optional[str],
+    ) -> ResearchCandidate:
+        from app.schemas.research_candidate import ResearchCandidateCreate
+
+        candidate_in = ResearchCandidateCreate(
+            company_name=company_name,
+            website=website,
+            domain=domain,
+            industry=None,
+            city=None,
+            region=None,
+            business_description=None,
+            published_services=None,
+            data_source=data_source,
+            source_url=source_url,
+        )
+        return research_candidate.create(
+            self.db,
+            obj_in=candidate_in,
+            client_company_id=self.client_company_id,
+            extra={"research_job_id": job.id},
+        )
+
+    def _apply_extraction(
+        self,
+        candidate: ResearchCandidate,
+        company: ExtractedCompany,
+    ) -> None:
+        candidate.company_name = company.company_name or candidate.company_name
+        candidate.website = company.website or candidate.website
+        candidate.domain = company.domain or candidate.domain
+        candidate.industry = company.industry or candidate.industry
+        candidate.city = company.city or candidate.city
+        candidate.region = company.region or candidate.region
+        candidate.business_description = (
+            company.business_description or candidate.business_description
+        )
+        candidate.published_services = (
+            company.published_services or candidate.published_services
+        )
+        candidate.data_source = company.data_source or candidate.data_source
+        candidate.research_status = STAGE_EXTRACTION
+
+    def _create_evidence(
+        self,
+        candidate: ResearchCandidate,
+        result: SourceFetchResult,
+        company: ExtractedCompany,
+    ) -> None:
+        from app.schemas.research_evidence import ResearchEvidenceCreate
+
+        evidence_in = ResearchEvidenceCreate(
+            source_url=result.url,
+            source_title=result.source_title,
+            source_classification=company.source_classification
+            or "unknown",
+            fact_supported=company.business_description
+            or f"Company discovered at {result.url}",
+            confidence=company.confidence,
+            verification_outcome=company.verification_outcome,
+        )
+        research_evidence.create(
+            self.db,
+            obj_in=evidence_in,
+            client_company_id=self.client_company_id,
+            extra={"candidate_id": candidate.id},
+        )
+
+    def _get_evidence(
+        self,
+        candidate: ResearchCandidate,
+    ):
+        return research_evidence.get_by_candidate(
+            self.db,
+            client_company_id=self.client_company_id,
+            candidate_id=candidate.id,
+        )
+
+    def _find_adapter(
+        self,
+        url: str,
+    ) -> Optional[SourceAdapter]:
+        for adapter in self.adapters:
+            if adapter.can_fetch(url):
+                return adapter
+        return None
+
+    @staticmethod
+    def _extract_domain(url: str) -> Optional[str]:
+        from urllib.parse import urlparse
+
+        try:
+            parsed = urlparse(url)
+            return parsed.hostname
+        except Exception:
+            return None

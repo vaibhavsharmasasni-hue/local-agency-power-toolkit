@@ -10,6 +10,11 @@ from app.api.v1 import (
     deals,
     leads,
     prospect_companies,
+    research_candidates,
+    research_evidence,
+    research_import,
+    research_jobs,
+    research_reviews,
     audit_events,
 )
 
@@ -38,4 +43,27 @@ api_router.include_router(
 )
 api_router.include_router(
     dashboard.router, prefix="/dashboard", tags=["dashboard"]
+)
+api_router.include_router(
+    research_jobs.router, prefix="/research-jobs", tags=["research-jobs"]
+)
+api_router.include_router(
+    research_candidates.router,
+    prefix="/research-candidates",
+    tags=["research-candidates"],
+)
+api_router.include_router(
+    research_evidence.router,
+    prefix="/research-candidates",
+    tags=["research-evidence"],
+)
+api_router.include_router(
+    research_reviews.router,
+    prefix="/research-candidates",
+    tags=["research-reviews"],
+)
+api_router.include_router(
+    research_import.router,
+    prefix="/research-candidates",
+    tags=["research-import"],
 )

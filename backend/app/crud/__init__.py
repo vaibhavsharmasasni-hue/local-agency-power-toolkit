@@ -8,3 +8,7 @@ from app.crud.lead import lead
 from app.crud.deal import deal
 from app.crud.crm_activity import crm_activity
 from app.crud.audit_event import audit_event
+from app.crud.research_candidate import research_candidate
+from app.crud.research_evidence import research_evidence
+from app.crud.research_job import research_job
+from app.crud.research_review import research_review

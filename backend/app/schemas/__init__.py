@@ -290,3 +290,172 @@ class PaginatedResponse(BaseModel, Generic[T]):
     total: int
     limit: int
     offset: int
+
+
+# ---------------------------------------------------------------------------
+# Research job schemas
+# ---------------------------------------------------------------------------
+class ResearchJobBase(BaseModel):
+    target_industry: Optional[str] = Field(None, max_length=100)
+    target_geography: Optional[str] = Field(None, max_length=100)
+    target_product_service: Optional[str] = Field(None, max_length=255)
+    max_candidates: int = Field(25, ge=1, le=500)
+    research_status: Optional[str] = Field(None, max_length=50)
+    error_details: Optional[str] = None
+
+
+class ResearchJobCreate(ResearchJobBase):
+    pass
+
+
+class ResearchJobUpdate(BaseModel):
+    target_industry: Optional[str] = Field(None, max_length=100)
+    target_geography: Optional[str] = Field(None, max_length=100)
+    target_product_service: Optional[str] = Field(None, max_length=255)
+    max_candidates: Optional[int] = Field(None, ge=1, le=500)
+    research_status: Optional[str] = Field(None, max_length=50)
+    error_details: Optional[str] = None
+
+
+class ResearchJobRead(ResearchJobBase):
+    id: str
+    client_company_id: str
+    is_deleted: bool
+    deleted_at: Optional[datetime] = None
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+# ---------------------------------------------------------------------------
+# Research candidate schemas
+# ---------------------------------------------------------------------------
+class ResearchCandidateBase(BaseModel):
+    company_name: str = Field(..., min_length=1, max_length=255)
+    website: Optional[str] = Field(None, max_length=255)
+    domain: Optional[str] = Field(None, max_length=100)
+    industry: Optional[str] = Field(None, max_length=100)
+    city: Optional[str] = Field(None, max_length=100)
+    region: Optional[str] = Field(None, max_length=100)
+    business_description: Optional[str] = None
+    published_services: Optional[str] = None
+    data_source: Optional[str] = Field(None, max_length=100)
+    source_url: Optional[str] = Field(None, max_length=255)
+
+
+class ResearchCandidateCreate(ResearchCandidateBase):
+    pass
+
+
+class ResearchCandidateUpdate(BaseModel):
+    company_name: Optional[str] = Field(None, min_length=1, max_length=255)
+    website: Optional[str] = Field(None, max_length=255)
+    domain: Optional[str] = Field(None, max_length=100)
+    industry: Optional[str] = Field(None, max_length=100)
+    city: Optional[str] = Field(None, max_length=100)
+    region: Optional[str] = Field(None, max_length=100)
+    business_description: Optional[str] = None
+    published_services: Optional[str] = None
+    data_source: Optional[str] = Field(None, max_length=100)
+    source_url: Optional[str] = Field(None, max_length=255)
+    research_status: Optional[str] = Field(None, max_length=50)
+    verification_status: Optional[str] = Field(None, max_length=50)
+    qualification_score: Optional[int] = Field(None, ge=0, le=100)
+    qualification_explanation: Optional[str] = None
+    qualification_confidence: Optional[str] = Field(None, max_length=50)
+    is_duplicate: Optional[bool] = None
+    duplicate_of: Optional[str] = Field(None, max_length=36)
+
+
+class ResearchCandidateRead(ResearchCandidateBase):
+    id: str
+    client_company_id: str
+    research_job_id: str
+    normalized_name: str
+    research_status: str
+    verification_status: str
+    qualification_score: int
+    qualification_explanation: Optional[str]
+    qualification_confidence: str
+    is_duplicate: bool
+    duplicate_of: Optional[str]
+    is_imported_to_crm: bool
+    crm_prospect_id: Optional[str]
+    is_deleted: bool
+    deleted_at: Optional[datetime]
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+# ---------------------------------------------------------------------------
+# Research evidence schemas
+# ---------------------------------------------------------------------------
+class ResearchEvidenceBase(BaseModel):
+    source_url: str = Field(..., max_length=255)
+    source_title: Optional[str] = Field(None, max_length=255)
+    source_classification: Optional[str] = Field(None, max_length=50)
+    fact_supported: str = Field(..., min_length=1)
+    confidence: Optional[str] = Field(None, max_length=50)
+    verification_outcome: Optional[str] = Field(None, max_length=50)
+
+
+class ResearchEvidenceCreate(ResearchEvidenceBase):
+    pass
+
+
+class ResearchEvidenceUpdate(BaseModel):
+    source_title: Optional[str] = Field(None, max_length=255)
+    source_classification: Optional[str] = Field(None, max_length=50)
+    fact_supported: Optional[str] = Field(None, min_length=1)
+    confidence: Optional[str] = Field(None, max_length=50)
+    verification_outcome: Optional[str] = Field(None, max_length=50)
+
+
+class ResearchEvidenceRead(ResearchEvidenceBase):
+    id: str
+    client_company_id: str
+    candidate_id: str
+    observation_timestamp: datetime
+    is_deleted: bool
+    deleted_at: Optional[datetime]
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+# ---------------------------------------------------------------------------
+# Research review schemas
+# ---------------------------------------------------------------------------
+class ResearchReviewBase(BaseModel):
+    reviewer_actor: str = Field(..., min_length=1, max_length=255)
+    decision: str = Field(..., min_length=1, max_length=50)
+    reason: Optional[str] = None
+    crm_import_reference: Optional[str] = Field(None, max_length=36)
+
+
+class ResearchReviewCreate(ResearchReviewBase):
+    pass
+
+
+class ResearchReviewUpdate(BaseModel):
+    decision: Optional[str] = Field(None, min_length=1, max_length=50)
+    reason: Optional[str] = None
+    crm_import_reference: Optional[str] = Field(None, max_length=36)
+
+
+class ResearchReviewRead(ResearchReviewBase):
+    id: str
+    client_company_id: str
+    candidate_id: str
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+

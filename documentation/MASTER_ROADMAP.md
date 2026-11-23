@@ -9,7 +9,7 @@ Locked eight-week development sequence. Do not alter stages without authorizatio
 | Week 1 | Environment audit and project foundation | Hardware/software audit, resource diagnostics, project scaffold, Git, FastAPI health endpoint, frontend config |
 | Week 2 | CRM Backend — DEVELOPMENT ACCEPTED | PostgreSQL schema, CRM data layer |
 | Week 2 | CRM Frontend — COMPLETE | React dashboard connected to FastAPI CRM API. Command 015-V4: CRM search/persistence fixed and browser verified. Command 016: Live CRM Dashboard implemented — tenant-scoped metrics API, KPI cards, stage breakdowns, pipeline by currency, recent activity, manual refresh + ~60s polling. |
-| Week 3 | AI Lead Hunter — NOT AUTHORIZED | Agent 1: prospect research, qualification, scoring, CRM handoff |
+| Week 3 | AI Lead Hunter — IN PROGRESS | Command 017: Lead Hunter research engine — research job API, tenant-scoped data model (research_jobs, research_candidates, research_evidence, research_reviews), source adapter framework with SSRF protection, duplicate detection, qualification engine, review-first CRM import |
 | Week 4 | AI Sales Expert reasoning and sales training | Agent 2: consultative sales, objection handling, ethical negotiation, call analysis |
 | Week 5 | Hindi/Hinglish browser voice agent | STT/TTS integration, voice conversation pipeline, latency benchmarking |
 | Week 6 | Compliant telephony and permissions | Calling-permission verification, consent, telecom compliance |
@@ -44,4 +44,14 @@ Each week must demonstrate working evidence before advancing to the next week. S
   - Frontend: Dashboard page with KPI cards, stage breakdowns, pipeline by currency, recent activity
   - Live refresh: Manual button + ~60s polling (stops on unmount)
   - Development data indicator displayed
+  - Browser verification: PENDING (no browser automation available)
+
+### Command 017 Status
+- Command 017: Lead Hunter Research Engine — IMPLEMENTED
+  - Backend: 5 new API route modules (research_jobs, research_candidates, research_evidence, research_reviews, research_import)
+  - Backend: 4 new CRUD modules, 4 new model files, 4 new schema files
+  - Backend: 7 new service modules (source_adapter, orchestrator, extractor, verifier, qualifier, duplicate_detector, crm_integration)
+  - Database: Migration 002_lead_hunter_schema.sql (4 tables, tenant-scoped, composite FKs, soft-delete)
+  - 17/17 acceptance tests pass (isolated synthetic database)
+  - 70/70 backend regression tests pass
   - Browser verification: PENDING (no browser automation available)
