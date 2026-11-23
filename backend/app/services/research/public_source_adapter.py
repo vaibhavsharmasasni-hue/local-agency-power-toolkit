@@ -206,6 +206,16 @@ class PublicSourceAdapter(SourceAdapter):
                     error_message=f"domain not allowlisted: {hostname}",
                 )
 
+            # Defense-in-depth: require explicit user-authorized source approval.
+            from app.services.research.source_approval import is_source_approved
+
+            if not is_source_approved(hostname):
+                return SourceFetchResult(
+                    url=current,
+                    success=False,
+                    error_message=f"source not approved for research: {hostname}",
+                )
+
             pinned_ip = _resolve_public(hostname)
             if pinned_ip is None:
                 return SourceFetchResult(

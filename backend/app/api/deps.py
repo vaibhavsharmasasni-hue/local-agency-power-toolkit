@@ -131,13 +131,19 @@ CSRF_COOKIE = "reviewer_csrf"
 CSRF_HEADER = "x-csrf-token"
 
 
-def get_current_reviewer_optional(request: Request) -> dict | None:
+def get_current_reviewer_optional(request: Request, db: Session) -> dict | None:
     """Resolve the current reviewer from the session cookie, or None.
 
     Returns a dict with reviewer_id, client_company_id, username, role,
-    permissions — or None if unauthenticated / disabled / invalid.
+    permissions — or None if unauthenticated / disabled / invalid /
+    revoked / expired.
+
+    SECURITY (018-R9): validates the server-side session row (jti) so that
+    logout and password-change revoke tokens — a copied cookie cannot be
+    replayed after logout.
     """
     from app.services.auth_security import permissions_for_role, verify_session_token
+    from app.services.session_store import is_session_active
 
     if not (settings.reviewer_auth_enabled and settings.reviewer_session_secret):
         return None
@@ -150,6 +156,11 @@ def get_current_reviewer_optional(request: Request) -> dict | None:
     if not payload:
         return None
 
+    # Server-side revocation check (logout / password change).
+    jti = payload.get("jti")
+    if not jti or not is_session_active(db, jti):
+        return None
+
     role = payload.get("role", "reviewer")
     return {
         "reviewer_id": payload.get("sub"),
@@ -160,9 +171,9 @@ def get_current_reviewer_optional(request: Request) -> dict | None:
     }
 
 
-def require_reviewer(request: Request) -> dict:
+def require_reviewer(request: Request, db: Session = Depends(get_db)) -> dict:
     """Dependency: require an authenticated reviewer (401 if absent)."""
-    reviewer = get_current_reviewer_optional(request)
+    reviewer = get_current_reviewer_optional(request, db)
     if reviewer is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -174,8 +185,8 @@ def require_reviewer(request: Request) -> dict:
 def require_permission(permission: str):
     """Dependency factory: require the current reviewer to hold a permission."""
 
-    def _dep(request: Request) -> dict:
-        reviewer = get_current_reviewer_optional(request)
+    def _dep(request: Request, db: Session = Depends(get_db)) -> dict:
+        reviewer = get_current_reviewer_optional(request, db)
         if reviewer is None:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,

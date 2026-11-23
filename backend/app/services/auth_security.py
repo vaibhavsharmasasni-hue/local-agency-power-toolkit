@@ -94,10 +94,12 @@ def create_session_token(
     role: str,
     secret: str,
     username: str = "",
+    jti: str = "",
 ) -> str:
     """Create an HMAC-signed session token with expiry.
 
     Returns None-equivalent (raises) if no secret configured — fail closed.
+    ``jti`` is the server-side session id used for revocation checks.
     """
     if not secret:
         raise RuntimeError("session secret not configured; refusing to issue token")
@@ -106,6 +108,7 @@ def create_session_token(
         "tid": client_company_id,
         "role": role,
         "uname": username,
+        "jti": jti,
         "iat": int(time.time()),
         "exp": int(time.time()) + settings.reviewer_session_ttl_seconds,
     }

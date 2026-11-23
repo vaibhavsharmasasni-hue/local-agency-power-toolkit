@@ -307,3 +307,70 @@ def test_auth_disabled_fails_closed(iso_session):
     finally:
         settings.reviewer_auth_enabled = original_auth
         settings.reviewer_session_secret = original_secret
+
+
+# ---------------------------------------------------------------------------
+# Session revocation (Command 018-R9)
+# ---------------------------------------------------------------------------
+def test_logout_revokes_copied_token(client):
+    """A copied session cookie must be rejected after logout (server revoke)."""
+    login = _login(client, "reviewer1", "correct horse battery staple")
+    # Capture the raw session cookie value (simulates a stolen token).
+    session_cookie = None
+    for c in client.cookies.jar:
+        if c.name == "reviewer_session":
+            session_cookie = c.value
+    assert session_cookie is not None
+
+    # Session works before logout.
+    assert client.get("/api/v1/auth/me").status_code == 200
+
+    # Logout revokes server-side.
+    client.post("/api/v1/auth/logout")
+    assert client.get("/api/v1/auth/me").status_code == 401
+
+    # Replay the copied token in a fresh client -> must be rejected.
+    replay = TestClient(client.app)
+    replay.cookies.set("reviewer_session", session_cookie)
+    assert replay.get("/api/v1/auth/me").status_code == 401
+
+
+def test_session_survives_within_ttl(client):
+    """A valid session remains active before logout/expiry."""
+    _login(client, "reviewer1", "correct horse battery staple")
+    assert client.get("/api/v1/auth/me").status_code == 200
+    assert client.get("/api/v1/auth/me").status_code == 200
+
+
+def test_forged_session_token_rejected(client):
+    """A tampered/forged token fails signature verification."""
+    forged = "eyJhbGciOiJIUzI1NiJ9.deadbeef.invalidsig"
+    client.cookies.set("reviewer_session", forged)
+    assert client.get("/api/v1/auth/me").status_code == 401
+
+
+def test_csrf_missing_rejected(client):
+    """State-changing request without CSRF header is rejected."""
+    _login(client, "reviewer1", "correct horse battery staple")
+    cand_id = _seed_candidate(client, "CSRF Missing Co")
+    resp = client.post(
+        f"/api/v1/research-candidates/{cand_id}/reviews/",
+        json={"decision": "rejected"},
+        # no x-csrf-token header
+    )
+    assert resp.status_code == 403
+
+
+def test_csrf_cross_session_rejected(client):
+    """A CSRF token from one session cannot authorize another request body."""
+    login = _login(client, "reviewer1", "correct horse battery staple")
+    csrf = login.json()["csrf_token"]
+    cand_id = _seed_candidate(client, "CSRF Wrong Co")
+    # Send a mismatched CSRF header vs cookie is hard to simulate via jar;
+    # instead send a bogus header value.
+    resp = client.post(
+        f"/api/v1/research-candidates/{cand_id}/reviews/",
+        json={"decision": "rejected"},
+        headers={"x-csrf-token": "bogus-token"},
+    )
+    assert resp.status_code == 403

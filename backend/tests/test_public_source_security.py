@@ -26,6 +26,27 @@ from app.services.research.public_source_adapter import (
     PublicSourceAdapter,
     _validate_url_hard,
 )
+from app.services.research import source_approval
+
+
+@pytest.fixture(autouse=True)
+def _approve_test_domains(monkeypatch):
+    """Approve example.com and approved.example.com for transport tests.
+
+    Tests exercise the transport/guards with a mock; approval is granted
+    in-process only. Production approval config stays empty.
+    """
+    source_approval.APPROVED_SOURCES["example.com"] = {
+        "user_authorized": True,
+        "domain": "example.com",
+    }
+    source_approval.APPROVED_SOURCES["approved.example.com"] = {
+        "user_authorized": True,
+        "domain": "approved.example.com",
+    }
+    yield
+    source_approval.APPROVED_SOURCES.pop("example.com", None)
+    source_approval.APPROVED_SOURCES.pop("approved.example.com", None)
 
 
 # ---------------------------------------------------------------------------

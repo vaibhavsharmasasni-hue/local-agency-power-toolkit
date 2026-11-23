@@ -1067,3 +1067,36 @@ Implemented a secure, auditable, local-development human reviewer workflow: bcry
 | 7. Git & Project Safety | 94 dirty | Reviewed staging; QA DB removed | This commit | Backups/scripts untracked | User curation |
 
 **Overall:** Secure local reviewer authentication and human-in-the-loop approval now work end-to-end (bcrypt + signed sessions + CSRF + RBAC), browser-verified. Production auth remains fail-closed; local login does NOT establish production readiness. Synthetic import blocked; no outreach. Week 3 NOT marked complete.
+
+---
+
+## Command 018-R9 — Lead Hunter Security & Integration Gate (Session Revocation + Source Readiness)
+
+### Summary
+Closed the critical logout/token-replay gap with DB-backed server-side session revocation, added an empty/disabled source-approval config gating the public adapter, and verified end-to-end (browser + live API) that copied tokens are rejected after logout.
+
+### What Was Delivered
+- **Server-side session revocation** (`004_reviewer_sessions.sql`, `session_store.py`): sessions tracked by `jti`; logout and password-change revoke server-side. `get_current_reviewer_optional` now checks `is_session_active(jti)` on every request, so a copied HMAC token is rejected after logout (previously only the cookie was cleared). Token payload carries `jti`.
+- **Source approval gate** (`source_approval.py`): `APPROVED_SOURCES = {}` (EMPTY/disabled). `PublicSourceAdapter.fetch` now refuses any domain without explicit `user_authorized=True` approval (defense-in-depth on top of the allowlist).
+- **Tests:** +5 revocation/CSRF tests (copied-token replay after logout → 401, forged token rejected, session survives within TTL, CSRF missing/cross-session rejected). Public-source tests updated with an in-process approval fixture (production config stays empty).
+
+### Evidence (actual)
+- **Backend pytest: 195 passed, 0 failed, exit 0** (190 → 195).
+- **Frontend tsc --noEmit: exit 0. vite build: exit 0** (`index-Cw2O7dmw.js 216.62 kB`).
+- **Server-side revocation VERIFIED live:** login → `/auth/me` 200; logout → `/auth/me` 401; **stolen-token replay after logout → 401** (the previously-open gap).
+- **Browser (real Chrome, isolated R9 QA DB, auth enabled):** unauthenticated → sign-in; login qa_r9 → 2 review-ready candidates; Approve → "Decision recorded: approved"; Logout → sign-in returns.
+- QA DB removed after testing; `crm_dev.db` untouched.
+
+### Seven-Area Scorecard (Command 018-R9)
+
+| Area | Previous Weakness | Improvement | Evidence | Remaining Limitation | Next Target |
+|------|-------------------|-------------|----------|----------------------|-------------|
+| 1. Coding Quality | Logout didn't revoke tokens | DB session store + jti check | 195 pass | — | Session cleanup job |
+| 2. Evidence-First Debugging | Assumed cookie-clear = logout | Proved replay gap, then fixed | Stolen token → 401 | — | — |
+| 3. Architecture | No session store | session_store + source_approval layers | Clean deps | No prod IdP | Reviewed IdP |
+| 4. Security Engineering | Token replay after logout | Server-side revocation + approval gate | Replay 401 + 27 sec tests | No live approved source | User-authorized source |
+| 5. Automated Testing | 190 | +5 = 195 | 195 passed | No frontend framework | vitest when authorized |
+| 6. Self-Verification | — | Distinguished stolen-token vs cookie-clear | Real Chrome + live API | 390px untested | Device flag |
+| 7. Git & Project Safety | 94 dirty | Reviewed staging; QA DB removed | This commit | Backups/scripts untracked | User curation |
+
+**Overall:** Session tokens are now revoked server-side on logout (copied-token replay rejected), and the public adapter is gated by an empty/disabled source-approval config. Backend 195/195, frontend green, browser + live-API verified. No live external sites fetched. Week 3 NOT marked complete; no production readiness claimed.

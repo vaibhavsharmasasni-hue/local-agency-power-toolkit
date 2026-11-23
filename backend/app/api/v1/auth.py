@@ -85,12 +85,18 @@ def login(
 
     login_limiter.clear(key)
 
+    # Create a server-side session row for revocation support.
+    from app.services.session_store import create_session
+
+    jti = create_session(db, reviewer_id=str(acct.id), client_company_id=client_id)
+
     token = create_session_token(
         reviewer_id=str(acct.id),
         client_company_id=client_id,
         role=acct.role,
         secret=settings.reviewer_session_secret,
         username=acct.username,
+        jti=jti,
     )
     csrf = secrets.token_urlsafe(32)
     secure = request.url.scheme == "https"
@@ -121,8 +127,21 @@ def login(
 
 
 @router.post("/logout", summary="Reviewer logout")
-def logout(response: Response) -> dict:
-    """Invalidate the client session by clearing cookies."""
+def logout(request: Request, response: Response, *, db: Session = Depends(deps.get_db)) -> dict:
+    """Revoke the server-side session and clear cookies.
+
+    A copied token is invalidated server-side because the session row is
+    marked revoked — not merely removed from the browser.
+    """
+    from app.services.auth_security import verify_session_token
+    from app.services.session_store import revoke_session
+
+    token = request.cookies.get(SESSION_COOKIE)
+    if token:
+        payload = verify_session_token(token, settings.reviewer_session_secret)
+        if payload and payload.get("jti"):
+            revoke_session(db, payload["jti"])
+
     response.delete_cookie(SESSION_COOKIE)
     response.delete_cookie(CSRF_COOKIE)
     return {"detail": "logged out"}
@@ -130,10 +149,12 @@ def logout(response: Response) -> dict:
 
 @router.get("/me", summary="Current authenticated reviewer")
 def me(
+    request: Request,
     *,
-    current_reviewer: dict | None = Depends(deps.get_current_reviewer_optional),
+    db: Session = Depends(deps.get_db),
 ) -> dict:
     """Return the current reviewer, or 401 if unauthenticated."""
+    current_reviewer = deps.get_current_reviewer_optional(request, db)
     if not current_reviewer:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
