@@ -232,6 +232,8 @@ export interface ResearchJobBase {
   max_candidates: number;
   research_status: string;
   error_details: string | null;
+  business_profile_id?: string | null;
+  icp_id?: string | null;
 }
 
 export interface ResearchJobCreate extends ResearchJobBase {}
@@ -241,6 +243,7 @@ export interface ResearchJobUpdate extends ResearchJobBase {}
 export interface ResearchJobRead extends ResearchJobBase {
   id: string;
   client_company_id: string;
+  icp_snapshot?: Record<string, unknown> | null;
   created_at: string;
   updated_at: string;
 }
@@ -277,6 +280,7 @@ export interface ResearchCandidateRead extends ResearchCandidateBase {
   client_company_id: string;
   research_job_id: string;
   normalized_name: string;
+  icp_assessment?: Record<string, unknown> | null;
   is_deleted: boolean;
   deleted_at: string | null;
   created_at: string;

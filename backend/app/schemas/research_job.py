@@ -12,6 +12,8 @@ class ResearchJobBase(BaseModel):
     max_candidates: int = Field(25, ge=1, le=500)
     research_status: Optional[str] = Field(None, max_length=50)
     error_details: Optional[str] = None
+    business_profile_id: Optional[str] = Field(None, max_length=36)
+    icp_id: Optional[str] = Field(None, max_length=36)
 
 
 class ResearchJobCreate(ResearchJobBase):
@@ -30,6 +32,7 @@ class ResearchJobUpdate(BaseModel):
 class ResearchJobRead(ResearchJobBase):
     id: str
     client_company_id: str
+    icp_snapshot: Optional[dict] = None
     is_deleted: bool
     deleted_at: Optional[datetime] = None
     created_at: datetime

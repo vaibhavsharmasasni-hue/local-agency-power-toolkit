@@ -377,6 +377,25 @@ class ResearchOrchestrator:
         transitions.append(STAGE_QUALIFICATION)
         candidates = self.run_qualification(job, candidates)
 
+        # ICP fit assessment (if the job captured an ICP snapshot).
+        if job.icp_snapshot:
+            from app.services.research.icp_matcher import assess_candidate
+
+            for c in candidates:
+                c.icp_assessment = assess_candidate(
+                    {
+                        "industry": c.industry,
+                        "region": c.region,
+                        "city": c.city,
+                        "company_size": None,
+                        "business_description": c.business_description,
+                        "published_services": c.published_services,
+                    },
+                    job.icp_snapshot,
+                )
+                self.db.add(c)
+            self.db.commit()
+
         # Stage 7: review-ready.
         job = self.advance_job(job, next_stage=STAGE_REVIEW_READY)
         transitions.append(STAGE_REVIEW_READY)

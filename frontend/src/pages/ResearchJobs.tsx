@@ -6,7 +6,10 @@ import { FormInput, Button } from "../components/FormElements";
 import {
   listResearchJobs,
   createResearchJob,
+  getBusinessProfile,
+  listIcps,
   type ResearchJobRead,
+  type IdealCustomerProfile,
 } from "../api";
 import { ApiError } from "../api/client";
 
@@ -15,6 +18,7 @@ const INITIAL_FORM = {
   target_geography: "",
   target_product_service: "",
   max_candidates: "25",
+  icp_id: "",
 };
 
 export default function ResearchJobs() {
@@ -26,8 +30,21 @@ export default function ResearchJobs() {
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [icps, setIcps] = useState<IdealCustomerProfile[]>([]);
+  const [businessProfileId, setBusinessProfileId] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const formRef = useRef<HTMLDivElement>(null);
+
+  const loadIcps = useCallback(async () => {
+    try {
+      const bp = await getBusinessProfile();
+      setBusinessProfileId(bp.id);
+      const list = await listIcps(bp.id);
+      setIcps(list);
+    } catch {
+      // No business profile configured yet; ICP select stays empty.
+    }
+  }, []);
 
   const fetchData = useCallback(async () => {
     if (abortRef.current) abortRef.current.abort();
@@ -53,10 +70,11 @@ export default function ResearchJobs() {
 
   useEffect(() => {
     fetchData();
+    loadIcps();
     return () => {
       if (abortRef.current) abortRef.current.abort();
     };
-  }, [fetchData]);
+  }, [fetchData, loadIcps]);
 
   useEffect(() => {
     if (showForm && formRef.current) {
@@ -90,6 +108,8 @@ export default function ResearchJobs() {
         max_candidates: Number(form.max_candidates),
         research_status: "pending",
         error_details: null,
+        business_profile_id: form.icp_id ? businessProfileId : null,
+        icp_id: form.icp_id || null,
       });
       setItems((prev) => [created, ...prev]);
       setForm({ ...INITIAL_FORM });
@@ -177,6 +197,29 @@ export default function ResearchJobs() {
               min="1"
               max="500"
             />
+            <div style={{ marginBottom: "0.85rem" }}>
+              <label htmlFor="rj-icp" style={{ display: "block", marginBottom: "0.35rem", fontSize: "0.875rem", color: "var(--text-muted)", fontWeight: 500 }}>
+                Link an ICP (optional)
+              </label>
+              <select
+                id="rj-icp"
+                value={form.icp_id}
+                onChange={(e) => setForm((prev) => ({ ...prev, icp_id: e.target.value }))}
+                style={{ width: "100%", padding: "0.5rem 0.75rem", background: "var(--bg)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.95rem" }}
+              >
+                <option value="">— No ICP (generic job) —</option>
+                {icps.map((icp) => (
+                  <option key={icp.id} value={icp.id}>
+                    {icp.name} (v{icp.version})
+                  </option>
+                ))}
+              </select>
+              {icps.length === 0 && (
+                <p style={{ color: "var(--text-muted)", fontSize: "0.8rem", margin: "0.25rem 0 0" }}>
+                  No ICPs configured. Create one in Business DNA &amp; ICP first to enable fit matching.
+                </p>
+              )}
+            </div>
             {formError && (
               <p role="alert" style={{ color: "var(--danger)", fontSize: "0.85rem", marginBottom: "0.75rem" }}>
                 {formError}

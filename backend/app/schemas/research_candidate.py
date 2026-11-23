@@ -52,6 +52,7 @@ class ResearchCandidateRead(ResearchCandidateBase):
     qualification_score: int
     qualification_explanation: Optional[str]
     qualification_confidence: str
+    icp_assessment: Optional[dict] = None
     is_duplicate: bool
     duplicate_of: Optional[str]
     is_imported_to_crm: bool

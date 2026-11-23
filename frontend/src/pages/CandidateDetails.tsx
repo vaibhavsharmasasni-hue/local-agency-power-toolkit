@@ -112,6 +112,17 @@ export default function CandidateDetails({
   const companyQualificationExplanation = candidate.qualification_explanation ?? "No explanation recorded.";
   const researchStatus = candidate.research_status;
 
+  const icp = candidate.icp_assessment as
+    | { fit?: string; reasons?: string[]; exclusions?: string[]; missing_evidence?: string[] }
+    | null
+    | undefined;
+  const icpFit = icp?.fit ?? null;
+  const icpReasons = icp?.reasons ?? [];
+  const icpExclusions = icp?.exclusions ?? [];
+  const icpMissing = icp?.missing_evidence ?? [];
+  const fitColor =
+    icpFit === "MATCH" ? "var(--success)" : icpFit === "MISMATCH" ? "var(--danger)" : "var(--text-muted)";
+
   return (
     <section className="module" style={{ marginBottom: "2rem" }}>
       {header}
@@ -158,6 +169,33 @@ export default function CandidateDetails({
         <h3 style={{ color: "var(--accent)", fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.75rem" }}>Qualification Explanation</h3>
         <p style={{ color: "var(--text-muted)", fontSize: "0.875rem", margin: 0, whiteSpace: "pre-wrap" }}>{companyQualificationExplanation}</p>
       </div>
+
+      {icpFit && (
+        <div className="card" style={{ marginBottom: "1.5rem" }}>
+          <h3 style={{ color: "var(--accent)", fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.75rem" }}>
+            ICP Fit Assessment
+          </h3>
+          <p style={{ color: fitColor, fontSize: "0.95rem", fontWeight: 700, margin: "0 0 0.5rem" }}>
+            {icpFit}
+          </p>
+          {icpReasons.map((r, i) => (
+            <p key={i} style={{ color: "var(--text-muted)", fontSize: "0.8rem", margin: "0.15rem 0" }}>{r}</p>
+          ))}
+          {icpExclusions.length > 0 && (
+            <p style={{ color: "var(--danger)", fontSize: "0.8rem", marginTop: "0.4rem" }}>
+              Excluded by: {icpExclusions.join(", ")}
+            </p>
+          )}
+          {icpMissing.length > 0 && (
+            <p style={{ color: "var(--text-muted)", fontSize: "0.8rem", marginTop: "0.4rem" }}>
+              UNKNOWN (insufficient evidence): {icpMissing.join(", ")}
+            </p>
+          )}
+          <p style={{ color: "var(--text-muted)", fontSize: "0.75rem", marginTop: "0.5rem", fontStyle: "italic" }}>
+            ICP fit is distinct from buying intent, source confidence, and outreach eligibility.
+          </p>
+        </div>
+      )}
 
       <div className="card" style={{ marginBottom: "1.5rem" }}>
         <h3 style={{ color: "var(--accent)", fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.75rem" }}>Evidence</h3>

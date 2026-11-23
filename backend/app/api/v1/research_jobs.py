@@ -37,13 +37,58 @@ def create_research_job(
 
     The job is owned by the server-resolved tenant. No arbitrary
     request header can grant access to another tenant's jobs.
+
+    If ``business_profile_id`` / ``icp_id`` are provided, ownership is
+    validated and an IMMUTABLE snapshot of the ICP is captured so later
+    edits to the live ICP never rewrite historical research jobs.
     """
+    from app.crud import business_profile, ideal_customer_profile
+
+    snapshot = None
+    business_profile_id = obj_in.business_profile_id
+    icp_id = obj_in.icp_id
+
+    if icp_id:
+        icp = ideal_customer_profile.get(db, id=icp_id, client_company_id=current_client_id)
+        if icp is None:
+            raise HTTPException(status_code=400, detail="ICP not found for tenant")
+        if business_profile_id and icp.business_profile_id != business_profile_id:
+            raise HTTPException(status_code=400, detail="ICP does not belong to the given business profile")
+        business_profile_id = icp.business_profile_id
+        snapshot = {
+            "icp_id": icp.id,
+            "icp_name": icp.name,
+            "icp_version": icp.version,
+            "business_profile_id": icp.business_profile_id,
+            "target_industries": icp.target_industries,
+            "target_geography": icp.target_geography,
+            "size_bands": icp.size_bands,
+            "business_activities": icp.business_activities,
+            "legal_status": icp.legal_status,
+            "company_types": icp.company_types,
+            "buyer_roles": icp.buyer_roles,
+            "positive_fit": icp.positive_fit,
+            "negative_fit": icp.negative_fit,
+            "min_evidence": icp.min_evidence,
+        }
+    elif business_profile_id:
+        bp = business_profile.get(db, id=business_profile_id, client_company_id=current_client_id)
+        if bp is None:
+            raise HTTPException(status_code=400, detail="Business profile not found for tenant")
+
+    data = obj_in.model_dump(exclude={"business_profile_id", "icp_id"})
     job = research_job.create(
         db,
-        obj_in=obj_in,
+        obj_in=ResearchJobCreate(**data),
         client_company_id=current_client_id,
+        extra={
+            "business_profile_id": business_profile_id,
+            "icp_id": icp_id,
+            "icp_snapshot": snapshot,
+        },
     )
     db.commit()
+    db.refresh(job)
     return job
 
 

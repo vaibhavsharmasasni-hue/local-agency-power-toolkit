@@ -1320,3 +1320,38 @@ Turned Lead Hunter V2 Stage 01 (Client Business DNA) and Stage 02 (Smart ICP Bui
 | 7. Git & Project Safety | 94 dirty | Reviewed staging; QA DB removed | This commit | Backups/scripts untracked | User curation |
 
 **Overall:** Business DNA (Stage 01) and Smart ICP Builder (Stage 02) are now functional, persisted, tenant-safe features with frontend screens and browser verification. Backend 256/256, frontend green. No live research enabled; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.
+
+---
+
+## Command 018-R14-R1 — Business DNA/ICP Integration + Immutable Snapshot + Explainable Fit
+
+### Summary
+Completed the R14 acceptance scope: Business DNA + ICP now influence research-job configuration and candidate-fit assessment. Added immutable ICP snapshot at job creation, a deterministic three-valued match engine, frontend ICP selection, and candidate fit display. Browser-verified MATCH and MISMATCH end-to-end.
+
+### What Was Delivered
+- **Migration 006**: additive columns `research_jobs.business_profile_id/icp_id/icp_snapshot` (JSON) + `research_candidates.icp_assessment` (JSON).
+- **Immutable snapshot**: `create_research_job` validates ICP ownership (tenant + business profile) and captures an immutable ICP snapshot; later ICP edits never rewrite historical jobs (tested).
+- **Match engine** (`icp_matcher.py`): deterministic `assess_candidate(candidate, snapshot)` → three-valued MATCH/MISMATCH/UNKNOWN per criterion (industry, geography, size, business activity, positive_fit, negative_fit); UNKNOWN never becomes MATCH/MISMATCH; exclusions separate; no invented intent/attributes.
+- **Orchestrator**: after qualification, `run_offline` assesses each candidate against the job's ICP snapshot and persists `icp_assessment`.
+- **Frontend**: ResearchJobs ICP selector; CandidateDetails ICP Fit card (fit, reasons, exclusions, UNKNOWN, distinct-from-intent note).
+- **Tests** (`test_icp_match.py`, 10 tests): match engine MATCH/MISMATCH/UNKNOWN/missing-size/exclusion/no-snapshot, job snapshot capture, ICP edit doesn't change old snapshot, no-ICP compatibility, cross-tenant denial.
+
+### Evidence (actual)
+- **Backend pytest: 266 passed, 0 failed, exit 0** (256 → 266, +10 ICP match).
+- **Frontend tsc --noEmit: exit 0. vite build: exit 0** (`index-BGXvtCCG.js 224.61 kB`).
+- **Browser (real Chrome, isolated R14-R1 QA DB):** seeded 2 ICPs (ICP A software/US, ICP B excludes retail); job linked to ICP A; Candidate Details shows "ICP FIT ASSESSMENT: MATCH" for Acme Software (Industry MATCH, Geography MATCH, size UNKNOWN, positive-fit MATCH) and "MISMATCH" for Retail Store (Industry retail vs software: MISMATCH).
+- QA DB removed; `crm_dev.db` untouched; real records 0.
+
+### Seven-Area Scorecard (Command 018-R14-R1)
+
+| Area | Previous Weakness | Improvement | Evidence | Remaining Limitation | Next Target |
+|------|-------------------|-------------|----------|----------------------|-------------|
+| 1. Coding Quality | CRUD-only | Snapshot + matcher + UI | 266 pass | — | Stage 10 scoring |
+| 2. Evidence-First Debugging | — | Tests exposed bypass path | 10 tests | — | — |
+| 3. Architecture | No job↔ICP link | Immutable snapshot + matcher | Clean layers | Live fetch none | Authorized source |
+| 4. Security Engineering | — | Ownership validated; no intent | Cross-tenant 404 | No prod auth | Prod IdP |
+| 5. Automated Testing | 256 | +10 = 266 | 266 passed | No frontend framework | vitest when authorized |
+| 6. Self-Verification | — | Real browser MATCH+MISMATCH | Chrome | 390px fit not re-checked | Device flag |
+| 7. Git & Project Safety | 94 dirty | Reviewed staging; QA DB removed | This commit | Backups/scripts untracked | User curation |
+
+**Overall:** Business DNA and ICP now genuinely influence research jobs (immutable snapshot) and candidate fit (three-valued explainable matcher), browser-verified for MATCH and MISMATCH. Backend 266/266, frontend green. No live research; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.
