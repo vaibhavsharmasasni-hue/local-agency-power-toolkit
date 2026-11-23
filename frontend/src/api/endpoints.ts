@@ -168,3 +168,118 @@ export async function listAuditEvents(
 export async function getDashboardSummary(): Promise<DashboardResponse> {
   return api.get<DashboardResponse>("/dashboard/summary");
 }
+
+// ---------- Research Jobs ----------
+export async function listResearchJobs(
+  params?: { limit?: number; offset?: number }
+): Promise<PaginatedResponse<ResearchJobRead>> {
+  const qs = new URLSearchParams();
+  if (params?.limit !== undefined) qs.set("limit", String(params.limit));
+  if (params?.offset !== undefined) qs.set("offset", String(params.offset));
+  const query = qs.toString() ? `?${qs.toString()}` : "";
+  return api.get<PaginatedResponse<ResearchJobRead>>(`/research-jobs/${query}`);
+}
+
+export async function createResearchJob(data: ResearchJobCreate): Promise<ResearchJobRead> {
+  return api.post<ResearchJobRead>("/research-jobs/", data);
+}
+
+export async function readResearchJob(id: string): Promise<ResearchJobRead> {
+  return api.get<ResearchJobRead>(`/research-jobs/${id}`);
+}
+
+export async function updateResearchJob(
+  id: string,
+  obj_in: ResearchJobUpdate
+): Promise<ResearchJobRead> {
+  return api.put<ResearchJobRead>(`/research-jobs/${id}`, obj_in);
+}
+
+// ---------- Research Candidates ----------
+export async function listResearchCandidates(
+  params?: {
+    limit?: number;
+    offset?: number;
+    research_job_id?: string;
+  }
+): Promise<PaginatedResponse<ResearchCandidateRead>> {
+  const qs = new URLSearchParams();
+  if (params?.limit !== undefined) qs.set("limit", String(params.limit));
+  if (params?.offset !== undefined) qs.set("offset", String(params.offset));
+  if (params?.research_job_id) qs.set("research_job_id", params.research_job_id);
+  const query = qs.toString() ? `?${qs.toString()}` : "";
+  return api.get<PaginatedResponse<ResearchCandidateRead>>(
+    `/research-candidates/${query}`
+  );
+}
+
+export async function readResearchCandidate(
+  id: string
+): Promise<ResearchCandidateRead> {
+  return api.get<ResearchCandidateRead>(`/research-candidates/${id}`);
+}
+
+export async function updateResearchCandidate(
+  id: string,
+  obj_in: ResearchCandidateUpdate
+): Promise<ResearchCandidateRead> {
+  return api.put<ResearchCandidateRead>(
+    `/research-candidates/${id}`,
+    obj_in
+  );
+}
+
+// ---------- Research Evidence ----------
+export async function listResearchEvidence(
+  candidateId: string,
+  params?: { limit?: number; offset?: number }
+): Promise<PaginatedResponse<ResearchEvidenceRead>> {
+  const qs = new URLSearchParams();
+  if (params?.limit !== undefined) qs.set("limit", String(params.limit));
+  if (params?.offset !== undefined) qs.set("offset", String(params.offset));
+  const query = qs.toString() ? `?${qs.toString()}` : "";
+  return api.get<PaginatedResponse<ResearchEvidenceRead>>(
+    `/research-candidates/${candidateId}/evidence/${query}`
+  );
+}
+
+// ---------- Research Reviews ----------
+export async function listResearchReviews(
+  candidateId: string,
+  params?: { limit?: number; offset?: number }
+): Promise<PaginatedResponse<ResearchReviewRead>> {
+  const qs = new URLSearchParams();
+  if (params?.limit !== undefined) qs.set("limit", String(params.limit));
+  if (params?.offset !== undefined) qs.set("offset", String(params.offset));
+  const query = qs.toString() ? `?${qs.toString()}` : "";
+  return api.get<PaginatedResponse<ResearchReviewRead>>(
+    `/research-candidates/${candidateId}/reviews/${query}`
+  );
+}
+
+export async function submitReviewDecision(
+  candidateId: string,
+  obj_in: ResearchReviewCreate
+): Promise<ResearchReviewRead> {
+  return api.post<ResearchReviewRead>(
+    `/research-candidates/${candidateId}/reviews/`,
+    obj_in
+  );
+}
+
+// ---------- Research Import ----------
+export async function importApprovedCandidate(
+  candidateId: string
+): Promise<{
+  prospect_id: string;
+  prospect_name: string;
+  verification_status: string;
+  message: string;
+}> {
+  return api.post<{
+    prospect_id: string;
+    prospect_name: string;
+    verification_status: string;
+    message: string;
+  }>(`/research-candidates/${candidateId}/import/`);
+}

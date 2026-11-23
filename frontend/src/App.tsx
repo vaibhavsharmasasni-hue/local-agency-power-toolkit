@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import Dashboard from "./pages/Dashboard";
+import LeadHunter from "./pages/LeadHunter";
 import ProspectCompanies from "./pages/ProspectCompanies";
 import Contacts from "./pages/Contacts";
 import Leads from "./pages/Leads";
@@ -15,7 +16,7 @@ type Module = {
 
 const MODULES: Module[] = [
   { id: "overview", label: "Overview", available: true, route: "#/overview" },
-  { id: "lead-hunter", label: "Lead Hunter", available: false },
+  { id: "lead-hunter", label: "Lead Hunter", available: true, route: "#/lead-hunter" },
   { id: "sales-expert", label: "Sales Expert", available: false },
   { id: "crm", label: "CRM", available: true, route: "#/crm" },
   { id: "contacts", label: "Contacts", available: true, route: "#/contacts" },
@@ -35,6 +36,7 @@ const PAGE_COMPONENTS: Record<string, React.ComponentType> = {
   leads: Leads,
   activities: CrmActivities,
   pipeline: SalesPipeline,
+  "lead-hunter": LeadHunter,
 };
 
 function NavLink({ module }: { module: Module }) {
@@ -106,6 +108,13 @@ export default function App() {
           <section className="module" aria-labelledby="pipeline-heading">
             <h2 id="pipeline-heading">Sales Pipeline — Deals</h2>
             <SalesPipeline />
+          </section>
+        )}
+
+        {currentRoute === "lead-hunter" && (
+          <section className="module" aria-labelledby="lead-hunter-heading">
+            <h2 id="lead-hunter-heading">Lead Hunter — Research Workspace</h2>
+            <LeadHunter />
           </section>
         )}
 

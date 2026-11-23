@@ -178,18 +178,18 @@ export interface AuditEventRead extends AuditEventBase, TimestampMixin {
   client_company_id: string;
 }
 
-// ---------- Pagination ----------
-export interface PaginatedResponse<T> {
-  items: T[];
-  total: number;
-  limit: number;
-  offset: number;
-}
-
-// ---------- Error ----------
-export interface ApiError {
-  detail: string;
-  status?: number;
+export interface DashboardResponse {
+  summary: DashboardSummary;
+  recent_activity: Array<{
+    id: string;
+    activity_type: string;
+    activity_summary: string | null;
+    actor_type: string;
+    execution_status: string;
+    lead_id: string | null;
+    deal_id: string | null;
+    created_at: string | null;
+  }>;
 }
 
 // ---------- Dashboard ----------
@@ -222,4 +222,113 @@ export interface DashboardResponse {
     deal_id: string | null;
     created_at: string | null;
   }>;
+}
+
+// ---------- Research Job ----------
+export interface ResearchJobBase {
+  target_industry: string | null;
+  target_geography: string | null;
+  target_product_service: string | null;
+  max_candidates: number;
+  research_status: string;
+  error_details: string | null;
+}
+
+export interface ResearchJobCreate extends ResearchJobBase {}
+
+export interface ResearchJobRead extends ResearchJobBase {
+  id: string;
+  client_company_id: string;
+  created_at: string;
+  updated_at: string;
+}
+
+// ---------- Research Candidate ----------
+export interface ResearchCandidateBase {
+  company_name: string;
+  website: string | null;
+  domain: string | null;
+  industry: string | null;
+  city: string | null;
+  region: string | null;
+  business_description: string | null;
+  published_services: string | null;
+  data_source: string | null;
+  source_url: string | null;
+  research_status: string;
+  verification_status: string;
+  qualification_score: number;
+  qualification_explanation: string | null;
+  qualification_confidence: string;
+  is_duplicate: boolean;
+  duplicate_of: string | null;
+  is_imported_to_crm: boolean;
+  crm_prospect_id: string | null;
+}
+
+export interface ResearchCandidateCreate extends ResearchCandidateBase {}
+
+export interface ResearchCandidateRead extends ResearchCandidateBase {
+  id: string;
+  client_company_id: string;
+  research_job_id: string;
+  normalized_name: string;
+  is_deleted: boolean;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+// ---------- Research Evidence ----------
+export interface ResearchEvidenceBase {
+  source_url: string;
+  source_title: string | null;
+  source_classification: string | null;
+  fact_supported: string;
+  confidence: string | null;
+  verification_outcome: string | null;
+}
+
+export interface ResearchEvidenceCreate extends ResearchEvidenceBase {}
+
+export interface ResearchEvidenceRead extends ResearchEvidenceBase {
+  id: string;
+  client_company_id: string;
+  candidate_id: string;
+  observation_timestamp: string;
+  is_deleted: boolean;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+// ---------- Research Review ----------
+export interface ResearchReviewBase {
+  reviewer_actor: string;
+  decision: string;
+  reason: string | null;
+  crm_import_reference: string | null;
+}
+
+export interface ResearchReviewCreate extends ResearchReviewBase {}
+
+export interface ResearchReviewRead extends ResearchReviewBase {
+  id: string;
+  client_company_id: string;
+  candidate_id: string;
+  created_at: string;
+}
+
+// ---------- Pagination ----------
+export interface PaginatedResponse<T> {
+  items: T[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+// ---------- Error ----------
+export interface ApiError {
+  detail: string;
+  status?: number;
 }

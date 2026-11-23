@@ -25,8 +25,21 @@ export {
   listCrmActivitiesForLead,
   createCrmActivity,
 } from "./endpoints";
-export { listAuditEvents } from "./endpoints";
-export { getDashboardSummary } from "./endpoints";
+export {
+  listAuditEvents,
+  getDashboardSummary,
+  listResearchJobs,
+  createResearchJob,
+  readResearchJob,
+  updateResearchJob,
+  listResearchCandidates,
+  readResearchCandidate,
+  updateResearchCandidate,
+  listResearchEvidence,
+  listResearchReviews,
+  submitReviewDecision,
+  importApprovedCandidate,
+} from "./endpoints";
 export type {
   ProspectCompanyRead,
   ContactRead,
@@ -43,4 +56,14 @@ export type {
   ProspectCompanyCreate,
   DashboardSummary,
   DashboardResponse,
+  ResearchJobRead,
+  ResearchJobCreate,
+  ResearchJobUpdate,
+  ResearchCandidateRead,
+  ResearchCandidateCreate,
+  ResearchCandidateUpdate,
+  ResearchEvidenceRead,
+  ResearchEvidenceCreate,
+  ResearchReviewRead,
+  ResearchReviewCreate,
 } from "./types";
