@@ -191,3 +191,35 @@ export interface ApiError {
   detail: string;
   status?: number;
 }
+
+// ---------- Dashboard ----------
+export interface DashboardSummary {
+  prospect_total: number;
+  prospect_verified: number;
+  prospect_unverified: number;
+  contact_total: number;
+  contact_outreach_unknown: number;
+  contact_outreach_eligible: number;
+  contact_outreach_blocked: number;
+  contact_outreach_suppressed: number;
+  lead_total: number;
+  lead_stages: Record<string, number>;
+  deal_total: number;
+  deal_stages: Record<string, number>;
+  deal_pipeline_by_currency: Record<string, number>;
+  last_updated: string;
+}
+
+export interface DashboardResponse {
+  summary: DashboardSummary;
+  recent_activity: Array<{
+    id: string;
+    activity_type: string;
+    activity_summary: string | null;
+    actor_type: string;
+    execution_status: string;
+    lead_id: string | null;
+    deal_id: string | null;
+    created_at: string | null;
+  }>;
+}

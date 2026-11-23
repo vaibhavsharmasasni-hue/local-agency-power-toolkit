@@ -26,6 +26,7 @@ export {
   createCrmActivity,
 } from "./endpoints";
 export { listAuditEvents } from "./endpoints";
+export { getDashboardSummary } from "./endpoints";
 export type {
   ProspectCompanyRead,
   ContactRead,
@@ -40,4 +41,6 @@ export type {
   DealCreate,
   CrmActivityCreate,
   ProspectCompanyCreate,
+  DashboardSummary,
+  DashboardResponse,
 } from "./types";

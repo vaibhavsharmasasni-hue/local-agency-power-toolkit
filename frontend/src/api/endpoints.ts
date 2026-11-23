@@ -14,6 +14,7 @@ import {
   ProspectCompanyRead,
   PaginatedResponse,
   AuditEventRead,
+  DashboardResponse,
 } from "./types";
 import { api } from "./client";
 
@@ -161,4 +162,9 @@ export async function listAuditEvents(
   if (params?.entity_id) qs.set("entity_id", params.entity_id);
   const query = qs.toString() ? `?${qs.toString()}` : "";
   return api.get<PaginatedResponse<AuditEventRead>>(`/audit-events/${query}`);
+}
+
+// ---------- Dashboard (read-only) ----------
+export async function getDashboardSummary(): Promise<DashboardResponse> {
+  return api.get<DashboardResponse>("/dashboard/summary");
 }

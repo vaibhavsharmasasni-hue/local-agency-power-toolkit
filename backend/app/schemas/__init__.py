@@ -2,10 +2,59 @@
 
 from datetime import datetime
 from decimal import Decimal
-from typing import Optional, Generic, TypeVar
+from typing import Any, Generic, Optional, TypeVar
 from pydantic import BaseModel, Field, EmailStr, validator
 
 
+# ---------------------------------------------------------------------------
+# Dashboard schemas
+# ---------------------------------------------------------------------------
+class DashboardSummary(BaseModel):
+    """Aggregated CRM metrics for the current tenant."""
+
+    # Prospect metrics
+    prospect_total: int
+    prospect_verified: int
+    prospect_unverified: int
+
+    # Contact metrics
+    contact_total: int
+    contact_outreach_unknown: int
+    contact_outreach_eligible: int
+    contact_outreach_blocked: int
+    contact_outreach_suppressed: int
+
+    # Lead metrics
+    lead_total: int
+    lead_stages: dict[str, int]
+
+    # Deal metrics
+    deal_total: int
+    deal_stages: dict[str, int]
+    deal_pipeline_by_currency: dict[str, float]
+
+    # System
+    last_updated: str
+
+    class Config:
+        from_attributes = True
+
+
+class DashboardResponse(BaseModel):
+    summary: DashboardSummary
+    recent_activity: list[dict]
+
+
+class DashboardCta(BaseModel):
+    """Call-to-action link for navigation."""
+
+    label: str
+    route: str
+
+
+# ---------------------------------------------------------------------------
+# TimestampMixin
+# ---------------------------------------------------------------------------
 class TimestampMixin(BaseModel):
     created_at: datetime
     updated_at: Optional[datetime] = None

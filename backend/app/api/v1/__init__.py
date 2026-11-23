@@ -4,11 +4,12 @@ from fastapi import APIRouter
 
 from app.api.v1 import (
     client_companies,
-    prospect_companies,
     contacts,
-    leads,
-    deals,
     crm_activities,
+    dashboard,
+    deals,
+    leads,
+    prospect_companies,
     audit_events,
 )
 
@@ -34,4 +35,7 @@ api_router.include_router(
 )
 api_router.include_router(
     audit_events.router, prefix="/audit-events", tags=["audit-events"]
+)
+api_router.include_router(
+    dashboard.router, prefix="/dashboard", tags=["dashboard"]
 )

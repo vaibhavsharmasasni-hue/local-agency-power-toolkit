@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Dashboard from "./pages/Dashboard";
 import ProspectCompanies from "./pages/ProspectCompanies";
 import Contacts from "./pages/Contacts";
 import Leads from "./pages/Leads";
@@ -13,7 +14,7 @@ type Module = {
 };
 
 const MODULES: Module[] = [
-  { id: "overview", label: "Overview", available: false },
+  { id: "overview", label: "Overview", available: true, route: "#/overview" },
   { id: "lead-hunter", label: "Lead Hunter", available: false },
   { id: "sales-expert", label: "Sales Expert", available: false },
   { id: "crm", label: "CRM", available: true, route: "#/crm" },
@@ -28,6 +29,7 @@ const MODULES: Module[] = [
 ];
 
 const PAGE_COMPONENTS: Record<string, React.ComponentType> = {
+  overview: Dashboard,
   crm: ProspectCompanies,
   contacts: Contacts,
   leads: Leads,
@@ -54,24 +56,6 @@ function NavLink({ module }: { module: Module }) {
       {module.label}
       {!isAvailable && <span className="sr-only"> — not implemented yet</span>}
     </button>
-  );
-}
-
-function ModuleCard({ module }: { module: Module }) {
-  return (
-    <article className="card">
-      <div style={{ display: "flex", alignItems: "baseline", gap: "0.5rem" }}>
-        <h3>{module.label}</h3>
-        <span className="placeholder-badge">
-          {module.available ? "Available" : "Not implemented yet"}
-        </span>
-      </div>
-      <p>
-        {module.available
-          ? "Module is active."
-          : "This module is scheduled for a future roadmap week. No data is displayed."}
-      </p>
-    </article>
   );
 }
 
@@ -106,20 +90,8 @@ export default function App() {
         </nav>
 
         {currentRoute === "overview" && (
-          <section className="module" aria-labelledby="command-center-heading">
-            <h2 id="command-center-heading">Command Center</h2>
-            <p>
-              Welcome to the AI Sales Agency dashboard. CRM and Sales Pipeline
-              modules are connected to the live FastAPI backend. Other modules
-              remain future-stage placeholders.
-            </p>
-            <p>
-              Roadmap modules are navigation placeholders. Select a module to
-              confirm its implementation status:
-            </p>
-            {MODULES.map((m) => (
-              <ModuleCard key={m.id} module={m} />
-            ))}
+          <section className="module" aria-labelledby="dashboard-heading">
+            <Dashboard />
           </section>
         )}
 
