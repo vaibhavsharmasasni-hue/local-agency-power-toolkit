@@ -1,0 +1,10 @@
+"""Models package - imports all models so Base.metadata is complete."""
+
+from app.models.client_company import ClientCompany  # noqa: F401
+from app.models.prospect_company import ProspectCompany  # noqa: F401
+from app.models.contact import Contact  # noqa: F401
+from app.models.lead import Lead  # noqa: F401
+from app.models.deal import Deal  # noqa: F401
+from app.models.crm_activity import CrmActivity  # noqa: F401
+from app.models.audit_event import AuditEvent  # noqa: F401
+from app.models.reviewer_account import ReviewerAccount  # noqa: F401

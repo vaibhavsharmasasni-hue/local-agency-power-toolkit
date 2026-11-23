@@ -3,6 +3,7 @@
 from fastapi import APIRouter
 
 from app.api.v1 import (
+    auth,
     client_companies,
     contacts,
     crm_activities,
@@ -19,6 +20,8 @@ from app.api.v1 import (
 )
 
 api_router = APIRouter()
+
+api_router.include_router(auth.router, prefix="/auth", tags=["auth"])
 
 api_router.include_router(
     client_companies.router, prefix="/client-companies", tags=["client-companies"]

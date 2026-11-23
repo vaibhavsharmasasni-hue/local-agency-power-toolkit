@@ -308,10 +308,10 @@ export interface ResearchEvidenceRead extends ResearchEvidenceBase {
 
 // ---------- Research Review ----------
 export interface ResearchReviewBase {
-  reviewer_actor: string;
+  reviewer_actor?: string | null;
   decision: string;
-  reason: string | null;
-  crm_import_reference: string | null;
+  reason?: string | null;
+  crm_import_reference?: string | null;
 }
 
 export interface ResearchReviewCreate extends ResearchReviewBase {}
@@ -320,6 +320,7 @@ export interface ResearchReviewRead extends ResearchReviewBase {
   id: string;
   client_company_id: string;
   candidate_id: string;
+  reviewer_actor: string;
   created_at: string;
 }
 

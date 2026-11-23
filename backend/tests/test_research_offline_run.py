@@ -193,14 +193,14 @@ def test_offline_run_does_not_authorize_import(client):
     run = client.post(f"/api/v1/research-jobs/{job_id}/run")
     cid = run.json()["candidate_ids"][0]
 
-    # Approval/import still fail-closed after execution.
+    # Approval/import still fail-closed after execution (401 unauthenticated).
     r1 = client.post(
         f"/api/v1/research-candidates/{cid}/reviews/",
         json={"reviewer_actor": "attacker", "decision": "approved"},
     )
-    assert r1.status_code == 403
+    assert r1.status_code == 401
     r2 = client.post(f"/api/v1/research-candidates/{cid}/import/")
-    assert r2.status_code == 403
+    assert r2.status_code == 401
 
     # Candidate not marked imported.
     detail = client.get(f"/api/v1/research-candidates/{cid}")

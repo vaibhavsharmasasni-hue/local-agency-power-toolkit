@@ -12,3 +12,4 @@ from app.crud.research_candidate import research_candidate
 from app.crud.research_evidence import research_evidence
 from app.crud.research_job import research_job
 from app.crud.research_review import research_review
+from app.crud.reviewer_account import reviewer_account

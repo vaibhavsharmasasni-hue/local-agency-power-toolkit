@@ -21,7 +21,7 @@ Tests may override get_current_client_id via FastAPI dependency overrides
 to simulate different authenticated tenants for cross-tenant isolation testing.
 """
 
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -114,3 +114,98 @@ def require_research_execution() -> str:
             "job execution is disabled"
         ),
     )
+
+
+# ---------------------------------------------------------------------------
+# Reviewer session authentication (Command 018-R8)
+# ---------------------------------------------------------------------------
+
+from app.services.auth_security import (  # noqa: E402
+    PERMISSION_VIEW_RESEARCH,
+    PERMISSION_REVIEW_CANDIDATE,
+    PERMISSION_IMPORT_APPROVED,
+)
+
+SESSION_COOKIE = "reviewer_session"
+CSRF_COOKIE = "reviewer_csrf"
+CSRF_HEADER = "x-csrf-token"
+
+
+def get_current_reviewer_optional(request: Request) -> dict | None:
+    """Resolve the current reviewer from the session cookie, or None.
+
+    Returns a dict with reviewer_id, client_company_id, username, role,
+    permissions — or None if unauthenticated / disabled / invalid.
+    """
+    from app.services.auth_security import permissions_for_role, verify_session_token
+
+    if not (settings.reviewer_auth_enabled and settings.reviewer_session_secret):
+        return None
+
+    token = request.cookies.get(SESSION_COOKIE)
+    if not token:
+        return None
+
+    payload = verify_session_token(token, settings.reviewer_session_secret)
+    if not payload:
+        return None
+
+    role = payload.get("role", "reviewer")
+    return {
+        "reviewer_id": payload.get("sub"),
+        "client_company_id": payload.get("tid"),
+        "username": payload.get("uname") or payload.get("sub"),
+        "role": role,
+        "permissions": permissions_for_role(role),
+    }
+
+
+def require_reviewer(request: Request) -> dict:
+    """Dependency: require an authenticated reviewer (401 if absent)."""
+    reviewer = get_current_reviewer_optional(request)
+    if reviewer is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication required",
+        )
+    return reviewer
+
+
+def require_permission(permission: str):
+    """Dependency factory: require the current reviewer to hold a permission."""
+
+    def _dep(request: Request) -> dict:
+        reviewer = get_current_reviewer_optional(request)
+        if reviewer is None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Authentication required",
+            )
+        if permission not in reviewer["permissions"]:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"Missing permission: {permission}",
+            )
+        return reviewer
+
+    return _dep
+
+
+def require_csrf(request: Request) -> None:
+    """Dependency: verify CSRF double-submit token on state-changing requests.
+
+    Compares the X-CSRF-Token header against the reviewer_csrf cookie.
+    Fail-closed: missing/mismatched => 403.
+    """
+    header = request.headers.get(CSRF_HEADER)
+    cookie = request.cookies.get(CSRF_COOKIE)
+    if not header or not cookie or header != cookie:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="CSRF validation failed",
+        )
+
+
+# Named dependency instances so tests can override them by object identity.
+review_permission = require_permission(PERMISSION_REVIEW_CANDIDATE)
+import_permission = require_permission(PERMISSION_IMPORT_APPROVED)

@@ -221,9 +221,10 @@ def test_approval_and_import_remain_403(client):
         f"/api/v1/research-candidates/{cand_id}/reviews/",
         json={"reviewer_actor": "attacker", "decision": "approved"},
     )
-    assert r1.status_code == 403
+    # Unauthenticated -> 401 (authentication now required).
+    assert r1.status_code == 401
     r2 = client.post(f"/api/v1/research-candidates/{cand_id}/import/")
-    assert r2.status_code == 403
+    assert r2.status_code == 401
 
 
 def test_no_outreach_permission_on_forbidden_import(client):

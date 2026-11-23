@@ -321,7 +321,7 @@ def _seed_candidate(client: TestClient, tenant_id: str, job_id: str, name: str):
 
 
 def test_real_review_endpoint_is_fail_closed(client):
-    """Without a trusted reviewer override, review submission is rejected (403)."""
+    """Without authentication, review submission is rejected (401)."""
     tenant = settings.dev_tenant_id
     job_id = _seed_job(client, tenant)
     cand_id = _seed_candidate(client, tenant, job_id, "Fail Closed Co")
@@ -330,17 +330,17 @@ def test_real_review_endpoint_is_fail_closed(client):
         f"/api/v1/research-candidates/{cand_id}/reviews/",
         json={"reviewer_actor": "attacker-supplied", "decision": "approved"},
     )
-    assert resp.status_code == 403
+    assert resp.status_code == 401
 
 
 def test_real_import_endpoint_is_fail_closed(client):
-    """Without a trusted reviewer override, import is rejected (403)."""
+    """Without authentication, import is rejected (401)."""
     tenant = settings.dev_tenant_id
     job_id = _seed_job(client, tenant)
     cand_id = _seed_candidate(client, tenant, job_id, "Fail Closed Import Co")
 
     resp = client.post(f"/api/v1/research-candidates/{cand_id}/import/")
-    assert resp.status_code == 403
+    assert resp.status_code == 401
 
 
 def test_client_supplied_reviewer_actor_grants_nothing(client):
@@ -353,23 +353,31 @@ def test_client_supplied_reviewer_actor_grants_nothing(client):
         f"/api/v1/research-candidates/{cand_id}/reviews/",
         json={"reviewer_actor": "admin", "decision": "approved"},
     )
-    assert resp.status_code == 403
+    # Still unauthenticated -> 401 (body actor ignored).
+    assert resp.status_code == 401
 
 
 def test_trusted_reviewer_override_allows_review_and_import(client):
-    """Test-only dependency override enables the trusted reviewer path.
+    """In-process dependency overrides enable the authorized path only.
 
-    Proves synthetic authorization is reachable ONLY through an in-process
-    dependency override — never through any HTTP-controlled header, query
-    flag, or body field.
+    Authorization is reachable ONLY through in-process dependency overrides
+    (review_permission / import_permission / require_csrf) — never through
+    any HTTP-controlled header, query flag, or body field.
     """
     tenant = settings.dev_tenant_id
     job_id = _seed_job(client, tenant)
     cand_id = _seed_candidate(client, tenant, job_id, "Trusted Import Co")
 
-    client.app.dependency_overrides[deps.get_research_reviewer] = (
-        lambda: "trusted-test-reviewer"
-    )
+    trusted = {
+        "reviewer_id": "r1",
+        "client_company_id": tenant,
+        "username": "trusted-test-reviewer",
+        "role": "import_manager",
+        "permissions": {"VIEW_RESEARCH", "REVIEW_CANDIDATE", "IMPORT_APPROVED_CANDIDATE"},
+    }
+    client.app.dependency_overrides[deps.review_permission] = lambda: trusted
+    client.app.dependency_overrides[deps.import_permission] = lambda: trusted
+    client.app.dependency_overrides[deps.require_csrf] = lambda: None
     try:
         review = client.post(
             f"/api/v1/research-candidates/{cand_id}/reviews/",
@@ -411,9 +419,15 @@ def test_cross_tenant_review_is_not_found(client):
     job_id = _seed_job(client, tenant_a)
     cand_id = _seed_candidate(client, tenant_a, job_id, "Tenant A Only Co")
 
-    client.app.dependency_overrides[deps.get_research_reviewer] = (
-        lambda: "trusted-test-reviewer"
-    )
+    trusted = {
+        "reviewer_id": "r1",
+        "client_company_id": tenant_a,
+        "username": "trusted-test-reviewer",
+        "role": "reviewer",
+        "permissions": {"VIEW_RESEARCH", "REVIEW_CANDIDATE"},
+    }
+    client.app.dependency_overrides[deps.review_permission] = lambda: trusted
+    client.app.dependency_overrides[deps.require_csrf] = lambda: None
     client.app.dependency_overrides[deps.get_current_client_id] = (
         lambda: "other-tenant-00000000-0000-0000-0000-000000000099"
     )

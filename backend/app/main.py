@@ -36,7 +36,7 @@ def create_app() -> FastAPI:
         ],
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-        allow_headers=["Content-Type", "Authorization", "X-Client-Id"],
+        allow_headers=["Content-Type", "Authorization", "X-Client-Id", "X-CSRF-Token"],
     )
 
     @app.on_event("startup")

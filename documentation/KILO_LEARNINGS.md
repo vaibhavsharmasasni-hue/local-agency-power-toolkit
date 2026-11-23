@@ -1031,3 +1031,39 @@ Prepared Lead Hunter for controlled, permission-compliant public business resear
 | 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
 
 **Overall:** Execution is now authorization-gated (fail-closed), synthetic data is provenance-classified and clearly labeled, and a bounded stdlib HTTP adapter with full network-security guards exists but is disabled by default (no approved sources). No live external sites contacted. Reviewer approval/import remain 403. Week 3 NOT marked complete; no production readiness claimed.
+
+---
+
+## Command 018-R8 — Secure Human Reviewer Authentication + Approval Workflow
+
+### Summary
+Implemented a secure, auditable, local-development human reviewer workflow: bcrypt password hashing, HMAC-signed sessions, HttpOnly/SameSite cookies, CSRF protection, login rate limiting, role-based permissions, and a browser-verified approve/reject flow. Production remains fail-closed.
+
+### What Was Delivered
+- **Reviewer accounts** (`003_reviewer_accounts.sql`, `ReviewerAccount` model): bcrypt `password_hash` only (never plaintext); no default/seed users; tenant-scoped unique username.
+- **Auth security** (`auth_security.py`): bcrypt hash/verify, HMAC-SHA256 signed session tokens with expiry, role→permission map (`reviewer` = VIEW+REVIEW; `import_manager` adds IMPORT), in-memory login rate limiter.
+- **Auth routes** (`/api/v1/auth`): login (rate-limited, issues HttpOnly session + readable CSRF cookie), logout (clears cookies), me (401 if unauthenticated).
+- **Deps** (`deps.py`): `get_current_reviewer_optional`, `require_reviewer`, `require_permission(...)` factory, `require_csrf` (double-submit), named `review_permission`/`import_permission`.
+- **Review/import routes** now require authenticated reviewer + permission + CSRF; server-resolved identity overrides body `reviewer_actor`.
+- **CLI enrollment** (`app/cli/enroll_reviewer.py`): trusted local account creation via getpass; refuses in production; never prints credentials.
+- **HumanReview.tsx**: sign-in form, reviewer display + logout, review note, approve/reject with server-confirmed success, permission-gated buttons.
+
+### Evidence (actual)
+- **Backend pytest: 190 passed, 0 failed, exit 0** (177 → 190, +13 reviewer-auth tests: login success/wrong/unknown, 401 unauth review, body-actor ignored, identity persisted, reviewer-cannot-import, import_manager-can-import, CSRF required, logout invalidation, rate limiting, header-tenant spoof ignored, auth-disabled fail-closed).
+- **Frontend tsc --noEmit: exit 0. vite build: exit 0** (`index-Cw2O7dmw.js 216.62 kB`).
+- **Browser (real Chrome, isolated QA DB on :8000, auth enabled):** unauthenticated → sign-in form (review blocked); login as qa_reviewer → 2 review-ready candidates with enabled Approve/Reject; Approve Acme + Reject Globex → "Decision recorded"; persisted `actor=qa_reviewer decision=approved/rejected`; Logout → sign-in returns. CORS preflight fixed to allow `X-CSRF-Token`.
+- Synthetic import remains blocked; no outreach permission granted; QA DB removed after testing.
+
+### Seven-Area Scorecard (Command 018-R8)
+
+| Area | Previous Weakness | Improvement | Evidence | Remaining Limitation | Next Target |
+|------|-------------------|-------------|----------|----------------------|-------------|
+| 1. Coding Quality | No auth | Reusable auth_security + deps | 190 pass | — | — |
+| 2. Evidence-First Debugging | — | CORS preflight 400 traced to allow_headers | Browser re-test green | — | — |
+| 3. Architecture | Review fail-closed only | Separate auth/authz/research layers | Clean deps | No prod IdP | Reviewed identity provider |
+| 4. Security Engineering | No reviewer auth | bcrypt + HMAC sessions + CSRF + rate limit | 13 auth tests + browser | Local-only; no MFA | Prod IdP + MFA |
+| 5. Automated Testing | 177 | +13 = 190 | 190 passed | No frontend framework | vitest when authorized |
+| 6. Self-Verification | — | Distinguished unauth/login/logout live | Real Chrome | 390px untested | Device flag |
+| 7. Git & Project Safety | 94 dirty | Reviewed staging; QA DB removed | This commit | Backups/scripts untracked | User curation |
+
+**Overall:** Secure local reviewer authentication and human-in-the-loop approval now work end-to-end (bcrypt + signed sessions + CSRF + RBAC), browser-verified. Production auth remains fail-closed; local login does NOT establish production readiness. Synthetic import blocked; no outreach. Week 3 NOT marked complete.

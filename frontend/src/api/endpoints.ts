@@ -220,7 +220,11 @@ export async function submitReviewDecision(
   candidateId: string,
   objIn: ResearchReviewCreate
 ): Promise<ResearchReviewRead> {
-  return api.post<ResearchReviewRead>(`/research-candidates/${candidateId}/reviews/`, objIn);
+  return api.post<ResearchReviewRead>(
+    `/research-candidates/${candidateId}/reviews/`,
+    objIn,
+    { headers: csrfHeaders() }
+  );
 }
 
 export async function importApprovedCandidate(candidateId: string): Promise<{
@@ -234,5 +238,52 @@ export async function importApprovedCandidate(candidateId: string): Promise<{
     prospect_name: string;
     verification_status: string;
     message: string;
-  }>(`/research-candidates/${candidateId}/import/`);
+  }>(`/research-candidates/${candidateId}/import/`, undefined, {
+    headers: csrfHeaders(),
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Reviewer authentication (Command 018-R8, local development only)
+// ---------------------------------------------------------------------------
+
+export type ReviewerInfo = {
+  username: string;
+  role: string;
+  permissions: string[];
+};
+
+let _csrfToken: string | null = null;
+
+export function setCsrfToken(token: string | null): void {
+  _csrfToken = token;
+}
+
+function csrfHeaders(): Record<string, string> {
+  return _csrfToken ? { "X-CSRF-Token": _csrfToken } : {};
+}
+
+export async function loginReviewer(
+  username: string,
+  password: string
+): Promise<ReviewerInfo & { csrf_token: string }> {
+  const res = await api.post<ReviewerInfo & { csrf_token: string }>(
+    "/auth/login",
+    { username, password }
+  );
+  setCsrfToken(res.csrf_token);
+  return res;
+}
+
+export async function logoutReviewer(): Promise<void> {
+  await api.post<void>("/auth/logout", undefined, { headers: csrfHeaders() });
+  setCsrfToken(null);
+}
+
+export async function getCurrentReviewer(): Promise<ReviewerInfo | null> {
+  try {
+    return await api.get<ReviewerInfo>("/auth/me");
+  } catch {
+    return null;
+  }
 }

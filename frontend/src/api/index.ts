@@ -29,7 +29,12 @@ export {
   listResearchReviews,
   submitReviewDecision,
   importApprovedCandidate,
+  loginReviewer,
+  logoutReviewer,
+  getCurrentReviewer,
 } from "./endpoints";
+
+export type { ReviewerInfo } from "./endpoints";
 
 export { api, ApiError } from "./client";
 
