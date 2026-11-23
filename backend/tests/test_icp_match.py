@@ -144,6 +144,54 @@ def test_match_engine_no_snapshot_unknown():
     assert r["fit"] == UNKNOWN
 
 
+# --- Tightened semantics (R14-R2) ---
+def test_required_unknown_blocks_confirmed_match():
+    """Required industry UNKNOWN must prevent an overall MATCH."""
+    snap = {"target_industries": ["software"], "target_geography": [], "size_bands": [],
+            "business_activities": [], "positive_fit": [], "negative_fit": []}
+    # Missing industry (required) -> overall UNKNOWN, not MATCH.
+    r = assess_candidate({"industry": None}, snap)
+    assert r["fit"] == UNKNOWN
+    assert r["required"]["industry"] == UNKNOWN
+
+
+def test_optional_unknown_does_not_block_match():
+    """Optional size UNKNOWN is a warning, not a blocker; industry MATCH -> overall MATCH."""
+    snap = {"target_industries": ["software"], "target_geography": [], "size_bands": ["50-200"],
+            "business_activities": [], "positive_fit": [], "negative_fit": []}
+    r = assess_candidate({"industry": "software", "company_size": None}, snap)
+    assert r["fit"] == MATCH
+    assert r["criteria"]["size"] == UNKNOWN
+    assert any("size" in w.lower() for w in r["warnings"])
+
+
+def test_unverified_exclusion_not_treated_as_cleared():
+    """No exclusion evidence must NOT be reported as a clean clear; it's UNKNOWN."""
+    snap = {"target_industries": [], "target_geography": [], "size_bands": [],
+            "business_activities": [], "positive_fit": [], "negative_fit": ["tobacco"]}
+    # Candidate evidence present, no tobacco mention -> exclusion NOT proven absent.
+    r = assess_candidate({"industry": "software", "business_description": "A software firm"}, snap)
+    assert r["criteria"]["negative_fit"] == UNKNOWN
+    assert r["exclusions"] == []
+
+
+def test_verified_exclusion_is_mismatch():
+    snap = {"target_industries": [], "target_geography": [], "size_bands": [],
+            "business_activities": [], "positive_fit": [], "negative_fit": ["tobacco"]}
+    r = assess_candidate({"industry": "tobacco", "business_description": "Tobacco retailer"}, snap)
+    assert r["fit"] == MISMATCH
+    assert "tobacco" in r["exclusions"]
+
+
+def test_required_mismatch_overrides_optional_match():
+    snap = {"target_industries": ["software"], "target_geography": ["United States"],
+            "size_bands": [], "business_activities": [], "positive_fit": ["saas"],
+            "negative_fit": []}
+    # Industry MISMATCH (retail) even though positive-fit matches -> overall MISMATCH.
+    r = assess_candidate({"industry": "retail", "business_description": "saas platform"}, snap)
+    assert r["fit"] == MISMATCH
+
+
 # --- Job linkage + snapshot ---
 def test_job_captures_icp_snapshot(iso_session):
     bp_id, icp_id = _bp_icp(iso_session, industries=["software"])

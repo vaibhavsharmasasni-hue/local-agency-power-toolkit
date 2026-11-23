@@ -1355,3 +1355,35 @@ Completed the R14 acceptance scope: Business DNA + ICP now influence research-jo
 | 7. Git & Project Safety | 94 dirty | Reviewed staging; QA DB removed | This commit | Backups/scripts untracked | User curation |
 
 **Overall:** Business DNA and ICP now genuinely influence research jobs (immutable snapshot) and candidate fit (three-valued explainable matcher), browser-verified for MATCH and MISMATCH. Backend 266/266, frontend green. No live research; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.
+
+---
+
+## Command 018-R14-R2 — ICP Match Correctness + Navigation Recovery
+
+### Summary
+Tightened ICP match semantics (required UNKNOWN now blocks a confirmed MATCH; optional UNKNOWN is a warning; unverified exclusion is NOT treated as cleared), corrected the inaccurate "orphaned pages" claim (CandidateDetails + HumanReview ARE reachable via LeadHunter tabs — browser-verified), and re-verified the full workflow at desktop + 390px.
+
+### What Was Delivered
+- **Matcher rewrite** (`icp_matcher.py`): required criteria (industry/geography when ICP specifies) — UNKNOWN prevents overall MATCH; optional criteria (size/activity/positive-fit) — UNKNOWN is a warning only; negative-fit three-valued (detected=MISMATCH, evidence-present-but-not-detected=UNKNOWN "absence not proven", no-evidence=UNKNOWN). Overall = MISMATCH if any mismatch/exclusion, UNKNOWN if any required UNKNOWN, MATCH only if all required MATCH.
+- **Tests** (+5): required-UNKNOWN-blocks-MATCH, optional-UNKNOWN-does-not-block, unverified-exclusion-not-cleared, verified-exclusion-is-MISMATCH, required-mismatch-overrides-optional-match.
+- **Navigation resolution:** corrected R14-R1's inaccurate "orphaned" report — CandidateDetails reachable via Candidates tab ("View details"); HumanReview is a LeadHunter tab. Browser-verified.
+
+### Evidence (actual)
+- **Backend pytest: 271 passed, 0 failed, exit 0** (266 → 271, +5 tightened-semantics tests).
+- **Frontend tsc --noEmit: exit 0. vite build: exit 0** (`index-BGXvtCCG.js 224.61 kB`).
+- **Browser (real Chrome, isolated R14-R2 QA DB):** Candidates → "View details" → Candidate Details renders (MATCH for Acme Software); Human Review tab renders sign-in; 390px mobile Candidate Details fit card renders MATCH without overflow.
+- QA DB removed; `crm_dev.db` untouched; real records 0.
+
+### Seven-Area Scorecard (Command 018-R14-R2)
+
+| Area | Previous Weakness | Improvement | Evidence | Remaining Limitation | Next Target |
+|------|-------------------|-------------|----------|----------------------|-------------|
+| 1. Coding Quality | Loose UNKNOWN handling | Tightened required/optional semantics | 271 pass | — | Stage 10 scoring |
+| 2. Evidence-First Debugging | "Orphaned" misreport | Browser proved reachable | Chrome | — | — |
+| 3. Architecture | — | Required/optional model | Clean matcher | Live fetch none | Authorized source |
+| 4. Security Engineering | Exclusion=clear bug | Three-valued exclusion | 5 new tests | No prod auth | Prod IdP |
+| 5. Automated Testing | 266 | +5 = 271 | 271 passed | No frontend framework | vitest when authorized |
+| 6. Self-Verification | Corrected own claim | Honest navigation re-report | Chrome desktop+390px | — | — |
+| 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
+
+**Overall:** ICP match semantics now correctly prevent false-positive MATCH from missing required data and never treat unverified exclusions as cleared. Navigation confirmed reachable (CandidateDetails + HumanReview), correcting the prior inaccurate report. Backend 271/271, frontend green, desktop + 390px browser-verified. No live research; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.
