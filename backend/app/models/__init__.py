@@ -8,3 +8,5 @@ from app.models.deal import Deal  # noqa: F401
 from app.models.crm_activity import CrmActivity  # noqa: F401
 from app.models.audit_event import AuditEvent  # noqa: F401
 from app.models.reviewer_account import ReviewerAccount  # noqa: F401
+from app.models.business_profile import BusinessProfile  # noqa: F401
+from app.models.ideal_customer_profile import IdealCustomerProfile  # noqa: F401

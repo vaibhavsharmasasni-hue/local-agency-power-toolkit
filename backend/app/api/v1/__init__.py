@@ -4,6 +4,7 @@ from fastapi import APIRouter
 
 from app.api.v1 import (
     auth,
+    business_profile,
     client_companies,
     contacts,
     crm_activities,
@@ -69,4 +70,8 @@ api_router.include_router(
     research_import.router,
     prefix="/research-candidates",
     tags=["research-import"],
+)
+api_router.include_router(
+    business_profile.router,
+    tags=["business-profile"],
 )

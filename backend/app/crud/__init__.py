@@ -13,3 +13,5 @@ from app.crud.research_evidence import research_evidence
 from app.crud.research_job import research_job
 from app.crud.research_review import research_review
 from app.crud.reviewer_account import reviewer_account
+from app.crud.business_profile import business_profile
+from app.crud.ideal_customer_profile import ideal_customer_profile

@@ -1286,3 +1286,37 @@ Locked the permanent 16-stage Lead Hunter V2 Opportunity Intelligence Architectu
 | 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
 
 **Overall:** The 16-stage Lead Hunter V2 roadmap is permanently locked (original 8 weeks, two agents, competitor features preserved), with a per-stage status matrix and explicit deferred requirements. The R13 India official-data pilot remains BLOCKED: data.gov.in requires an API key that is not available and must not be invented; zero real records fetched. Backend 247/247, frontend green. Week 3 NOT marked complete; no production readiness claimed.
+
+---
+
+## Command 018-R14 — Client Business DNA + Smart ICP Builder (Stages 01 & 02)
+
+### Summary
+Turned Lead Hunter V2 Stage 01 (Client Business DNA) and Stage 02 (Smart ICP Builder) into genuinely functional, persisted, tenant-safe features with full CRUD, versioning, frontend screens, and browser verification. No live research enabled; no outreach; real records still 0.
+
+### What Was Delivered
+- **Models + migration 005**: `BusinessProfile` (one-per-tenant, JSON multi-value fields, version) + `IdealCustomerProfile` (many per business, JSON fit/exclusion fields, version, FK to business profile).
+- **CRUD**: `business_profile` (get_by_client, upsert with version increment) + `ideal_customer_profile` (get_by_business, standard CRUD).
+- **API routes** (`/api/v1/business-profile`, `/api/v1/icp`): GET/PUT/POST business profile, list/create/get/update/delete ICP, all tenant-scoped via `get_current_client_id`; ICP validates business profile belongs to tenant.
+- **Frontend** (`BusinessDnaIcp.tsx`): editable Business DNA form (business name, 10 comma-separated list fields, positioning) + ICP list/create/delete; wired as a LeadHunter tab.
+- **Tests** (`test_business_profile_icp.py`, 9 tests): create/update/version business profile, create ICP, multiple ICPs, ICP versioning, invalid business profile rejection, cross-tenant denial, unknown fields stay empty, exclusion criteria persisted.
+
+### Evidence (actual)
+- **Backend pytest: 256 passed, 0 failed, exit 0** (247 → 256, +9 business/ICP tests).
+- **Frontend tsc --noEmit: exit 0. vite build: exit 0** (`index-6Sz1XE9c.js 222.35 kB`).
+- **Browser (real Chrome, isolated R14 QA DB):** Business DNA tab renders editable form; saved "Acme QA Agency" / "Lead Gen" / "No gambling" persists after reload; created ICP "Mid-market SaaS" appears with "ICP created." confirmation; 390px mobile renders Business DNA + ICP without overflow.
+- QA DB removed; `crm_dev.db` untouched; real company records fetched: **0**.
+
+### Seven-Area Scorecard (Command 018-R14)
+
+| Area | Previous Weakness | Improvement | Evidence | Remaining Limitation | Next Target |
+|------|-------------------|-------------|----------|----------------------|-------------|
+| 1. Coding Quality | Stages 01/02 partial | Full CRUD + versioned models | 256 pass | — | Stage 10 scoring |
+| 2. Evidence-First Debugging | FK seed path bug | Traced to wrong DB file; fixed | Browser green | — | — |
+| 3. Architecture | Ad-hoc stages | Business/ICP layers + routing | Clean routes | No live research | Approved source |
+| 4. Security Engineering | — | Tenant-scoped, no outreach | 9 tests | No prod auth | Prod IdP |
+| 5. Automated Testing | 247 | +9 = 256 | 256 passed | No frontend framework | vitest when authorized |
+| 6. Self-Verification | — | Real browser verified | Chrome desktop+390px | — | — |
+| 7. Git & Project Safety | 94 dirty | Reviewed staging; QA DB removed | This commit | Backups/scripts untracked | User curation |
+
+**Overall:** Business DNA (Stage 01) and Smart ICP Builder (Stage 02) are now functional, persisted, tenant-safe features with frontend screens and browser verification. Backend 256/256, frontend green. No live research enabled; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.

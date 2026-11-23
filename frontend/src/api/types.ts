@@ -337,3 +337,51 @@ export interface ApiError {
   detail: string;
   status?: number;
 }
+
+// ---------- Business DNA (Stage 01) ----------
+export interface BusinessProfile {
+  id: string;
+  client_company_id: string;
+  business_name?: string | null;
+  product_categories: string[];
+  offerings: string[];
+  problems_solved: string[];
+  target_markets: string[];
+  target_geography: string[];
+  positioning?: string | null;
+  value_propositions: string[];
+  exclusions: string[];
+  delivery_constraints: string[];
+  differentiators: string[];
+  required_qualifications: string[];
+  missing_fields: string[];
+  version: number;
+  created_at: string;
+  updated_at?: string | null;
+}
+
+export type BusinessProfileUpsert = Partial<Omit<BusinessProfile, "id" | "client_company_id" | "version" | "created_at" | "updated_at">>;
+
+// ---------- ICP (Stage 02) ----------
+export interface IdealCustomerProfile {
+  id: string;
+  client_company_id: string;
+  business_profile_id: string;
+  name: string;
+  target_industries: string[];
+  target_geography: string[];
+  size_bands: string[];
+  business_activities: string[];
+  legal_status: string[];
+  company_types: string[];
+  buyer_roles: string[];
+  positive_fit: string[];
+  negative_fit: string[];
+  min_evidence?: string | null;
+  version: number;
+  created_at: string;
+  updated_at?: string | null;
+}
+
+export type IdealCustomerProfileCreate = Omit<IdealCustomerProfile, "id" | "client_company_id" | "version" | "created_at" | "updated_at">;
+export type IdealCustomerProfileUpdate = Partial<IdealCustomerProfileCreate>;

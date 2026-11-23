@@ -459,3 +459,18 @@ class ResearchReviewRead(ResearchReviewBase):
     class Config:
         from_attributes = True
 
+
+# ---------------------------------------------------------------------------
+# Business DNA (Stage 01) + ICP (Stage 02) schemas
+# ---------------------------------------------------------------------------
+from app.schemas.business_profile import (  # noqa: E402
+    BusinessProfileBase,
+    BusinessProfileCreate,
+    BusinessProfileUpdate,
+    BusinessProfileRead,
+    IdealCustomerProfileBase,
+    IdealCustomerProfileCreate,
+    IdealCustomerProfileUpdate,
+    IdealCustomerProfileRead,
+)
+

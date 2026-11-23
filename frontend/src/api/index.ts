@@ -32,6 +32,12 @@ export {
   loginReviewer,
   logoutReviewer,
   getCurrentReviewer,
+  getBusinessProfile,
+  upsertBusinessProfile,
+  listIcps,
+  createIcp,
+  updateIcp,
+  deleteIcp,
 } from "./endpoints";
 
 export type { ReviewerInfo } from "./endpoints";
@@ -63,6 +69,11 @@ export type {
   ResearchEvidenceCreate,
   ResearchReviewRead,
   ResearchReviewCreate,
+  BusinessProfile,
+  BusinessProfileUpsert,
+  IdealCustomerProfile,
+  IdealCustomerProfileCreate,
+  IdealCustomerProfileUpdate,
   ResearchEvidenceRead as ResearchEvidenceReadType,
 } from "./types";
 

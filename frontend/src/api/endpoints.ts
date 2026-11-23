@@ -287,3 +287,46 @@ export async function getCurrentReviewer(): Promise<ReviewerInfo | null> {
     return null;
   }
 }
+
+// ---------------------------------------------------------------------------
+// Business DNA (Stage 01) + ICP (Stage 02)
+// ---------------------------------------------------------------------------
+import type {
+  BusinessProfile,
+  BusinessProfileUpsert,
+  IdealCustomerProfile,
+  IdealCustomerProfileCreate,
+  IdealCustomerProfileUpdate,
+} from "./types";
+
+export async function getBusinessProfile(): Promise<BusinessProfile> {
+  return api.get<BusinessProfile>("/business-profile");
+}
+
+export async function upsertBusinessProfile(
+  data: BusinessProfileUpsert
+): Promise<BusinessProfile> {
+  return api.put<BusinessProfile>("/business-profile", data);
+}
+
+export async function listIcps(businessProfileId?: string): Promise<IdealCustomerProfile[]> {
+  const qs = businessProfileId ? `?business_profile_id=${businessProfileId}` : "";
+  return api.get<IdealCustomerProfile[]>(`/icp${qs}`);
+}
+
+export async function createIcp(
+  data: IdealCustomerProfileCreate
+): Promise<IdealCustomerProfile> {
+  return api.post<IdealCustomerProfile>("/icp", data);
+}
+
+export async function updateIcp(
+  icpId: string,
+  data: IdealCustomerProfileUpdate
+): Promise<IdealCustomerProfile> {
+  return api.put<IdealCustomerProfile>(`/icp/${icpId}`, data);
+}
+
+export async function deleteIcp(icpId: string): Promise<void> {
+  await api.delete(`/icp/${icpId}`);
+}
