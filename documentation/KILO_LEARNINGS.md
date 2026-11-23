@@ -1137,3 +1137,38 @@ Established that the existing stdlib HTTP transport in `PublicSourceAdapter._htt
 | 7. Git & Project Safety | 94 dirty | Reviewed staging; QA DB removed | This commit | Backups/scripts untracked | User curation |
 
 **Overall:** The real stdlib HTTP transport is now proven against a controlled loopback server (bounded, pinned, TLS-verified, redirects re-validated), source-to-candidate integration and restart/recovery are tested, and 390px mobile QA is verified. Backend 215/215, frontend green. No external website contacted; live fetch remains disabled; source approval still empty. Week 3 NOT marked complete; no production readiness claimed.
+
+---
+
+## Command 018-R11 — HTTP Protocol Correctness + Crash Recovery
+
+### Summary
+Hardened the custom HTTP transport with strict HTTP/1.x protocol parsing (chunked decoding, Content-Length framing, 1xx skip, TE+CL conflict rejection, header-size cap, compressed-response rejection, `Accept-Encoding: identity`), verified positive + negative TLS, and made job discovery/evidence idempotent so interrupted jobs recover without duplicates.
+
+### What Was Delivered
+- **Strict HTTP/1.x parser** (`public_source_adapter.py`): `_parse_response` now handles Content-Length framing (rejects truncated), chunked transfer-encoding (proper de-chunking), 1xx informational skip, TE+CL ambiguity rejection, oversized-header cap, malformed status/header rejection, unsupported content-encoding rejection. `Accept-Encoding: identity` sent; unsupported compression fails closed. Body never trusts declared Content-Length alone (independently bounds bytes).
+- **Crash/recovery**: run endpoint accepts interrupted intermediate states (resets to pending); discovery idempotent by source_url; evidence idempotent by candidate+source_url. Completed jobs still rejected.
+- **Tests**: 12 framing + 3 TLS + 4 recovery = 19 new tests.
+
+### Evidence (actual)
+- **Backend pytest: 234 passed, 0 failed, exit 0** (215 → 234, +19: 12 framing + 3 TLS + 4 recovery).
+- **Frontend tsc --noEmit: exit 0. vite build: exit 0** (`index-Cw2O7dmw.js 216.62 kB`).
+- **Framing (real sockets):** chunked decoded correctly (no delimiters leak), truncated chunk/body rejected, TE+CL conflict rejected, oversized headers rejected, 1xx→200 handled, gzip rejected, malformed status/header rejected, HTTP/2.0 rejected.
+- **TLS positive + negative:** trusted test CA + correct hostname → success; wrong hostname → rejected; untrusted cert → rejected.
+- **Recovery:** interrupted job resumes to completed; completed not re-runnable; discovery idempotent (2 candidates not 4 on re-run); tenant isolation on resume.
+- **Browser (real Chrome, isolated R11 QA DB):** desktop login qa_r11 → 2 review-ready candidates; 390px mobile review queue renders with enabled actions.
+- QA DB removed; `crm_dev.db` untouched.
+
+### Seven-Area Scorecard (Command 018-R11)
+
+| Area | Previous Weakness | Improvement | Evidence | Remaining Limitation | Next Target |
+|------|-------------------|-------------|----------|----------------------|-------------|
+| 1. Coding Quality | Fragile HTTP parse | Strict framing parser | 234 pass | — | — |
+| 2. Evidence-First Debugging | — | Real-socket framing tests exposed bugs | 12 framing tests | — | — |
+| 3. Architecture | No chunked/framing | Complete HTTP/1.x support | Integration tests | No live source | Approved-source test |
+| 4. Security Engineering | No TLS positive test | Pos+neg TLS verified | 3 TLS tests | No prod CA | Prod TLS |
+| 5. Automated Testing | 215 | +19 = 234 | 234 passed | No frontend framework | vitest when authorized |
+| 6. Self-Verification | — | Distinguished framing vs TLS vs recovery | Real sockets + Chrome | 24x7 platform future | Durable queue |
+| 7. Git & Project Safety | 94 dirty | Reviewed staging; QA DB removed | This commit | Backups/scripts untracked | User curation |
+
+**Overall:** HTTP transport now correctly parses chunked/Content-Length/1xx and fails closed on ambiguity/malformed/compressed; TLS positive+negative verified; interrupted jobs recover without duplicate candidates/evidence. Backend 234/234, frontend green, desktop+390px mobile verified. No live external sites fetched; source approval still empty. Week 3 NOT marked complete; no production readiness claimed.

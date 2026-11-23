@@ -113,14 +113,46 @@ def run_research_job(
             detail="Research job not found",
         )
 
-    if job.research_status not in ("pending", "failed"):
+    if job.research_status == "completed":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Job already completed; cannot re-run",
+        )
+
+    # Allow re-run for pending, failed, or interrupted intermediate states
+    # (discovery..review_ready). An interrupted job must not stay stuck
+    # forever; re-running restarts from a clean pending state.
+    resumable = {
+        "pending",
+        "failed",
+        "discovery",
+        "validation",
+        "extraction",
+        "verification",
+        "deduplication",
+        "qualification",
+        "review_ready",
+    }
+    if job.research_status not in resumable:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=(
-                "Job must be in pending or failed state to run; "
+                "Job is not in a runnable state; "
                 f"current status is '{job.research_status}'"
             ),
         )
+
+    # Reset an interrupted/intermediate job back to pending for a clean restart.
+    if job.research_status != "pending":
+        from app.schemas.research_job import ResearchJobUpdate
+
+        research_job.update(
+            db,
+            id=job_id,
+            client_company_id=current_client_id,
+            obj_in=ResearchJobUpdate(research_status="pending"),
+        )
+        job = research_job.get(db, id=job_id, client_company_id=current_client_id)
 
     # Bound candidate count to configured maximum.
     effective_max = min(

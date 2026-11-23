@@ -411,6 +411,22 @@ class ResearchOrchestrator:
         source_url: Optional[str],
     ) -> ResearchCandidate:
         from app.schemas.research_candidate import ResearchCandidateCreate
+        from app.models.research_candidate import ResearchCandidate
+
+        # Idempotency: on retry, reuse an existing candidate for this job +
+        # source_url instead of inserting a duplicate.
+        if source_url:
+            existing = (
+                self.db.query(ResearchCandidate)
+                .filter(
+                    ResearchCandidate.client_company_id == self.client_company_id,
+                    ResearchCandidate.research_job_id == job.id,
+                    ResearchCandidate.source_url == source_url,
+                )
+                .first()
+            )
+            if existing is not None:
+                return existing
 
         candidate_in = ResearchCandidateCreate(
             company_name=company_name,
@@ -458,6 +474,21 @@ class ResearchOrchestrator:
         company: ExtractedCompany,
     ) -> None:
         from app.schemas.research_evidence import ResearchEvidenceCreate
+        from app.models.research_evidence import ResearchEvidence
+
+        # Idempotency: on retry, do not duplicate evidence for the same
+        # candidate + source_url.
+        existing = (
+            self.db.query(ResearchEvidence)
+            .filter(
+                ResearchEvidence.client_company_id == self.client_company_id,
+                ResearchEvidence.candidate_id == candidate.id,
+                ResearchEvidence.source_url == result.url,
+            )
+            .first()
+        )
+        if existing is not None:
+            return
 
         evidence_in = ResearchEvidenceCreate(
             source_url=result.url,

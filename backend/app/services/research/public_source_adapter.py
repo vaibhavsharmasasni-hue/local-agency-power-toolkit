@@ -102,6 +102,142 @@ def _resolve_public(hostname: str) -> Optional[str]:
     return addresses[0]
 
 
+_MAX_HEADER_BYTES = 65536
+
+
+def _recv_until(sock, delim: bytes, limit: int) -> bytes:
+    """Receive until a delimiter, bounded by limit. Fail closed on overflow."""
+    buf = b""
+    while delim not in buf:
+        chunk = sock.recv(4096)
+        if not chunk:
+            break
+        buf += chunk
+        if len(buf) > limit:
+            raise ValueError("response headers exceeded size limit")
+    return buf
+
+
+def _read_exact(sock, initial: bytes, n: int) -> bytes:
+    """Read exactly n bytes of body (Content-Length framing). Fail closed if short."""
+    buf = initial
+    while len(buf) < n:
+        chunk = sock.recv(min(65536, n - len(buf)))
+        if not chunk:
+            raise ValueError("truncated body: connection closed before content-length satisfied")
+        buf += chunk
+        if len(buf) > MAX_RESPONSE_BYTES:
+            raise ValueError("response body too large (exceeded size limit)")
+    return buf[:n]
+
+
+def _read_chunked(sock, initial: bytes) -> bytes:
+    """Decode a chunked transfer-encoded body. Fail closed on any malformation."""
+    buf = initial
+    body = b""
+    while True:
+        while b"\r\n" not in buf:
+            chunk = sock.recv(4096)
+            if not chunk:
+                raise ValueError("truncated chunked response")
+            buf += chunk
+        line, _, buf = buf.partition(b"\r\n")
+        size_str = line.split(b";")[0].strip()
+        try:
+            size = int(size_str, 16)
+        except ValueError:
+            raise ValueError("invalid chunk size")
+        if size == 0:
+            break
+        while len(buf) < size + 2:
+            chunk = sock.recv(65536)
+            if not chunk:
+                raise ValueError("truncated chunk data")
+            buf += chunk
+        body += buf[:size]
+        buf = buf[size + 2:]
+        if len(body) > MAX_RESPONSE_BYTES:
+            raise ValueError("response body too large (exceeded size limit)")
+    return body
+
+
+def _parse_response(sock, initial: bytes = b"") -> tuple[int, dict[str, str], bytes]:
+    """Strictly parse an HTTP/1.x response from the socket. Fail closed."""
+    if initial:
+        # We already have some bytes (e.g. after a 1xx response). Ensure the
+        # header terminator is present within the buffer, bounded by limit.
+        if b"\r\n\r\n" not in initial and len(initial) <= _MAX_HEADER_BYTES:
+            initial += _recv_until(sock, b"\r\n\r\n", _MAX_HEADER_BYTES)
+        raw = initial
+    else:
+        raw = _recv_until(sock, b"\r\n\r\n", _MAX_HEADER_BYTES)
+    header_blob, sep, rest = raw.partition(b"\r\n\r\n")
+    if not sep:
+        raise ValueError("malformed response: missing header terminator")
+
+    lines = header_blob.split(b"\r\n")
+    status_line = lines[0].decode("latin-1", errors="replace")
+    parts = status_line.split(" ", 2)
+    if len(parts) < 2 or not parts[0].startswith("HTTP/"):
+        raise ValueError("malformed status line")
+    version = parts[0]
+    if version not in ("HTTP/1.0", "HTTP/1.1"):
+        raise ValueError(f"unsupported protocol version: {version}")
+    try:
+        status_code = int(parts[1])
+    except ValueError:
+        raise ValueError("malformed status code")
+
+    headers: dict[str, str] = {}
+    for line in lines[1:]:
+        if b":" not in line:
+            raise ValueError("malformed header line")
+        k, v = line.split(b":", 1)
+        headers[k.decode("latin-1").strip().lower()] = v.decode("latin-1").strip()
+
+    # Skip 1xx informational responses (e.g., 100 Continue) and read the final,
+    # preserving any bytes already read from the socket.
+    if 100 <= status_code < 200:
+        return _parse_response(sock, rest)
+
+    # Reject unsupported content-encoding (we do not decompress).
+    ce = headers.get("content-encoding", "").strip().lower()
+    if ce and ce != "identity":
+        raise ValueError(f"unsupported content-encoding: {ce}")
+
+    # Framing: reject TE+CL ambiguity (request smuggling defense).
+    te = headers.get("transfer-encoding", "").strip().lower()
+    cl = headers.get("content-length")
+    if te and cl is not None:
+        raise ValueError("ambiguous framing: both transfer-encoding and content-length")
+    if te:
+        if "chunked" not in te:
+            raise ValueError(f"unsupported transfer-encoding: {te}")
+        body = _read_chunked(sock, rest)
+    elif cl is not None:
+        try:
+            n = int(cl)
+        except ValueError:
+            raise ValueError("invalid content-length")
+        if n < 0:
+            raise ValueError("negative content-length")
+        body = _read_exact(sock, rest, n)
+    else:
+        # No framing: read until close, bounded.
+        body = rest
+        while True:
+            chunk = sock.recv(65536)
+            if not chunk:
+                break
+            body += chunk
+            if len(body) > MAX_RESPONSE_BYTES:
+                raise ValueError("response body too large (exceeded size limit)")
+
+    if len(body) > MAX_RESPONSE_BYTES:
+        raise ValueError("response body too large (exceeded size limit)")
+    return status_code, headers, body
+
+
 def _http_get_pinned(
     url: str,
     *,
@@ -112,9 +248,10 @@ def _http_get_pinned(
 ) -> tuple[int, dict[str, str], bytes]:
     """Perform a single GET pinned to a validated IP.
 
-    Returns (status_code, headers, body_bytes). Raises on transport
-    errors. TLS (when used) validates the certificate against the ORIGINAL
-    hostname while connecting to pinned_ip.
+    Returns (status_code, headers, body_bytes). Raises on transport or
+    protocol errors. TLS (when used) validates the certificate against the
+    ORIGINAL hostname while connecting to pinned_ip. Strict HTTP/1.x parsing
+    with Content-Length / chunked framing; unsupported encodings fail closed.
     """
     sock = socket.create_connection((pinned_ip, port), timeout=FETCH_TIMEOUT_SECONDS)
 
@@ -133,36 +270,13 @@ def _http_get_pinned(
             f"Host: {host_header}\r\n"
             "User-Agent: ai-sales-agency-research/1.0\r\n"
             "Accept: text/html,application/xhtml+xml\r\n"
+            "Accept-Encoding: identity\r\n"
             "Connection: close\r\n\r\n"
         )
         sock.sendall(req.encode("utf-8"))
-
-        chunks: list[bytes] = []
-        total = 0
-        while True:
-            chunk = sock.recv(65536)
-            if not chunk:
-                break
-            total += len(chunk)
-            if total > MAX_RESPONSE_BYTES * 2:
-                raise ValueError("response exceeded hard byte cap")
-            chunks.append(chunk)
-        raw = b"".join(chunks)
+        return _parse_response(sock)
     finally:
         sock.close()
-
-    header_blob, _, body = raw.partition(b"\r\n\r\n")
-    header_text = header_blob.decode("latin-1", errors="replace")
-    lines = header_text.split("\r\n")
-    status_code = int(lines[0].split(" ")[1])
-
-    headers: dict[str, str] = {}
-    for line in lines[1:]:
-        if ":" in line:
-            k, v = line.split(":", 1)
-            headers[k.strip().lower()] = v.strip()
-
-    return status_code, headers, body
 
 
 class PublicSourceAdapter(SourceAdapter):
