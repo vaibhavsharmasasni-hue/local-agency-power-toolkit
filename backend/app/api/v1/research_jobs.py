@@ -76,16 +76,31 @@ def run_research_job(
     *,
     db: Session = Depends(deps.get_db),
     job_id: str,
+    fixture_set: str = "default",
     current_client_id: str = Depends(deps.get_current_client_id),
+    _authorized: str = Depends(deps.require_research_execution),
 ) -> Any:
     """Execute a research job using ONLY bundled synthetic fixtures.
 
-    This is an OFFLINE execution path: it performs no network access and
-    uses clearly-marked synthetic (example.com) fixtures. It drives the
-    job through every pipeline stage and persists each status transition.
-    Results are synthetic and must not be treated as real company research.
+    SECURITY (Command 018-R7):
+    - Fixture execution is an OFFLINE, synthetic-data path that performs no
+      network access. It requires the server-configured fixture mode to be
+      enabled (research_fixture_mode_enabled) AND a trusted execution
+      authorization resolved server-side by ``require_research_execution``.
+    - ``fixture_set`` must be in the configured allowlist; arbitrary paths /
+      URLs are rejected.
+    - Bounded by research_max_candidates_per_job.
+    - Tenant ownership is always enforced.
     """
+    from app.services.research.fixture_adapter import get_fixture_set
     from app.services.research.orchestrator import ResearchOrchestrator
+    from app.core.config import settings
+
+    if fixture_set not in settings.fixture_allowlist:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Fixture set '{fixture_set}' is not allowlisted",
+        )
 
     job = research_job.get(
         db,
@@ -107,8 +122,15 @@ def run_research_job(
             ),
         )
 
+    # Bound candidate count to configured maximum.
+    effective_max = min(
+        job.max_candidates, settings.research_max_candidates_per_job
+    )
+
     orchestrator = ResearchOrchestrator(db, current_client_id)
-    summary = orchestrator.run_offline(job)
+    summary = orchestrator.run_offline(
+        job, fixture_set=fixture_set, max_candidates=effective_max
+    )
     return summary
 
 

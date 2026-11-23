@@ -302,7 +302,13 @@ class ResearchOrchestrator:
     # Offline fixture execution
     # ------------------------------------------------------------------
 
-    def run_offline(self, job: ResearchJob) -> dict[str, Any]:
+    def run_offline(
+        self,
+        job: ResearchJob,
+        *,
+        fixture_set: str = "default",
+        max_candidates: int | None = None,
+    ) -> dict[str, Any]:
         """Execute the full pipeline using ONLY bundled synthetic fixtures.
 
         No network access is performed. Drives the job through every
@@ -311,21 +317,31 @@ class ResearchOrchestrator:
         persisting each status transition, and returns a summary.
 
         Fixtures are synthetic (example.com domains); results are clearly
-        marked data_source='fixture' and must NOT be represented as real
+        marked with synthetic provenance and must NOT be represented as real
         discovered companies or commercial results.
         """
-        from app.services.research.fixture_adapter import FixtureSourceAdapter
+        from app.services.research.fixture_adapter import (
+            FixtureSourceAdapter,
+            get_fixture_set,
+        )
 
-        fixture_adapter = FixtureSourceAdapter()
+        fixture_data = get_fixture_set(fixture_set)
+        if fixture_data is None:
+            raise ValueError(f"Unknown fixture set: {fixture_set}")
+
+        fixture_adapter = FixtureSourceAdapter(fixtures=fixture_data)
         # Inject the fixture adapter for this run only.
         self.adapters = [fixture_adapter]
 
         transitions: list[str] = []
 
-        # Stage 1: discovery from fixture seed URLs.
+        # Stage 1: discovery from fixture seed URLs (bounded).
         job = self.advance_job(job, next_stage=STAGE_DISCOVERY)
         transitions.append(STAGE_DISCOVERY)
-        candidates = self.run_discovery(job, seed_urls=fixture_adapter.seed_urls())
+        seed_urls = fixture_adapter.seed_urls()
+        if max_candidates is not None:
+            seed_urls = seed_urls[:max_candidates]
+        candidates = self.run_discovery(job, seed_urls=seed_urls)
 
         # Stage 2: validation (offline string-only SSRF check).
         job = self.advance_job(job, next_stage=STAGE_VALIDATION)
@@ -336,6 +352,15 @@ class ResearchOrchestrator:
         job = self.advance_job(job, next_stage=STAGE_EXTRACTION)
         transitions.append(STAGE_EXTRACTION)
         candidates = self.run_extraction(job, candidates)
+
+        # Mark synthetic provenance so fixture data is never mistaken for
+        # real observed public-source evidence.
+        from app.services.research.provenance import Provenance
+
+        for c in candidates:
+            c.data_source = Provenance.SYNTHETIC_FIXTURE.value
+            self.db.add(c)
+        self.db.commit()
 
         # Stage 4: verification.
         job = self.advance_job(job, next_stage=STAGE_VERIFICATION)

@@ -30,6 +30,28 @@ class Settings(BaseSettings):
     # handled by a controlled administrative process, not a public endpoint.
     bootstrap_enabled: bool = False
 
+    # Research execution controls (Command 018-R7).
+    # Fixture execution is an OFFLINE, synthetic-data path. It must be
+    # explicitly enabled and is intended for local development / demos only.
+    # Production must keep this False so privileged execution fails closed.
+    research_fixture_mode_enabled: bool = False
+
+    # Allowlist of fixture set identifiers permitted for fixture execution.
+    # Caller-supplied fixture IDs must match one of these; arbitrary paths /
+    # URLs are rejected. Empty allowlist disables fixture execution entirely.
+    research_fixture_allowlist: str = "default"
+
+    # Bounds to prevent runaway execution.
+    research_max_candidates_per_job: int = 100
+
+    @property
+    def fixture_allowlist(self) -> set[str]:
+        return {
+            x.strip()
+            for x in self.research_fixture_allowlist.split(",")
+            if x.strip()
+        }
+
     @property
     def database_connect_args(self) -> dict:
         if self.database_url.startswith("sqlite"):

@@ -118,6 +118,11 @@ export default function CandidateDetails({
 
       <div style={{ display: "flex", alignItems: "baseline", gap: "0.5rem", marginBottom: "1rem", flexWrap: "wrap" }}>
         <h3 style={{ margin: 0 }}>{companyName}</h3>
+        {candidate.data_source === "SYNTHETIC_FIXTURE" && (
+          <span style={{ color: "var(--warning, var(--text))", fontSize: "0.8rem", fontWeight: 700, padding: "0.2rem 0.5rem", border: "1px solid var(--warning, var(--border))", borderRadius: "var(--radius)" }}>
+            SYNTHETIC DEMO — NOT REAL BUSINESS LEADS
+          </span>
+        )}
         {candidate.is_duplicate && (
           <span style={{ color: "var(--danger)", fontSize: "0.85rem", fontWeight: 600, padding: "0.2rem 0.5rem", border: "1px solid var(--danger)", borderRadius: "var(--radius)" }}>
             Duplicate of {candidate.duplicate_of}

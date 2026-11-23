@@ -17,6 +17,7 @@ from __future__ import annotations
 
 from typing import Optional
 
+from app.services.research.provenance import Provenance
 from app.services.research.source_adapter import (
     ExtractedCompany,
     SourceAdapter,
@@ -114,7 +115,7 @@ class FixtureSourceAdapter(SourceAdapter):
             region=data.get("region"),
             business_description=data.get("description"),
             published_services=data.get("services"),
-            data_source="fixture",
+            data_source=Provenance.SYNTHETIC_FIXTURE.value,
             source_url=url,
             source_title=data.get("title"),
             facts=[data.get("description", "")] if data.get("description") else [],
@@ -124,3 +125,14 @@ class FixtureSourceAdapter(SourceAdapter):
 
     def seed_urls(self) -> list[str]:
         return list(self._fixtures.keys())
+
+
+# Registry of named fixture sets. Only allowlisted names may be executed.
+FIXTURE_REGISTRY: dict[str, dict[str, dict]] = {
+    "default": DEFAULT_FIXTURES,
+}
+
+
+def get_fixture_set(name: str) -> dict[str, dict] | None:
+    """Return the fixture set for an allowlisted name, else None."""
+    return FIXTURE_REGISTRY.get(name)

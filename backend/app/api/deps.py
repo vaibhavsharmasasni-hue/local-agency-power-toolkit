@@ -79,3 +79,38 @@ def get_research_reviewer() -> str:
             "human review and CRM import are disabled"
         ),
     )
+
+
+def require_research_execution() -> str:
+    """Authorize privileged research-job execution (Command 018-R7).
+
+    SECURITY (fail-closed):
+    There is no trusted execution authorization in this system. Fixture
+    execution is an OFFLINE synthetic path and must ALSO be gated by the
+    server-configured fixture mode (research_fixture_mode_enabled) at the
+    route layer. This dependency rejects every real execution request until
+    genuine execution authorization exists.
+
+    No caller-controlled flag, header, or body field can reach this. Tests
+    may override it in-process only.
+    """
+    from app.core.config import settings
+
+    if not settings.research_fixture_mode_enabled:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=(
+                "Research execution is disabled; fixture mode is not enabled "
+                "and no trusted execution authorization is configured"
+            ),
+        )
+
+    # Even with fixture mode enabled, require a trusted executor identity.
+    # No trusted executor authentication exists yet, so fail closed.
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail=(
+            "Trusted research execution authorization is not implemented; "
+            "job execution is disabled"
+        ),
+    )

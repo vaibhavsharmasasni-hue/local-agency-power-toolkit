@@ -72,7 +72,10 @@ def iso_session(iso_db_path):
 @pytest.fixture()
 def client(iso_session):
     original_bootstrap = settings.bootstrap_enabled
+    original_fixture_mode = settings.research_fixture_mode_enabled
     settings.bootstrap_enabled = True
+    # Enable fixture mode for offline execution tests.
+    settings.research_fixture_mode_enabled = True
     app = create_app()
 
     def _override_get_db():
@@ -82,11 +85,16 @@ def client(iso_session):
         finally:
             db.close()
 
+    # Test-only trusted execution authorization (in-process override only).
     app.dependency_overrides[deps.get_db] = _override_get_db
+    app.dependency_overrides[deps.require_research_execution] = (
+        lambda: "trusted-test-executor"
+    )
     with TestClient(app) as c:
         c._iso_session = iso_session  # type: ignore[attr-defined]
         yield c
     settings.bootstrap_enabled = original_bootstrap
+    settings.research_fixture_mode_enabled = original_fixture_mode
 
 
 def _tenant():

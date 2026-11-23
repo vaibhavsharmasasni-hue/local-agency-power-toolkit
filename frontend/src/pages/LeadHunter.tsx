@@ -42,6 +42,24 @@ export default function LeadHunter() {
   return (
     <div>
       <div
+        role="note"
+        style={{
+          marginBottom: "1rem",
+          padding: "0.6rem 0.85rem",
+          background: "var(--surface)",
+          border: "1px solid var(--warning, var(--border))",
+          borderRadius: "var(--radius)",
+          fontSize: "0.85rem",
+          color: "var(--text-muted)",
+        }}
+      >
+        <strong style={{ color: "var(--warning, var(--text))" }}>
+          OFFLINE FIXTURE
+        </strong>{" "}
+        · LIVE RESEARCH DISABLED · PUBLIC SOURCE UNVERIFIED ·{" "}
+        <em>SYNTHETIC DEMO — NOT REAL BUSINESS LEADS</em>
+      </div>
+      <div
         role="tablist"
         aria-label="Lead Hunter sections"
         style={{

@@ -998,3 +998,36 @@ Implemented an OFFLINE fixture-based research execution pipeline so jobs actuall
 | 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
 
 **Overall:** Offline research execution now works end-to-end over synthetic fixtures, producing persisted candidates/evidence/qualification, browser-verified in Candidate Details. Reviewer approval/import remain fail-closed (403). No live network research; no production reviewer auth. Week 3 NOT marked complete; no production readiness claimed.
+
+---
+
+## Command 018-R7 — Safe Public-Source Research Readiness
+
+### Summary
+Prepared Lead Hunter for controlled, permission-compliant public business research: added an execution authorization boundary, synthetic provenance classification, a bounded stdlib-only public HTTP adapter (disabled by default), and comprehensive network-security + failure-handling tests — all without live network access.
+
+### What Was Delivered
+- **Execution authorization boundary:** `POST /research-jobs/{id}/run` now requires `require_research_execution` (fail-closed 403 by default). Fixture mode must be explicitly enabled (`research_fixture_mode_enabled`) AND fixture set must be allowlisted. Bounded by `research_max_candidates_per_job`. Tenant ownership enforced.
+- **Provenance classification** (`provenance.py`): `SYNTHETIC_FIXTURE` / `REAL_PUBLIC_SOURCE` / `UNKNOWN_OR_UNVERIFIED`. Fixture candidates persist `data_source=SYNTHETIC_FIXTURE`; UI shows "SYNTHETIC DEMO — NOT REAL BUSINESS LEADS".
+- **`PublicSourceAdapter`** (`public_source_adapter.py`): stdlib-only, read-only HTTP(S) GET; **disabled by default** (empty allowlist, no approved sources). Full guard chain: scheme/credential/localhost/private-IP/metadata rejection, DNS resolution validation, connection-IP pinning with TLS hostname verification, redirect re-validation (max 3), timeouts, 2MB streaming cap, content-type allowlist, HTML treated as untrusted.
+- **UI:** Lead Hunter banner (OFFLINE FIXTURE · LIVE RESEARCH DISABLED · PUBLIC SOURCE UNVERIFIED); CandidateDetails synthetic badge.
+
+### Evidence (actual)
+- **Backend pytest: 177 passed, 0 failed, exit 0** (144 → 177, +33: 6 exec-auth + 27 public-source security).
+- **Frontend tsc --noEmit: exit 0. vite build: exit 0** (`index-Dhs_-ZUa.js 214.29 kB`).
+- Execution denied by default (403); allowed only with fixture mode + trusted override; non-allowlisted set rejected (400); synthetic provenance persisted; tenant isolation (404).
+- Public-source: unsafe URL rejection, DNS private rejection, allowlist, HTTP 403/404/429/500 truthful failures, timeout, TLS error, oversized response, content-type rejection, excessive redirects, public-to-private redirect block, malformed/empty HTML — all tested via monkeypatched transport (no live network).
+
+### Seven-Area Scorecard (Command 018-R7)
+
+| Area | Previous Weakness | Improvement | Evidence | Remaining Limitation | Next Target |
+|------|-------------------|-------------|----------|----------------------|-------------|
+| 1. Coding Quality | No exec boundary | Fail-closed dep + allowlist | 177 pass | — | — |
+| 2. Evidence-First Debugging | — | Guard chain from real failure modes | 27 sec tests | — | — |
+| 3. Architecture | Offline only | Pluggable PublicSourceAdapter | Clean separation | Disabled by default | Authorized enablement |
+| 4. Security Engineering | No network layer | Full SSRF/redirect/TLS/size guards | All negative tests pass | No live fetch proven | Integration test w/ approved source |
+| 5. Automated Testing | 144 | +33 = 177 | 177 passed | No frontend framework | vitest when authorized |
+| 6. Self-Verification | — | Distinguished mock vs live | Honest reporting | No live approved source | User-authorized real fetch |
+| 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
+
+**Overall:** Execution is now authorization-gated (fail-closed), synthetic data is provenance-classified and clearly labeled, and a bounded stdlib HTTP adapter with full network-security guards exists but is disabled by default (no approved sources). No live external sites contacted. Reviewer approval/import remain 403. Week 3 NOT marked complete; no production readiness claimed.
