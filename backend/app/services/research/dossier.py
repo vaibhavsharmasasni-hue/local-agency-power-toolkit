@@ -103,6 +103,7 @@ def build_dossier(
             "observation_timestamp": _as_dt(ev.observation_timestamp).isoformat() if ev.observation_timestamp else None,
         })
         evidence_entries.append({
+            "evidence_id": str(ev.id),
             "source_id": sid,
             "source_record_id": rid,
             "source_url": ev.source_url,

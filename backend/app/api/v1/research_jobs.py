@@ -425,19 +425,32 @@ def job_signals(
 
     Avoids N+1 per-candidate HTTP requests from the Watchtower UI. Tenant-scoped.
     Reuses the existing signal engine — no duplicated event-generation logic.
+
+    Pagination unit: candidates. limit/offset are applied AFTER filtering to the
+    selected job, so each page returns a stable slice of that job's candidates.
+    event_count is the number of events on the current page only — not a job total.
     """
     from app.crud import research_candidate, research_evidence
+    from app.models.research_candidate import ResearchCandidate
     from app.services.research.signal_watchtower import assess_signals
 
     job = research_job.get(db, id=job_id, client_company_id=current_client_id)
     if not job:
         raise HTTPException(status_code=404, detail="Research job not found")
 
-    candidates = research_candidate.get_multi(
-        db, client_company_id=current_client_id, limit=limit, offset=offset
+    # Filter by job FIRST, then paginate (correct order).
+    job_candidates = research_candidate.get_by_job(
+        db, client_company_id=current_client_id, research_job_id=job_id, limit=limit, offset=offset
     )
-    # Filter to this job's candidates.
-    job_candidates = [c for c in candidates if c.research_job_id == job_id]
+    total_candidates = (
+        db.query(ResearchCandidate)
+        .filter(
+            ResearchCandidate.client_company_id == current_client_id,
+            ResearchCandidate.research_job_id == job_id,
+            ResearchCandidate.is_deleted == False,  # noqa: E712
+        )
+        .count()
+    )
 
     events_out = []
     for c in job_candidates:
@@ -451,6 +464,7 @@ def job_signals(
     return {
         "job_id": job_id,
         "candidate_count": len(job_candidates),
+        "total_candidates": total_candidates,
         "event_count": len(events_out),
         "limit": limit,
         "offset": offset,

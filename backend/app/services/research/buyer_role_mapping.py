@@ -17,6 +17,7 @@ from typing import Any, Optional
 
 from app.models.research_candidate import ResearchCandidate
 from app.models.research_evidence import ResearchEvidence
+from app.services.research.evidence_refs import evidence_refs
 
 # Role statuses
 ROLE_TO_INVESTIGATE = "ROLE_TO_INVESTIGATE"
@@ -123,7 +124,7 @@ def assess_buyer_roles(
             "role_category": r["category"],
             "suggested_role": r["role"],
             "rationale": r["rationale"],
-            "supporting_evidence": [ev.source_url for ev in evidence_rows],
+            "supporting_evidence": evidence_refs(evidence_rows),
             "verification_status": ROLE_TO_INVESTIGATE,
             "missing_information": ["Org structure", "Role holder identity", "Decision authority"],
             "note": "Role hypothesis only — NOT a verified person, contact, or buying authority. No outreach permission.",

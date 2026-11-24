@@ -19,6 +19,7 @@ from typing import Any, Optional
 
 from app.models.research_candidate import ResearchCandidate
 from app.models.research_evidence import ResearchEvidence
+from app.services.research.evidence_refs import evidence_refs
 
 # Hypothesis statuses
 SUPPORTED_HYPOTHESIS = "SUPPORTED_HYPOTHESIS"
@@ -110,7 +111,7 @@ def assess_business_need(
             "research_job_id": candidate.research_job_id,
             "client_service": svc,
             "proposed_need": f"Candidate evidence suggests possible relevance to {svc}.",
-            "supporting_evidence": [ev.source_url for ev in evidence_rows],
+            "supporting_evidence": evidence_refs(evidence_rows),
             "status": status,
             "reasoning": reason,
             "counter_evidence": "No evidence confirms active demand or budget.",

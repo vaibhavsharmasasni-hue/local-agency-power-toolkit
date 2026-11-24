@@ -500,6 +500,7 @@ export interface SignalEvent {
   candidate_id: string;
   research_job_id: string;
   evidence_sources: string[];
+  evidence_refs: { evidence_id: string; candidate_id: string | null; source_url: string; source_record_id: string; source_title: string | null; fact_supported: string | null; observation_timestamp: string | null }[];
   observation_timestamp: string | null;
   freshness: { status: string; observation_date: string | null; age_days: number | null };
   note: string;

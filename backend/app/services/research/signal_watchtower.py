@@ -18,6 +18,7 @@ from typing import Any, Optional
 
 from app.models.research_candidate import ResearchCandidate
 from app.models.research_evidence import ResearchEvidence
+from app.services.research.evidence_refs import evidence_refs
 
 # Event categories (conservative; only used when evidence supports them).
 EVENT_LOCATION_CHANGE = "LOCATION_CHANGE"
@@ -105,6 +106,7 @@ def detect_events(
 
     # Detect differing claims across sources (e.g., location in fact_supported).
     location_claims: dict[str, str] = {}
+    location_evidence: dict[str, list[ResearchEvidence]] = {}
     for ev in evidence_rows:
         sid = (ev.source_url or "unknown").split("://", 1)[-1].split("/", 1)[0]
         # Heuristic: look for a location token in fact_supported.
@@ -112,16 +114,21 @@ def detect_events(
         for token in ("noida", "gurugram", "delhi", "mumbai", "bengaluru", "bangalore", "pune", "hyderabad"):
             if token in fact:
                 location_claims.setdefault(sid, token)
+                location_evidence.setdefault(sid, []).append(ev)
                 break
 
     if len(set(location_claims.values())) > 1:
         # Multiple sources report different locations -> UNVERIFIED (conflict).
+        conflicting_evidence: list[ResearchEvidence] = []
+        for sid in location_claims:
+            conflicting_evidence.extend(location_evidence[sid])
         events.append({
             "event_type": EVENT_LOCATION_CHANGE,
             "verification": UNVERIFIED_CLAIM,
             "observed_claim": f"Conflicting location claims across sources: {location_claims}",
             "candidate_id": str(candidate.id),
             "evidence_sources": sorted(location_claims.keys()),
+            "evidence_refs": evidence_refs(conflicting_evidence),
             "observation_timestamp": latest_obs.isoformat() if latest_obs else None,
             "freshness": _freshness_for(latest_obs),
             "note": "A location difference alone does NOT establish the company moved; may be conflicting sources or data quality. Requires human review.",
@@ -135,6 +142,7 @@ def detect_events(
             "observed_claim": f"Company status: {candidate.verification_status}",
             "candidate_id": str(candidate.id),
             "evidence_sources": sorted(by_source.keys()),
+            "evidence_refs": evidence_refs(evidence_rows),
             "observation_timestamp": latest_obs.isoformat() if latest_obs else None,
             "freshness": _freshness_for(latest_obs),
             "note": "Status reflects stored verification; not a buying signal.",

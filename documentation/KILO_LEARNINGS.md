@@ -2128,3 +2128,69 @@ Completed Stage 07 Watchtower final acceptance with real browser automation (age
 | 7. Git & Project Safety | Changes committed | 3 files + docs | 94 pre-existing dirty entries preserved | User curation |
 
 **Overall:** Stage 07 Watchtower final acceptance PASS (actual browser verification on desktop + 390px mobile). All 10 required event fields exposed: Event ID, Candidate identity, Observed claim, Evidence IDs, Source reference, Observation timestamp, Evaluation timestamp, Verification status, Freshness, Human review requirement. No live network; APPROVED_SOURCES empty; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed. Stages 13-16 remain pending.
+
+---
+
+## Command 018-R26-R2B — Evidence ID Semantics Fix + Watchtower Pagination + Cross-Stage Propagation
+
+### Summary
+Fixed evidence ID semantics across stages 05-09 so `evidence_refs` carries actual stored `ResearchEvidence` primary keys (not source URL fragments), corrected the Watchtower batch-signals pagination ordering bug (filter by job BEFORE applying limit/offset), propagated `evidence_id` through dossier/business-need/buyer-role/source_trust/watchtower/entity_graph, added 10 regression tests (A-J), and updated the Watchtower frontend detail panel to display Evidence Record ID separately from Source ID. Browser-verified desktop + 390px mobile.
+
+### What Was Delivered
+
+**Backend evidence ID propagation:**
+- `signal_watchtower.py`: `detect_events` now returns `evidence_refs` with actual evidence_id PKs per event (location_change → conflicting evidence rows; status_change → all candidate evidence). Imported `evidence_refs` helper.
+- `research_jobs.py` `job_signals` endpoint: pagination fixed — `get_by_job()` filters by `research_job_id` BEFORE applying `limit`/`offset` (was `get_multi` then Python filter). Added `total_candidates` metadata. Stable candidate-paginated slices per page.
+- `dossier.py`: `evidence_entries` now include `evidence_id` (actual PK) per entry.
+- `business_need.py`: `supporting_evidence` now returns `evidence_refs(evidence_rows)` (actual PKs) instead of bare `source_url` strings.
+- `buyer_role_mapping.py`: `supporting_evidence` now returns `evidence_refs(evidence_rows)` (actual PKs) instead of bare `source_url` strings.
+- `entity_graph.py`: already returned `evidence_id` in observations (verified, no change needed).
+- `evidence_refs.py`: existing helper returns actual `evidence_id` PKs (verified).
+
+**Frontend:**
+- `api/types.ts`: Extended `SignalEvent` with `evidence_refs: { evidence_id, candidate_id, source_url, source_record_id, source_title, fact_supported, observation_timestamp }[]`.
+- `Watchtower.tsx`: Detail panel now shows "Evidence Record IDs" (actual UUID PKs from `evidence_refs`) and "Source IDs" (source identifiers from `evidence_sources`) as separate fields — no longer conflating source IDs with evidence PKs.
+
+**Tests** (`test_signal_watchtower.py`, +10 regression tests A-J):
+- A: evidence_refs are distinct actual PKs (not source identifiers), two sources → two refs
+- B: multiple observations → multiple evidence_refs on status_change event
+- C: evidence_refs contain actual PKs, not source URL fragments
+- D: job_signals pagination filters by job before limit/offset; total_candidates correct; cross-job isolation
+- E: cross-tenant evidence_refs isolation (candidate_id matches tenant)
+- F: DNA replay determinism (identical events + refs across replays)
+- G: cross-stage evidence_id propagation (watchtower → dossier → business_need → buyer_role)
+- H: missing evidence → empty supporting_evidence, no location_change events
+- I: no fabricated buying intent (buying_intent=UNKNOWN, outreach=NOT GRANTED)
+- J: observation_timestamp + freshness present on all events
+
+### Evidence (actual)
+- **Backend pytest: 374 passed, 0 failed, exit 0** (364 → 374, +10 regression tests).
+- **Frontend `tsc --noEmit`: exit 0.**
+- **Frontend `vite build`: exit 0** (`index-BqnbtuLH.js 259.73 kB`).
+- **Browser QA (real Chrome, agent-browser):**
+  - Desktop: Watchtower loads benchmark-10 job → "10 events across 10 candidates" → Details panel shows Evidence Record IDs (UUID PKs like `d2c3b4b6-...`) separate from Source IDs (`synthetic-alpha`).
+  - Mobile 390x844: same flow renders without overflow.
+- **Performance benchmarks:**
+  - 10 candidates: 6.5ms latency, 10,106 bytes payload, 10 events, 1 batch request
+  - 50 candidates: 32.7ms latency, 49,546 bytes payload, 50 events, 1 batch request
+  - Pagination: limit=10 offset=0 → 10 candidates on page 1; offset=10 → next 10 (job-bound, stable)
+- **Tenant isolation:** All queries filtered by `client_company_id`. Cross-tenant access returns 404.
+- QA data seeded in `crm_dev.db` (benchmark jobs + evidence); `APPROVED_SOURCES={}`; live fetch disabled; no outreach; real records 0.
+
+### Known Bugs Fixed (this command)
+1. **Pagination ordering bug:** `get_multi(limit, offset)` then Python `filter(job_id)` dropped candidates outside the first page slice — now `get_by_job()` filters first, then paginates.
+2. **Evidence ID conflation:** `evidence_sources` (source identifiers like `synthetic-alpha`) was being shown as "Evidence IDs" — now `evidence_refs` carries actual PKs and frontend displays them separately from Source IDs.
+
+### Seven-Area Scorecard (Command 018-R26-R2B)
+
+| Area | Improvement | Evidence | Remaining Limitation | Next Target |
+|------|-------------|----------|----------------------|-------------|
+| 1. Coding Quality | evidence_id PKs propagate; pagination fixed | 374 pass, tsc 0, build 0 | — | Stage 13 |
+| 2. Evidence-First Debugging | Real browser verified evidence_id vs source_id | agent-browser desktop + 390px | — | — |
+| 3. Architecture | Cross-stage evidence lineage | dossier → need → role → watchtower | No live source | Authorized source |
+| 4. Security Engineering | No intent/outreach from signals | UNVERIFIED banner + synthetic labels | No prod auth | Prod IdP |
+| 5. Automated Testing | 364 → 374 (+10 regression tests) | 374 passed | No frontend framework | vitest when authorized |
+| 6. Self-Verification | Desktop + mobile browser QA | agent-browser real Chrome | — | — |
+| 7. Git & Project Safety | Changes committed | Working tree reviewed | 94 pre-existing dirty entries preserved | User curation |
+
+**Overall:** Evidence ID semantics fixed across stages 05-09 (actual ResearchEvidence PKs, not source fragments), Watchtower pagination corrected (job filter before limit/offset), cross-stage evidence lineage established, 10 regression tests added (A-J), frontend distinguishes Evidence Record ID from Source ID, browser-verified desktop + 390px mobile, benchmarks within baseline (6.5ms/32.7ms). Backend 374/374, frontend green. No live network; APPROVED_SOURCES empty; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed. Stages 13-16 remain pending.

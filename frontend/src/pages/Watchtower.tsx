@@ -66,7 +66,9 @@ export default function Watchtower() {
   };
 
   const renderEventDetail = (ev: JobSignalEvent) => {
-    const evidenceIds = (ev as { evidence_ids?: string[] }).evidence_ids ?? [];
+    const evidenceRefs = (ev as { evidence_refs?: Array<{ evidence_id?: string; source_url?: string }> }).evidence_refs ?? [];
+    const evidenceIds = evidenceRefs.map((r) => r.evidence_id).filter(Boolean);
+    const sourceIds = (ev as { evidence_sources?: string[] }).evidence_sources ?? [];
     const freshness = (ev as { freshness?: { status?: string; observation_date?: string | null; age_days?: number | null } }).freshness ?? {};
     return (
       <div style={{ padding: "0.5rem 0 0.5rem 1rem", borderLeft: "2px solid var(--border)", marginTop: "0.4rem" }}>
@@ -74,7 +76,10 @@ export default function Watchtower() {
         <p style={{ margin: 0, fontSize: "0.85rem" }}><strong>Category:</strong> {ev.event_type}</p>
         <p style={{ margin: 0, fontSize: "0.85rem" }}><strong>Observed claim:</strong> {ev.observed_claim}</p>
         <p style={{ margin: 0, fontSize: "0.8rem", color: "var(--text-muted)" }}>
-          <strong>Evidence IDs:</strong> {evidenceIds.length > 0 ? evidenceIds.join(", ") : (ev.evidence_sources ?? []).join(", ") || "—"}
+          <strong>Evidence Record IDs:</strong> {evidenceIds.length > 0 ? evidenceIds.join(", ") : "—"}
+        </p>
+        <p style={{ margin: 0, fontSize: "0.8rem", color: "var(--text-muted)" }}>
+          <strong>Source IDs:</strong> {sourceIds.length > 0 ? sourceIds.join(", ") : "—"}
         </p>
         <p style={{ margin: 0, fontSize: "0.8rem", color: "var(--text-muted)" }}>
           <strong>Verification:</strong> {ev.verification} · <strong>Evaluated:</strong> {ev.evaluated_at}
