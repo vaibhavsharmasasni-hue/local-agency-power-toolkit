@@ -112,11 +112,19 @@ def _extract_record_id(source_url: str) -> str:
 
 
 def _assess_relationship(a: ResearchCandidate, b: ResearchCandidate) -> dict[str, Any]:
-    """Assess the relationship between two candidates. Conservative."""
+    """Assess the relationship between two candidates. Conservative.
+
+    Different registration identifiers alone do NOT establish a conflict —
+    unrelated companies naturally have different identifiers. A conflict
+    requires credible same-entity indicators (e.g. same normalized name)
+    combined with conflicting identifiers.
+    """
     reg_a = _reg_key(getattr(a, "registration_id", None))
     reg_b = _reg_key(getattr(b, "registration_id", None))
     name_a = _norm_name(a.company_name)
     name_b = _norm_name(b.company_name)
+
+    same_name = bool(name_a and name_b and name_a == name_b)
 
     # Strong identifier match.
     if reg_a and reg_b:
@@ -129,17 +137,28 @@ def _assess_relationship(a: ResearchCandidate, b: ResearchCandidate) -> dict[str
                 "rule": "same registration identifier",
                 "evidence": [str(a.id), str(b.id)],
             }
+        # Different identifiers: conflict ONLY if credible same-entity indicators
+    # (same normalized name) exist; otherwise they are distinct entities.
+        if same_name:
+            return {
+                "entity_a": str(a.id),
+                "entity_b": str(b.id),
+                "relationship": IDENTITY_CONFLICT_REL,
+                "classification": IDENTITY_CONFLICT,
+                "rule": "same normalized name but conflicting registration identifiers",
+                "evidence": [str(a.id), str(b.id)],
+            }
         return {
             "entity_a": str(a.id),
             "entity_b": str(b.id),
-            "relationship": IDENTITY_CONFLICT_REL,
-            "classification": IDENTITY_CONFLICT,
-            "rule": "conflicting registration identifiers",
-            "evidence": [str(a.id), str(b.id)],
+            "relationship": UNRESOLVED,
+            "classification": DISTINCT_ENTITIES,
+            "rule": "different registration identifiers, no same-entity indicator",
+            "evidence": [],
         }
 
     # Name-only match → possible (not confirmed).
-    if name_a and name_b and name_a == name_b:
+    if same_name:
         return {
             "entity_a": str(a.id),
             "entity_b": str(b.id),

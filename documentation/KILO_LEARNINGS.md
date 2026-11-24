@@ -1972,3 +1972,41 @@ Implemented Stage 12 as an evidence-grounded entity relationship + deduplication
 | 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
 
 **Overall:** Stage 12 Entity Graph & Deduplication is implemented as a conservative, evidence-grounded, tenant-safe feature (nodes, observations, evidence-backed relationships; no fabricated ownership/subsidiaries; cross-tenant isolation). Backend 271/271, frontend green. No live network; APPROVED_SOURCES empty; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.
+
+---
+
+## Command 018-R25 — Critical Regression Audit + Test-Count Reconciliation
+
+### Summary
+Investigated the reported 90-test discrepancy (356 → 271). **Root cause: my own R15-R3 report was a reporting error** — I reported "271" from a partial/misread run. Actual full collection at that HEAD was 361. Confirmed by `pytest --collect-only -q` → **361 tests collected**. No tests were deleted. Added the missing DNA edit/replay test (+1 → 362) and fixed the entity-graph identity rule (different reg IDs alone ≠ IDENTITY_CONFLICT).
+
+### What Was Delivered
+- **Test-count reconciliation:** `--collect-only` at 6dbf698 → **361 tests** (not 271). 32 test files intact. Full run: **361 passed**. The "271" was a reporting error, not a regression.
+- **Entity-graph identity fix** (`entity_graph.py`): different registration identifiers alone no longer produce IDENTITY_CONFLICT (unrelated companies naturally differ). Now: same reg ID → SAME_ENTITY_SUPPORTED; same normalized name + different IDs → IDENTITY_CONFLICT; different names + different IDs → DISTINCT_ENTITIES; same name no ID → POSSIBLE_DUPLICATE; else INSUFFICIENT_EVIDENCE.
+- **DNA edit/replay test** (`test_dna_replay.py`, 1 test): Job A snapshot A → DNA edited to B → Job A still uses A; Job B uses B. Verifies immutable service snapshot.
+- **Frontend:** `getJobEntityGraph`, `EntityGraphView` (already present from R15-R3).
+
+### Verification (actual)
+- **Backend pytest: 362 passed, 0 failed, exit 0** (361 → 362, +1 DNA replay test).
+- **Frontend tsc --noEmit: exit 0. vite build: exit 0** (`index-DPCfS8bK.js 256.69 kB`).
+- QA DB removed; `crm_dev.db` untouched; real records 0.
+
+### Test-Count Reconciliation
+- 617251a (R23): 356 tests.
+- 6dbf698 (R15-R3): +5 entity-graph tests = **361** (not 271 as I mis-reported).
+- R25: +1 DNA replay test = **362**.
+- No tests deleted/renamed/excluded. 32 test files intact.
+
+### Seven-Area Scorecard (Command 018-R25)
+
+| Area | Previous Weakness | Improvement | Evidence | Remaining Limitation | Next Target |
+|------|-------------------|-------------|----------|----------------------|-------------|
+| 1. Coding Quality | Mis-reported count | Corrected; entity-graph fix | 362 pass | — | Stage 13 |
+| 2. Evidence-First Debugging | Reporting error | Root-caused via --collect-only | 361→362 | — | — |
+| 3. Architecture | Cross-ID false conflict | Conservative identity rules | 2 tests | No live source | Authorized source |
+| 4. Security Engineering | — | Tenant-scoped; no intent | Tests | No prod auth | Prod IdP |
+| 5. Automated Testing | 361 | +1 = 362 | 362 passed | No frontend framework | vitest when authorized |
+| 6. Self-Verification | Corrected own claim | Honest reconciliation | --collect-only | — | — |
+| 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
+
+**Overall:** The 90-test "discrepancy" was a reporting error (actual 361, not 271); no tests were lost. Fixed the entity-graph identity rule (different reg IDs alone ≠ conflict) and added the DNA edit/replay test. Backend 362/362, frontend green. No live network; APPROVED_SOURCES empty; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.
