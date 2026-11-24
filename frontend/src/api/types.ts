@@ -491,6 +491,57 @@ export interface SourceTrustAssessment {
   note: string;
 }
 
+// ---------- Buying Signals (Stage 07) ----------
+export interface SignalEvent {
+  event_id: string;
+  event_type: string;
+  verification: string;
+  observed_claim: string;
+  candidate_id: string;
+  research_job_id: string;
+  evidence_sources: string[];
+  note: string;
+  evaluated_at: string;
+}
+
+export interface SignalAssessment {
+  candidate_id: string;
+  company_name: string;
+  events: SignalEvent[];
+  event_count: number;
+  note: string;
+  distinctions: Record<string, string>;
+}
+
+// ---------- Business Need Hypothesis (Stage 08) ----------
+export interface BusinessNeedHypothesis {
+  hypothesis_id: string;
+  candidate_id: string;
+  research_job_id: string;
+  client_service: string;
+  proposed_need: string;
+  supporting_evidence: string[];
+  status: string;
+  reasoning: string;
+  counter_evidence: string;
+  missing_information: string[];
+  verification_questions: string[];
+  note: string;
+}
+
+export interface BusinessNeedAssessment {
+  candidate_id: string;
+  company_name: string;
+  client_services: string[];
+  matched_services: string[];
+  hypotheses: BusinessNeedHypothesis[];
+  hypothesis_count: number;
+  status: string;
+  assessed_at: string;
+  distinctions: Record<string, string>;
+  note: string;
+}
+
 // ---------- Business DNA (Stage 01) ----------
 export interface BusinessProfile {
   id: string;

@@ -205,6 +205,22 @@ export async function getCandidateSourceTrust(
   );
 }
 
+export async function getCandidateSignals(
+  candidateId: string
+): Promise<import("./types").SignalAssessment> {
+  return api.get<import("./types").SignalAssessment>(
+    `/research-candidates/${candidateId}/signals`
+  );
+}
+
+export async function getCandidateBusinessNeed(
+  candidateId: string
+): Promise<import("./types").BusinessNeedAssessment> {
+  return api.get<import("./types").BusinessNeedAssessment>(
+    `/research-candidates/${candidateId}/business-need`
+  );
+}
+
 export async function updateResearchCandidate(id: string, objIn: ResearchCandidateUpdate): Promise<ResearchCandidateRead> {
   return api.put<ResearchCandidateRead>(`/research-candidates/${id}`, objIn);
 }

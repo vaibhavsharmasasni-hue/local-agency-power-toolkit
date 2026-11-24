@@ -45,6 +45,8 @@ export {
   runJobDiscovery,
   getCandidateDossier,
   getCandidateSourceTrust,
+  getCandidateSignals,
+  getCandidateBusinessNeed,
 } from "./endpoints";
 
 export type { ReviewerInfo } from "./endpoints";
@@ -52,6 +54,8 @@ export type { JobDiscoverySummary } from "./endpoints";
 
 export type { CompanyDossier } from "./types";
 export type { SourceTrustAssessment } from "./types";
+export type { SignalEvent, SignalAssessment } from "./types";
+export type { BusinessNeedHypothesis, BusinessNeedAssessment } from "./types";
 
 export { api, ApiError } from "./client";
 

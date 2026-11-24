@@ -4,6 +4,7 @@ import BusinessDnaIcp from "./BusinessDnaIcp";
 import ResearchJobs from "./ResearchJobs";
 import MarketOpportunities from "./MarketOpportunities";
 import Discovery from "./Discovery";
+import Watchtower from "./Watchtower";
 import ResearchCandidates from "./ResearchCandidates";
 import CandidateDetails from "./CandidateDetails";
 import HumanReview from "./HumanReview";
@@ -15,6 +16,7 @@ type View =
   | "jobs"
   | "discovery"
   | "market"
+  | "watchtower"
   | "candidates"
   | "candidate-detail"
   | "review"
@@ -26,6 +28,7 @@ const TABS: { id: View; label: string }[] = [
   { id: "jobs", label: "Research Jobs" },
   { id: "discovery", label: "Discovery" },
   { id: "market", label: "Market Opportunities" },
+  { id: "watchtower", label: "Buying Signals" },
   { id: "candidates", label: "Candidates" },
   { id: "review", label: "Human Review" },
   { id: "activities", label: "Activities" },
@@ -120,6 +123,8 @@ export default function LeadHunter() {
       {view === "discovery" && <Discovery />}
 
       {view === "market" && <MarketOpportunities onResearchSegment={handleResearchSegment} />}
+
+      {view === "watchtower" && <Watchtower onSelect={openCandidate} />}
 
       {view === "candidates" && (
         <ResearchCandidates onSelect={openCandidate} selectedId={selectedCandidateId} />

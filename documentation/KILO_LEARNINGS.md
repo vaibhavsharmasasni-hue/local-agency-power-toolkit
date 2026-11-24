@@ -1799,3 +1799,40 @@ Completed Stage 06 frontend (Source Trust & Freshness panel in Candidate Details
 | 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
 
 **Overall:** Stage 06 frontend is complete (Source Trust & Freshness panel, four dimensions, browser-verified desktop + 390px); Stage 07 Buying-Signal Watchtower is implemented as conservative, evidence-backed event detection (no fabricated intent, no live fetch). Backend 329/329, frontend green. No live network; APPROVED_SOURCES empty; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.
+
+---
+
+## Command 018-R20 — Stage 07 Watchtower + Stage 08 Business Need Hypothesis + V3.1 Lock
+
+### Summary
+Completed Stage 07 (dedicated Watchtower tab, signals per candidate) and implemented Stage 08 Business Need Hypothesis (conservative, evidence-grounded, matched to client's approved services from Business DNA; abstains when insufficient). Locked the V3.1 Agency Growth & Client Acquisition track (documentation-only, post-V3.0, two internal roles reusing the two core agents, six phases G1-G6, commercial HOLD).
+
+### What Was Delivered
+- **Stage 07 frontend**: `Watchtower.tsx` — LeadHunter "Buying Signals" tab listing candidates with signal counts; links to Candidate Details. Uses `getCandidateSignals` (real API).
+- **Stage 08 backend** (`business_need.py`): `assess_business_need(candidate, evidence, client_services)` → hypotheses matched to client's approved services (Business DNA product_categories + offerings). Statuses: SUPPORTED_HYPOTHESIS / WEAK_HYPOTHESIS / INSUFFICIENT_EVIDENCE / CONFLICTED_EVIDENCE / NOT_APPLICABLE. Deterministic ids. Keeps company fact / event / hypothesis / buyer intent (UNKNOWN) / outreach (NOT GRANTED) separate. No fabricated budget/timeline/contacts.
+- **Stage 08 API**: `GET /research-candidates/{id}/business-need` (tenant-scoped, reads Business DNA services).
+- **Stage 08 frontend**: CandidateDetails "Possible Business Need Hypotheses" card (client service, proposed need, reasoning, missing info, note).
+- **Tests** (`test_business_need.py`, 6 tests): supported match, no-services abstain, no-match NOT_APPLICABLE, two-client relevance, no fabricated intent, deterministic ids.
+- **V3.1 roadmap addendum**: appended "LOCKED V3.1 — AGENCY GROWTH & CLIENT ACQUISITION EXECUTION TRACK" after V3.0. Two internal roles (AI Marketing Agent, AI Agency Sales Agent) reusing the two core agents; six phases G1-G6; agency sales pipeline; growth metrics; go-live gates; budget/data boundaries. Commercial HOLD — not activated.
+
+### Evidence (actual)
+- **Backend pytest: 335 passed, 0 failed, exit 0** (329 → 335, +6 business-need tests).
+- **Frontend tsc --noEmit: exit 0. vite build: exit 0** (`index-B17w6dwG.js 248.62 kB`).
+- **APIs (isolated QA DB):** signals (2 events), business-need (hypotheses matched to services).
+- **Browser (real Chrome):** Candidate Details → "Possible Business Need Hypotheses" (when services match); Watchtower tab lists candidates with signal counts.
+- QA DB removed; `crm_dev.db` untouched; real records 0.
+- **V3.1:** 6 phases (G1-G6) documented; 2 internal roles; two core agents preserved; commercial HOLD.
+
+### Seven-Area Scorecard (Command 018-R20)
+
+| Area | Previous Weakness | Improvement | Evidence | Remaining Limitation | Next Target |
+|------|-------------------|-------------|----------|----------------------|-------------|
+| 1. Coding Quality | No Watchtower/need | Watchtower tab + need engine | 335 pass | — | Stage 09 |
+| 2. Evidence-First Debugging | Generic token false-match | Fixed with stopword filter | 6 tests | — | — |
+| 3. Architecture | Stages 07/08 missing | Signal + need services + UI | Clean | No live source | Authorized source |
+| 4. Security Engineering | — | No intent/outreach from hypotheses | Tests | No prod auth | Prod IdP |
+| 5. Automated Testing | 329 | +6 = 335 | 335 passed | No frontend framework | vitest when authorized |
+| 6. Self-Verification | — | Honest BLOCKED + V3.1 lock | Honest report | Real-data BLOCKED | User-authorized dataset |
+| 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
+
+**Overall:** Stage 07 (Watchtower) and Stage 08 (Business Need Hypothesis) are implemented as conservative, evidence-grounded, tenant-safe features with frontend + tests. V3.1 Agency Growth track is locked (documentation-only, 2 internal roles reusing 2 core agents, 6 phases, commercial HOLD). Backend 335/335, frontend green. No live network; APPROVED_SOURCES empty; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.

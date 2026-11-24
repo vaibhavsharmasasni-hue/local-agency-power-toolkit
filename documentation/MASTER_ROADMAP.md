@@ -126,8 +126,8 @@ Status legend: IMPLEMENTED / PARTIAL / NOT STARTED / BLOCKED / DEFERRED. "Design
 | 04 | Multi-source Discovery | Permitted sources only | PublicSourceAdapter (disabled), FixtureAdapter | Approved live sources | 02 | Wk3 | 14 transport tests | fixture | Only approved sources | PARTIAL |
 | 05 | Deep Company Intelligence | Identity/ops/services/facts | dossier.py + CandidateDetails | Deep enrichment | 04 | Wk3 | 8 dossier tests | Chrome desktop+390px | Facts from evidence | PARTIAL |
 | 06 | Source Trust & Freshness | Provenance/timestamps/conflicts | source_trust.py + endpoint | Prod auth | 05 | Wk3 | 10 trust tests | partial | Lineage traceable | PARTIAL |
-| 07 | Buying-Signal Watchtower | Documented business events | — | Whole stage | 06 | Wk3+ | none | none | Signals ≠ intent | NOT STARTED |
-| 08 | Business Need Hypothesis | Evidence-based hypotheses | qualification_explanation | Hypothesis objects | 05 | Wk3+ | qualifier tests | partial | Uncertainty visible | PARTIAL |
+| 07 | Buying-Signal Watchtower | Documented business events | signal_watchtower.py + Watchtower UI | Live-source signals | 06 | Wk3 | 5 signal tests | Chrome desktop+390px | Signals ≠ intent | PARTIAL |
+| 08 | Business Need Hypothesis | Evidence-based hypotheses | business_need.py + UI | LLM/deterministic depth | 05 | Wk3+ | 6 need tests | Chrome | Uncertainty visible | PARTIAL |
 | 09 | Buyer Role Mapping | Decision roles, no PII harvest | — | Whole stage | 05 | Wk3+ | none | none | No fabricated identities | NOT STARTED |
 | 10 | Multi-dimensional Qualification | 5 explainable dimensions | qualifier (score+confidence) | Fit/timing/completeness dims | 05 | Wk3 | qualifier tests | partial | Separate explainable dims | PARTIAL |
 | 11 | Negative Screening | Disqualify bad-fit | duplicate_detector | Full screening | 10 | Wk3 | dedup tests | partial | Bad-fit removed | PARTIAL |
@@ -191,3 +191,43 @@ For each module, future implementation must document: intended business objectiv
 - Advanced omnichannel/video features remain in the future backlog.
 
 *End of locked V3.0 addendum.*
+
+---
+
+## LOCKED V3.1 — AGENCY GROWTH & CLIENT ACQUISITION EXECUTION TRACK
+
+> **OWNER DECISION (locked):** This is the internal acquisition engine for OUR OWN AI Sales Agency. It is documentation-only and NOT commercially activated by Command 018-R20. It serves the agency itself, distinct from the service delivered TO paying customers. Two core AI agents only (Lead Hunter, Sales Expert) — the two roles below are internal functional roles reusing those agents, NOT new independent core agents.
+
+### North Star
+Build an internal acquisition engine that helps our AI Sales Agency: identify suitable agency customers, generate legitimate inbound interest, qualify enquiries, conduct approved sales workflows, book discovery meetings/demos, generate client-specific proposals, support approved contract workflows, verify payment and onboarding, and track MRR and acquisition costs.
+
+### Two internal roles (reuse existing agents — NOT new core agents)
+- **ROLE A — AI MARKETING AGENT:** agency ICP/segmentation, source-compliant targeting, competitive positioning research, content drafting, landing-page/SEO planning, inbound demand-gen planning, lead capture, acquisition analytics, approved campaign reporting. Reuses **AI Lead Hunter** for marketing research/ICP/agency intelligence.
+- **ROLE B — AI AGENCY SALES AGENT:** agency lead qualification, discovery workflow, approved sales pitch, demo scheduling, proposal drafting, objection handling, approved follow-up, contract preparation, payment verification, onboarding handoff. Reuses **AI Sales Expert** for agency selling/qualification/proposals.
+
+Implementation restriction: two internal functional roles, NOT new independent core agents. No third/fourth agent process authorized. Agency's own isolated internal tenant/workspace.
+
+### Six execution phases
+- **G1 — AGENCY BUSINESS DNA & ICP** (Week 3): agency positioning, ideal client profile, approved service catalog, price policy, qualification/exclusion rules, buyer pain hypotheses, versioned internal knowledge. Acceptance: approved offer/target market accurate; no unbuilt feature advertised as live.
+- **G2 — MARKETING & DEMAND GENERATION** (design Week 3; activation only after readiness): legitimate research workflow, channel strategy, content calendar, website lead capture spec, campaign approval, consent/source tracking, budget caps, attribution. Channels: website inbound, founder LinkedIn content, warm introductions, referral partnerships, approved SEO/content, later opt-in ads. Never: bulk LinkedIn automation, scraping prohibited data, unconsented messaging, automatic ad spend.
+- **G3 — AGENCY LEAD QUALIFICATION** (Week 3-4): internal lead research, ICP assessment, evidence review, qualification criteria, owner review queue, source/consent status. Acceptance: no invented intent, no cross-tenant leakage, no automatic outreach eligibility.
+- **G4 — AGENCY SALES EXECUTION** (Week 4-6): agency Sales Expert playbook, discovery scripts, demo scheduling, proposal generation, objection handling, client-approved prices, human approval checkpoints, follow-up permission, CRM activity. Acceptance: no unapproved prices/offers/contracts/calls/messages.
+- **G5 — CONTRACT, PAYMENT & ONBOARDING** (Week 7-8): agency client pipeline, proposal-to-contract, verified payment status, subscription mapping, secure onboarding, tenant provisioning, service activation approvals, delivery handoff + audit. Acceptance: a client cannot be marked PAID because a deal was WON; no financial event without independently verified payment.
+- **G6 — RETENTION & SUSTAINABLE GROWTH** (initial Week 7-8; advanced post-Week-8 when approved): service quality metrics, renewal tracking, customer health, churn reporting, profitability, complaint escalation, approved referrals, expansion proposals. Acceptance: no fabricated ROI, no unauthorized upselling, no unapproved renewal.
+
+### Agency sales pipeline
+01 Target Researched → 02 Qualified For Review → 03 Authorized Opportunity → 04 Discovery Meeting → 05 Demo Completed → 06 Proposal Sent → 07 Contract Accepted → 08 Payment Verified → 09 Client Onboarded. Also: LOST, REJECTED, DEFERRED, OPTED_OUT, MANUAL_ESCALATION, CANCELLED_OR_REFUNDED. Never equate: target≠lead, lead≠intent, demo booked≠demo held, deal won≠cash received, payment pending≠verified.
+
+### Growth metrics (from real documented events only)
+Marketing: evidence-backed target accounts, legitimate inbound enquiries, qualified rate, channel attribution, cost per qualified enquiry. Sales: qualified discovery meetings, meetings held, demos completed, proposals accepted, proposal-to-paid conversion, cycle length. Finance: collected revenue, MRR, setup fees, CAC, per-client margin, receivables, refunds, payback. Retention: retained clients, renewal rate, churn, service quality, authorized referrals. Ops: response latency, approval backlog, failed jobs, tenant isolation, cost caps, compliance exceptions.
+
+### Delivery / go-live gates
+- **Phase 1 INTERNAL PLANNING:** architecture design, synthetic demos, draft content/offer templates, internal CRM design, qualification rules, budget/compliance planning. No external AI execution.
+- **Phase 2 CONTROLLED CUSTOMER DISCOVERY:** requires owner approval; warm introductions/founder-led interviews/lawful manual outreach. No claim unbuilt automation is production-ready.
+- **Phase 3 CONTROLLED PAID PILOTS:** requires deliverable scope, channel authorization, security checks, privacy/telecom compliance, service agreement, spend caps, human escalation, actual payment verification.
+- **Phase 4 REPEATABLE COMMERCIAL OPS:** requires demonstrated reliability, measurable results, satisfaction, positive unit economics, incident recovery, capacity, explicit owner authorization.
+
+### Budget & data boundaries
+No automatic ad spend, vendor purchasing, financial commitments, unsupported revenue promises, use of private customer data for marketing, prohibited platform automation, unapproved external comms, cross-tenant lead sharing, or unrestricted model/tool access. Any budget/price/forecast = assumption. Preserve India-first commercial planning docs.
+
+*End of locked V3.1 addendum.*

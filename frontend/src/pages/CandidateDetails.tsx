@@ -9,11 +9,13 @@ import {
   listResearchReviews,
   getCandidateDossier,
   getCandidateSourceTrust,
+  getCandidateBusinessNeed,
   type ResearchCandidateRead,
   type ResearchEvidenceRead,
   type ResearchReviewRead,
   type CompanyDossier,
   type SourceTrustAssessment,
+  type BusinessNeedAssessment,
 } from "../api";
 
 export default function CandidateDetails({
@@ -28,6 +30,7 @@ export default function CandidateDetails({
   const [reviews, setReviews] = useState<ResearchReviewRead[]>([]);
   const [dossier, setDossier] = useState<CompanyDossier | null>(null);
   const [sourceTrust, setSourceTrust] = useState<SourceTrustAssessment | null>(null);
+  const [businessNeed, setBusinessNeed] = useState<BusinessNeedAssessment | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -61,6 +64,13 @@ export default function CandidateDetails({
         if (!ac.signal.aborted) setSourceTrust(st);
       } catch {
         // source-trust optional
+      }
+      // Fetch business-need hypotheses (optional).
+      try {
+        const bn = await getCandidateBusinessNeed(candidateId);
+        if (!ac.signal.aborted) setBusinessNeed(bn);
+      } catch {
+        // business-need optional
       }
     } catch (err) {
       if (ac.signal.aborted) return;
@@ -317,6 +327,37 @@ export default function CandidateDetails({
           )}
           <p style={{ color: "var(--text-muted)", fontSize: "0.75rem", marginTop: "0.5rem", fontStyle: "italic" }}>
             Source trust is distinct from ICP fit, evidence confidence, and buying intent. No outreach permission is granted.
+          </p>
+        </div>
+      )}
+
+      {businessNeed && businessNeed.hypotheses.length > 0 && (
+        <div className="card" style={{ marginBottom: "1.5rem" }}>
+          <h3 style={{ color: "var(--accent)", fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.75rem" }}>
+            Possible Business Need Hypotheses
+          </h3>
+          <p style={{ color: "var(--warning, var(--text))", fontSize: "0.8rem", fontWeight: 700, margin: "0 0 0.75rem" }}>
+            SYNTHETIC DEMO — NOT REAL COMPANY DATA
+          </p>
+          {businessNeed.hypotheses.map((h) => (
+            <div key={h.hypothesis_id} style={{ padding: "0.5rem 0", borderBottom: "1px solid var(--border)" }}>
+              <p style={{ fontWeight: 600, margin: 0 }}>
+                {h.client_service} · <span style={{ color: "var(--accent)" }}>{h.status}</span>
+              </p>
+              <p style={{ color: "var(--text-muted)", fontSize: "0.85rem", margin: "0.2rem 0" }}>{h.proposed_need}</p>
+              <p style={{ color: "var(--text-muted)", fontSize: "0.75rem", margin: "0.2rem 0" }}>
+                Reasoning: {h.reasoning}
+              </p>
+              <p style={{ color: "var(--text-muted)", fontSize: "0.75rem", margin: "0.2rem 0" }}>
+                Missing: {h.missing_information.join(", ")}
+              </p>
+              <p style={{ color: "var(--text-muted)", fontSize: "0.75rem", margin: "0.2rem 0", fontStyle: "italic" }}>
+                {h.note}
+              </p>
+            </div>
+          ))}
+          <p style={{ color: "var(--text-muted)", fontSize: "0.75rem", marginTop: "0.5rem", fontStyle: "italic" }}>
+            Hypotheses are grounded in evidence matched to your approved services. They are NOT confirmed demand, buying intent, or outreach permission.
           </p>
         </div>
       )}

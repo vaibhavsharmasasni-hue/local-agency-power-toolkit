@@ -160,6 +160,42 @@ def get_candidate_signals(
     return assess_signals(candidate, evidence)
 
 
+@router.get(
+    "/{candidate_id}/business-need",
+    summary="Business Need Hypothesis (Stage 08)",
+)
+def get_candidate_business_need(
+    *,
+    db: Session = Depends(deps.get_db),
+    candidate_id: str,
+    current_client_id: str = Depends(deps.get_current_client_id),
+) -> Any:
+    """Generate conservative business-need hypotheses from stored evidence.
+
+    Hypotheses are grounded ONLY in stored candidate/evidence data matched
+    against the client's approved services (Business DNA). Never asserts
+    demand, budget, buying intent, or outreach permission. Pure derivation.
+    """
+    from app.crud import research_candidate, research_evidence, business_profile, research_job
+    from app.services.research.business_need import assess_business_need
+
+    candidate = research_candidate.get(db, id=candidate_id, client_company_id=current_client_id)
+    if not candidate:
+        raise HTTPException(status_code=404, detail="Research candidate not found")
+    evidence = research_evidence.get_by_candidate(db, client_company_id=current_client_id, candidate_id=candidate_id)
+
+    # Client services from Business DNA (product_categories + offerings).
+    bp = business_profile.get_by_client(db, client_company_id=current_client_id)
+    client_services: list[str] = []
+    if bp:
+        client_services = list(bp.product_categories or []) + list(bp.offerings or [])
+
+    job = research_job.get(db, id=candidate.research_job_id, client_company_id=current_client_id)
+    snapshot = job.icp_snapshot if job else None
+
+    return assess_business_need(candidate, evidence, client_services=client_services, icp_snapshot=snapshot)
+
+
 @router.put(
     "/{candidate_id}",
     response_model=ResearchCandidateRead,
