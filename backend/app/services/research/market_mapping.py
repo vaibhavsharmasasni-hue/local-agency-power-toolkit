@@ -37,10 +37,12 @@ def _norm(v: Optional[str]) -> str:
     return (v or "").strip().lower()
 
 
-def _segment_key(c: ResearchCandidate) -> tuple[str, str]:
+def _segment_key(c: ResearchCandidate) -> tuple[str, str, str]:
+    """Segment key includes the research job (cohort) so candidates assessed
+    against different ICP snapshots are never mixed in one comparison."""
     industry = _norm(c.industry) or "unknown"
     region = _norm(c.region) or _norm(c.city) or "unknown"
-    return (industry, region)
+    return (industry, region, str(c.research_job_id or "no-job"))
 
 
 def _fit(c: ResearchCandidate) -> str:
@@ -83,13 +85,13 @@ def compute_segments(
         )
     candidates = q.all()
 
-    # Group by segment.
-    groups: dict[tuple[str, str], list[ResearchCandidate]] = {}
+    # Group by segment (industry, geography, research job/cohort).
+    groups: dict[tuple[str, str, str], list[ResearchCandidate]] = {}
     for c in candidates:
         groups.setdefault(_segment_key(c), []).append(c)
 
     segments: list[dict[str, Any]] = []
-    for (ind, geo), rows in groups.items():
+    for (ind, geo, job_id), rows in groups.items():
         # Duplicate-adjusted: exclude flagged duplicates from unique counts.
         unique_rows = [r for r in rows if not r.is_duplicate]
         total = len(rows)
@@ -130,6 +132,7 @@ def compute_segments(
         segments.append({
             "industry": ind,
             "geography": geo,
+            "research_job_id": job_id,
             "evidence_tier": "OBSERVED_RESEARCH_SAMPLE",
             "status": status,
             "limitation": limitation,

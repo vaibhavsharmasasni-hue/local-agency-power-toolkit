@@ -242,6 +242,60 @@ def market_opportunities(
 
 
 @router.get(
+    "/market-opportunities/candidates",
+    summary="Candidate drilldown for a segment (Stage 03)",
+)
+def market_segment_candidates(
+    *,
+    db: Session = Depends(deps.get_db),
+    industry: str = Query(...),
+    geography: str = Query(...),
+    job_id: Optional[str] = Query(None),
+    current_client_id: str = Depends(deps.get_current_client_id),
+) -> Any:
+    """Return the actual persisted candidates in a segment (tenant-scoped).
+
+    Reconciles with the segment unique count: duplicates are excluded from
+    the returned set. ``job_id`` narrows to a single research cohort.
+    """
+    from app.models.research_candidate import ResearchCandidate
+
+    q = db.query(ResearchCandidate).filter(
+        ResearchCandidate.client_company_id == current_client_id,
+        getattr(ResearchCandidate, "is_deleted") == False,  # noqa: E712
+    )
+    if job_id:
+        q = q.filter(ResearchCandidate.research_job_id == job_id)
+    rows = q.all()
+
+    def _norm(v):
+        return (v or "").strip().lower()
+
+    ind = _norm(industry)
+    geo = _norm(geography)
+    matched = [
+        r for r in rows
+        if (not r.is_duplicate)
+        and (_norm(r.industry) or "unknown") == ind
+        and ((_norm(r.region) or _norm(r.city) or "unknown") == geo)
+    ]
+    return [
+        {
+            "id": r.id,
+            "company_name": r.company_name,
+            "industry": r.industry,
+            "region": r.region,
+            "city": r.city,
+            "research_status": r.research_status,
+            "icp_assessment": r.icp_assessment,
+            "source_url": r.source_url,
+            "observation_timestamp": r.created_at.isoformat() if r.created_at else None,
+        }
+        for r in matched
+    ]
+
+
+@router.get(
     "/{job_id}",
     response_model=ResearchJobRead,
     summary="View a research job",

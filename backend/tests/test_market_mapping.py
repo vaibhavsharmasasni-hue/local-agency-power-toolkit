@@ -42,18 +42,33 @@ def iso_session(tmp_path):
     engine.dispose()
 
 
-def _mk_candidate(Session, name, industry, region, *, fit=None, exclusion=None, duplicate=False, source=True):
-    from app.crud import research_candidate, research_job
-    from app.schemas import ResearchCandidateCreate, ResearchJobCreate
+def _shared_job(Session) -> str:
+    """Create (or reuse) a single research job so candidates share a cohort."""
+    from app.crud import research_job
+    from app.schemas import ResearchJobCreate
 
     s = Session()
     job = research_job.create(s, obj_in=ResearchJobCreate(target_industry="x", research_status="pending"), client_company_id=TENANT)
     s.commit()
+    jid = job.id
+    s.close()
+    return jid
+
+
+def _mk_candidate(Session, name, industry, region, *, fit=None, exclusion=None, duplicate=False, source=True, job_id=None):
+    from app.crud import research_candidate, research_job
+    from app.schemas import ResearchCandidateCreate, ResearchJobCreate
+
+    s = Session()
+    if job_id is None:
+        job = research_job.create(s, obj_in=ResearchJobCreate(target_industry="x", research_status="pending"), client_company_id=TENANT)
+        s.commit()
+        job_id = job.id
     c = research_candidate.create(s, obj_in=ResearchCandidateCreate(
         company_name=name, industry=industry, region=region,
         data_source="SYNTHETIC_FIXTURE",
         source_url="https://x.example.com/" if source else None,
-    ), client_company_id=TENANT, extra={"research_job_id": job.id})
+    ), client_company_id=TENANT, extra={"research_job_id": job_id})
     c.is_duplicate = duplicate
     if fit or exclusion:
         a = {}
@@ -74,9 +89,10 @@ def test_empty_state(iso_session):
 
 
 def test_unique_counts_and_fit_distribution(iso_session):
-    _mk_candidate(iso_session, "A", "software", "delhi", fit="MATCH", exclusion="CLEAR")
-    _mk_candidate(iso_session, "B", "software", "delhi", fit="MISMATCH", exclusion="BLOCKED")
-    _mk_candidate(iso_session, "C", "software", "delhi", fit="UNKNOWN", exclusion="UNVERIFIED")
+    jid = _shared_job(iso_session)
+    _mk_candidate(iso_session, "A", "software", "delhi", fit="MATCH", exclusion="CLEAR", job_id=jid)
+    _mk_candidate(iso_session, "B", "software", "delhi", fit="MISMATCH", exclusion="BLOCKED", job_id=jid)
+    _mk_candidate(iso_session, "C", "software", "delhi", fit="UNKNOWN", exclusion="UNVERIFIED", job_id=jid)
 
     s = iso_session()
     try:
@@ -93,8 +109,9 @@ def test_unique_counts_and_fit_distribution(iso_session):
 
 
 def test_duplicate_excluded_from_unique(iso_session):
-    _mk_candidate(iso_session, "A", "software", "delhi", fit="MATCH")
-    _mk_candidate(iso_session, "A-dup", "software", "delhi", fit="MATCH", duplicate=True)
+    jid = _shared_job(iso_session)
+    _mk_candidate(iso_session, "A", "software", "delhi", fit="MATCH", job_id=jid)
+    _mk_candidate(iso_session, "A-dup", "software", "delhi", fit="MATCH", duplicate=True, job_id=jid)
 
     s = iso_session()
     try:

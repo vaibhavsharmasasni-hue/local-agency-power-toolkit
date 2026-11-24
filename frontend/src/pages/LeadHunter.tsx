@@ -31,6 +31,7 @@ const TABS: { id: View; label: string }[] = [
 export default function LeadHunter() {
   const [view, setView] = useState<View>("overview");
   const [selectedCandidateId, setSelectedCandidateId] = useState<string | null>(null);
+  const [jobPrefill, setJobPrefill] = useState<{ industry?: string; geography?: string } | null>(null);
 
   const openCandidate = (candidateId: string) => {
     if (candidateId === "__list__") {
@@ -40,6 +41,11 @@ export default function LeadHunter() {
     }
     setSelectedCandidateId(candidateId);
     setView("candidate-detail");
+  };
+
+  const handleResearchSegment = (prefill: { industry: string; geography: string }) => {
+    setJobPrefill({ industry: prefill.industry, geography: prefill.geography });
+    setView("jobs");
   };
 
   const activeTab: View =
@@ -106,9 +112,9 @@ export default function LeadHunter() {
 
       {view === "dna" && <BusinessDnaIcp />}
 
-      {view === "jobs" && <ResearchJobs />}
+      {view === "jobs" && <ResearchJobs prefill={jobPrefill} />}
 
-      {view === "market" && <MarketOpportunities />}
+      {view === "market" && <MarketOpportunities onResearchSegment={handleResearchSegment} />}
 
       {view === "candidates" && (
         <ResearchCandidates onSelect={openCandidate} selectedId={selectedCandidateId} />

@@ -39,6 +39,7 @@ export {
   updateIcp,
   deleteIcp,
   getMarketOpportunities,
+  getMarketSegmentCandidates,
 } from "./endpoints";
 
 export type { ReviewerInfo } from "./endpoints";
@@ -78,6 +79,7 @@ export type {
   MarketSegment,
   MarketComparison,
   MarketOpportunitiesResponse,
+  MarketSegmentCandidate,
   ResearchEvidenceRead as ResearchEvidenceReadType,
 } from "./types";
 

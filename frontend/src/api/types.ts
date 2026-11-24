@@ -346,6 +346,7 @@ export interface ApiError {
 export interface MarketSegment {
   industry: string;
   geography: string;
+  research_job_id?: string | null;
   evidence_tier: string;
   status: string;
   limitation: string;
@@ -370,6 +371,18 @@ export interface MarketComparison {
 export interface MarketOpportunitiesResponse {
   segments: MarketSegment[];
   comparison: MarketComparison;
+}
+
+export interface MarketSegmentCandidate {
+  id: string;
+  company_name: string;
+  industry: string | null;
+  region: string | null;
+  city: string | null;
+  research_status: string;
+  icp_assessment?: Record<string, unknown> | null;
+  source_url: string | null;
+  observation_timestamp: string | null;
 }
 
 // ---------- Business DNA (Stage 01) ----------

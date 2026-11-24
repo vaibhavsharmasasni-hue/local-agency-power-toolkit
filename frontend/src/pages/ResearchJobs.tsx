@@ -21,7 +21,11 @@ const INITIAL_FORM = {
   icp_id: "",
 };
 
-export default function ResearchJobs() {
+export default function ResearchJobs({
+  prefill,
+}: {
+  prefill?: { industry?: string; geography?: string; icpId?: string } | null;
+}) {
   const [items, setItems] = useState<ResearchJobRead[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
@@ -34,6 +38,20 @@ export default function ResearchJobs() {
   const [businessProfileId, setBusinessProfileId] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const formRef = useRef<HTMLDivElement>(null);
+
+  // Apply handoff prefill when provided (does NOT auto-submit).
+  useEffect(() => {
+    if (prefill) {
+      setForm((prev) => ({
+        ...prev,
+        target_industry: prefill.industry ?? "",
+        target_geography: prefill.geography ?? "",
+        icp_id: prefill.icpId ?? "",
+      }));
+      setShowForm(true);
+      setSuccess(null);
+    }
+  }, [prefill]);
 
   const loadIcps = useCallback(async () => {
     try {

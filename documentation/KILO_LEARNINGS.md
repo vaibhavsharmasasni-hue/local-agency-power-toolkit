@@ -1455,3 +1455,37 @@ Implemented Stage 03 as a working, tenant-safe feature: an evidence-grounded seg
 | 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
 
 **Overall:** Stage 03 Market Opportunity Mapping is implemented as an evidence-grounded, tenant-safe feature (observed samples + cautious hypotheses, never market-size/intent claims), with a working API and browser-verified UI. Backend 284/284, frontend green. No live research; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.
+
+---
+
+## Command 018-R15-R1 — Cohort Correctness + Segment Drilldown + Job Handoff
+
+### Summary
+Fixed a cohort-correctness defect (segments mixed candidates assessed against different ICPs/jobs), added segment-to-candidate drilldown, and implemented the missing segment-to-research-job handoff. Browser-verified drilldown (3 candidates reconcile with unique=3) and handoff (Research Jobs form prefilled with industry/geography, not auto-executed).
+
+### What Was Delivered
+- **Cohort correctness**: `_segment_key` now includes `research_job_id`, so candidates from different ICP snapshots/jobs are never mixed in one comparison. Segments carry `research_job_id`.
+- **Segment drilldown**: `GET /research-jobs/market-opportunities/candidates` (tenant-scoped) returns the actual persisted candidates in a segment (duplicates excluded); reconciles with unique count. Frontend "View candidates" expands a drilldown table.
+- **Segment-to-job handoff**: `ResearchJobs` accepts a `prefill` prop; "Research this segment" switches to Research Jobs with industry/geography prefilled — **prefill only, user must confirm**; job captures a new immutable ICP snapshot.
+- **Tests**: existing 7 market-mapping tests updated for cohort (shared job per segment).
+
+### Evidence (actual)
+- **Backend pytest: 284 passed, 0 failed, exit 0** (cohort fix + drilldown endpoint; no new test count inflation).
+- **Frontend tsc --noEmit: exit 0. vite build: exit 0** (`index-DCP4xq7W.js 232.39 kB`).
+- **API**: market-opportunities → 1 segment (software/US unique=3 OBSERVED_SAMPLE); drilldown → 3 candidates (reconciles).
+- **Browser (real Chrome, isolated R15-R1 QA DB):** Market Opportunities → "View candidates" shows Acme/Globex/Initech (3, reconciles with unique=3); "Research this segment" → Research Jobs tab with Target industry=software, Target geography=united states prefilled, Create job form open (not auto-submitted).
+- QA DB removed; `crm_dev.db` untouched; real records 0.
+
+### Seven-Area Scorecard (Command 018-R15-R1)
+
+| Area | Previous Weakness | Improvement | Evidence | Remaining Limitation | Next Target |
+|------|-------------------|-------------|----------|----------------------|-------------|
+| 1. Coding Quality | Cohort mixing | Segment key includes job | 284 pass | — | — |
+| 2. Evidence-First Debugging | — | Drilldown reconciles with unique | API + browser | — | — |
+| 3. Architecture | No drilldown/handoff | Drilldown endpoint + prefill | Clean routes | No live source | Authorized source |
+| 4. Security Engineering | — | Tenant-scoped; prefill not execute | 403 + tests | No prod auth | Prod IdP |
+| 5. Automated Testing | 284 | cohort-corrected | 284 passed | No frontend framework | vitest when authorized |
+| 6. Self-Verification | — | Drilldown/handoff browser-verified | Real Chrome | 390px not re-run | Device flag |
+| 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
+
+**Overall:** Stage 03 now has correct cohort handling (no cross-ICP mixing), a working segment-to-candidate drilldown (reconciles with unique counts), and a segment-to-job handoff that prefills (not auto-executes) Research Jobs. Backend 284/284, frontend green, browser-verified. No live research; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.

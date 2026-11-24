@@ -347,3 +347,17 @@ export async function getMarketOpportunities(
     `/research-jobs/market-opportunities${query}`
   );
 }
+
+export async function getMarketSegmentCandidates(params: {
+  industry: string;
+  geography: string;
+  job_id?: string;
+}): Promise<import("./types").MarketSegmentCandidate[]> {
+  const qs = new URLSearchParams();
+  qs.set("industry", params.industry);
+  qs.set("geography", params.geography);
+  if (params.job_id) qs.set("job_id", params.job_id);
+  return api.get<import("./types").MarketSegmentCandidate[]>(
+    `/research-jobs/market-opportunities/candidates?${qs.toString()}`
+  );
+}

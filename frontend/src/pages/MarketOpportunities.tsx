@@ -5,17 +5,28 @@ import { Loading } from "../components/Loading";
 import { FormInput, Button } from "../components/FormElements";
 import {
   getMarketOpportunities,
+  getMarketSegmentCandidates,
   type MarketSegment,
   type MarketComparison,
+  type MarketSegmentCandidate,
 } from "../api";
 
-export default function MarketOpportunities() {
+export default function MarketOpportunities({
+  onResearchSegment,
+}: {
+  onResearchSegment?: (prefill: { industry: string; geography: string }) => void;
+}) {
   const [segments, setSegments] = useState<MarketSegment[]>([]);
   const [comparison, setComparison] = useState<MarketComparison | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [industry, setIndustry] = useState("");
   const [geography, setGeography] = useState("");
+  const [drilldown, setDrilldown] = useState<{
+    industry: string;
+    geography: string;
+    rows: MarketSegmentCandidate[];
+  } | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
   const load = useCallback(async () => {
@@ -46,6 +57,19 @@ export default function MarketOpportunities() {
       if (abortRef.current) abortRef.current.abort();
     };
   }, [load]);
+
+  const handleDrilldown = async (seg: MarketSegment) => {
+    try {
+      const rows = await getMarketSegmentCandidates({
+        industry: seg.industry,
+        geography: seg.geography,
+        job_id: seg.research_job_id ?? undefined,
+      });
+      setDrilldown({ industry: seg.industry, geography: seg.geography, rows });
+    } catch {
+      setDrilldown({ industry: seg.industry, geography: seg.geography, rows: [] });
+    }
+  };
 
   return (
     <section className="module" style={{ marginBottom: "2rem" }}>
@@ -100,6 +124,7 @@ export default function MarketOpportunities() {
                 <th style={{ padding: "0.75rem" }}>Exclusions</th>
                 <th style={{ padding: "0.75rem" }}>Coverage</th>
                 <th style={{ padding: "0.75rem" }}>Status</th>
+                <th style={{ padding: "0.75rem" }}>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -121,11 +146,67 @@ export default function MarketOpportunities() {
                     <td style={{ padding: "0.75rem", color: s.status === "INSUFFICIENT_EVIDENCE" ? "var(--warning, var(--text))" : "var(--text-muted)", fontSize: "0.85rem" }}>
                       {s.status}
                     </td>
+                    <td style={{ padding: "0.75rem" }}>
+                      <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+                        <Button onClick={() => handleDrilldown(s)} variant="secondary" style={{ fontSize: "0.75rem", padding: "0.3rem 0.6rem" }}>
+                          View candidates
+                        </Button>
+                        {onResearchSegment && (
+                          <Button
+                            onClick={() => onResearchSegment({ industry: s.industry, geography: s.geography })}
+                            variant="primary"
+                            style={{ fontSize: "0.75rem", padding: "0.3rem 0.6rem" }}
+                          >
+                            Research this segment
+                          </Button>
+                        )}
+                      </div>
+                    </td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
+
+          {drilldown && (
+            <div className="card" style={{ marginTop: "1.5rem" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: "0.75rem" }}>
+                <h3 style={{ margin: 0 }}>
+                  Candidates in {drilldown.industry} / {drilldown.geography}
+                </h3>
+                <Button onClick={() => setDrilldown(null)} variant="secondary" style={{ fontSize: "0.8rem" }}>
+                  Close
+                </Button>
+              </div>
+              {drilldown.rows.length === 0 ? (
+                <p style={{ color: "var(--text-muted)" }}>No candidates in this segment.</p>
+              ) : (
+                <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                  <thead>
+                    <tr style={{ textAlign: "left", color: "var(--text-muted)", fontSize: "0.85rem", borderBottom: "1px solid var(--border)" }}>
+                      <th style={{ padding: "0.5rem" }}>Company</th>
+                      <th style={{ padding: "0.5rem" }}>Fit</th>
+                      <th style={{ padding: "0.5rem" }}>Exclusion</th>
+                      <th style={{ padding: "0.5rem" }}>Source</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {drilldown.rows.map((r) => {
+                      const a = (r.icp_assessment ?? {}) as { fit?: string; exclusion?: string };
+                      return (
+                        <tr key={r.id} style={{ borderBottom: "1px solid var(--border)" }}>
+                          <td style={{ padding: "0.5rem", fontWeight: 500 }}>{r.company_name}</td>
+                          <td style={{ padding: "0.5rem", color: "var(--text-muted)" }}>{a.fit ?? "UNKNOWN"}</td>
+                          <td style={{ padding: "0.5rem", color: "var(--text-muted)" }}>{a.exclusion ?? "UNVERIFIED"}</td>
+                          <td style={{ padding: "0.5rem", color: "var(--text-muted)", fontSize: "0.75rem" }}>{r.source_url ?? "—"}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          )}
         </>
       )}
     </section>
