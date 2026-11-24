@@ -127,7 +127,7 @@ export default function LeadHunter() {
 
       {view === "market" && <MarketOpportunities onResearchSegment={handleResearchSegment} />}
 
-      {view === "watchtower" && <Watchtower onSelect={openCandidate} />}
+      {view === "watchtower" && <Watchtower />}
 
       {view === "entity-graph" && <EntityGraphView />}
 

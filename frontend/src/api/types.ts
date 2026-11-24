@@ -513,6 +513,16 @@ export interface SignalAssessment {
   distinctions: Record<string, string>;
 }
 
+export interface JobSignalsResponse {
+  job_id: string;
+  candidate_count: number;
+  event_count: number;
+  limit: number;
+  offset: number;
+  events: (SignalEvent & { company_name?: string })[];
+  note: string;
+}
+
 // ---------- Business Need Hypothesis (Stage 08) ----------
 export interface BusinessNeedHypothesis {
   hypothesis_id: string;

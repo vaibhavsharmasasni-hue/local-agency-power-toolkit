@@ -46,6 +46,7 @@ export {
   getCandidateDossier,
   getCandidateSourceTrust,
   getCandidateSignals,
+  getJobSignals,
   getCandidateBusinessNeed,
   getCandidateBuyerRoles,
   getCandidateQualification,
@@ -58,7 +59,7 @@ export type { JobDiscoverySummary } from "./endpoints";
 
 export type { CompanyDossier } from "./types";
 export type { SourceTrustAssessment } from "./types";
-export type { SignalEvent, SignalAssessment } from "./types";
+export type { SignalEvent, SignalAssessment, JobSignalsResponse } from "./types";
 export type { BusinessNeedHypothesis, BusinessNeedAssessment } from "./types";
 export type { BuyerRoleHypothesis, BuyerRoleAssessment } from "./types";
 export type { QualificationDimension, QualificationAssessment } from "./types";

@@ -213,6 +213,19 @@ export async function getCandidateSignals(
   );
 }
 
+export async function getJobSignals(
+  jobId: string,
+  params?: { limit?: number; offset?: number }
+): Promise<import("./types").JobSignalsResponse> {
+  const qs = new URLSearchParams();
+  if (params?.limit !== undefined) qs.set("limit", String(params.limit));
+  if (params?.offset !== undefined) qs.set("offset", String(params.offset));
+  const query = qs.toString() ? `?${qs.toString()}` : "";
+  return api.get<import("./types").JobSignalsResponse>(
+    `/research-jobs/${jobId}/signals${query}`
+  );
+}
+
 export async function getCandidateBusinessNeed(
   candidateId: string
 ): Promise<import("./types").BusinessNeedAssessment> {
