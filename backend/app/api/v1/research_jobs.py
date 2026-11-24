@@ -460,6 +460,40 @@ def job_signals(
 
 
 @router.get(
+    "/{job_id}/entity-graph",
+    summary="Entity graph and deduplication for a job (Stage 12)",
+)
+def job_entity_graph(
+    *,
+    db: Session = Depends(deps.get_db),
+    job_id: str,
+    current_client_id: str = Depends(deps.get_current_client_id),
+) -> Any:
+    """Return an evidence-grounded entity graph for a job's candidates (Stage 12).
+
+    Tenant-scoped. Pure derivation from stored candidates + evidence. No
+    fabricated ownership/subsidiary relationships. No CRM mutations.
+    """
+    from app.crud import research_candidate, research_evidence
+    from app.services.research.entity_graph import build_entity_graph
+
+    job = research_job.get(db, id=job_id, client_company_id=current_client_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Research job not found")
+
+    candidates = research_candidate.get_multi(db, client_company_id=current_client_id, limit=200, offset=0)
+    job_candidates = [c for c in candidates if c.research_job_id == job_id]
+
+    evidence_by_candidate: dict[str, list] = {}
+    for c in job_candidates:
+        evidence_by_candidate[str(c.id)] = research_evidence.get_by_candidate(
+            db, client_company_id=current_client_id, candidate_id=c.id
+        )
+
+    return build_entity_graph(job_candidates, evidence_by_candidate)
+
+
+@router.get(
     "/{job_id}",
     response_model=ResearchJobRead,
     summary="View a research job",

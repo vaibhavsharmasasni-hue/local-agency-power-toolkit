@@ -569,6 +569,35 @@ export interface BuyerRoleAssessment {
   note: string;
 }
 
+// ---------- Entity Graph (Stage 12) ----------
+export interface EntityNode {
+  candidate_id: string;
+  company_name: string;
+  normalized_name: string;
+  research_job_id: string;
+  is_duplicate: boolean;
+  duplicate_of: string | null;
+}
+
+export interface EntityRelationship {
+  entity_a: string;
+  entity_b: string;
+  relationship: string;
+  classification: string;
+  rule: string;
+  evidence: string[];
+}
+
+export interface EntityGraph {
+  nodes: EntityNode[];
+  observations: { candidate_id: string; evidence_id: string; source_url: string; source_record_id: string; fact_supported: string; observation_timestamp?: string | null }[];
+  relationships: EntityRelationship[];
+  node_count: number;
+  observation_count: number;
+  relationship_count: number;
+  note: string;
+}
+
 // ---------- Negative Screening (Stage 11) ----------
 export interface ScreeningRule {
   rule_id: string;

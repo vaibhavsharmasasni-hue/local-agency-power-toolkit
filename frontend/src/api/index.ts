@@ -50,6 +50,7 @@ export {
   getCandidateBuyerRoles,
   getCandidateQualification,
   getCandidateScreening,
+  getJobEntityGraph,
 } from "./endpoints";
 
 export type { ReviewerInfo } from "./endpoints";
@@ -62,6 +63,7 @@ export type { BusinessNeedHypothesis, BusinessNeedAssessment } from "./types";
 export type { BuyerRoleHypothesis, BuyerRoleAssessment } from "./types";
 export type { QualificationDimension, QualificationAssessment } from "./types";
 export type { ScreeningRule, ScreeningAssessment } from "./types";
+export type { EntityNode, EntityRelationship, EntityGraph } from "./types";
 
 export { api, ApiError } from "./client";
 

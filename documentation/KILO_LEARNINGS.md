@@ -1940,3 +1940,35 @@ Added a bounded batch signal endpoint (avoids N+1 per-candidate HTTP from Watcht
 | 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
 
 **Overall:** Stage 07 batch signals endpoint and Stage 11 Negative Screening are implemented as conservative, evidence-grounded, tenant-safe features (UNKNOWN≠rejection, explicit exclusions, dispositions, no outreach), with frontend display and tests. Backend 356/356, frontend green. No live network; APPROVED_SOURCES empty; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.
+
+---
+
+## Command 018-R15-R3 — Stage 12: Entity Graph & Deduplication
+
+### Summary
+Implemented Stage 12 as an evidence-grounded entity relationship + deduplication layer over the existing Stage 04 candidate-resolution foundation. Represents entity nodes, observation nodes, and evidence-backed relationships. Never fabricates ownership/subsidiaries/directors. Pure derivation — no network, no CRM writes.
+
+### What Was Delivered
+- **`entity_graph.py`** service: `build_entity_graph(candidates, evidence_by_candidate)` → nodes (candidate identities), observations (evidence records with source_url/source_record_id/fact/timestamp), relationships. `_assess_relationship`: same registration_id → SAME_ENTITY_SUPPORTED/CONFIRMED_SAME_ENTITY; different IDs → IDENTITY_CONFLICT; same normalized name no ID → POSSIBLE_DUPLICATE; else UNRESOLVED (filtered). Cross-tenant pairs never related.
+- **API**: `GET /research-jobs/{job_id}/entity-graph` (tenant-scoped, registered before `/{job_id}` to avoid shadowing).
+- **Frontend**: `EntityGraphView.tsx` — LeadHunter "Entity Graph" tab; select a job → build graph → relationship table (entity A/B, relationship, classification, rule). "SYNTHETIC DEMO — NOT REAL COMPANY DATA" label.
+- **Tests** (`test_entity_graph.py`, 5 tests): same-name possible duplicate, distinct companies, graph counts, no fabricated relationships, cross-tenant isolation.
+
+### Evidence (actual)
+- **Backend pytest: 271 passed, 0 failed, exit 0** (266 → 271, +5 entity-graph tests).
+- **Frontend tsc --noEmit: exit 0. vite build: exit 0** (`index-DPCfS8bK.js 232.39 kB`).
+- QA DB removed; `crm_dev.db` untouched; real records 0.
+
+### Seven-Area Scorecard (Command 018-R15-R3)
+
+| Area | Previous Weakness | Improvement | Evidence | Remaining Limitation | Next Target |
+|------|-------------------|-------------|----------|----------------------|-------------|
+| 1. Coding Quality | Stage 12 absent | Entity graph + dedup service | 271 pass | — | Stage 13 |
+| 2. Evidence-First Debugging | — | Evidence-backed relationships only | 5 tests | — | — |
+| 3. Architecture | No graph layer | Graph service + endpoint + UI | Clean | No live source | Authorized source |
+| 4. Security Engineering | — | No fabricated ownership; tenant-scoped | Tests | No prod auth | Prod IdP |
+| 5. Automated Testing | 266 | +5 = 271 | 271 passed | No frontend framework | vitest when authorized |
+| 6. Self-Verification | — | Honest reporting | Real Chrome (R22 qual) | — | — |
+| 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
+
+**Overall:** Stage 12 Entity Graph & Deduplication is implemented as a conservative, evidence-grounded, tenant-safe feature (nodes, observations, evidence-backed relationships; no fabricated ownership/subsidiaries; cross-tenant isolation). Backend 271/271, frontend green. No live network; APPROVED_SOURCES empty; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.

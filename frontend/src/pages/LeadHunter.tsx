@@ -5,6 +5,7 @@ import ResearchJobs from "./ResearchJobs";
 import MarketOpportunities from "./MarketOpportunities";
 import Discovery from "./Discovery";
 import Watchtower from "./Watchtower";
+import EntityGraphView from "./EntityGraphView";
 import ResearchCandidates from "./ResearchCandidates";
 import CandidateDetails from "./CandidateDetails";
 import HumanReview from "./HumanReview";
@@ -17,6 +18,7 @@ type View =
   | "discovery"
   | "market"
   | "watchtower"
+  | "entity-graph"
   | "candidates"
   | "candidate-detail"
   | "review"
@@ -29,6 +31,7 @@ const TABS: { id: View; label: string }[] = [
   { id: "discovery", label: "Discovery" },
   { id: "market", label: "Market Opportunities" },
   { id: "watchtower", label: "Buying Signals" },
+  { id: "entity-graph", label: "Entity Graph" },
   { id: "candidates", label: "Candidates" },
   { id: "review", label: "Human Review" },
   { id: "activities", label: "Activities" },
@@ -125,6 +128,8 @@ export default function LeadHunter() {
       {view === "market" && <MarketOpportunities onResearchSegment={handleResearchSegment} />}
 
       {view === "watchtower" && <Watchtower onSelect={openCandidate} />}
+
+      {view === "entity-graph" && <EntityGraphView />}
 
       {view === "candidates" && (
         <ResearchCandidates onSelect={openCandidate} selectedId={selectedCandidateId} />

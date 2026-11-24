@@ -245,6 +245,14 @@ export async function getCandidateScreening(
   );
 }
 
+export async function getJobEntityGraph(
+  jobId: string
+): Promise<import("./types").EntityGraph> {
+  return api.get<import("./types").EntityGraph>(
+    `/research-jobs/${jobId}/entity-graph`
+  );
+}
+
 export async function updateResearchCandidate(id: string, objIn: ResearchCandidateUpdate): Promise<ResearchCandidateRead> {
   return api.put<ResearchCandidateRead>(`/research-candidates/${id}`, objIn);
 }
