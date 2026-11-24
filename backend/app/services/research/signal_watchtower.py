@@ -32,6 +32,13 @@ CONFLICTED_EVIDENCE = "CONFLICTED_EVIDENCE"
 STALE_OBSERVATION = "STALE_OBSERVATION"
 NOT_A_SIGNAL = "NOT_A_SIGNAL"
 
+# Freshness statuses
+FRESHNESS_UNKNOWN = "FRESHNESS_UNKNOWN"
+FRESHNESS_CURRENT = "FRESHNESS_CURRENT"
+FRESHNESS_STALE = "FRESHNESS_STALE"
+FRESHNESS_REQUIRES_REVIEW = "REQUIRES_HUMAN_REVIEW"
+DEFAULT_FIELD_TTL_DAYS = 180
+
 
 def _now() -> datetime:
     return datetime.now(timezone.utc)
@@ -75,6 +82,21 @@ def detect_events(
         sid = (ev.source_url or "unknown").split("://", 1)[-1].split("/", 1)[0]
         by_source.setdefault(sid, []).append(ev)
 
+    # Observation timestamps for freshness (observation date is authoritative).
+    obs_dates = [_as_dt(ev.observation_timestamp) for ev in evidence_rows if ev.observation_timestamp]
+    obs_dates = [d for d in obs_dates if d]
+    latest_obs = max(obs_dates) if obs_dates else None
+
+    def _freshness_for(obs: Optional[datetime]) -> dict[str, Any]:
+        if obs is None:
+            return {"status": FRESHNESS_UNKNOWN, "observation_date": None, "age_days": None}
+        age_days = (_now() - obs).days
+        if age_days < 0:
+            return {"status": FRESHNESS_REQUIRES_REVIEW, "observation_date": obs.isoformat(), "age_days": age_days}
+        if age_days <= DEFAULT_FIELD_TTL_DAYS:
+            return {"status": FRESHNESS_CURRENT, "observation_date": obs.isoformat(), "age_days": age_days}
+        return {"status": FRESHNESS_STALE, "observation_date": obs.isoformat(), "age_days": age_days}
+
     # Location change: candidate region vs evidence-derived regions, or
     # differing regions across sources.
     regions = {ev.source_url for ev in evidence_rows}
@@ -100,6 +122,8 @@ def detect_events(
             "observed_claim": f"Conflicting location claims across sources: {location_claims}",
             "candidate_id": str(candidate.id),
             "evidence_sources": sorted(location_claims.keys()),
+            "observation_timestamp": latest_obs.isoformat() if latest_obs else None,
+            "freshness": _freshness_for(latest_obs),
             "note": "A location difference alone does NOT establish the company moved; may be conflicting sources or data quality. Requires human review.",
         })
 
@@ -111,6 +135,8 @@ def detect_events(
             "observed_claim": f"Company status: {candidate.verification_status}",
             "candidate_id": str(candidate.id),
             "evidence_sources": sorted(by_source.keys()),
+            "observation_timestamp": latest_obs.isoformat() if latest_obs else None,
+            "freshness": _freshness_for(latest_obs),
             "note": "Status reflects stored verification; not a buying signal.",
         })
 

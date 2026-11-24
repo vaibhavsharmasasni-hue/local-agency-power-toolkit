@@ -67,6 +67,7 @@ export default function Watchtower() {
 
   const renderEventDetail = (ev: JobSignalEvent) => {
     const evidenceIds = (ev as { evidence_ids?: string[] }).evidence_ids ?? [];
+    const freshness = (ev as { freshness?: { status?: string; observation_date?: string | null; age_days?: number | null } }).freshness ?? {};
     return (
       <div style={{ padding: "0.5rem 0 0.5rem 1rem", borderLeft: "2px solid var(--border)", marginTop: "0.4rem" }}>
         <p style={{ margin: 0, fontSize: "0.85rem" }}><strong>Event ID:</strong> {ev.event_id}</p>
@@ -77,6 +78,9 @@ export default function Watchtower() {
         </p>
         <p style={{ margin: 0, fontSize: "0.8rem", color: "var(--text-muted)" }}>
           <strong>Verification:</strong> {ev.verification} · <strong>Evaluated:</strong> {ev.evaluated_at}
+        </p>
+        <p style={{ margin: 0, fontSize: "0.8rem", color: "var(--text-muted)" }}>
+          <strong>Observed at:</strong> {ev.observation_timestamp ?? "—"} · <strong>Freshness:</strong> {freshness.status ?? "—"}{freshness.age_days != null ? ` · ${freshness.age_days} days old` : ""}
         </p>
         {ev.note && <p style={{ margin: 0, fontSize: "0.8rem", color: "var(--text-muted)" }}>{ev.note}</p>}
         <p style={{ margin: "0.3rem 0 0", fontSize: "0.75rem", color: "var(--warning, var(--text))", fontStyle: "italic" }}>
