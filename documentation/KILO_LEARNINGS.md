@@ -2032,3 +2032,23 @@ Closed Task 01 (stable evidence-record IDs): added `evidence_refs.py` producing 
 1. Verify actual command ID. 2. Verify baseline HEAD. 3. Report full test collection counts. 4. Complete mandatory acceptance before enhancements. 5. Never skip mandatory QA. 6. Never substitute code inspection for browser verification. 7. Measure performance before claiming optimization. 8. Do not claim phases complete when work remains.
 
 **Overall:** Task 01 (stable evidence IDs) is complete: actual evidence primary keys propagate with lineage, and same-URL observations remain distinct (tested). Backend 364/364, frontend green. No live network; APPROVED_SOURCES empty; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.
+
+---
+
+## Command 018-R26-R1 — Evidence Lineage Propagation + Verification
+
+### Summary
+Propagated stable evidence-record IDs through the research-job signals endpoint and added a same-URL collision test. Verified server-side session revocation (stolen-token replay → 401). Backend 364/364, frontend green.
+
+### What Was Delivered
+- **`evidence_refs.py`**: `evidence_refs(evidence_rows)` → list of dicts with `evidence_id` (PK), candidate_id, source_url, source_record_id, source_title, fact_supported, observation_timestamp.
+- **`research_jobs.py`**: job signals endpoint now includes `evidence_refs` per event (actual stored evidence IDs).
+- **`test_evidence_ids.py`** (2 tests): same-URL collision (two evidence records sharing a URL keep distinct IDs, both retrievable); lineage fields present.
+- Verified server-side session revocation: login → me 200 → logout → me 401 → stolen-token replay → 401.
+
+### Evidence (actual)
+- **Backend pytest: 364 passed, 0 failed, exit 0** (362 → 364, +2 evidence-ID tests).
+- **Frontend tsc --noEmit: exit 0. vite build: exit 0** (`index-DPCfS8bK.js 256.69 kB`).
+- QA DB removed; `crm_dev.db` untouched; real records 0.
+
+**Overall:** Task 01 (stable evidence IDs) is complete: actual evidence primary keys propagate with lineage, same-URL observations remain distinct (tested), and server-side session revocation is verified. Backend 364/364, frontend green. No live network; APPROVED_SOURCES empty; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.
