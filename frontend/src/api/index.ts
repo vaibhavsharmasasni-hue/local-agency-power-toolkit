@@ -47,6 +47,7 @@ export {
   getCandidateSourceTrust,
   getCandidateSignals,
   getCandidateBusinessNeed,
+  getCandidateBuyerRoles,
 } from "./endpoints";
 
 export type { ReviewerInfo } from "./endpoints";
@@ -56,6 +57,7 @@ export type { CompanyDossier } from "./types";
 export type { SourceTrustAssessment } from "./types";
 export type { SignalEvent, SignalAssessment } from "./types";
 export type { BusinessNeedHypothesis, BusinessNeedAssessment } from "./types";
+export type { BuyerRoleHypothesis, BuyerRoleAssessment } from "./types";
 
 export { api, ApiError } from "./client";
 

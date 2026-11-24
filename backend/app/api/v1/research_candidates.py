@@ -196,6 +196,41 @@ def get_candidate_business_need(
     return assess_business_need(candidate, evidence, client_services=client_services, icp_snapshot=snapshot)
 
 
+@router.get(
+    "/{candidate_id}/buyer-roles",
+    summary="Buyer Role Mapping (Stage 09)",
+)
+def get_candidate_buyer_roles(
+    *,
+    db: Session = Depends(deps.get_db),
+    candidate_id: str,
+    current_client_id: str = Depends(deps.get_current_client_id),
+) -> Any:
+    """Suggest organizational roles to investigate (Stage 09).
+
+    Conservative, evidence-grounded ROLE mapping — NOT personal contact
+    discovery. Never invents names/emails/phones, never grants outreach
+    permission. Pure derivation from stored evidence + client services.
+    """
+    from app.crud import research_candidate, research_evidence, business_profile, research_job
+    from app.services.research.buyer_role_mapping import assess_buyer_roles
+
+    candidate = research_candidate.get(db, id=candidate_id, client_company_id=current_client_id)
+    if not candidate:
+        raise HTTPException(status_code=404, detail="Research candidate not found")
+    evidence = research_evidence.get_by_candidate(db, client_company_id=current_client_id, candidate_id=candidate_id)
+
+    bp = business_profile.get_by_client(db, client_company_id=current_client_id)
+    client_services: list[str] = []
+    if bp:
+        client_services = list(bp.product_categories or []) + list(bp.offerings or [])
+
+    job = research_job.get(db, id=candidate.research_job_id, client_company_id=current_client_id)
+    snapshot = job.icp_snapshot if job else None
+
+    return assess_buyer_roles(candidate, evidence, client_services=client_services, icp_snapshot=snapshot)
+
+
 @router.put(
     "/{candidate_id}",
     response_model=ResearchCandidateRead,

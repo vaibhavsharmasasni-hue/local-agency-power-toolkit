@@ -10,12 +10,14 @@ import {
   getCandidateDossier,
   getCandidateSourceTrust,
   getCandidateBusinessNeed,
+  getCandidateBuyerRoles,
   type ResearchCandidateRead,
   type ResearchEvidenceRead,
   type ResearchReviewRead,
   type CompanyDossier,
   type SourceTrustAssessment,
   type BusinessNeedAssessment,
+  type BuyerRoleAssessment,
 } from "../api";
 
 export default function CandidateDetails({
@@ -31,6 +33,7 @@ export default function CandidateDetails({
   const [dossier, setDossier] = useState<CompanyDossier | null>(null);
   const [sourceTrust, setSourceTrust] = useState<SourceTrustAssessment | null>(null);
   const [businessNeed, setBusinessNeed] = useState<BusinessNeedAssessment | null>(null);
+  const [buyerRoles, setBuyerRoles] = useState<BuyerRoleAssessment | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -71,6 +74,13 @@ export default function CandidateDetails({
         if (!ac.signal.aborted) setBusinessNeed(bn);
       } catch {
         // business-need optional
+      }
+      // Fetch buyer-role mapping (optional).
+      try {
+        const br = await getCandidateBuyerRoles(candidateId);
+        if (!ac.signal.aborted) setBuyerRoles(br);
+      } catch {
+        // buyer-roles optional
       }
     } catch (err) {
       if (ac.signal.aborted) return;
@@ -358,6 +368,31 @@ export default function CandidateDetails({
           ))}
           <p style={{ color: "var(--text-muted)", fontSize: "0.75rem", marginTop: "0.5rem", fontStyle: "italic" }}>
             Hypotheses are grounded in evidence matched to your approved services. They are NOT confirmed demand, buying intent, or outreach permission.
+          </p>
+        </div>
+      )}
+
+      {buyerRoles && buyerRoles.roles.length > 0 && (
+        <div className="card" style={{ marginBottom: "1.5rem" }}>
+          <h3 style={{ color: "var(--accent)", fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.75rem" }}>
+            Buyer Role Mapping
+          </h3>
+          <p style={{ color: "var(--warning, var(--text))", fontSize: "0.8rem", fontWeight: 700, margin: "0 0 0.75rem" }}>
+            SYNTHETIC DEMO — ROLE HYPOTHESIS
+          </p>
+          {buyerRoles.roles.map((r) => (
+            <div key={r.role_id} style={{ padding: "0.5rem 0", borderBottom: "1px solid var(--border)" }}>
+              <p style={{ fontWeight: 600, margin: 0 }}>
+                {r.suggested_role} · <span style={{ color: "var(--accent)" }}>{r.verification_status}</span>
+              </p>
+              <p style={{ color: "var(--text-muted)", fontSize: "0.8rem", margin: "0.2rem 0" }}>{r.rationale}</p>
+              <p style={{ color: "var(--text-muted)", fontSize: "0.75rem", margin: "0.2rem 0" }}>
+                Missing: {r.missing_information.join(", ")}
+              </p>
+            </div>
+          ))}
+          <p style={{ color: "var(--text-muted)", fontSize: "0.75rem", marginTop: "0.5rem", fontStyle: "italic" }}>
+            Roles are hypotheses to investigate — NOT verified people, contacts, or buying authority. No outreach permission.
           </p>
         </div>
       )}

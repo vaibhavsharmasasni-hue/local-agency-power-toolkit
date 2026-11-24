@@ -542,6 +542,33 @@ export interface BusinessNeedAssessment {
   note: string;
 }
 
+// ---------- Buyer Role Mapping (Stage 09) ----------
+export interface BuyerRoleHypothesis {
+  role_id: string;
+  candidate_id: string;
+  research_job_id: string;
+  role_category: string;
+  suggested_role: string;
+  rationale: string;
+  supporting_evidence: string[];
+  verification_status: string;
+  missing_information: string[];
+  note: string;
+}
+
+export interface BuyerRoleAssessment {
+  candidate_id: string;
+  company_name: string;
+  client_services: string[];
+  matched_services: string[];
+  roles: BuyerRoleHypothesis[];
+  role_count: number;
+  status: string;
+  assessed_at: string;
+  distinctions: Record<string, string>;
+  note: string;
+}
+
 // ---------- Business DNA (Stage 01) ----------
 export interface BusinessProfile {
   id: string;

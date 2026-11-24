@@ -1836,3 +1836,37 @@ Completed Stage 07 (dedicated Watchtower tab, signals per candidate) and impleme
 | 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
 
 **Overall:** Stage 07 (Watchtower) and Stage 08 (Business Need Hypothesis) are implemented as conservative, evidence-grounded, tenant-safe features with frontend + tests. V3.1 Agency Growth track is locked (documentation-only, 2 internal roles reusing 2 core agents, 6 phases, commercial HOLD). Backend 335/335, frontend green. No live network; APPROVED_SOURCES empty; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.
+
+---
+
+## Command 018-R21 — Stage 07/08 Completion + Stage 09 Buyer Role Mapping
+
+### Summary
+Completed Stage 09 Buyer Role Mapping (conservative, evidence-grounded ROLE mapping — NOT personal contact discovery), added the frontend "Buyer Role Mapping" card to CandidateDetails, and verified end-to-end. Stage 07 Watchtower and Stage 08 Business Need were already implemented in R20; this command adds Stage 09 and the buyer-role UI.
+
+### What Was Delivered
+- **Stage 09 backend** (`buyer_role_mapping.py`): `assess_buyer_roles(candidate, evidence, client_services)` → conservative organizational role hypotheses (HR leadership, Finance leadership, Talent Acquisition, IT leadership, Sales leadership) matched to client services. Statuses: ROLE_TO_INVESTIGATE / ROLE_SUPPORTED_BY_EVIDENCE / ROLE_NOT_ESTABLISHED / INSUFFICIENT_INFORMATION. Deterministic role ids. Never invents person names/emails/phones; never grants outreach permission.
+- **Stage 09 API**: `GET /research-candidates/{id}/buyer-roles` (tenant-scoped).
+- **Stage 09 frontend**: CandidateDetails "Buyer Role Mapping" card (role, category, status, rationale, missing info, "SYNTHETIC DEMO — ROLE HYPOTHESIS" label).
+- **Tests** (`test_buyer_role_mapping.py`, 8 tests): payroll roles, staffing roles, no-services abstain, no-match NOT_ESTABLISHED, two-client relevance, no fabricated person/contact, deterministic ids, tenant isolation.
+
+### Evidence (actual)
+- **Backend pytest: 343 passed, 0 failed, exit 0** (335 → 343, +8 buyer-role tests).
+- **Frontend tsc --noEmit: exit 0. vite build: exit 0** (`index-REEd7HWy.js 249.96 kB`).
+- **API (isolated R21 QA DB):** buyer-roles → 2 roles (HR leadership, Finance leadership, ROLE_TO_INVESTIGATE); signals 1.
+- **Browser (real Chrome):** Candidate Details → "BUYER ROLE MAPPING" → "SYNTHETIC DEMO — ROLE HYPOTHESIS", HR leadership + Finance leadership (ROLE_TO_INVESTIGATE) with rationale; 390px mobile renders.
+- QA DB removed; `crm_dev.db` untouched; real records 0.
+
+### Seven-Area Scorecard (Command 018-R21)
+
+| Area | Previous Weakness | Improvement | Evidence | Remaining Limitation | Next Target |
+|------|-------------------|-------------|----------|----------------------|-------------|
+| 1. Coding Quality | No role mapping | Buyer role engine + UI | 343 pass | — | Stage 10 |
+| 2. Evidence-First Debugging | — | Role hypotheses grounded in evidence | 8 tests | — | — |
+| 3. Architecture | Stage 09 missing | Role service + endpoint + UI | Clean | No live source | Authorized source |
+| 4. Security Engineering | — | No person/contact fabrication | Tests | No prod auth | Prod IdP |
+| 5. Automated Testing | 335 | +8 = 343 | 343 passed | No frontend framework | vitest when authorized |
+| 6. Self-Verification | — | Desktop + 390px verified | Real Chrome | — | — |
+| 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
+
+**Overall:** Stage 09 Buyer Role Mapping is implemented as a conservative, evidence-grounded, tenant-safe feature (organizational role hypotheses, no person/contact fabrication, no outreach), browser-verified desktop + 390px. Backend 343/343, frontend green. No live network; APPROVED_SOURCES empty; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.
