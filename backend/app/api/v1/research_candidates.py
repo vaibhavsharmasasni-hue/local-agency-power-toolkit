@@ -110,6 +110,31 @@ def get_candidate_dossier(
     return dossier
 
 
+@router.get(
+    "/{candidate_id}/source-trust",
+    summary="Source Trust & Freshness (Stage 06)",
+)
+def get_candidate_source_trust(
+    *,
+    db: Session = Depends(deps.get_db),
+    candidate_id: str,
+    current_client_id: str = Depends(deps.get_current_client_id),
+) -> Any:
+    """Compute Source Trust & Freshness (four separate dimensions).
+
+    Derived from stored evidence. No network. Trust is NOT collapsed into a
+    single percentage; fit, trust, quality, freshness and intent stay distinct.
+    """
+    from app.crud import research_candidate, research_evidence
+    from app.services.research.source_trust import assess_source_trust
+
+    candidate = research_candidate.get(db, id=candidate_id, client_company_id=current_client_id)
+    if not candidate:
+        raise HTTPException(status_code=404, detail="Research candidate not found")
+    evidence = research_evidence.get_by_candidate(db, client_company_id=current_client_id, candidate_id=candidate_id)
+    return assess_source_trust(candidate, evidence)
+
+
 @router.put(
     "/{candidate_id}",
     response_model=ResearchCandidateRead,

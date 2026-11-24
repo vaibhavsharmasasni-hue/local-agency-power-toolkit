@@ -1728,3 +1728,41 @@ Implemented Stage 05 as a genuine, persisted, evidence-grounded Company Intellig
 | 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
 
 **Overall:** Stage 05 Company Intelligence Dossier is implemented as an evidence-grounded, tenant-safe feature that aggregates stored observations (both Acme names, both sources, coverage, freshness) without fabricating company facts, browser-verified desktop + 390px. Backend 314/314, frontend green. No live network; APPROVED_SOURCES empty; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.
+
+---
+
+## Command 018-R18 — Stage 06: Source Trust & Freshness + V3.0 Roadmap Lock
+
+### Summary
+Resolved the R17 test-count discrepancy (actual = 314; "236" was an earlier partial run), audited the dossier builder/cache (build_dossier is pure; endpoint always recomputes; migration 008 column is currently unused — no stale cache), implemented Stage 06 Source Trust & Freshness (four separate dimensions, no single "trust %"), and appended the owner-approved V3.0 10-power-upgrade roadmap addendum (documentation-only, post-Week-8 locked).
+
+### What Was Delivered
+- **`source_trust.py`**: `assess_source_trust(candidate, evidence)` → four SEPARATE dimensions: governance (fixture vs live, authorization), evidence_quality (unverified/corroborated/conflicted), freshness (observation-date authoritative; import date ≠ fact age; missing → UNKNOWN; future-dated → REQUIRES_HUMAN_REVIEW; stale/current by TTL), relationships (duplicates/conflicts). No single trust percentage; trust distinct from ICP fit and buying intent.
+- **API**: `GET /research-candidates/{id}/source-trust` (tenant-scoped).
+- **Tests** (`test_source_trust.py`, 10 tests): governance fixture-allowed, corroborated (2 sources), unverified (1 source), conflicted, freshness unknown/current/stale/future-dated, trust distinct from fit, duplicate flag.
+- **Roadmap V3.0 addendum**: appended "LOCKED POST-WEEK-8 EXPANSION: MASTER ROADMAP V3.0 — 10 POWER UPGRADES" with all 10 modules (Opportunity Radar, Model Router, Sales Playbook, Inbound Accelerator, Conversation Quality, Durable Workflow Engine, Closed-Loop Learning, Revenue Intelligence, Retention/Expansion, Autonomous Control Center), per-module spec requirements, and post-Week-8 implementation gate. Original 8 weeks + 16 stages + 2 agents preserved.
+
+### R17 Reconciliation
+- **Test count:** 314 (not 236; the 236 figure was an earlier partial run before all modules).
+- **Dossier cache:** `build_dossier` is pure (no DB writes); endpoint always recomputes fresh; migration 008 `intelligence_dossier` column is currently unused (no stale cache possible). Immutable job ICP snapshot preserved.
+
+### Evidence (actual)
+- **Backend pytest: 324 passed, 0 failed, exit 0** (314 → 324, +10 source-trust tests).
+- **Frontend tsc --noEmit: exit 0. vite build: exit 0** (`index-pFngZpE-.js 241.28 kB`).
+- **Stage 06:** four separate dimensions, no trust %, fixtures ≠ independent verification, observation-date freshness.
+- **V3.0 addendum:** exactly 10 modules locked in order; post-Week-8 gate; original roadmap/16 stages/2 agents preserved.
+- QA DB removed; `crm_dev.db` untouched; real records 0.
+
+### Seven-Area Scorecard (Command 018-R18)
+
+| Area | Previous Weakness | Improvement | Evidence | Remaining Limitation | Next Target |
+|------|-------------------|-------------|----------|----------------------|-------------|
+| 1. Coding Quality | R17 count ambiguity | Reconciled; source_trust service | 324 pass | — | Stage 07 |
+| 2. Evidence-First Debugging | Dossier cache unclear | Audited; pure builder confirmed | Code audit | — | — |
+| 3. Architecture | Trust conflated | 4 separate dimensions | source_trust.py | No live source | Authorized source |
+| 4. Security Engineering | — | No trust %; fixtures ≠ real | 10 tests | No prod auth | Prod IdP |
+| 5. Automated Testing | 314 | +10 = 324 | 324 passed | No frontend framework | vitest when authorized |
+| 6. Self-Verification | — | R17 reconciled; V3.0 locked | Honest report | Real-data BLOCKED | User-authorized dataset |
+| 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
+
+**Overall:** Stage 06 Source Trust & Freshness is implemented as four separate, explainable dimensions (governance, evidence quality, freshness, relationships) with no single trust percentage; the V3.0 10-power-upgrade roadmap addendum is locked (post-Week-8, documentation-only). R17 test count reconciled (314). Backend 324/324, frontend green. No live network; APPROVED_SOURCES empty; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.

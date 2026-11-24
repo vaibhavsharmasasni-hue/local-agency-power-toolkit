@@ -124,8 +124,8 @@ Status legend: IMPLEMENTED / PARTIAL / NOT STARTED / BLOCKED / DEFERRED. "Design
 | 02 | Smart ICP Builder | Industry/geo/size/roles/exclusions | research_jobs target fields | Size/roles/exclusions | 01 | Wk3 | job tests | partial | ICP filters discovery | PARTIAL |
 | 03 | Market Opportunity Mapping | Segments/gaps/clusters | — | Whole stage | 02 | Wk3+ | none | none | Segments derived legally | NOT STARTED |
 | 04 | Multi-source Discovery | Permitted sources only | PublicSourceAdapter (disabled), FixtureAdapter | Approved live sources | 02 | Wk3 | 14 transport tests | fixture | Only approved sources | PARTIAL |
-| 05 | Deep Company Intelligence | Identity/ops/services/facts | Extractor + candidate fields | Deep enrichment | 04 | Wk3 | extractor tests | partial | Facts from evidence | PARTIAL |
-| 06 | Source Trust & Freshness | Provenance/timestamps/conflicts | provenance.py, evidence timestamps | Conflict handling | 05 | Wk3 | provenance tests | partial | Lineage traceable | PARTIAL |
+| 05 | Deep Company Intelligence | Identity/ops/services/facts | dossier.py + CandidateDetails | Deep enrichment | 04 | Wk3 | 8 dossier tests | Chrome desktop+390px | Facts from evidence | PARTIAL |
+| 06 | Source Trust & Freshness | Provenance/timestamps/conflicts | source_trust.py + endpoint | Prod auth | 05 | Wk3 | 10 trust tests | partial | Lineage traceable | PARTIAL |
 | 07 | Buying-Signal Watchtower | Documented business events | — | Whole stage | 06 | Wk3+ | none | none | Signals ≠ intent | NOT STARTED |
 | 08 | Business Need Hypothesis | Evidence-based hypotheses | qualification_explanation | Hypothesis objects | 05 | Wk3+ | qualifier tests | partial | Uncertainty visible | PARTIAL |
 | 09 | Buyer Role Mapping | Decision roles, no PII harvest | — | Whole stage | 05 | Wk3+ | none | none | No fabricated identities | NOT STARTED |
@@ -148,3 +148,46 @@ Status legend: IMPLEMENTED / PARTIAL / NOT STARTED / BLOCKED / DEFERRED. "Design
 - Production reviewer/executor authentication — BLOCKED pending reviewed identity provider.
 
 No stage is marked complete merely because this design document exists.
+
+---
+
+## LOCKED POST-WEEK-8 EXPANSION: MASTER ROADMAP V3.0 — 10 POWER UPGRADES
+
+> **OWNER DECISION (locked):** The ten modules below are approved for **future development scope only**. They become eligible for implementation **AFTER** the original Week 8 is formally completed and accepted, **AND** after the owner separately authorizes the expansion implementation. Historical week references in earlier V3 proposals do NOT grant permission to start early. This addendum is documentation-only; no module here is implemented by Command 018-R18.
+
+These are ten additional development modules, **NOT ten new AI agents**. The two core agents remain: AI Lead Hunter and AI Sales Expert.
+
+**01. OPPORTUNITY RADAR** — Monitor authorized company evidence for relevant changes and verified opportunity signals. Separate observed facts from business-need hypotheses.
+
+**02. INTELLIGENT RESEARCH & MODEL ROUTER** — Route simple/complex tasks to appropriate models and deterministic processing paths. Optimize quality, latency and cost. Preserve accuracy and safety.
+
+**03. SALES PLAYBOOK INTELLIGENCE** — Version client-approved sales knowledge, product details, pricing rules, objection responses and conversation policies.
+
+**04. INBOUND REVENUE ACCELERATOR** — Support compliant inbound enquiry response, qualification, routing, calendar scheduling and outcome tracking after authorized channels are operational.
+
+**05. CONVERSATION QUALITY & OBJECTION INTELLIGENCE** — Evaluate authorized conversations, identify missed objections, measure quality and recommend reviewed sales improvements.
+
+**06. DURABLE AUTONOMOUS WORKFLOW ENGINE** — Strengthen queues, persistent checkpoints, retries, idempotency, recovery and failure handling.
+
+**07. CLOSED-LOOP LEARNING** — Use verified business outcomes to evaluate better prompts, rules, rankings and models. Require evaluation and approval before promoting changes.
+
+**08. REVENUE & PROFITABILITY INTELLIGENCE** — Track verified cash collected, client costs, contribution margins, receivables, billing and revenue attribution.
+
+**09. RETENTION & EXPANSION INTELLIGENCE** — Analyze real client health, service quality, renewal signals and permissioned expansion or referral opportunities.
+
+**10. ONE-PERSON AUTONOMOUS CONTROL CENTER** — Provide portfolio-level oversight, permissions, jobs, failures, costs, approvals, pause/kill controls and operating summaries.
+
+### Per-module specification (future scope, NOT implemented)
+
+For each module, future implementation must document: intended business objective; functional scope; architecture/dependencies; security/authorization boundaries; performance and reliability targets; testing and acceptance criteria; cost-control requirements; human review conditions.
+
+### Implementation gate
+
+- **Exactly 10 modules**, locked in this order (01-10).
+- **Post-Week-8 only.** No module may begin until Week 8 is formally accepted AND the owner separately authorizes expansion implementation.
+- Two core agents preserved (Lead Hunter, Sales Expert). No third core agent.
+- All 16 Lead Hunter V2 stages preserved.
+- Existing reliability, security, test coverage, authorization, source integrity and core workflow requirements remain mandatory within the original 8-week plan — this expansion must NOT be used to postpone essential Week 1-8 requirements.
+- Advanced omnichannel/video features remain in the future backlog.
+
+*End of locked V3.0 addendum.*
