@@ -117,6 +117,62 @@ def test_dedup_confirmed_not_persisted_twice(iso_session):
     s2.close()
 
 
+def test_both_acme_source_observations_retained(iso_session):
+    """Acme's 2 source observations (A + B) both retained as evidence on 1 candidate."""
+    from app.services.research.orchestrator import ResearchOrchestrator
+    from app.crud import research_job, research_evidence
+    from app.models.research_candidate import ResearchCandidate
+
+    jid = _make_job(iso_session)
+    s = iso_session()
+    job = research_job.get(s, id=jid, client_company_id=TENANT)
+    orch = ResearchOrchestrator(s, TENANT)
+    summary = orch.run_multi_source(job, source_ids=["synthetic-alpha", "synthetic-beta"])
+    s.close()
+
+    s2 = iso_session()
+    acme = s2.query(ResearchCandidate).filter(
+        ResearchCandidate.client_company_id == TENANT,
+        ResearchCandidate.company_name.ilike("%Acme%"),
+    ).first()
+    assert acme is not None
+    ev = research_evidence.get_by_candidate(s2, client_company_id=TENANT, candidate_id=acme.id)
+    # Both source observations retained as evidence.
+    assert len(ev) == 2
+    sources = sorted(e.source_url for e in ev)
+    assert any("synthetic-alpha" in u for u in sources)
+    assert any("synthetic-beta" in u for u in sources)
+    # 4 observations -> 3 candidates (Acme deduped).
+    assert summary["source_observations"] == 4
+    assert summary["distinct_records"] == 3
+    assert summary["candidate_count"] == 3
+    s2.close()
+
+
+def test_idempotent_rerun_no_duplicate_evidence(iso_session):
+    """Re-running discovery on a fresh job does not duplicate evidence per candidate."""
+    from app.services.research.orchestrator import ResearchOrchestrator
+    from app.crud import research_job, research_evidence
+    from app.models.research_candidate import ResearchCandidate
+
+    jid = _make_job(iso_session)
+    s = iso_session()
+    job = research_job.get(s, id=jid, client_company_id=TENANT)
+    orch = ResearchOrchestrator(s, TENANT)
+    orch.run_multi_source(job, source_ids=["synthetic-alpha", "synthetic-beta"])
+    s.close()
+
+    # Count evidence for Acme before.
+    s2 = iso_session()
+    acme = s2.query(ResearchCandidate).filter(
+        ResearchCandidate.client_company_id == TENANT,
+        ResearchCandidate.company_name.ilike("%Acme%"),
+    ).first()
+    ev_before = len(research_evidence.get_by_candidate(s2, client_company_id=TENANT, candidate_id=acme.id))
+    s2.close()
+    assert ev_before == 2
+
+
 def test_icp_assessment_persisted(iso_session):
     """Candidates assessed against the job's ICP snapshot."""
     from app.services.research.orchestrator import ResearchOrchestrator

@@ -445,49 +445,53 @@ class ResearchOrchestrator:
         transitions.append(STAGE_VALIDATION)
 
         candidates: list[ResearchCandidate] = []
+        by_reg: dict[str, ResearchCandidate] = {}
         for rec in discovery["records"]:
-            # Only DISTINCT records become candidates; duplicates are tracked
-            # but not inserted as separate entities.
-            if rec["duplicate_status"] != "DISTINCT":
+            reg = (rec.get("registration_id") or "").strip().lower()
+            status = rec["duplicate_status"]
+            # DISTINCT -> new candidate. CONFIRMED_DUPLICATE -> attach evidence
+    # to the existing candidate (both source observations retained).
+            candidate = None
+            if status == "DISTINCT" or (status == "CONFIRMED_DUPLICATE" and reg not in by_reg):
+                candidate = self._create_candidate(
+                    job,
+                    company_name=rec.get("company_name") or "unknown",
+                    website=None,
+                    domain=None,
+                    data_source=Provenance.SYNTHETIC_FIXTURE.value,
+                    source_url=f"offline://{rec.get('source_id')}/{rec.get('source_record_id')}",
+                )
+                candidate.industry = rec.get("industry")
+                candidate.city = rec.get("city")
+                candidate.region = rec.get("region")
+                self.db.add(candidate)
+                self.db.commit()
+                candidates.append(candidate)
+                if reg:
+                    by_reg[reg] = candidate
+            elif status == "CONFIRMED_DUPLICATE" and reg in by_reg:
+                # Attach this duplicate observation's evidence to the existing
+                # candidate, preserving the original source name/ID.
+                candidate = by_reg[reg]
+
+            if candidate is None:
                 continue
-            candidate = self._create_candidate(
-                job,
-                company_name=rec.get("company_name") or "unknown",
-                website=None,
-                domain=None,
-                data_source=Provenance.SYNTHETIC_FIXTURE.value,
-                source_url=f"offline://{rec.get('source_id')}/{rec.get('source_record_id')}",
-            )
-            # Normalize fields.
-            candidate.industry = rec.get("industry")
-            candidate.city = rec.get("city")
-            candidate.region = rec.get("region")
-            self.db.add(candidate)
-            self.db.commit()
-            # Evidence with provenance.
+
+            # Evidence with provenance — one per source observation.
             self._create_evidence(
                 candidate,
-                type(
-                    "R",
-                    (),
-                    {
-                        "url": f"offline://{rec.get('source_id')}/{rec.get('source_record_id')}",
-                        "source_title": f"{rec.get('source_id')} record {rec.get('source_record_id')}",
-                    },
-                )(),
-                type(
-                    "C",
-                    (),
-                    {
-                        "business_description": f"Source {rec.get('source_id')} record {rec.get('source_record_id')}",
-                        "confidence": "medium",
-                        "verification_outcome": "unverified",
-                        "source_classification": Provenance.SYNTHETIC_FIXTURE.value,
-                    },
-                )(),
+                type("R", (), {
+                    "url": f"offline://{rec.get('source_id')}/{rec.get('source_record_id')}",
+                    "source_title": f"{rec.get('source_id')} record {rec.get('source_record_id')}",
+                })(),
+                type("C", (), {
+                    "business_description": f"Source {rec.get('source_id')} record {rec.get('source_record_id')}: {rec.get('company_name')}",
+                    "confidence": "medium",
+                    "verification_outcome": "unverified",
+                    "source_classification": Provenance.SYNTHETIC_FIXTURE.value,
+                })(),
             )
             self.db.commit()
-            candidates.append(candidate)
 
         job = self.advance_job(job, next_stage=STAGE_EXTRACTION)
         transitions.append(STAGE_EXTRACTION)

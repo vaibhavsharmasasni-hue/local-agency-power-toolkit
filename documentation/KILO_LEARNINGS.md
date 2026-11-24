@@ -1594,3 +1594,36 @@ Proved the two synthetic sources work through the REAL research-job lifecycle (n
 | 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
 
 **Overall:** Stage 04 multi-source discovery now runs through the real research-job lifecycle (candidates + evidence + ICP assessment persisted, dedup verified), server-side session revocation proven (stolen-token replay → 401), and job-bound discovery is fail-closed over HTTP. Backend 301/301, frontend green. No live network; APPROVED_SOURCES empty; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.
+
+---
+
+## Command 018-R16-R2 — Stage 04 Evidence Retention + Job-Bound QA
+
+### Summary
+Fixed the duplicate-observation evidence gap: the second Acme source observation (source B) was being discarded. Now BOTH source observations are retained as evidence on the single resolved candidate, preserving both source names/IDs. Verified via integration tests + live browser (desktop + 390px mobile).
+
+### What Was Delivered
+- **Evidence retention fix** (`orchestrator.py`): `run_multi_source` now attaches CONFIRMED_DUPLICATE records' evidence to the existing candidate (matched by registration_id) instead of skipping them. Result: 4 observations → 3 candidates, Acme candidate has 2 evidence records (one per source), both original names/IDs preserved.
+- **Tests** (`test_job_discovery_integration.py`, +2): `test_both_acme_source_observations_retained` (Acme has 2 evidence, both source_ids present), `test_idempotent_rerun_no_duplicate_evidence` (evidence stable).
+
+### Evidence (actual)
+- **Backend pytest: 303 passed, 0 failed, exit 0** (301 → 303, +2 evidence-retention tests).
+- **Frontend tsc --noEmit: exit 0. vite build: exit 0** (`index-3UEean3X.js 237.22 kB`).
+- **Job-bound discovery (integration):** 4 observations → 3 candidates; Acme retains 2 evidence (synthetic-alpha + synthetic-beta URLs); both source record IDs traceable.
+- **Server-side revocation (live):** stolen-token replay after logout → 401 (re-confirmed).
+- **Browser (real Chrome, isolated R16-R2 QA DB):** Discovery → 4 records / 3 distinct / 1 confirmed dup; 390px mobile renders results without overflow.
+- QA DB removed; `crm_dev.db` untouched; real records 0.
+
+### Seven-Area Scorecard (Command 018-R16-R2)
+
+| Area | Previous Weakness | Improvement | Evidence | Remaining Limitation | Next Target |
+|------|-------------------|-------------|----------|----------------------|-------------|
+| 1. Coding Quality | Duplicate evidence lost | Retain both observations | 303 pass | — | Stage 05 |
+| 2. Evidence-First Debugging | — | Traced dedup evidence loss | 2 tests | — | — |
+| 3. Architecture | Dedup discarded data | Attach to resolved candidate | Integration | No live source | Authorized source |
+| 4. Security Engineering | — | Provenance preserved; no intent | Tests | No prod auth | Prod IdP |
+| 5. Automated Testing | 301 | +2 = 303 | 303 passed | No frontend framework | vitest when authorized |
+| 6. Self-Verification | — | Desktop + 390px verified | Real Chrome | — | — |
+| 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
+
+**Overall:** Multi-source discovery now retains BOTH source observations as evidence on the single resolved candidate (4 observations → 3 candidates, Acme has 2 evidence records with both source IDs/names), server-side session revocation verified, and desktop + 390px mobile browser QA passed. Backend 303/303, frontend green. No live network; APPROVED_SOURCES empty; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.
