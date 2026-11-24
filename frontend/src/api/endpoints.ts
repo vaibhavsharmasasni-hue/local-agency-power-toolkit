@@ -229,6 +229,14 @@ export async function getCandidateBuyerRoles(
   );
 }
 
+export async function getCandidateQualification(
+  candidateId: string
+): Promise<import("./types").QualificationAssessment> {
+  return api.get<import("./types").QualificationAssessment>(
+    `/research-candidates/${candidateId}/qualification`
+  );
+}
+
 export async function updateResearchCandidate(id: string, objIn: ResearchCandidateUpdate): Promise<ResearchCandidateRead> {
   return api.put<ResearchCandidateRead>(`/research-candidates/${id}`, objIn);
 }

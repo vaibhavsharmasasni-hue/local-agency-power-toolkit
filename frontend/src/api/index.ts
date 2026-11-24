@@ -48,6 +48,7 @@ export {
   getCandidateSignals,
   getCandidateBusinessNeed,
   getCandidateBuyerRoles,
+  getCandidateQualification,
 } from "./endpoints";
 
 export type { ReviewerInfo } from "./endpoints";
@@ -58,6 +59,7 @@ export type { SourceTrustAssessment } from "./types";
 export type { SignalEvent, SignalAssessment } from "./types";
 export type { BusinessNeedHypothesis, BusinessNeedAssessment } from "./types";
 export type { BuyerRoleHypothesis, BuyerRoleAssessment } from "./types";
+export type { QualificationDimension, QualificationAssessment } from "./types";
 
 export { api, ApiError } from "./client";
 

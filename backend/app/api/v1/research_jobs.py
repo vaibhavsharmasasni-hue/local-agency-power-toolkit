@@ -6,6 +6,7 @@ never read or trusted.
 """
 
 from typing import Any, Optional
+from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
@@ -78,6 +79,23 @@ def create_research_job(
             raise HTTPException(status_code=400, detail="Business profile not found for tenant")
 
     data = obj_in.model_dump(exclude={"business_profile_id", "icp_id"})
+
+    # Capture an IMMUTABLE service context snapshot from Business DNA so
+    # historical jobs remain reproducible even if Business DNA changes later.
+    service_snapshot = None
+    if business_profile_id:
+        bp = business_profile.get(db, id=business_profile_id, client_company_id=current_client_id)
+        if bp is not None:
+            service_snapshot = {
+                "schema_version": 1,
+                "business_profile_id": bp.id,
+                "business_name": bp.business_name,
+                "product_categories": list(bp.product_categories or []),
+                "offerings": list(bp.offerings or []),
+                "exclusions": list(bp.exclusions or []),
+                "captured_at": datetime.now(timezone.utc).isoformat(),
+            }
+
     job = research_job.create(
         db,
         obj_in=ResearchJobCreate(**data),
@@ -86,6 +104,7 @@ def create_research_job(
             "business_profile_id": business_profile_id,
             "icp_id": icp_id,
             "icp_snapshot": snapshot,
+            "service_snapshot": service_snapshot,
         },
     )
     db.commit()

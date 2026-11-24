@@ -41,6 +41,7 @@ class ResearchJob(Base):
     business_profile_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
     icp_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
     icp_snapshot: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
+    service_snapshot: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
     is_deleted: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False
     )

@@ -11,6 +11,7 @@ import {
   getCandidateSourceTrust,
   getCandidateBusinessNeed,
   getCandidateBuyerRoles,
+  getCandidateQualification,
   type ResearchCandidateRead,
   type ResearchEvidenceRead,
   type ResearchReviewRead,
@@ -18,6 +19,7 @@ import {
   type SourceTrustAssessment,
   type BusinessNeedAssessment,
   type BuyerRoleAssessment,
+  type QualificationAssessment,
 } from "../api";
 
 export default function CandidateDetails({
@@ -34,6 +36,7 @@ export default function CandidateDetails({
   const [sourceTrust, setSourceTrust] = useState<SourceTrustAssessment | null>(null);
   const [businessNeed, setBusinessNeed] = useState<BusinessNeedAssessment | null>(null);
   const [buyerRoles, setBuyerRoles] = useState<BuyerRoleAssessment | null>(null);
+  const [qualification, setQualification] = useState<QualificationAssessment | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -81,6 +84,13 @@ export default function CandidateDetails({
         if (!ac.signal.aborted) setBuyerRoles(br);
       } catch {
         // buyer-roles optional
+      }
+      // Fetch multi-dimensional qualification (optional).
+      try {
+        const q = await getCandidateQualification(candidateId);
+        if (!ac.signal.aborted) setQualification(q);
+      } catch {
+        // qualification optional
       }
     } catch (err) {
       if (ac.signal.aborted) return;
@@ -393,6 +403,30 @@ export default function CandidateDetails({
           ))}
           <p style={{ color: "var(--text-muted)", fontSize: "0.75rem", marginTop: "0.5rem", fontStyle: "italic" }}>
             Roles are hypotheses to investigate — NOT verified people, contacts, or buying authority. No outreach permission.
+          </p>
+        </div>
+      )}
+
+      {qualification && (
+        <div className="card" style={{ marginBottom: "1.5rem" }}>
+          <h3 style={{ color: "var(--accent)", fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.75rem" }}>
+            Multi-Dimensional Qualification
+          </h3>
+          <p style={{ color: "var(--warning, var(--text))", fontSize: "0.8rem", fontWeight: 700, margin: "0 0 0.75rem" }}>
+            RESEARCH QUALIFICATION ONLY — NOT VERIFIED BUYING INTENT
+          </p>
+          <p style={{ fontSize: "0.9rem", margin: "0 0 0.75rem" }}>
+            Disposition: <span style={{ fontWeight: 700, color: "var(--accent)" }}>{qualification.disposition}</span>
+          </p>
+          {Object.entries(qualification.dimensions).map(([key, dim]) => (
+            <div key={key} style={{ padding: "0.4rem 0", borderBottom: "1px solid var(--border)" }}>
+              <p style={{ margin: 0, fontSize: "0.85rem" }}>
+                <strong>{key}</strong>: <span style={{ color: "var(--accent)" }}>{(dim as { status?: string }).status ?? "—"}</span>
+              </p>
+            </div>
+          ))}
+          <p style={{ color: "var(--text-muted)", fontSize: "0.75rem", marginTop: "0.5rem", fontStyle: "italic" }}>
+            Outreach eligibility: NOT GRANTED. Qualification is not buying intent. Synthetic fixtures are NOT real market data.
           </p>
         </div>
       )}

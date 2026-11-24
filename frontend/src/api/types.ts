@@ -569,6 +569,28 @@ export interface BuyerRoleAssessment {
   note: string;
 }
 
+// ---------- Qualification (Stage 10) ----------
+export interface QualificationDimension {
+  status: string;
+  reasons?: string[];
+  sources?: number;
+  hypothesis_count?: number;
+  role_count?: number;
+  factors?: string[];
+}
+
+export interface QualificationAssessment {
+  candidate_id: string;
+  research_job_id: string;
+  company_name: string;
+  evaluated_at: string;
+  dimensions: Record<string, QualificationDimension>;
+  disposition: string;
+  outreach_eligibility: string;
+  service_context?: string;
+  note: string;
+}
+
 // ---------- Business DNA (Stage 01) ----------
 export interface BusinessProfile {
   id: string;

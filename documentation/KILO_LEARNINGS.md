@@ -1870,3 +1870,39 @@ Completed Stage 09 Buyer Role Mapping (conservative, evidence-grounded ROLE mapp
 | 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
 
 **Overall:** Stage 09 Buyer Role Mapping is implemented as a conservative, evidence-grounded, tenant-safe feature (organizational role hypotheses, no person/contact fabrication, no outreach), browser-verified desktop + 390px. Backend 343/343, frontend green. No live network; APPROVED_SOURCES empty; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.
+
+---
+
+## Command 018-R22 — Service Context Integrity + Stage 10 Multi-Dimensional Qualification
+
+### Summary
+Fixed Stage 08 historical integrity (immutable per-job service context snapshot so Business DNA edits don't silently rewrite old assessments), added a shared service-context resolver labeling IMMUTABLE_JOB_SNAPSHOT vs CURRENT_CONTEXT vs UNAVAILABLE, and implemented Stage 10 Multi-Dimensional Qualification (six separate explainable dimensions, no false composite certainty, dispositions, outreach NOT GRANTED). Browser-verified the qualification card.
+
+### What Was Delivered
+- **Migration 009**: `research_jobs.service_snapshot` (JSON) — immutable service context captured at job creation.
+- **Service context**: `create_research_job` captures product_categories/offerings/exclusions + captured_at; `_resolve_client_services` prefers the immutable snapshot, falls back to CURRENT_CONTEXT (labeled) for legacy jobs.
+- **Stage 10** (`qualification.py`): `qualify_candidate` → six separate dimensions (icp_fit, evidence_quality, source_freshness, business_need, buyer_role_readiness, preliminary_risk) + disposition (READY_FOR_REVIEW / FURTHER_VERIFICATION_REQUIRED / INSUFFICIENT_INFORMATION / KNOWN_ICP_MISMATCH / RESEARCH_RESTRICTED). Outreach = NOT GRANTED. No fabricated intent/budget/contacts.
+- **API**: `GET /research-candidates/{id}/qualification` (tenant-scoped).
+- **Frontend**: CandidateDetails "Multi-Dimensional Qualification" card (disposition + per-dimension status + "NOT VERIFIED BUYING INTENT" + "Outreach NOT GRANTED").
+- **Tests** (`test_qualification.py`, 6 tests): match→ready, mismatch→KNOWN_ICP_MISMATCH, unknown→insufficient, separate dimensions, no outreach, conflicting evidence.
+
+### Evidence (actual)
+- **Backend pytest: 349 passed, 0 failed, exit 0** (343 → 349, +6 qualification tests).
+- **Frontend tsc --noEmit: exit 0. vite build: exit 0** (`index-CVcwfDzY.js 251.25 kB`).
+- **API (isolated QA DB):** qualification disposition=FURTHER_VERIFICATION_REQUIRED, service_context=IMMUTABLE_JOB_SNAPSHOT, outreach=NOT GRANTED.
+- **Browser (real Chrome):** Candidate Details → "MULTI-DIMENSIONAL QUALIFICATION" with disposition + 6 dimensions + "NOT VERIFIED BUYING INTENT" + "Outreach NOT GRANTED".
+- QA DB removed; `crm_dev.db` untouched; real records 0.
+
+### Seven-Area Scorecard (Command 018-R14-R2... R22)
+
+| Area | Previous Weakness | Improvement | Evidence | Remaining Limitation | Next Target |
+|------|-------------------|-------------|----------|----------------------|-------------|
+| 1. Coding Quality | No service snapshot | Immutable service context | 349 pass | — | Stage 11 |
+| 2. Evidence-First Debugging | DNA mutable | Snapshot + context label | 6 qual tests | — | — |
+| 3. Architecture | Stages 08/10 partial | Service snapshot + qual engine | Clean | No live source | Authorized source |
+| 4. Security Engineering | — | No intent/outreach from qualification | Tests | No prod auth | Prod IdP |
+| 5. Automated Testing | 343 | +6 = 349 | 349 passed | No frontend framework | vitest when authorized |
+| 5. Self-Verification | — | Browser MATCH/UNKNOWN verified | Real Chrome | — | — |
+| 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
+
+**Overall:** Stage 08 historical integrity is now protected (immutable per-job service context snapshot; legacy jobs labeled CURRENT_CONTEXT), and Stage 10 Multi-Dimensional Qualification produces six separate explainable dimensions with honest dispositions and NO fabricated intent/outreach. Backend 349/349, frontend green, browser-verified. No live network; APPROVED_SOURCES empty; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.

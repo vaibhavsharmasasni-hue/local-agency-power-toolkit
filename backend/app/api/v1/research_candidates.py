@@ -19,6 +19,28 @@ from app.schemas.research_candidate import (
 router = APIRouter()
 
 
+def _resolve_client_services(db, job, current_client_id: str):
+    """Resolve client services for Stage 08/09.
+
+    Prefers the job's IMMUTABLE service_snapshot (captured at job creation).
+    Falls back to CURRENT Business DNA (labeled CURRENT_CONTEXT) for legacy
+    jobs without a snapshot — never presented as historical state.
+    Returns (client_services, context_label).
+    """
+    from app.crud import business_profile
+
+    if job is not None and getattr(job, "service_snapshot", None):
+        snap = job.service_snapshot
+        services = list(snap.get("product_categories") or []) + list(snap.get("offerings") or [])
+        return services, "IMMUTABLE_JOB_SNAPSHOT"
+
+    bp = business_profile.get_by_client(db, client_company_id=current_client_id)
+    if bp:
+        services = list(bp.product_categories or []) + list(bp.offerings or [])
+        return services, "CURRENT_CONTEXT"
+    return [], "UNAVAILABLE"
+
+
 @router.get(
     "/",
     response_model=list[ResearchCandidateRead],
@@ -184,16 +206,16 @@ def get_candidate_business_need(
         raise HTTPException(status_code=404, detail="Research candidate not found")
     evidence = research_evidence.get_by_candidate(db, client_company_id=current_client_id, candidate_id=candidate_id)
 
-    # Client services from Business DNA (product_categories + offerings).
-    bp = business_profile.get_by_client(db, client_company_id=current_client_id)
-    client_services: list[str] = []
-    if bp:
-        client_services = list(bp.product_categories or []) + list(bp.offerings or [])
-
     job = research_job.get(db, id=candidate.research_job_id, client_company_id=current_client_id)
     snapshot = job.icp_snapshot if job else None
 
-    return assess_business_need(candidate, evidence, client_services=client_services, icp_snapshot=snapshot)
+    # Prefer the job's IMMUTABLE service snapshot; fall back to current DNA
+    # (labeled CURRENT_CONTEXT) for legacy jobs without a snapshot.
+    client_services, service_context = _resolve_client_services(db, job, current_client_id)
+
+    result = assess_business_need(candidate, evidence, client_services=client_services, icp_snapshot=snapshot)
+    result["service_context"] = service_context
+    return result
 
 
 @router.get(
@@ -220,15 +242,57 @@ def get_candidate_buyer_roles(
         raise HTTPException(status_code=404, detail="Research candidate not found")
     evidence = research_evidence.get_by_candidate(db, client_company_id=current_client_id, candidate_id=candidate_id)
 
-    bp = business_profile.get_by_client(db, client_company_id=current_client_id)
-    client_services: list[str] = []
-    if bp:
-        client_services = list(bp.product_categories or []) + list(bp.offerings or [])
+    job = research_job.get(db, id=candidate.research_job_id, client_company_id=current_client_id)
+    snapshot = job.icp_snapshot if job else None
+    client_services, service_context = _resolve_client_services(db, job, current_client_id)
+
+    result = assess_buyer_roles(candidate, evidence, client_services=client_services, icp_snapshot=snapshot)
+    result["service_context"] = service_context
+    return result
+
+
+@router.get(
+    "/{candidate_id}/qualification",
+    summary="Multi-Dimensional Qualification (Stage 10)",
+)
+def get_candidate_qualification(
+    *,
+    db: Session = Depends(deps.get_db),
+    candidate_id: str,
+    current_client_id: str = Depends(deps.get_current_client_id),
+) -> Any:
+    """Multi-dimensional qualification assessment (Stage 10).
+
+    Determines whether a candidate deserves further research/human review.
+    NOT confirmation of buying intent. Outreach eligibility reported NOT GRANTED.
+    Pure derivation from stored candidate/evidence + prior stage results.
+    """
+    from app.crud import research_candidate, research_evidence, research_job
+    from app.services.research.qualification import qualify_candidate
+    from app.services.research.business_need import assess_business_need
+    from app.services.research.buyer_role_mapping import assess_buyer_roles
+
+    candidate = research_candidate.get(db, id=candidate_id, client_company_id=current_client_id)
+    if not candidate:
+        raise HTTPException(status_code=404, detail="Research candidate not found")
+    evidence = research_evidence.get_by_candidate(db, client_company_id=current_client_id, candidate_id=candidate_id)
 
     job = research_job.get(db, id=candidate.research_job_id, client_company_id=current_client_id)
     snapshot = job.icp_snapshot if job else None
+    client_services, service_context = _resolve_client_services(db, job, current_client_id)
 
-    return assess_buyer_roles(candidate, evidence, client_services=client_services, icp_snapshot=snapshot)
+    business_need = assess_business_need(candidate, evidence, client_services=client_services, icp_snapshot=snapshot)
+    buyer_roles = assess_buyer_roles(candidate, evidence, client_services=client_services, icp_snapshot=snapshot)
+
+    result = qualify_candidate(
+        candidate, evidence,
+        icp_assessment=candidate.icp_assessment,
+        business_need=business_need,
+        buyer_roles=buyer_roles,
+        icp_snapshot=snapshot,
+    )
+    result["service_context"] = service_context
+    return result
 
 
 @router.put(
