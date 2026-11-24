@@ -38,6 +38,7 @@ export {
   createIcp,
   updateIcp,
   deleteIcp,
+  getMarketOpportunities,
 } from "./endpoints";
 
 export type { ReviewerInfo } from "./endpoints";
@@ -74,6 +75,9 @@ export type {
   IdealCustomerProfile,
   IdealCustomerProfileCreate,
   IdealCustomerProfileUpdate,
+  MarketSegment,
+  MarketComparison,
+  MarketOpportunitiesResponse,
   ResearchEvidenceRead as ResearchEvidenceReadType,
 } from "./types";
 

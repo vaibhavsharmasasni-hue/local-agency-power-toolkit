@@ -213,6 +213,35 @@ def run_research_job(
 
 
 @router.get(
+    "/market-opportunities",
+    summary="Observed market opportunity segments (Stage 03)",
+)
+def market_opportunities(
+    *,
+    db: Session = Depends(deps.get_db),
+    industry: Optional[str] = Query(None),
+    geography: Optional[str] = Query(None),
+    current_client_id: str = Depends(deps.get_current_client_id),
+) -> Any:
+    """Return evidence-grounded segment intelligence from stored candidates.
+
+    Uses ONLY persisted research candidates for the tenant. Produces an
+    observed sample, cautious hypotheses, and explicit limitations — never a
+    verified market-size estimate or buying-intent claim.
+    """
+    from app.services.research.market_mapping import compute_segments, compare_segments
+
+    segments = compute_segments(
+        db,
+        client_company_id=current_client_id,
+        industry=industry,
+        geography=geography,
+    )
+    comparison = compare_segments(segments)
+    return {"segments": segments, "comparison": comparison}
+
+
+@router.get(
     "/{job_id}",
     response_model=ResearchJobRead,
     summary="View a research job",

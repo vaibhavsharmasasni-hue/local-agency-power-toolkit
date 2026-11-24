@@ -2,6 +2,7 @@ import { useState } from "react";
 import ResearchOverview from "./ResearchOverview";
 import BusinessDnaIcp from "./BusinessDnaIcp";
 import ResearchJobs from "./ResearchJobs";
+import MarketOpportunities from "./MarketOpportunities";
 import ResearchCandidates from "./ResearchCandidates";
 import CandidateDetails from "./CandidateDetails";
 import HumanReview from "./HumanReview";
@@ -11,6 +12,7 @@ type View =
   | "overview"
   | "dna"
   | "jobs"
+  | "market"
   | "candidates"
   | "candidate-detail"
   | "review"
@@ -20,6 +22,7 @@ const TABS: { id: View; label: string }[] = [
   { id: "overview", label: "Overview" },
   { id: "dna", label: "Business DNA & ICP" },
   { id: "jobs", label: "Research Jobs" },
+  { id: "market", label: "Market Opportunities" },
   { id: "candidates", label: "Candidates" },
   { id: "review", label: "Human Review" },
   { id: "activities", label: "Activities" },
@@ -104,6 +107,8 @@ export default function LeadHunter() {
       {view === "dna" && <BusinessDnaIcp />}
 
       {view === "jobs" && <ResearchJobs />}
+
+      {view === "market" && <MarketOpportunities />}
 
       {view === "candidates" && (
         <ResearchCandidates onSelect={openCandidate} selectedId={selectedCandidateId} />

@@ -330,3 +330,20 @@ export async function updateIcp(
 export async function deleteIcp(icpId: string): Promise<void> {
   await api.delete(`/icp/${icpId}`);
 }
+
+// ---------------------------------------------------------------------------
+// Market Opportunities (Stage 03)
+// ---------------------------------------------------------------------------
+import type { MarketOpportunitiesResponse } from "./types";
+
+export async function getMarketOpportunities(
+  params?: { industry?: string; geography?: string }
+): Promise<MarketOpportunitiesResponse> {
+  const qs = new URLSearchParams();
+  if (params?.industry) qs.set("industry", params.industry);
+  if (params?.geography) qs.set("geography", params.geography);
+  const query = qs.toString() ? `?${qs.toString()}` : "";
+  return api.get<MarketOpportunitiesResponse>(
+    `/research-jobs/market-opportunities${query}`
+  );
+}

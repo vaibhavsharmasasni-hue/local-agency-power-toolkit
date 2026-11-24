@@ -1422,3 +1422,36 @@ Added per-ICP configurable required/optional criteria, three-valued exclusion cl
 | 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
 
 **Overall:** ICP criteria are now configurable (required vs optional) with three-valued exclusion clearance and a derived research decision (READY_FOR_REVIEW/NEEDS_RESEARCH/REJECT), browser-verified (MATCH/CLEAR/READY_FOR_REVIEW). Research Activities confirmed already fixed. Backend 277/277, frontend green. No live research; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.
+
+---
+
+## Command 018-R15 — Stage 03: Market Opportunity Mapping
+
+### Summary
+Implemented Stage 03 as a working, tenant-safe feature: an evidence-grounded segment intelligence engine over stored candidates, a market-opportunities API, and a LeadHunter UI tab. Produces observed samples and cautious hypotheses only — never verified market size or buying intent.
+
+### What Was Delivered
+- **`market_mapping.py`**: `compute_segments` groups candidates by (industry, geography); counts unique companies (duplicates excluded), ICP fit distribution (MATCH/MISMATCH/UNKNOWN), exclusion clearance (CLEAR/BLOCKED/UNVERIFIED), decision distribution, evidence coverage; flags INSUFFICIENT_EVIDENCE for samples < 3. `compare_segments` produces cautious hypotheses (sample-based ICP-match share, small-sample warnings, exclusion risks) with an explicit disclaimer.
+- **API**: `GET /research-jobs/market-opportunities` (registered before `/{job_id}` to avoid shadowing), tenant-scoped, industry/geography filters.
+- **Frontend** (`MarketOpportunities.tsx`): "Market Opportunities" LeadHunter tab — segment table (unique, fit distribution, exclusions, coverage, status), comparison hypotheses, "SYNTHETIC DEMO — NOT REAL MARKET DATA" label, empty state, filters.
+- **Tests** (`test_market_mapping.py`, 7 tests): empty state, unique counts + fit distribution, dedup exclusion, small-sample insufficient, tenant isolation, industry filter, cautious comparison.
+
+### Evidence (actual)
+- **Backend pytest: 284 passed, 0 failed, exit 0** (277 → 284, +7 market-mapping tests).
+- **Frontend tsc --noEmit: exit 0. vite build: exit 0** (`index-Be001zc3.js 229.63 kB`).
+- **Browser (real Chrome, isolated R15 QA DB):** Market Opportunities tab renders 2 segments — "software / united states: unique=3, match=3, OBSERVED_SAMPLE"; "retail / united states: unique=2, INSUFFICIENT_EVIDENCE"; comparison hypotheses + disclaimer; "SYNTHETIC DEMO" label.
+- QA DB removed; `crm_dev.db` untouched; real records 0.
+
+### Seven-Area Scorecard (Command 018-R15)
+
+| Area | Previous Weakness | Improvement | Evidence | Remaining Limitation | Next Target |
+|------|-------------------|-------------|----------|----------------------|-------------|
+| 1. Coding Quality | Stage 03 absent | Segment engine + API + UI | 284 pass | — | Stage 04 |
+| 2. Evidence-First Debugging | — | Observed-sample semantics enforced | 7 tests | — | — |
+| 3. Architecture | — | market_mapping service + route | Clean layers | No live source | Authorized source |
+| 4. Security Engineering | — | Tenant-scoped; no intent/size claims | Disclaimer + tests | No prod auth | Prod IdP |
+| 5. Automated Testing | 277 | +7 = 284 | 284 passed | No frontend framework | vitest when authorized |
+| 6. Self-Verification | — | Observed vs market-size separated | Honest disclaimer | 390px not re-run | Device flag |
+| 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
+
+**Overall:** Stage 03 Market Opportunity Mapping is implemented as an evidence-grounded, tenant-safe feature (observed samples + cautious hypotheses, never market-size/intent claims), with a working API and browser-verified UI. Backend 284/284, frontend green. No live research; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.

@@ -342,6 +342,36 @@ export interface ApiError {
   status?: number;
 }
 
+// ---------- Market Opportunities (Stage 03) ----------
+export interface MarketSegment {
+  industry: string;
+  geography: string;
+  evidence_tier: string;
+  status: string;
+  limitation: string;
+  total_records: number;
+  unique_companies: number;
+  duplicates_excluded: number;
+  fit: Record<string, number>;
+  exclusion: Record<string, number>;
+  decisions: Record<string, number>;
+  evidence_coverage: number;
+  companies_with_source: number;
+}
+
+export interface MarketComparison {
+  evidence_tier: string;
+  comparable_segments: string[];
+  insufficient_segments: string[];
+  hypotheses: string[];
+  disclaimer: string;
+}
+
+export interface MarketOpportunitiesResponse {
+  segments: MarketSegment[];
+  comparison: MarketComparison;
+}
+
 // ---------- Business DNA (Stage 01) ----------
 export interface BusinessProfile {
   id: string;
