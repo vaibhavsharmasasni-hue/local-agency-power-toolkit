@@ -25,6 +25,7 @@ from typing import Any, Optional
 
 from app.models.research_candidate import ResearchCandidate
 from app.models.research_evidence import ResearchEvidence
+from app.services.research.evidence_refs import evidence_refs
 
 MATCH = "MATCH"
 MISMATCH = "MISMATCH"
@@ -135,6 +136,7 @@ def qualify_candidate(
         "candidate_id": str(candidate.id),
         "research_job_id": candidate.research_job_id,
         "company_name": candidate.company_name,
+        "evidence_refs": evidence_refs(evidence_rows),
         "evaluated_at": _now().isoformat(),
         "dimensions": {
             "icp_fit": {"status": icp_fit, "reasons": icp_reasons},

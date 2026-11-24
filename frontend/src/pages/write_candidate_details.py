@@ -1,5 +1,8 @@
 import os
-content = '''import { useCallback, useEffect, useRef, useState } from "react";
+
+pages_dir = r"D:\vam ai agency\frontend\src\pages"
+
+candidate_details_code = r'''import { useCallback, useEffect, useRef, useState } from "react";
 import { EmptyState } from "../components/EmptyState";
 import { ErrorMessage } from "../components/ErrorMessage";
 import { Loading } from "../components/Loading";
@@ -86,7 +89,7 @@ export default function CandidateDetails({
       const result = await importApprovedCandidate(candidateId);
       setSubmitting(false);
       setError(null);
-      alert(\`Imported as CRM prospect: \${result.prospect_name} (\${result.prospect_id})\`);
+      alert(`Imported as CRM prospect: ${result.prospect_name} (${result.prospect_id})`);
       fetchData();
     } catch (err) {
       setError(err instanceof Error ? err : new Error(String(err)));

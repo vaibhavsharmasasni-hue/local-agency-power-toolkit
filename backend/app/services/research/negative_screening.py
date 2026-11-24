@@ -20,6 +20,7 @@ from typing import Any, Optional
 
 from app.models.research_candidate import ResearchCandidate
 from app.models.research_evidence import ResearchEvidence
+from app.services.research.evidence_refs import evidence_refs
 
 NO_CONFIRMED_EXCLUSIONS = "NO_CONFIRMED_EXCLUSIONS"
 EXCLUDED_BY_EXPLICIT_RULE = "EXCLUDED_BY_EXPLICIT_RULE"
@@ -71,6 +72,10 @@ def screen_candidate(
                 "severity": "EXCLUDED",
                 "fact": f"Candidate matches client exclusion '{ex}'",
                 "status": "CONFIRMED_RULE_MATCH",
+                # Rule-based conclusion from service snapshot exclusions;
+                # no direct supporting observation -> no evidence_refs.
+                "evidence_refs": [],
+                "evidence_basis": "rule_based_no_direct_observation",
             })
             disposition = EXCLUDED_BY_EXPLICIT_RULE
 
@@ -83,6 +88,10 @@ def screen_candidate(
             "severity": "REVIEW",
             "fact": "ICP fit assessment is MISMATCH",
             "status": "UNVERIFIED_CONDITION",
+            # Rule-based conclusion from ICP assessment; no direct supporting
+            # observation -> no evidence_refs.
+            "evidence_refs": [],
+            "evidence_basis": "rule_based_no_direct_observation",
         })
         if disposition == NO_CONFIRMED_EXCLUSIONS:
             disposition = REQUIRES_HUMAN_REVIEW
@@ -95,6 +104,8 @@ def screen_candidate(
             "severity": "REVIEW",
             "fact": "No source evidence available",
             "status": "INSUFFICIENT_DATA",
+            "evidence_refs": [],
+            "evidence_basis": "absence_of_observation",
         })
         if disposition == NO_CONFIRMED_EXCLUSIONS:
             disposition = INSUFFICIENT_INFORMATION
@@ -107,6 +118,8 @@ def screen_candidate(
                 "severity": "REVIEW",
                 "fact": "Conflicting material claims across sources",
                 "status": "UNVERIFIED_CONDITION",
+                "evidence_refs": evidence_refs(evidence_rows),
+                "evidence_basis": "direct_observation",
             })
             if disposition == NO_CONFIRMED_EXCLUSIONS:
                 disposition = REQUIRES_HUMAN_REVIEW
@@ -121,6 +134,8 @@ def screen_candidate(
                 "severity": "RESTRICTED",
                 "fact": "Evidence from unapproved source",
                 "status": "SOURCE_RESTRICTION",
+                "evidence_refs": evidence_refs([ev]),
+                "evidence_basis": "direct_observation",
             })
             if disposition in (NO_CONFIRMED_EXCLUSIONS, INSUFFICIENT_INFORMATION):
                 disposition = SOURCE_RESTRICTED

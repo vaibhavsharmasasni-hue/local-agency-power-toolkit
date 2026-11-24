@@ -119,22 +119,32 @@ def detect_events(
 
     if len(set(location_claims.values())) > 1:
         # Multiple sources report different locations -> UNVERIFIED (conflict).
+        # supporting_evidence: the specific conflicting records that drive this event.
+        # contextual_evidence: all other candidate evidence (context only, not supporting).
         conflicting_evidence: list[ResearchEvidence] = []
         for sid in location_claims:
             conflicting_evidence.extend(location_evidence[sid])
+        supporting_ids = {id(ev) for ev in conflicting_evidence}
+        contextual_evidence = [ev for ev in evidence_rows if id(ev) not in supporting_ids]
         events.append({
             "event_type": EVENT_LOCATION_CHANGE,
             "verification": UNVERIFIED_CLAIM,
             "observed_claim": f"Conflicting location claims across sources: {location_claims}",
             "candidate_id": str(candidate.id),
             "evidence_sources": sorted(location_claims.keys()),
-            "evidence_refs": evidence_refs(conflicting_evidence),
+            "supporting_evidence": evidence_refs(conflicting_evidence),
+            "contextual_evidence": evidence_refs(contextual_evidence),
             "observation_timestamp": latest_obs.isoformat() if latest_obs else None,
             "freshness": _freshness_for(latest_obs),
             "note": "A location difference alone does NOT establish the company moved; may be conflicting sources or data quality. Requires human review.",
         })
 
     # Status change: company_status field vs evidence.
+    # A candidate's verification_status is internal review metadata, not an
+    # actual company-level business event. It is NOT supported by any
+    # observation, so supporting_evidence is empty. All candidate evidence is
+    # provided as contextual_evidence only — never presented as supporting a
+    # verified change in company business activity.
     if candidate.verification_status:
         events.append({
             "event_type": EVENT_STATUS_CHANGE,
@@ -142,10 +152,11 @@ def detect_events(
             "observed_claim": f"Company status: {candidate.verification_status}",
             "candidate_id": str(candidate.id),
             "evidence_sources": sorted(by_source.keys()),
-            "evidence_refs": evidence_refs(evidence_rows),
+            "supporting_evidence": [],
+            "contextual_evidence": evidence_refs(evidence_rows),
             "observation_timestamp": latest_obs.isoformat() if latest_obs else None,
             "freshness": _freshness_for(latest_obs),
-            "note": "Status reflects stored verification; not a buying signal.",
+            "note": "Status reflects stored verification metadata; not a buying signal and not supported by any company-level observation.",
         })
 
     # If no events, return an empty list (no fabricated signals).

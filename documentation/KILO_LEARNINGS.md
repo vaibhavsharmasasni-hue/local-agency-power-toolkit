@@ -2194,3 +2194,13 @@ Fixed evidence ID semantics across stages 05-09 so `evidence_refs` carries actua
 | 7. Git & Project Safety | Changes committed | Working tree reviewed | 94 pre-existing dirty entries preserved | User curation |
 
 **Overall:** Evidence ID semantics fixed across stages 05-09 (actual ResearchEvidence PKs, not source fragments), Watchtower pagination corrected (job filter before limit/offset), cross-stage evidence lineage established, 10 regression tests added (A-J), frontend distinguishes Evidence Record ID from Source ID, browser-verified desktop + 390px mobile, benchmarks within baseline (6.5ms/32.7ms). Backend 374/374, frontend green. No live network; APPROVED_SOURCES empty; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed. Stages 13-16 remain pending.
+
+---
+
+### Documentation naming reconciliation
+
+The previous command (018-R26-R3) had its learnings entry labeled "Command 018-R26-R2B" in KILO_LEARNINGS.md. This label did not match the command ID. No Git history is rewritten; this note reconciles the naming: the entry above is the R26-R3 learnings (mislabeled R26-R2B), and the entry below is R26-R3A.
+
+---
+
+## Command 018-R26-R3A — Final Cross-Stage Evidence Acceptance

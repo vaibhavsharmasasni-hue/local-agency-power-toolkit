@@ -66,8 +66,8 @@ export default function Watchtower() {
   };
 
   const renderEventDetail = (ev: JobSignalEvent) => {
-    const evidenceRefs = (ev as { evidence_refs?: Array<{ evidence_id?: string; source_url?: string }> }).evidence_refs ?? [];
-    const evidenceIds = evidenceRefs.map((r) => r.evidence_id).filter(Boolean);
+    const supportingRefs = (ev as { supporting_evidence?: Array<{ evidence_id?: string; source_url?: string }> }).supporting_evidence ?? [];
+    const contextualRefs = (ev as { contextual_evidence?: Array<{ evidence_id?: string; source_url?: string }> }).contextual_evidence ?? [];
     const sourceIds = (ev as { evidence_sources?: string[] }).evidence_sources ?? [];
     const freshness = (ev as { freshness?: { status?: string; observation_date?: string | null; age_days?: number | null } }).freshness ?? {};
     return (
@@ -76,7 +76,10 @@ export default function Watchtower() {
         <p style={{ margin: 0, fontSize: "0.85rem" }}><strong>Category:</strong> {ev.event_type}</p>
         <p style={{ margin: 0, fontSize: "0.85rem" }}><strong>Observed claim:</strong> {ev.observed_claim}</p>
         <p style={{ margin: 0, fontSize: "0.8rem", color: "var(--text-muted)" }}>
-          <strong>Evidence Record IDs:</strong> {evidenceIds.length > 0 ? evidenceIds.join(", ") : "—"}
+          <strong>Evidence Record IDs (supporting):</strong> {supportingRefs.length > 0 ? supportingRefs.map((r) => r.evidence_id).filter(Boolean).join(", ") : "—"}
+        </p>
+        <p style={{ margin: 0, fontSize: "0.8rem", color: "var(--text-muted)" }}>
+          <strong>Evidence Record IDs (contextual):</strong> {contextualRefs.length > 0 ? contextualRefs.map((r) => r.evidence_id).filter(Boolean).join(", ") : "—"}
         </p>
         <p style={{ margin: 0, fontSize: "0.8rem", color: "var(--text-muted)" }}>
           <strong>Source IDs:</strong> {sourceIds.length > 0 ? sourceIds.join(", ") : "—"}

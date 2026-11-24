@@ -147,8 +147,9 @@ def test_evidence_refs_are_distinct_actual_pks(iso_session):
     events = detect_events(cand, ev)
     loc = [e for e in events if e["event_type"] == EVENT_LOCATION_CHANGE]
     assert len(loc) == 1
-    refs = loc[0].get("evidence_refs", [])
-    assert len(refs) == 2, f"expected 2 refs, got {len(refs)}: {refs}"
+    # supporting_evidence = the specific conflicting records that drive this event.
+    refs = loc[0].get("supporting_evidence", [])
+    assert len(refs) == 2, f"expected 2 supporting refs, got {len(refs)}: {refs}"
     ids = {r["evidence_id"] for r in refs}
     assert len(ids) == 2, f"evidence_ids should be distinct, got {ids}"
     # No ref should contain a bare source identifier as its evidence_id.
@@ -156,6 +157,8 @@ def test_evidence_refs_are_distinct_actual_pks(iso_session):
         assert r["evidence_id"] != "synthetic-alpha"
         assert r["evidence_id"] != "synthetic-beta"
         assert r["evidence_id"] != r["source_url"]
+    # contextual_evidence should be empty (all evidence is supporting for location conflict).
+    assert loc[0].get("contextual_evidence", []) == []
 
 
 # ── Regression B: Multiple observations → multiple evidence refs on status event ──
@@ -169,8 +172,11 @@ def test_multiple_observations_multiple_events(iso_session):
     result = assess_signals(cand, ev)
     status_events = [e for e in result["events"] if e["event_type"] == EVENT_STATUS_CHANGE]
     assert len(status_events) == 1, f"expected 1 status_change event, got {len(status_events)}: {result['events']}"
-    refs = status_events[0].get("evidence_refs", [])
-    assert len(refs) == 2, f"expected 2 evidence refs for 2 observations, got {len(refs)}"
+    # supporting_evidence must be empty (verification status is internal metadata, not evidence-supported).
+    assert status_events[0].get("supporting_evidence", []) == []
+    # contextual_evidence covers all observations as context only.
+    refs = status_events[0].get("contextual_evidence", [])
+    assert len(refs) == 2, f"expected 2 contextual refs for 2 observations, got {len(refs)}"
 
 
 # ── Regression C: evidence_refs returns actual PKs, not source identifiers ──
@@ -279,7 +285,8 @@ def test_dna_replay_deterministic(iso_session):
     r2 = assess_signals(cand, ev)
     assert [e["event_id"] for e in r1["events"]] == [e["event_id"] for e in r2["events"]]
     for e1, e2 in zip(r1["events"], r2["events"]):
-        assert e1.get("evidence_refs") == e2.get("evidence_refs")
+        assert e1.get("supporting_evidence") == e2.get("supporting_evidence")
+        assert e1.get("contextual_evidence") == e2.get("contextual_evidence")
 
 
 # ── Regression G: Cross-stage evidence_id propagation ──
@@ -290,12 +297,13 @@ def test_cross_stage_evidence_id_propagation(iso_session):
     ])
     cand, ev = _get(iso_session, cid)
 
-    # Stage 07: watchtower events carry evidence_refs with actual PKs.
+    # Stage 07: watchtower events carry supporting_evidence / contextual_evidence with actual PKs.
     result = assess_signals(cand, ev)
     for e in result["events"]:
-        for r in e.get("evidence_refs", []):
-            assert "evidence_id" in r and r["evidence_id"]
-            assert r["evidence_id"] != "synthetic-alpha"
+        for ref_key in ("supporting_evidence", "contextual_evidence"):
+            for r in e.get(ref_key, []):
+                assert "evidence_id" in r and r["evidence_id"]
+                assert r["evidence_id"] != "synthetic-alpha"
 
     # Stage 05: dossier evidence_entries carry evidence_id.
     from app.services.research.dossier import build_dossier
@@ -378,5 +386,6 @@ def test_observation_timestamps_and_freshness(iso_session):
         assert "observation_timestamp" in e
         assert "freshness" in e
         assert e["freshness"]["status"] in ("FRESHNESS_CURRENT", "FRESHNESS_STALE", "FRESHNESS_UNKNOWN", "REQUIRES_HUMAN_REVIEW")
-        for r in e.get("evidence_refs", []):
-            assert "observation_timestamp" in r
+        for ref_key in ("supporting_evidence", "contextual_evidence"):
+            for r in e.get(ref_key, []):
+                assert "observation_timestamp" in r

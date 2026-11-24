@@ -20,6 +20,7 @@ from typing import Any, Optional
 
 from app.models.research_candidate import ResearchCandidate
 from app.models.research_evidence import ResearchEvidence
+from app.services.research.evidence_refs import evidence_refs
 
 # Source governance statuses
 SOURCE_ALLOWED_FOR_FIXTURE = "SOURCE_ALLOWED_FOR_FIXTURE"
@@ -173,6 +174,7 @@ def assess_source_trust(
     """
     return {
         "candidate_id": str(candidate.id),
+        "evidence_refs": evidence_refs(evidence_rows),
         "governance": _governance(evidence_rows),
         "evidence_quality": _evidence_quality(evidence_rows),
         "freshness": _freshness(evidence_rows, candidate),

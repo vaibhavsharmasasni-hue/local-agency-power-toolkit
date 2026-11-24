@@ -500,7 +500,8 @@ export interface SignalEvent {
   candidate_id: string;
   research_job_id: string;
   evidence_sources: string[];
-  evidence_refs: { evidence_id: string; candidate_id: string | null; source_url: string; source_record_id: string; source_title: string | null; fact_supported: string | null; observation_timestamp: string | null }[];
+  supporting_evidence: { evidence_id: string; candidate_id: string | null; source_url: string; source_record_id: string; source_title: string | null; fact_supported: string | null; observation_timestamp: string | null }[];
+  contextual_evidence: { evidence_id: string; candidate_id: string | null; source_url: string; source_record_id: string; source_title: string | null; fact_supported: string | null; observation_timestamp: string | null }[];
   observation_timestamp: string | null;
   freshness: { status: string; observation_date: string | null; age_days: number | null };
   note: string;
@@ -534,6 +535,7 @@ export interface BusinessNeedHypothesis {
   client_service: string;
   proposed_need: string;
   supporting_evidence: string[];
+  evidence_refs: { evidence_id: string; candidate_id: string | null; source_url: string; source_record_id: string; source_title: string | null; fact_supported: string | null; observation_timestamp: string | null }[];
   status: string;
   reasoning: string;
   counter_evidence: string;
@@ -564,6 +566,7 @@ export interface BuyerRoleHypothesis {
   suggested_role: string;
   rationale: string;
   supporting_evidence: string[];
+  evidence_refs: { evidence_id: string; candidate_id: string | null; source_url: string; source_record_id: string; source_title: string | null; fact_supported: string | null; observation_timestamp: string | null }[];
   verification_status: string;
   missing_information: string[];
   note: string;
