@@ -2204,3 +2204,55 @@ The previous command (018-R26-R3) had its learnings entry labeled "Command 018-R
 ---
 
 ## Command 018-R26-R3A — Final Cross-Stage Evidence Acceptance
+
+(Placeholder — no content recorded in prior session; see R26-R3B below.)
+
+---
+
+## Command 018-R26-R3B — Final Evidence Acceptance Checkpoint
+
+### Summary
+Completed the R26-R3 acceptance requirements: verified baseline HEAD, recovered mobile browser QA (no iOS simulator needed — `set viewport 390 844` works), completed the eight-stage evidence audit, confirmed API/frontend compatibility, and ran full regression. Backend 374/374, frontend green. All evidence lineage intact across stages 05-09. Supporting/contextual separation verified. TestNewFile.tsx deletion was a user-authorized stray-artifact removal.
+
+### TASK 1 — Browser Capability (actual output)
+- `Get-Command agent-browser` → ExternalScript agent-browser.ps1 at `C:\Users\User\AppData\Roaming\npm\agent-browser.ps1`
+- `agent-browser --help` → full command reference; `Browser Settings: agent-browser set <setting> [value]` includes `viewport <w> <h>`
+- `agent-browser set viewport 390 844` → `✓ Done` (no iOS simulator, macOS, or Xcode required; Chrome responsive viewport on Windows)
+
+### TASK 2 — Evidence Acceptance (8-stage audit, actual API responses)
+Verified against live backend (127.0.0.1:8000) for Bench10 Co 0 (candidate `791ef007-f3cb-402c-ba19-ba0b15003624`, job `a7641314-402b-4a2a-972e-a09292cc824b`):
+
+| Stage | Endpoint | Evidence IDs | Supporting vs Contextual | Missing Evidence Handling |
+|-------|----------|-------------|-------------------------|--------------------------|
+| 05 Company Intelligence | `/research-candidates/{id}/dossier` | `evidence_id: fa239a3f-805b-4790-b1ff-53a6bb1faaba` in source_evidence | N/A (dossier aggregates) | `source_evidence: []` when empty; `further_verification_needs` lists gaps |
+| 06 Source Trust | `/research-candidates/{id}/source-trust` | `evidence_refs[].evidence_id` actual PK | N/A | `evidence_refs: []`; `evidence_quality.observations: 0` |
+| 07 Buying-Signal Watchtower | `/research-candidates/{id}/signals` | `supporting_evidence: []`, `contextual_evidence[].evidence_id` actual PK | **supporting empty, contextual holds all evidence** for STATUS_CHANGE (metadata, not observation) | Empty arrays; `note` explains no fabricated intent |
+| 08 Business Need Hypothesis | `/research-candidates/{id}/business-need` | `evidence_refs` with actual PKs per hypothesis | supporting only (hypothesis-matched) | `hypotheses: []`; `status: INSUFFICIENT_EVIDENCE` |
+| 09 Buyer Role Mapping | `/research-candidates/{id}/buyer-roles` | `evidence_refs` with actual PKs per role | supporting only | `roles: []`; `status: INSUFFICIENT_INFORMATION` |
+| 10 Qualification | `/research-candidates/{id}/qualification` | `evidence_refs[].evidence_id` actual PK | N/A (dimension-scored) | Six dimensions each report UNKNOWN/INSUFFICIENT |
+| 11 Negative Screening | `/research-candidates/{id}/negative-screening` | `rules[].evidence_refs` + `evidence_basis` | N/A (rule-scored) | `rules: []` when clean; `evidence_basis: absence_of_observation` |
+| 12 Entity Graph | `/research-jobs/{id}/entity-graph` | `observations[].evidence_id` actual PK | N/A (observation-backed) | `observations: []` when none; `relationships: []` |
+
+**Cross-stage evidence integrity:** Same `evidence_id` (`fa239a3f-...`) propagates through dossier → source_trust → signals (contextual) → qualification → entity_graph observations. Candidate/job association correct on every response. Source URLs remain accessible (`offline://synthetic-alpha/Bench10-0`).
+
+### TASK 3 — Git Safety (TestNewFile.tsx deletion)
+Commit `1d0ce74` deleted `frontend/src/pages/TestNewFile.tsx` (1 line: `TEST_WRITE_NEWFILE`, no newline). **This was a user-authorized stray-artifact removal**, not an unrelated project file. The file contained only a test-write marker, not project code. No restoration needed.
+
+### Browser QA (desktop + 390px mobile)
+- **Desktop:** Candidate Details page renders all 8 panels (Identity, Classification, Verification, Qualification, Dossier, Source Trust, Multi-Dimensional Qualification, Negative Screening, Evidence, Human Review). Watchtower Buying Signals tab shows supporting vs contextual Evidence Record IDs separately from Source IDs.
+- **390px mobile:** `set viewport 390 844` applied; Lead Hunter tabs, combobox options, candidate detail buttons, and all panels render without horizontal overflow or clipped controls. Combobox option selection via agent-browser has a CDP box-model limitation (tool issue, not code defect) — API verified directly instead.
+
+### Final Validation
+- Backend pytest: **374 passed, 0 failed, exit 0** (baseline match)
+- Frontend `tsc --noEmit`: **exit 0**
+- Frontend `vite build`: **exit 0**
+
+### Commits
+- HEAD: `1d0ce74` fix: align Watchtower event evidence with supporting/contextual separation
+- No new commits required for this checkpoint (all changes already committed; documentation entry below committed separately)
+
+### Remaining Blockers
+- None. Mobile 390px QA completed (earlier "blocker" was incorrect — `set viewport` works on Windows Chrome).
+- Week 3 NOT marked complete; Stages 13-16 remain pending; no production readiness claimed; APPROVED_SOURCES empty; live fetch disabled.
+
+---
