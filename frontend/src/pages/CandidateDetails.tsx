@@ -12,6 +12,7 @@ import {
   getCandidateBusinessNeed,
   getCandidateBuyerRoles,
   getCandidateQualification,
+  getCandidateScreening,
   type ResearchCandidateRead,
   type ResearchEvidenceRead,
   type ResearchReviewRead,
@@ -20,6 +21,7 @@ import {
   type BusinessNeedAssessment,
   type BuyerRoleAssessment,
   type QualificationAssessment,
+  type ScreeningAssessment,
 } from "../api";
 
 export default function CandidateDetails({
@@ -37,6 +39,7 @@ export default function CandidateDetails({
   const [businessNeed, setBusinessNeed] = useState<BusinessNeedAssessment | null>(null);
   const [buyerRoles, setBuyerRoles] = useState<BuyerRoleAssessment | null>(null);
   const [qualification, setQualification] = useState<QualificationAssessment | null>(null);
+  const [screening, setScreening] = useState<ScreeningAssessment | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -91,6 +94,13 @@ export default function CandidateDetails({
         if (!ac.signal.aborted) setQualification(q);
       } catch {
         // qualification optional
+      }
+      // Fetch negative screening (optional).
+      try {
+        const sc = await getCandidateScreening(candidateId);
+        if (!ac.signal.aborted) setScreening(sc);
+      } catch {
+        // screening optional
       }
     } catch (err) {
       if (ac.signal.aborted) return;
@@ -427,6 +437,38 @@ export default function CandidateDetails({
           ))}
           <p style={{ color: "var(--text-muted)", fontSize: "0.75rem", marginTop: "0.5rem", fontStyle: "italic" }}>
             Outreach eligibility: NOT GRANTED. Qualification is not buying intent. Synthetic fixtures are NOT real market data.
+          </p>
+        </div>
+      )}
+
+      {screening && (
+        <div className="card" style={{ marginBottom: "1.5rem" }}>
+          <h3 style={{ color: "var(--accent)", fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.75rem" }}>
+            Negative Screening &amp; Exclusions
+          </h3>
+          <p style={{ fontSize: "0.9rem", margin: "0 0 0.5rem" }}>
+            Disposition:{" "}
+            <span style={{
+              fontWeight: 700,
+              color: screening.disposition === "EXCLUDED_BY_EXPLICIT_RULE" ? "var(--danger)"
+                : screening.disposition === "REQUIRES_HUMAN_REVIEW" ? "var(--warning, var(--text))"
+                : "var(--accent)",
+            }}>{screening.disposition}</span>
+          </p>
+          {screening.rules.length === 0 ? (
+            <p style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}>No screening rules triggered.</p>
+          ) : (
+            screening.rules.map((r) => (
+              <div key={r.rule_id} style={{ padding: "0.4rem 0", borderBottom: "1px solid var(--border)" }}>
+                <p style={{ margin: 0, fontSize: "0.85rem" }}>
+                  <strong>{r.category}</strong> · {r.severity} · {r.status}
+                </p>
+                <p style={{ color: "var(--text-muted)", fontSize: "0.8rem", margin: "0.15rem 0" }}>{r.fact}</p>
+              </div>
+            ))
+          )}
+          <p style={{ color: "var(--text-muted)", fontSize: "0.75rem", marginTop: "0.5rem", fontStyle: "italic" }}>
+            RESEARCH SCREENING ONLY — UNKNOWN is not a rejection. Outreach NOT AUTHORIZED. Synthetic fixtures are NOT real market data.
           </p>
         </div>
       )}

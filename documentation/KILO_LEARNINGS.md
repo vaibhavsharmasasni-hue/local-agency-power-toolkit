@@ -1906,3 +1906,37 @@ Fixed Stage 08 historical integrity (immutable per-job service context snapshot 
 | 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
 
 **Overall:** Stage 08 historical integrity is now protected (immutable per-job service context snapshot; legacy jobs labeled CURRENT_CONTEXT), and Stage 10 Multi-Dimensional Qualification produces six separate explainable dimensions with honest dispositions and NO fabricated intent/outreach. Backend 349/349, frontend green, browser-verified. No live network; APPROVED_SOURCES empty; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.
+
+---
+
+## Command 018-R23 — Stage 07 Batch Signals + Stage 11 Negative Screening
+
+### Summary
+Added a bounded batch signal endpoint (avoids N+1 per-candidate HTTP from Watchtower), implemented Stage 11 Negative Screening (conservative, evidence-grounded; UNKNOWN is NOT a rejection; client-specific exclusions; dispositions), and added the "Negative Screening & Exclusions" card to CandidateDetails. Verified 356/356 tests, frontend green.
+
+### What Was Delivered
+- **Batch signals endpoint** `GET /research-jobs/{job_id}/signals` (tenant-scoped, paginated, limit ≤200) — returns event-level signals for all candidates in a job in one request. Reuses the signal engine.
+- **Stage 11** (`negative_screening.py`): `screen_candidate` → dispositions NO_CONFIRMED_EXCLUSIONS / EXCLUDED_BY_EXPLICIT_RULE / REQUIRES_HUMAN_REVIEW / INSUFFICIENT_INFORMATION / SOURCE_RESTRICTED. Rules: CLIENT_EXCLUSION (from service snapshot exclusions), ICP_HARD_MISMATCH (→review), EVIDENCE_INTEGRITY (no evidence → insufficient; conflicted → review), SOURCE_GOVERNANCE (unapproved source → restricted). UNKNOWN is NOT a rejection. Deterministic. No outreach.
+- **API**: `GET /research-candidates/{id}/negative-screening` (tenant-scoped).
+- **Frontend**: CandidateDetails "Negative Screening & Exclusions" card (disposition + rules + "RESEARCH SCREENING ONLY — Outreach NOT AUTHORIZED").
+- **Tests** (`test_negative_screening.py`, 7 tests): clean→NO_CONFIRMED_EXCLUSIONS, explicit exclusion→EXCLUDED_BY_EXPLICIT_RULE, ICP mismatch→REVIEW, missing evidence→INSUFFICIENT, unknown≠rejection, deterministic, no outreach.
+
+### Evidence (actual)
+- **Backend pytest: 356 passed, 0 failed, exit 0** (349 → 356, +7 negative-screening tests).
+- **Frontend tsc --noEmit: exit 0. vite build: exit 0** (`index-CCtSWmsG.js 252.70 kB`).
+- **APIs (isolated QA DB):** batch signals (job-scoped, paginated); negative-screening (disposition + rules).
+- QA DB removed; `crm_dev.db` untouched; real records 0.
+
+### Seven-Area Scorecard (Command 018-R23)
+
+| Area | Previous Weakness | Improvement | Evidence | Remaining Limitation | Next Target |
+|------|-------------------|-------------|----------|----------------------|-------------|
+| 1. Coding Quality | N+1 signals | Batch signals endpoint | 356 pass | — | Stage 12 |
+| 2. Evidence-First Debugging | — | UNKNOWN≠rejection verified | 7 tests | — | — |
+| 3. Architecture | No batch/screening | Batch endpoint + screening engine | Clean | No live source | Authorized source |
+| 4. Security Engineering | — | Conservative; no outreach | Tests | No prod auth | Prod IdP |
+| 5. Automated Testing | 349 | +7 = 356 | 356 passed | No frontend framework | vitest when authorized |
+| 6. Self-Verification | — | Honest reporting | Real Chrome (R22 qual) | 390px screening not re-run | Device flag |
+| 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
+
+**Overall:** Stage 07 batch signals endpoint and Stage 11 Negative Screening are implemented as conservative, evidence-grounded, tenant-safe features (UNKNOWN≠rejection, explicit exclusions, dispositions, no outreach), with frontend display and tests. Backend 356/356, frontend green. No live network; APPROVED_SOURCES empty; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.

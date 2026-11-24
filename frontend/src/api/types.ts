@@ -569,6 +569,27 @@ export interface BuyerRoleAssessment {
   note: string;
 }
 
+// ---------- Negative Screening (Stage 11) ----------
+export interface ScreeningRule {
+  rule_id: string;
+  category: string;
+  severity: string;
+  fact: string;
+  status: string;
+}
+
+export interface ScreeningAssessment {
+  candidate_id: string;
+  research_job_id: string;
+  company_name: string;
+  evaluated_at: string;
+  disposition: string;
+  rules: ScreeningRule[];
+  rule_count: number;
+  service_context?: string;
+  note: string;
+}
+
 // ---------- Qualification (Stage 10) ----------
 export interface QualificationDimension {
   status: string;

@@ -295,6 +295,42 @@ def get_candidate_qualification(
     return result
 
 
+@router.get(
+    "/{candidate_id}/negative-screening",
+    summary="Negative Screening (Stage 11)",
+)
+def get_candidate_negative_screening(
+    *,
+    db: Session = Depends(deps.get_db),
+    candidate_id: str,
+    current_client_id: str = Depends(deps.get_current_client_id),
+) -> Any:
+    """Evidence-grounded negative screening (Stage 11).
+
+    Identifies candidates that should be excluded, held for review, restricted,
+    or allowed to continue. UNKNOWN is NOT a rejection. No outreach permission.
+    Pure derivation from stored evidence + job service snapshot.
+    """
+    from app.crud import research_candidate, research_evidence, research_job
+    from app.services.research.negative_screening import screen_candidate
+
+    candidate = research_candidate.get(db, id=candidate_id, client_company_id=current_client_id)
+    if not candidate:
+        raise HTTPException(status_code=404, detail="Research candidate not found")
+    evidence = research_evidence.get_by_candidate(db, client_company_id=current_client_id, candidate_id=candidate_id)
+
+    job = research_job.get(db, id=candidate.research_job_id, client_company_id=current_client_id)
+    service_snapshot = job.service_snapshot if job else None
+
+    result = screen_candidate(
+        candidate, evidence,
+        icp_assessment=candidate.icp_assessment,
+        service_snapshot=service_snapshot,
+    )
+    result["service_context"] = "IMMUTABLE_JOB_SNAPSHOT" if service_snapshot else "CURRENT_CONTEXT"
+    return result
+
+
 @router.put(
     "/{candidate_id}",
     response_model=ResearchCandidateRead,

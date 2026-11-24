@@ -237,6 +237,14 @@ export async function getCandidateQualification(
   );
 }
 
+export async function getCandidateScreening(
+  candidateId: string
+): Promise<import("./types").ScreeningAssessment> {
+  return api.get<import("./types").ScreeningAssessment>(
+    `/research-candidates/${candidateId}/negative-screening`
+  );
+}
+
 export async function updateResearchCandidate(id: string, objIn: ResearchCandidateUpdate): Promise<ResearchCandidateRead> {
   return api.put<ResearchCandidateRead>(`/research-candidates/${id}`, objIn);
 }

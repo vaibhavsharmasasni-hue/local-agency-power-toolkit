@@ -410,6 +410,56 @@ def discovery_run(
 
 
 @router.get(
+    "/{job_id}/signals",
+    summary="Batch buying-signal watchtower for a job (Stage 07)",
+)
+def job_signals(
+    *,
+    db: Session = Depends(deps.get_db),
+    job_id: str,
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+    current_client_id: str = Depends(deps.get_current_client_id),
+) -> Any:
+    """Return event-level signals for ALL candidates in a job (bounded, paginated).
+
+    Avoids N+1 per-candidate HTTP requests from the Watchtower UI. Tenant-scoped.
+    Reuses the existing signal engine — no duplicated event-generation logic.
+    """
+    from app.crud import research_candidate, research_evidence
+    from app.services.research.signal_watchtower import assess_signals
+
+    job = research_job.get(db, id=job_id, client_company_id=current_client_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Research job not found")
+
+    candidates = research_candidate.get_multi(
+        db, client_company_id=current_client_id, limit=limit, offset=offset
+    )
+    # Filter to this job's candidates.
+    job_candidates = [c for c in candidates if c.research_job_id == job_id]
+
+    events_out = []
+    for c in job_candidates:
+        evidence = research_evidence.get_by_candidate(db, client_company_id=current_client_id, candidate_id=c.id)
+        assessment = assess_signals(c, evidence)
+        for ev in assessment.get("events", []):
+            ev_out = dict(ev)
+            ev_out["company_name"] = c.company_name
+            events_out.append(ev_out)
+
+    return {
+        "job_id": job_id,
+        "candidate_count": len(job_candidates),
+        "event_count": len(events_out),
+        "limit": limit,
+        "offset": offset,
+        "events": events_out,
+        "note": "Signals are derived from stored evidence only. An observed event is NOT proof of purchase intent. Synthetic fixtures are NOT real market data.",
+    }
+
+
+@router.get(
     "/{job_id}",
     response_model=ResearchJobRead,
     summary="View a research job",
