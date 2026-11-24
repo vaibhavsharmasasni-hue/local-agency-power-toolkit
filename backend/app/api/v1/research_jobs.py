@@ -212,6 +212,54 @@ def run_research_job(
     return summary
 
 
+@router.post(
+    "/{job_id}/discover",
+    summary="Run job-bound multi-source discovery (Stage 04)",
+)
+def run_job_discovery(
+    *,
+    db: Session = Depends(deps.get_db),
+    job_id: str,
+    source_ids: list[str] | None = None,
+    current_client_id: str = Depends(deps.get_current_client_id),
+    _authorized: str = Depends(deps.require_research_execution),
+) -> Any:
+    """Execute multi-source discovery INSIDE an authorized research job.
+
+    SECURITY: requires trusted execution authorization (fail-closed). Only
+    offline synthetic fixtures are allowed; live external access is denied.
+    Persists candidates + evidence, deduplicates, and assesses against the
+    job's immutable ICP snapshot.
+    """
+    from app.services.research.discovery import is_source_available
+    from app.services.research.orchestrator import ResearchOrchestrator
+    from app.core.config import settings
+
+    job = research_job.get(db, id=job_id, client_company_id=current_client_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Research job not found")
+    if job.research_status == "completed":
+        raise HTTPException(status_code=400, detail="Job already completed")
+
+    selected = source_ids or ["synthetic-alpha", "synthetic-beta"]
+    for sid in selected:
+        if not is_source_available(sid):
+            raise HTTPException(
+                status_code=400, detail=f"Unknown or unavailable source: {sid}"
+            )
+
+    resumable = {"pending", "failed", "discovery", "validation", "extraction",
+                 "verification", "deduplication", "qualification", "review_ready"}
+    if job.research_status not in resumable:
+        raise HTTPException(status_code=400, detail="Job not in a runnable state")
+
+    effective_max = min(job.max_candidates, settings.research_max_candidates_per_job)
+    orchestrator = ResearchOrchestrator(db, current_client_id)
+    return orchestrator.run_multi_source(
+        job, source_ids=selected, max_records=effective_max
+    )
+
+
 @router.get(
     "/market-opportunities",
     summary="Observed market opportunity segments (Stage 03)",

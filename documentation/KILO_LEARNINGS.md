@@ -1560,3 +1560,37 @@ Implemented Stage 04 as a governed, offline multi-source discovery foundation: s
 | 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
 
 **Overall:** Stage 04 Multi-Source Company Discovery is implemented as a governed, offline, tenant-safe foundation with two distinct synthetic sources, normalization, and cautious entity resolution, browser-verified. Backend 296/296, frontend green. No live network; APPROVED_SOURCES empty; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.
+
+---
+
+## Command 018-R16-R1 — Stage 04 Job-Bound Discovery Acceptance
+
+### Summary
+Proved the two synthetic sources work through the REAL research-job lifecycle (not just the standalone demo endpoint): added `ResearchOrchestrator.run_multi_source` and `POST /research-jobs/{job_id}/discover`, persisting candidates + evidence + ICP assessment with dedup. Verified server-side session revocation (stolen-token replay → 401) and job-bound discovery fail-closed over HTTP (403).
+
+### What Was Delivered
+- **`run_multi_source`** orchestrator method: drives discovery → validation → extraction → verification → deduplication → qualification → ICP assessment → review-ready → completed, persisting each DISTINCT record as a candidate + evidence (offline:// source URLs), marking `SYNTHETIC_FIXTURE`. Duplicates (same registration_id) NOT persisted twice.
+- **`POST /research-jobs/{job_id}/discover`**: tenant-scoped, execution-auth-gated (fail-closed 403 over HTTP), allowlisted offline sources only, bounded by max_candidates.
+- **Tests** (`test_job_discovery_integration.py`, 5 tests): 4 observations → 3 distinct → 3 candidates + evidence; Acme REG-A-001 dedup (1 candidate not 2); ICP assessment persisted; tenant isolation; synthetic provenance never REAL.
+
+### Evidence (actual)
+- **Backend pytest: 301 passed, 0 failed, exit 0** (296 → 301, +5 job-discovery integration tests).
+- **Frontend tsc --noEmit: exit 0. vite build: exit 0** (`index-3UEean3X.js 237.22 kB`).
+- **Job-bound discovery (integration):** 4 source observations → 3 distinct → 3 candidates + evidence persisted; Acme shared REG-A-001 → 1 candidate (dedup confirmed); ICP assessment populated.
+- **Server-side revocation (live):** login → me 200 → logout → me 401 → stolen-token replay → 401.
+- **Job-bound discovery HTTP:** 403 fail-closed (correct — execution auth is fail-closed over HTTP).
+- QA DB removed; `crm_dev.db` untouched; real records 0.
+
+### Seven-Area Scorecard (Command 018-R16-R1)
+
+| Area | Previous Weakness | Improvement | Evidence | Remaining Limitation | Next Target |
+|------|-------------------|-------------|----------|----------------------|-------------|
+| 1. Coding Quality | Standalone demo only | Job-bound pipeline persistence | 301 pass | — | Stage 05 |
+| 2. Evidence-First Debugging | — | 4→3 distinct→3 candidates traced | Integration tests | — | — |
+| 3. Architecture | Discovery not in job | run_multi_source lifecycle | 5 tests | No live source | Authorized source |
+| 4. Security Engineering | — | Fail-closed HTTP; session revoke | Replay 401 + 27 sec tests | No prod auth | Prod IdP |
+| 5. Automated Testing | 296 | +5 = 301 | 301 passed | No frontend framework | vitest when authorized |
+| 6. Self-Verification | — | Job-bound vs standalone separated | API + integration | No live fetch | User-authorized source |
+| 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
+
+**Overall:** Stage 04 multi-source discovery now runs through the real research-job lifecycle (candidates + evidence + ICP assessment persisted, dedup verified), server-side session revocation proven (stolen-token replay → 401), and job-bound discovery is fail-closed over HTTP. Backend 301/301, frontend green. No live network; APPROVED_SOURCES empty; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.

@@ -415,6 +415,128 @@ class ResearchOrchestrator:
             "candidate_names": [c.company_name for c in candidates],
         }
 
+    def run_multi_source(
+        self,
+        job: ResearchJob,
+        *,
+        source_ids: list[str],
+        max_records: int = 100,
+    ) -> dict[str, Any]:
+        """Execute multi-source discovery INSIDE an authorized research job.
+
+        Drives the full lifecycle (discovery -> ... -> review-ready ->
+        completed) using offline synthetic sources. Persists each normalized
+        record as a candidate + evidence, deduplicates, runs qualification,
+        and assesses against the job's immutable ICP snapshot. No network.
+        """
+        from app.services.research.discovery import discover_from_sources
+        from app.services.research.provenance import Provenance
+        from app.models.research_candidate import ResearchCandidate
+
+        transitions: list[str] = []
+
+        # Stage 1: discovery from multiple offline sources.
+        job = self.advance_job(job, next_stage=STAGE_DISCOVERY)
+        transitions.append(STAGE_DISCOVERY)
+        discovery = discover_from_sources(source_ids, max_records=max_records)
+
+        # Stages 2-5: normalize + persist candidates/evidence with dedup.
+        job = self.advance_job(job, next_stage=STAGE_VALIDATION)
+        transitions.append(STAGE_VALIDATION)
+
+        candidates: list[ResearchCandidate] = []
+        for rec in discovery["records"]:
+            # Only DISTINCT records become candidates; duplicates are tracked
+            # but not inserted as separate entities.
+            if rec["duplicate_status"] != "DISTINCT":
+                continue
+            candidate = self._create_candidate(
+                job,
+                company_name=rec.get("company_name") or "unknown",
+                website=None,
+                domain=None,
+                data_source=Provenance.SYNTHETIC_FIXTURE.value,
+                source_url=f"offline://{rec.get('source_id')}/{rec.get('source_record_id')}",
+            )
+            # Normalize fields.
+            candidate.industry = rec.get("industry")
+            candidate.city = rec.get("city")
+            candidate.region = rec.get("region")
+            self.db.add(candidate)
+            self.db.commit()
+            # Evidence with provenance.
+            self._create_evidence(
+                candidate,
+                type(
+                    "R",
+                    (),
+                    {
+                        "url": f"offline://{rec.get('source_id')}/{rec.get('source_record_id')}",
+                        "source_title": f"{rec.get('source_id')} record {rec.get('source_record_id')}",
+                    },
+                )(),
+                type(
+                    "C",
+                    (),
+                    {
+                        "business_description": f"Source {rec.get('source_id')} record {rec.get('source_record_id')}",
+                        "confidence": "medium",
+                        "verification_outcome": "unverified",
+                        "source_classification": Provenance.SYNTHETIC_FIXTURE.value,
+                    },
+                )(),
+            )
+            self.db.commit()
+            candidates.append(candidate)
+
+        job = self.advance_job(job, next_stage=STAGE_EXTRACTION)
+        transitions.append(STAGE_EXTRACTION)
+        job = self.advance_job(job, next_stage=STAGE_VERIFICATION)
+        transitions.append(STAGE_VERIFICATION)
+        job = self.advance_job(job, next_stage=STAGE_DEDUPLICATION)
+        transitions.append(STAGE_DEDUPLICATION)
+        job = self.advance_job(job, next_stage=STAGE_QUALIFICATION)
+        transitions.append(STAGE_QUALIFICATION)
+        candidates = self.run_qualification(job, candidates)
+
+        # ICP assessment against the job's immutable snapshot.
+        if job.icp_snapshot:
+            from app.services.research.icp_matcher import assess_candidate
+
+            for c in candidates:
+                c.icp_assessment = assess_candidate(
+                    {
+                        "industry": c.industry,
+                        "region": c.region,
+                        "city": c.city,
+                        "company_size": None,
+                        "business_description": c.business_description,
+                        "published_services": c.published_services,
+                    },
+                    job.icp_snapshot,
+                )
+                self.db.add(c)
+            self.db.commit()
+
+        job = self.advance_job(job, next_stage=STAGE_REVIEW_READY)
+        transitions.append(STAGE_REVIEW_READY)
+        self.mark_review_ready(job, candidates)
+
+        job = self.advance_job(job, next_stage=STAGE_COMPLETED)
+        transitions.append(STAGE_COMPLETED)
+        self.db.commit()
+
+        return {
+            "job_id": job.id,
+            "final_status": job.research_status,
+            "transitions": transitions,
+            "source_observations": discovery["total"],
+            "distinct_records": discovery["distinct"],
+            "confirmed_duplicates": discovery["confirmed_duplicates"],
+            "candidate_count": len(candidates),
+            "candidate_ids": [c.id for c in candidates],
+        }
+
     # ------------------------------------------------------------------
     # Helpers
     # ------------------------------------------------------------------
