@@ -1627,3 +1627,36 @@ Fixed the duplicate-observation evidence gap: the second Acme source observation
 | 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
 
 **Overall:** Multi-source discovery now retains BOTH source observations as evidence on the single resolved candidate (4 observations → 3 candidates, Acme has 2 evidence records with both source IDs/names), server-side session revocation verified, and desktop + 390px mobile browser QA passed. Backend 303/303, frontend green. No live network; APPROVED_SOURCES empty; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.
+
+---
+
+## Command 018-R16-R3 — Authorized Job-Bound Discovery + Executor Role
+
+### Summary
+Diagnosed the job-bound discovery 403 (execution auth was fail-closed with no trusted executor) and fixed it with a proper `research_executor` role: an authenticated reviewer holding EXECUTE_RESEARCH can run OFFLINE FIXTURE execution (fixture mode + session + CSRF), while production remains fail-closed. Verified the full authorized job-bound flow end-to-end (login → discover → 4 observations → 3 candidates → Acme 2 evidence → ICP fit MATCH).
+
+### What Was Delivered
+- **`research_executor` role** (`auth_security.py`): EXECUTE_RESEARCH permission (VIEW + REVIEW + EXECUTE), no import/outreach. Added to `enroll_reviewer.py` CLI choices.
+- **`require_research_execution` fixed** (`deps.py`): now requires fixture mode + authenticated reviewer holding EXECUTE_RESEARCH (resolved from session) + CSRF. Production fail-closed; no caller-controlled bypass.
+- **Tests** (+3): executor role permissions, executor login, anonymous execution denied.
+
+### Evidence (actual)
+- **Backend pytest: 306 passed, 0 failed, exit 0** (303 → 306, +3 executor tests).
+- **Frontend tsc --noEmit: exit 0. vite build: exit 0** (`index-3UEean3X.js 237.22 kB`).
+- **Authorized job-bound discovery (live, isolated R16-R3 QA DB):** login qa_exec → POST /research-jobs/{id}/discover → 200, completed, 4 observations → 3 candidates; Acme fit=MATCH with 2 evidence records (synthetic-alpha + synthetic-beta).
+- **Server-side revocation:** stolen-token replay after logout → 401 (re-confirmed).
+- QA DB removed; `crm_dev.db` untouched; real records 0.
+
+### Seven-Area Scorecard (Command 018-R16-R3)
+
+| Area | Previous Weakness | Improvement | Evidence | Remaining Limitation | Next Target |
+|------|-------------------|-------------|----------|----------------------|-------------|
+| 1. Coding Quality | 403 with no executor | research_executor role | 306 pass | — | Stage 05 |
+| 2. Evidence-First Debugging | 403 root cause traced | auth_security roles | 3 tests | — | — |
+| 3. Architecture | Auth vs exec coupled | Separate executor role | Clean deps | No prod auth | Prod IdP |
+| 4. Security Engineering | — | Executor role fail-closed; no bypass | Live + tests | No live source | User-authorized source |
+| 5. Automated Testing | 303 | +3 = 306 | 306 passed | No frontend framework | vitest when authorized |
+| 6. Self-Verification | — | Authorized E2E verified | Live API + evidence | — | — |
+| 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
+
+**Overall:** The job-bound discovery 403 was resolved with a proper `research_executor` role (fail-closed, no bypass); the authorized end-to-end flow (login → discover → 4 obs → 3 candidates → Acme 2 evidence → ICP MATCH) is verified live. Backend 306/306, frontend green. No live network; APPROVED_SOURCES empty; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.

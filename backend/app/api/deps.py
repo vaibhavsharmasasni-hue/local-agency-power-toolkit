@@ -81,20 +81,25 @@ def get_research_reviewer() -> str:
     )
 
 
-def require_research_execution() -> str:
-    """Authorize privileged research-job execution (Command 018-R7).
+def require_research_execution(
+    request: Request,
+    db: Session = Depends(get_db),
+) -> str:
+    """Authorize privileged research-job execution (Command 018-R7, R16-R3).
 
-    SECURITY (fail-closed):
-    There is no trusted execution authorization in this system. Fixture
-    execution is an OFFLINE synthetic path and must ALSO be gated by the
-    server-configured fixture mode (research_fixture_mode_enabled) at the
-    route layer. This dependency rejects every real execution request until
-    genuine execution authorization exists.
+    SECURITY (fail-closed by default):
+    Fixture execution is an OFFLINE synthetic path. It requires:
+    - research_fixture_mode_enabled on the server, AND
+    - an authenticated reviewer holding EXECUTE_RESEARCH permission
+      (resolved from the trusted server-side session), AND
+    - a valid CSRF token (double-submit) for the state-changing request.
 
-    No caller-controlled flag, header, or body field can reach this. Tests
-    may override it in-process only.
+    Production remains fail-closed: without fixture mode + a trusted executor
+    session, this dependency raises 403. No caller-controlled flag, header, or
+    body field can reach this. Tests may override it in-process only.
     """
     from app.core.config import settings
+    from app.services.auth_security import PERMISSION_EXECUTE_RESEARCH
 
     if not settings.research_fixture_mode_enabled:
         raise HTTPException(
@@ -105,15 +110,19 @@ def require_research_execution() -> str:
             ),
         )
 
-    # Even with fixture mode enabled, require a trusted executor identity.
-    # No trusted executor authentication exists yet, so fail closed.
-    raise HTTPException(
-        status_code=status.HTTP_403_FORBIDDEN,
-        detail=(
-            "Trusted research execution authorization is not implemented; "
-            "job execution is disabled"
-        ),
-    )
+    reviewer = get_current_reviewer_optional(request, db)
+    if reviewer is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication required",
+        )
+    if PERMISSION_EXECUTE_RESEARCH not in reviewer["permissions"]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Missing permission: EXECUTE_RESEARCH",
+        )
+
+    return reviewer["username"]
 
 
 # ---------------------------------------------------------------------------

@@ -32,6 +32,7 @@ from app.core.config import settings
 PERMISSION_VIEW_RESEARCH = "VIEW_RESEARCH"
 PERMISSION_REVIEW_CANDIDATE = "REVIEW_CANDIDATE"
 PERMISSION_IMPORT_APPROVED = "IMPORT_APPROVED_CANDIDATE"
+PERMISSION_EXECUTE_RESEARCH = "EXECUTE_RESEARCH"
 
 ROLE_PERMISSIONS: dict[str, set[str]] = {
     # A reviewer may view and decide, but NOT import to CRM by default.
@@ -41,6 +42,13 @@ ROLE_PERMISSIONS: dict[str, set[str]] = {
         PERMISSION_VIEW_RESEARCH,
         PERMISSION_REVIEW_CANDIDATE,
         PERMISSION_IMPORT_APPROVED,
+    },
+    # Local-development executor: may run OFFLINE FIXTURE research jobs.
+    # This role NEVER grants live external-source access or outreach.
+    "research_executor": {
+        PERMISSION_VIEW_RESEARCH,
+        PERMISSION_REVIEW_CANDIDATE,
+        PERMISSION_EXECUTE_RESEARCH,
     },
 }
 

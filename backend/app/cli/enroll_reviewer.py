@@ -30,7 +30,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--role",
         default="reviewer",
-        choices=["reviewer", "import_manager"],
+        choices=["reviewer", "import_manager", "research_executor"],
     )
     parser.add_argument(
         "--tenant",

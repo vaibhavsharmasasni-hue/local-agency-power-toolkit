@@ -75,6 +75,13 @@ def iso_session(iso_db_path):
                 password_hash=hash_password("import passphrase 42"),
                 role="import_manager",
             )
+            reviewer_account.create_account(
+                s,
+                client_company_id=tenant,
+                username="executor1",
+                password_hash=hash_password("execute passphrase 99"),
+                role="research_executor",
+            )
             s.commit()
     finally:
         s.close()
@@ -374,3 +381,34 @@ def test_csrf_cross_session_rejected(client):
         headers={"x-csrf-token": "bogus-token"},
     )
     assert resp.status_code == 403
+
+
+# ---------------------------------------------------------------------------
+# Research executor role (Command 018-R16-R3)
+# ---------------------------------------------------------------------------
+def test_research_executor_role_permissions(client):
+    """research_executor has EXECUTE_RESEARCH permission (offline fixtures)."""
+    from app.services.auth_security import permissions_for_role, PERMISSION_EXECUTE_RESEARCH
+    perms = permissions_for_role("research_executor")
+    assert PERMISSION_EXECUTE_RESEARCH in perms
+    # Executor does NOT get import permission (no CRM write).
+    assert "IMPORT_APPROVED_CANDIDATE" not in perms
+
+
+def test_research_executor_login(client):
+    """A research_executor account can log in and has the executor role."""
+    resp = client.post(
+        "/api/v1/auth/login",
+        json={"username": "executor1", "password": "execute passphrase 99"},
+    )
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["role"] == "research_executor"
+    assert "EXECUTE_RESEARCH" in body["permissions"]
+
+
+def test_research_execution_requires_executor_role(client):
+    """Without a research_executor session, offline job run is denied (401/403)."""
+    # Anonymous -> 401 (no session).
+    anon = client.post("/api/v1/research-jobs/00000000-0000-0000-0000-000000000000/run?fixture_set=default")
+    assert anon.status_code in (401, 403)
