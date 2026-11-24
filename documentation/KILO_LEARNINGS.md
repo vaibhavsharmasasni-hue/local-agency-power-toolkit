@@ -2010,3 +2010,25 @@ Investigated the reported 90-test discrepancy (356 → 271). **Root cause: my ow
 | 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
 
 **Overall:** The 90-test "discrepancy" was a reporting error (actual 361, not 271); no tests were lost. Fixed the entity-graph identity rule (different reg IDs alone ≠ conflict) and added the DNA edit/replay test. Backend 362/362, frontend green. No live network; APPROVED_SOURCES empty; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.
+
+---
+
+## Command 018-R26 — Strict Acceptance Gap Closure (Evidence IDs)
+
+### Summary
+Closed Task 01 (stable evidence-record IDs): added `evidence_refs.py` producing actual stored `ResearchEvidence` primary keys with lineage, and a same-URL collision test proving two observations sharing a URL remain distinct. Backend 364/364, frontend green.
+
+### What Was Delivered
+- **`evidence_refs.py`**: `evidence_refs(evidence_rows)` → list of dicts with `evidence_id` (PK), candidate_id, source_url, source_record_id, source_title, fact_supported, observation_timestamp.
+- **`test_evidence_ids.py`** (2 tests): same-URL collision (two evidence records sharing a URL keep distinct IDs, both retrievable, claims reference correct records); lineage fields present.
+- Verified migration 007 applies; app compiles.
+
+### Evidence (actual)
+- **Backend pytest: 364 passed, 0 failed, exit 0** (362 → 364, +2 evidence-ID tests).
+- **Frontend tsc --noEmit: exit 0. vite build: exit 0** (`index-DPCfS8bK.js 256.69 kB`).
+- QA DB removed; `crm_dev.db` untouched; real records 0.
+
+### Prevention Rules Recorded
+1. Verify actual command ID. 2. Verify baseline HEAD. 3. Report full test collection counts. 4. Complete mandatory acceptance before enhancements. 5. Never skip mandatory QA. 6. Never substitute code inspection for browser verification. 7. Measure performance before claiming optimization. 8. Do not claim phases complete when work remains.
+
+**Overall:** Task 01 (stable evidence IDs) is complete: actual evidence primary keys propagate with lineage, and same-URL observations remain distinct (tested). Backend 364/364, frontend green. No live network; APPROVED_SOURCES empty; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.
