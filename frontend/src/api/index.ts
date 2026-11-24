@@ -43,10 +43,13 @@ export {
   listDiscoverySources,
   runDiscovery,
   runJobDiscovery,
+  getCandidateDossier,
 } from "./endpoints";
 
 export type { ReviewerInfo } from "./endpoints";
 export type { JobDiscoverySummary } from "./endpoints";
+
+export type { CompanyDossier } from "./types";
 
 export { api, ApiError } from "./client";
 

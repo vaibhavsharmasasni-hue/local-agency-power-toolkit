@@ -7,9 +7,11 @@ import {
   readResearchCandidate,
   listResearchEvidence,
   listResearchReviews,
+  getCandidateDossier,
   type ResearchCandidateRead,
   type ResearchEvidenceRead,
   type ResearchReviewRead,
+  type CompanyDossier,
 } from "../api";
 
 export default function CandidateDetails({
@@ -22,6 +24,7 @@ export default function CandidateDetails({
   const [candidate, setCandidate] = useState<ResearchCandidateRead | null>(null);
   const [evidence, setEvidence] = useState<ResearchEvidenceRead[]>([]);
   const [reviews, setReviews] = useState<ResearchReviewRead[]>([]);
+  const [dossier, setDossier] = useState<CompanyDossier | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -42,6 +45,13 @@ export default function CandidateDetails({
       setCandidate(c);
       setEvidence(ev);
       setReviews(rv);
+      // Fetch dossier (optional; failure must not block the page).
+      try {
+        const d = await getCandidateDossier(candidateId);
+        if (!ac.signal.aborted) setDossier(d);
+      } catch {
+        // dossier optional
+      }
     } catch (err) {
       if (ac.signal.aborted) return;
       if (err instanceof Error && err.name === "ApiError") {
@@ -210,6 +220,39 @@ export default function CandidateDetails({
           )}
           <p style={{ color: "var(--text-muted)", fontSize: "0.75rem", marginTop: "0.5rem", fontStyle: "italic" }}>
             ICP fit is distinct from buying intent, source confidence, and outreach eligibility.
+          </p>
+        </div>
+      )}
+
+      {dossier && (
+        <div className="card" style={{ marginBottom: "1.5rem" }}>
+          <h3 style={{ color: "var(--accent)", fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.75rem" }}>
+            Company Intelligence Dossier
+          </h3>
+          <p style={{ color: "var(--warning, var(--text))", fontSize: "0.8rem", fontWeight: 700, margin: "0 0 0.75rem" }}>
+            SYNTHETIC DEMO — NOT REAL COMPANY DATA
+          </p>
+          <p style={{ fontSize: "0.85rem", margin: "0 0 0.5rem" }}>
+            <strong>Observed names:</strong>{" "}
+            {dossier.identity.observed_names.map((n) => n.fact).join(" · ") || "—"}
+          </p>
+          <p style={{ fontSize: "0.85rem", margin: "0 0 0.5rem" }}>
+            <strong>Registration IDs:</strong>{" "}
+            {dossier.identity.registration_identifiers.join(", ") || "—"} ·{" "}
+            <strong>Sources:</strong> {dossier.identity.source_ids.join(", ") || "—"}
+          </p>
+          <p style={{ fontSize: "0.85rem", margin: "0 0 0.5rem" }}>
+            <strong>Coverage:</strong> {Math.round(dossier.coverage.coverage_ratio * 100)}% ·{" "}
+            <strong>Freshness:</strong> {dossier.freshness.status}
+            {dossier.freshness.observation_date ? ` (${dossier.freshness.observation_date})` : " (observation date unknown)"}
+          </p>
+          {dossier.further_verification_needs.length > 0 && (
+            <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", margin: "0.25rem 0 0" }}>
+              <strong>Further verification:</strong> {dossier.further_verification_needs.join("; ")}
+            </p>
+          )}
+          <p style={{ color: "var(--text-muted)", fontSize: "0.75rem", marginTop: "0.5rem", fontStyle: "italic" }}>
+            Dossier facts are derived from stored evidence only; no buying intent, revenue, or contact data is inferred.
           </p>
         </div>
       )}

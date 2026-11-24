@@ -80,6 +80,36 @@ def read_research_candidate(
     return candidate
 
 
+@router.get(
+    "/{candidate_id}/dossier",
+    summary="Company Intelligence Dossier (Stage 05)",
+)
+def get_candidate_dossier(
+    *,
+    db: Session = Depends(deps.get_db),
+    candidate_id: str,
+    current_client_id: str = Depends(deps.get_current_client_id),
+) -> Any:
+    """Build an evidence-grounded Company Intelligence Dossier (tenant-scoped).
+
+    Derived from stored candidate + evidence records. No network. Never
+    fabricates company attributes, buying intent, or outreach permission.
+    """
+    from app.crud import research_candidate, research_evidence, research_job
+    from app.services.research.dossier import build_dossier
+
+    candidate = research_candidate.get(db, id=candidate_id, client_company_id=current_client_id)
+    if not candidate:
+        raise HTTPException(status_code=404, detail="Research candidate not found")
+
+    evidence = research_evidence.get_by_candidate(db, client_company_id=current_client_id, candidate_id=candidate_id)
+    job = research_job.get(db, id=candidate.research_job_id, client_company_id=current_client_id)
+    snapshot = job.icp_snapshot if job else None
+
+    dossier = build_dossier(candidate, evidence, job_icp_snapshot=snapshot)
+    return dossier
+
+
 @router.put(
     "/{candidate_id}",
     response_model=ResearchCandidateRead,

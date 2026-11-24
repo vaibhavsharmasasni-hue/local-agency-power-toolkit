@@ -419,6 +419,45 @@ export interface DiscoveryResult {
   sources: string[];
 }
 
+// ---------- Company Intelligence Dossier (Stage 05) ----------
+export interface CompanyDossier {
+  candidate_id: string;
+  research_job_id: string;
+  identity: {
+    canonical_name: string;
+    observed_names: { source_id: string; source_record_id: string; fact: string; observation_timestamp?: string | null }[];
+    name_variant_count: number;
+    registration_identifiers: string[];
+    source_ids: string[];
+    entity_resolution: string;
+  };
+  characteristics: {
+    industry: string | null;
+    city: string | null;
+    region: string | null;
+    business_description: string | null;
+    published_services: string | null;
+  };
+  source_evidence: {
+    source_id: string;
+    source_record_id: string;
+    source_url: string;
+    source_title: string | null;
+    fact_supported: string;
+    confidence: string;
+    verification_outcome: string;
+    provenance: string;
+    observation_timestamp?: string | null;
+  }[];
+  conflicts: { name_variants: string[]; note: string; unresolved_fields: string[] };
+  coverage: { required_attributes: string[]; known: string[]; unknown: string[]; coverage_ratio: number };
+  freshness: { status: string; observation_date?: string | null; import_date?: string | null; age_days?: number };
+  icp_context?: Record<string, unknown> | null;
+  further_verification_needs: string[];
+  provenance: string[];
+  generated_at: string;
+}
+
 // ---------- Business DNA (Stage 01) ----------
 export interface BusinessProfile {
   id: string;

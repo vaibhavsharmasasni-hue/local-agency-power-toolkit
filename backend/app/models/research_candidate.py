@@ -65,6 +65,7 @@ class ResearchCandidate(Base):
         String(50), nullable=False, default="low"
     )
     icp_assessment: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
+    intelligence_dossier: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
     is_duplicate: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False
     )

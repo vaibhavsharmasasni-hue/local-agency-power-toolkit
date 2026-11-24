@@ -1693,3 +1693,38 @@ Completed the ACTUAL FRONTEND integration for authorized job-bound discovery. Th
 | 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
 
 **Overall:** The browser now genuinely triggers `POST /research-jobs/{job_id}/discover` through an authenticated executor session (verified: "Job completed", 4 obs → 3 candidates, Acme 2 evidence), with desktop + 390px mobile QA. Backend green, frontend green. No live network; APPROVED_SOURCES empty; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.
+
+---
+
+## Command 018-R17 — Stage 05: Deep Company Intelligence Dossier
+
+### Summary
+Implemented Stage 05 as a genuine, persisted, evidence-grounded Company Intelligence Dossier. It answers "what do we know, which sources support it, what conflicts, what is missing, how fresh" — derived only from stored evidence, no fabrication. Browser-verified the dossier renders with both Acme names, both sources, coverage, freshness.
+
+### What Was Delivered
+- **Migration 008**: `research_candidates.intelligence_dossier` (JSON cache).
+- **`dossier.py` service**: `build_dossier(candidate, evidence, snapshot)` → structured dossier: identity (canonical + observed_names with source_id/record_id/fact, registration IDs, source IDs, entity_resolution), characteristics, source_evidence (per-source provenance), conflicts (name variants = observations, not fraud; unresolved_fields), coverage (known/unknown required attrs), freshness (observation date authoritative; import date ≠ fact age; missing observation → UNKNOWN), icp_context, further_verification_needs. No invented revenue/employees/CEO/intent/contacts.
+- **API**: `GET /research-candidates/{id}/dossier` (tenant-scoped).
+- **Frontend**: `getCandidateDossier`; CandidateDetails "Company Intelligence Dossier" card (observed names, reg IDs, sources, coverage, freshness, verification needs, "SYNTHETIC DEMO — NOT REAL COMPANY DATA").
+- **Tests** (`test_research_dossier.py`, 8 tests): both names preserved, source IDs/record IDs, field provenance, name variants not conflict, missing values UNKNOWN, freshness, idempotent, tenant isolation.
+
+### Evidence (actual)
+- **Backend pytest: 314 passed, 0 failed, exit 0** (306 → 314, +8 dossier tests).
+- **Frontend tsc --noEmit: exit 0. vite build: exit 0** (`index-pFngZpE-.js 241.28 kB`).
+- **Dossier API (isolated R17 QA DB):** 2 observed names (Acme Discovery Co + Acme Discovery Company), sources synthetic-alpha + synthetic-beta, REG-A-001, freshness FRESH.
+- **Browser (real Chrome):** Candidate Details → "COMPANY INTELLIGENCE DOSSIER" → "Observed names: Acme Discovery Co · Acme Discovery Company", Registration IDs, Coverage, Freshness; 390px mobile renders dossier.
+- QA DB removed; `crm_dev.db` untouched; real records 0.
+
+### Seven-Area Scorecard (Command 018-R17)
+
+| Area | Previous Weakness | Improvement | Evidence | Remaining Limitation | Next Target |
+|------|-------------------|-------------|----------|----------------------|-------------|
+| 1. Coding Quality | No dossier | Evidence-grounded dossier service | 314 pass | — | Stage 06 |
+| 2. Evidence-First Debugging | — | Real-socket + DB verification | 8 tests | — | — |
+| 3. Architecture | Facts not aggregated | Dossier service + endpoint + UI | Clean layers | No live source | Authorized source |
+| 4. Security Engineering | — | Tenant-scoped; no fabrication | Tests | No prod auth | Prod IdP |
+| 5. Automated Testing | 306 | +8 = 314 | 314 passed | No frontend framework | vitest when authorized |
+| 6. Self-Verification | — | Desktop + 390px verified | Real Chrome | — | — |
+| 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
+
+**Overall:** Stage 05 Company Intelligence Dossier is implemented as an evidence-grounded, tenant-safe feature that aggregates stored observations (both Acme names, both sources, coverage, freshness) without fabricating company facts, browser-verified desktop + 390px. Backend 314/314, frontend green. No live network; APPROVED_SOURCES empty; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.

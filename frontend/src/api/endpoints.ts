@@ -188,6 +188,15 @@ export async function readResearchCandidate(id: string): Promise<ResearchCandida
   return api.get<ResearchCandidateRead>(`/research-candidates/${id}`);
 }
 
+// Company Intelligence Dossier (Stage 05).
+export async function getCandidateDossier(
+  candidateId: string
+): Promise<import("./types").CompanyDossier> {
+  return api.get<import("./types").CompanyDossier>(
+    `/research-candidates/${candidateId}/dossier`
+  );
+}
+
 export async function updateResearchCandidate(id: string, objIn: ResearchCandidateUpdate): Promise<ResearchCandidateRead> {
   return api.put<ResearchCandidateRead>(`/research-candidates/${id}`, objIn);
 }
