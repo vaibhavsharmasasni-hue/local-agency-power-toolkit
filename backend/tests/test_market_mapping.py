@@ -154,13 +154,52 @@ def test_industry_filter(iso_session):
 
 
 def test_comparison_hypotheses_cautious(iso_session):
+    jid = _shared_job(iso_session)
     for i in range(3):
-        _mk_candidate(iso_session, f"S{i}", "software", "delhi", fit="MATCH")
+        _mk_candidate(iso_session, f"S{i}", "software", "delhi", fit="MATCH", job_id=jid)
     s = iso_session()
     try:
         segs = compute_segments(s, client_company_id=TENANT)
         comp = compare_segments(segs)
         assert comp["evidence_tier"] == "OBSERVED_RESEARCH_SAMPLE"
         assert "market-size estimate" in comp["disclaimer"].lower()
+    finally:
+        s.close()
+
+
+def test_same_job_segments_comparable(iso_session):
+    """Same job, different industry/geography -> comparable within job."""
+    jid = _shared_job(iso_session)
+    for i in range(3):
+        _mk_candidate(iso_session, f"S{i}", "software", "delhi", fit="MATCH", job_id=jid)
+    for i in range(3):
+        _mk_candidate(iso_session, f"M{i}", "manufacturing", "mumbai", fit="MATCH", job_id=jid)
+    s = iso_session()
+    try:
+        segs = compute_segments(s, client_company_id=TENANT)
+        comp = compare_segments(segs)
+        # All in same job -> no incomparable_jobs flag.
+        assert comp.get("incomparable_jobs") == []
+        assert len(comp["comparable_segments"]) == 2
+    finally:
+        s.close()
+
+
+def test_cross_job_segments_incomparable(iso_session):
+    """Different jobs (different ICP snapshots) -> marked INCOMPARABLE, not ranked together."""
+    jid1 = _shared_job(iso_session)
+    jid2 = _shared_job(iso_session)
+    for i in range(3):
+        _mk_candidate(iso_session, f"A{i}", "software", "delhi", fit="MATCH", job_id=jid1)
+    for i in range(3):
+        _mk_candidate(iso_session, f"B{i}", "retail", "mumbai", fit="MATCH", job_id=jid2)
+    s = iso_session()
+    try:
+        segs = compute_segments(s, client_company_id=TENANT)
+        comp = compare_segments(segs)
+        # Two distinct jobs -> incomparable_jobs populated.
+        assert len(comp.get("incomparable_jobs", [])) == 2
+        # No single cross-job ranking hypothesis (each job compared separately).
+        assert any("NOT directly comparable" in h for h in comp["hypotheses"])
     finally:
         s.close()

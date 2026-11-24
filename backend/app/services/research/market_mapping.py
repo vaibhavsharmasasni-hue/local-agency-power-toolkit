@@ -152,43 +152,74 @@ def compute_segments(
 
 
 def compare_segments(segments: list[dict[str, Any]]) -> dict[str, Any]:
-    """Produce cautious, explainable comparisons. Never claims market size."""
-    comparable = [s for s in segments if s["unique_companies"] >= MIN_SAMPLE_FOR_COMPARISON]
-    insufficient = [s for s in segments if s["unique_companies"] < MIN_SAMPLE_FOR_COMPARISON]
+    """Produce cautious, explainable comparisons. Never claims market size.
+
+    Cohort safety (R15-R2): segments are grouped by research_job_id (each job
+    captures one immutable ICP snapshot). Ranking is performed ONLY within the
+    same job. Segments from different jobs/ICP versions are NOT silently ranked
+    together — they are reported as INCOMPARABLE.
+    """
+    # Group by job (cohort). Segments with no job are their own cohort.
+    by_job: dict[str, list[dict[str, Any]]] = {}
+    for s in segments:
+        by_job.setdefault(str(s.get("research_job_id") or "no-job"), []).append(s)
 
     hypotheses: list[str] = []
-    if comparable:
-        # Rank by observed ICP-match share within the sample (not market size).
-        ranked = sorted(
-            comparable,
-            key=lambda s: (s["fit"].get(MATCH, 0) / s["unique_companies"]),
-            reverse=True,
-        )
-        top = ranked[0]
-        hypotheses.append(
-            f"In the CURRENT observed sample, '{top['industry']} / {top['geography']}' "
-            f"has the highest ICP-match share "
-            f"({top['fit'].get(MATCH, 0)}/{top['unique_companies']}). "
-            "This is a sample observation, NOT a market-size or demand claim."
-        )
-    for s in insufficient:
-        hypotheses.append(
-            f"'{s['industry']} / {s['geography']}' has insufficient evidence "
-            f"({s['unique_companies']} unique company/companies) for a reliable comparison."
-        )
-        if s["exclusion"].get(BLOCKED, 0):
+    comparable_labels: list[str] = []
+    insufficient_labels: list[str] = []
+    incomparable_jobs: list[str] = []
+
+    for job_id, segs in by_job.items():
+        comparable = [s for s in segs if s["unique_companies"] >= MIN_SAMPLE_FOR_COMPARISON]
+        insufficient = [s for s in segs if s["unique_companies"] < MIN_SAMPLE_FOR_COMPARISON]
+
+        for s in comparable:
+            comparable_labels.append(f"{s['industry']} / {s['geography']} (job {job_id[:8]})")
+        for s in insufficient:
+            insufficient_labels.append(f"{s['industry']} / {s['geography']} (job {job_id[:8]})")
             hypotheses.append(
-                f"'{s['industry']} / {s['geography']}' contains documented exclusion risks "
-                f"({s['exclusion'][BLOCKED]} candidate(s) blocked)."
+                f"'{s['industry']} / {s['geography']}' (job {job_id[:8]}) has insufficient "
+                f"evidence ({s['unique_companies']} unique company/companies) for a reliable comparison."
             )
+            if s["exclusion"].get(BLOCKED, 0):
+                hypotheses.append(
+                    f"'{s['industry']} / {s['geography']}' (job {job_id[:8]}) contains documented "
+                    f"exclusion risks ({s['exclusion'][BLOCKED]} candidate(s) blocked)."
+                )
+
+        # Rank ONLY within this job (same ICP snapshot / cohort).
+        if len(comparable) >= 1:
+            ranked = sorted(
+                comparable,
+                key=lambda s: (s["fit"].get(MATCH, 0) / s["unique_companies"]),
+                reverse=True,
+            )
+            top = ranked[0]
+            hypotheses.append(
+                f"Within research job {job_id[:8]} (same ICP snapshot), "
+                f"'{top['industry']} / {top['geography']}' has the highest observed "
+                f"ICP-match share ({top['fit'].get(MATCH, 0)}/{top['unique_companies']}). "
+                "Sample observation only — NOT a market-size or demand claim."
+            )
+
+    # If multiple distinct jobs exist, cross-job comparison is not valid.
+    if len(by_job) > 1:
+        incomparable_jobs = [f"job {jid[:8]}" for jid in by_job.keys()]
+        hypotheses.append(
+            "Segments come from multiple research jobs / ICP snapshots and are "
+            "NOT directly comparable. Cross-job fit percentages are not ranked "
+            "together; each job's segments are compared only within that job."
+        )
 
     return {
         "evidence_tier": "OBSERVED_RESEARCH_SAMPLE",
-        "comparable_segments": [s["industry"] + " / " + s["geography"] for s in comparable],
-        "insufficient_segments": [s["industry"] + " / " + s["geography"] for s in insufficient],
+        "comparable_segments": comparable_labels,
+        "insufficient_segments": insufficient_labels,
+        "incomparable_jobs": incomparable_jobs,
         "hypotheses": hypotheses,
         "disclaimer": (
-            "All figures are from the observed research sample only. No verified "
+            "All figures are from the observed research sample only. Comparisons "
+            "are made only within the same research job / ICP snapshot. No verified "
             "market-size estimate (TAM/SAM/SOM) is produced. No buying intent is "
             "inferred. Synthetic fixtures are NOT real market data."
         ),

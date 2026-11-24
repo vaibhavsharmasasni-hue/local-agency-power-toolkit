@@ -1489,3 +1489,36 @@ Fixed a cohort-correctness defect (segments mixed candidates assessed against di
 | 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
 
 **Overall:** Stage 03 now has correct cohort handling (no cross-ICP mixing), a working segment-to-candidate drilldown (reconciles with unique counts), and a segment-to-job handoff that prefills (not auto-executes) Research Jobs. Backend 284/284, frontend green, browser-verified. No live research; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.
+
+---
+
+## Command 018-R15-R2 — Stage 03 Final Acceptance Gates
+
+### Summary
+Closed the remaining Stage 03 acceptance gates: fixed cross-job comparison safety (rank only within the same research job / ICP snapshot; cross-job marked INCOMPARABLE), proved real job SAVE via the segment handoff in the browser, and performed actual 390px mobile QA (corrected the earlier "viewport unavailable" claim — `set viewport 390 844` works).
+
+### What Was Delivered
+- **Cohort-safe comparison**: `compare_segments` now groups by `research_job_id` and ranks ONLY within the same job. Segments from different jobs/ICP snapshots are reported as `incomparable_jobs` and never silently ranked together. `MarketComparison` type gains `incomparable_jobs`.
+- **Real job save proven**: browser handoff → "Research this segment" → prefilled form → clicked Create job → backend confirmed `status=pending`; job persisted (verified via API, software/united states).
+- **390px mobile QA**: `set viewport 390 844` → Research Jobs and Market Opportunities render without overflow; cohort-safe hypothesis text visible; buttons accessible.
+- **Tests** (+2): same-job comparable, cross-job incomparable.
+
+### Evidence (actual)
+- **Backend pytest: 286 passed, 0 failed, exit 0** (284 → 286, +2 cohort tests).
+- **Frontend tsc --noEmit: exit 0. vite build: exit 0** (`index-DCP4xq7W.js 232.39 kB`).
+- **Browser (real Chrome, isolated R15-R2 QA DB):** segment handoff → Create job → "Research job created (status: pending)"; API shows 2 jobs (software/completed seed + software/united states pending); 390px mobile renders Research Jobs + Market Opportunities (cohort-safe hypothesis).
+- QA DB removed; `crm_dev.db` untouched; real records 0.
+
+### Seven-Area Scorecard (Command 018-R15-R2)
+
+| Area | Previous Weakness | Improvement | Evidence | Remaining Limitation | Next Target |
+|------|-------------------|-------------|----------|----------------------|-------------|
+| 1. Coding Quality | Cross-job ranking | Rank within job only | 286 pass | — | — |
+| 2. Evidence-First Debugging | — | Job save proven via browser | Real Chrome + API | — | — |
+| 3. Architecture | Cross-ICP mixing | Cohort-safe comparison | 2 cohort tests | No live source | Authorized source |
+| 4. Security Engineering | — | INCOMPARABLE marked; no intent | Tests + browser | No prod auth | Prod IdP |
+| 5. Automated Testing | 284 | +2 = 286 | 286 passed | No frontend framework | vitest when authorized |
+| 6. Self-Verification | Mobile "unavailable" | Real 390px verified | Real Chrome | — | — |
+| 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
+
+**Overall:** Stage 03 acceptance gates pass: cohort-safe comparison (no cross-job/ICP ranking), real job save via segment handoff browser-verified, and 390px mobile QA performed. Backend 286/286, frontend green. No live research; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.

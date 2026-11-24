@@ -364,6 +364,7 @@ export interface MarketComparison {
   evidence_tier: string;
   comparable_segments: string[];
   insufficient_segments: string[];
+  incomparable_jobs?: string[];
   hypotheses: string[];
   disclaimer: string;
 }
