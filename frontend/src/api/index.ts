@@ -42,9 +42,11 @@ export {
   getMarketSegmentCandidates,
   listDiscoverySources,
   runDiscovery,
+  runJobDiscovery,
 } from "./endpoints";
 
 export type { ReviewerInfo } from "./endpoints";
+export type { JobDiscoverySummary } from "./endpoints";
 
 export { api, ApiError } from "./client";
 

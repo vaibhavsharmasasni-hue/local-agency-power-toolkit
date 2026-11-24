@@ -6,8 +6,12 @@ import { Button } from "../components/FormElements";
 import {
   listDiscoverySources,
   runDiscovery,
+  runJobDiscovery,
+  listResearchJobs,
   type DiscoverySource,
   type DiscoveryResult,
+  type JobDiscoverySummary,
+  type ResearchJobRead,
 } from "../api";
 
 const DUP_COLOR: Record<string, string> = {
@@ -26,6 +30,12 @@ export default function Discovery() {
   const [error, setError] = useState<Error | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
+  const [jobs, setJobs] = useState<ResearchJobRead[]>([]);
+  const [selectedJobId, setSelectedJobId] = useState<string>("");
+  const [jobResult, setJobResult] = useState<JobDiscoverySummary | null>(null);
+  const [jobRunning, setJobRunning] = useState(false);
+  const [jobError, setJobError] = useState<string | null>(null);
+
   const load = useCallback(async () => {
     if (abortRef.current) abortRef.current.abort();
     const ac = new AbortController();
@@ -36,8 +46,14 @@ export default function Discovery() {
       const res = await listDiscoverySources();
       if (ac.signal.aborted) return;
       setSources(res.sources);
-      // Default-select all available offline sources.
       setSelected(res.sources.map((s) => s.source_id));
+      // Load jobs for the job-bound action.
+      try {
+        const j = await listResearchJobs({ limit: 50, offset: 0 });
+        if (!ac.signal.aborted) setJobs(j);
+      } catch {
+        // jobs optional
+      }
     } catch (err) {
       if (ac.signal.aborted) return;
       setError(err instanceof Error ? err : new Error(String(err)));
@@ -59,7 +75,7 @@ export default function Discovery() {
     );
   };
 
-  const handleRun = async () => {
+  const handlePreview = async () => {
     if (selected.length === 0) return;
     setRunning(true);
     setError(null);
@@ -74,6 +90,23 @@ export default function Discovery() {
     }
   };
 
+  const handleJobBound = async () => {
+    if (!selectedJobId || selected.length === 0) return;
+    setJobRunning(true);
+    setJobError(null);
+    setJobResult(null);
+    try {
+      const res = await runJobDiscovery(selectedJobId, selected);
+      setJobResult(res);
+    } catch (err) {
+      setJobError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setJobRunning(false);
+    }
+  };
+
+  const pendingJobs = jobs.filter((j) => j.research_status === "pending");
+
   return (
     <section className="module" style={{ marginBottom: "2rem" }}>
       <div style={{ display: "flex", alignItems: "baseline", gap: "1rem", marginBottom: "1rem", flexWrap: "wrap" }}>
@@ -83,9 +116,8 @@ export default function Discovery() {
         </span>
       </div>
       <p style={{ color: "var(--text-muted)", marginBottom: "1rem" }}>
-        Governed discovery across registered sources. No source is approved for
-        live access; only offline synthetic fixtures run. Companies are
-        normalized and cautiously deduplicated — synthetic data is never real
+        Governed discovery across registered sources. FIXTURE ENABLED · LIVE ACCESS
+        BLOCKED. Only offline synthetic fixtures run; synthetic data is never real
         market data.
       </p>
 
@@ -112,15 +144,56 @@ export default function Discovery() {
                 </label>
               </div>
             ))}
-            <Button onClick={handleRun} disabled={running || selected.length === 0} variant="primary" style={{ marginTop: "1rem" }}>
-              {running ? "Running discovery…" : "Run discovery"}
+
+            <div style={{ marginTop: "1rem", display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+              <Button onClick={handlePreview} disabled={running || selected.length === 0} variant="secondary">
+                {running ? "Running…" : "Preview (standalone)"}
+              </Button>
+            </div>
+          </div>
+
+          <div className="card" style={{ marginBottom: "1.5rem" }}>
+            <h3 style={{ marginBottom: "0.75rem" }}>Job-Bound Discovery</h3>
+            <p style={{ color: "var(--text-muted)", fontSize: "0.85rem", marginBottom: "0.75rem" }}>
+              Run discovery INSIDE a specific research job (persists candidates + evidence).
+              Requires an authenticated executor session.
+            </p>
+            <select
+              value={selectedJobId}
+              onChange={(e) => setSelectedJobId(e.target.value)}
+              style={{ width: "100%", maxWidth: "420px", padding: "0.5rem 0.75rem", background: "var(--bg)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.95rem", marginBottom: "0.75rem" }}
+            >
+              <option value="">— Select a pending job —</option>
+              {pendingJobs.map((j) => (
+                <option key={j.id} value={j.id}>
+                  {j.target_industry ?? "job"} · {j.id.slice(0, 8)} · {j.research_status}
+                </option>
+              ))}
+            </select>
+            <Button onClick={handleJobBound} disabled={jobRunning || !selectedJobId || selected.length === 0} variant="primary">
+              {jobRunning ? "Running job discovery…" : "Run job-bound discovery"}
             </Button>
+            {jobError && (
+              <p role="alert" style={{ color: "var(--danger)", fontSize: "0.85rem", marginTop: "0.75rem" }}>
+                {jobError}
+              </p>
+            )}
+            {jobResult && (
+              <div style={{ marginTop: "0.75rem", padding: "0.6rem 0.85rem", border: "1px solid var(--success)", borderRadius: "var(--radius)" }}>
+                <p style={{ color: "var(--success)", margin: 0, fontWeight: 600 }}>
+                  Job completed: {jobResult.final_status}
+                </p>
+                <p style={{ color: "var(--text-muted)", fontSize: "0.85rem", margin: "0.25rem 0 0" }}>
+                  {jobResult.source_observations} observations → {jobResult.distinct_records} distinct → {jobResult.candidate_count} candidates · {jobResult.confirmed_duplicates} confirmed dup
+                </p>
+              </div>
+            )}
           </div>
 
           {result && (
             <div className="card">
               <h3 style={{ marginBottom: "0.5rem" }}>
-                Results: {result.total} records · {result.distinct} distinct ·{" "}
+                Preview Results: {result.total} records · {result.distinct} distinct ·{" "}
                 {result.confirmed_duplicates} confirmed dup · {result.possible_duplicates} possible dup
               </h3>
               {result.records.length === 0 ? (

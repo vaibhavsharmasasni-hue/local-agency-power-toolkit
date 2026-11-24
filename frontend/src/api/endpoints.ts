@@ -390,3 +390,30 @@ export async function runDiscovery(
     `/research-jobs/discovery/execute?${qs.toString()}`
   );
 }
+
+// Job-bound discovery (Stage 04, requires authenticated executor + CSRF).
+export type JobDiscoverySummary = {
+  job_id: string;
+  final_status: string;
+  transitions: string[];
+  source_observations: number;
+  distinct_records: number;
+  confirmed_duplicates: number;
+  candidate_count: number;
+  candidate_ids: string[];
+};
+
+export async function runJobDiscovery(
+  jobId: string,
+  sourceIds: string[],
+  maxRecords = 100
+): Promise<JobDiscoverySummary> {
+  const qs = new URLSearchParams();
+  qs.set("max_records", String(maxRecords));
+  for (const sid of sourceIds) qs.append("source_ids", sid);
+  return api.post<JobDiscoverySummary>(
+    `/research-jobs/${jobId}/discover?${qs.toString()}`,
+    undefined,
+    { headers: csrfHeaders() }
+  );
+}
