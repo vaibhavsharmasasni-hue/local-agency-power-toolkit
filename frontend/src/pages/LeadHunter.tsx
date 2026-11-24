@@ -3,6 +3,7 @@ import ResearchOverview from "./ResearchOverview";
 import BusinessDnaIcp from "./BusinessDnaIcp";
 import ResearchJobs from "./ResearchJobs";
 import MarketOpportunities from "./MarketOpportunities";
+import Discovery from "./Discovery";
 import ResearchCandidates from "./ResearchCandidates";
 import CandidateDetails from "./CandidateDetails";
 import HumanReview from "./HumanReview";
@@ -12,6 +13,7 @@ type View =
   | "overview"
   | "dna"
   | "jobs"
+  | "discovery"
   | "market"
   | "candidates"
   | "candidate-detail"
@@ -22,6 +24,7 @@ const TABS: { id: View; label: string }[] = [
   { id: "overview", label: "Overview" },
   { id: "dna", label: "Business DNA & ICP" },
   { id: "jobs", label: "Research Jobs" },
+  { id: "discovery", label: "Discovery" },
   { id: "market", label: "Market Opportunities" },
   { id: "candidates", label: "Candidates" },
   { id: "review", label: "Human Review" },
@@ -113,6 +116,8 @@ export default function LeadHunter() {
       {view === "dna" && <BusinessDnaIcp />}
 
       {view === "jobs" && <ResearchJobs prefill={jobPrefill} />}
+
+      {view === "discovery" && <Discovery />}
 
       {view === "market" && <MarketOpportunities onResearchSegment={handleResearchSegment} />}
 

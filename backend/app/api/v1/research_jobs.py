@@ -296,6 +296,53 @@ def market_segment_candidates(
 
 
 @router.get(
+    "/discovery/sources",
+    summary="List research sources and their approval state (Stage 04)",
+)
+def discovery_sources(
+    *,
+    current_client_id: str = Depends(deps.get_current_client_id),
+) -> Any:
+    """Return the source registry with approval/authorization state.
+
+    Default-deny: no source is approved for LIVE access. Only offline
+    synthetic fixtures are available.
+    """
+    from app.services.research.discovery import list_sources
+
+    return {"sources": list_sources(), "live_fetch_enabled": False}
+
+
+@router.post(
+    "/discovery/execute",
+    summary="Run bounded offline multi-source discovery (Stage 04)",
+)
+def discovery_run(
+    *,
+    db: Session = Depends(deps.get_db),
+    source_ids: list[str] | None = None,
+    max_records: int = Query(100, ge=1, le=500),
+    current_client_id: str = Depends(deps.get_current_client_id),
+) -> Any:
+    """Run OFFLINE multi-source discovery over synthetic fixtures.
+
+    No network. Only registry-known offline sources are allowed. Returns
+    normalized records with duplicate classification and provenance.
+    """
+    from app.services.research.discovery import discover_from_sources, is_source_available
+
+    selected = source_ids or ["synthetic-alpha", "synthetic-beta"]
+    for sid in selected:
+        if not is_source_available(sid):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Unknown or unavailable source: {sid}",
+            )
+
+    return discover_from_sources(selected, max_records=max_records)
+
+
+@router.get(
     "/{job_id}",
     response_model=ResearchJobRead,
     summary="View a research job",

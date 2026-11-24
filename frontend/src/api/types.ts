@@ -386,6 +386,39 @@ export interface MarketSegmentCandidate {
   observation_timestamp: string | null;
 }
 
+// ---------- Multi-Source Discovery (Stage 04) ----------
+export interface DiscoverySource {
+  source_id: string;
+  publisher: string;
+  source_category: string;
+  retrieval_method: string;
+  permitted_fields: string[];
+  approval_status: string;
+  live_access_allowed: boolean;
+}
+
+export interface DiscoveryRecord {
+  company_name: string | null;
+  industry: string | null;
+  city: string | null;
+  region: string | null;
+  registration_id: string | null;
+  source_id: string;
+  source_record_id: string | null;
+  provenance: string;
+  duplicate_status: string;
+  duplicate_of: string | null;
+}
+
+export interface DiscoveryResult {
+  records: DiscoveryRecord[];
+  total: number;
+  confirmed_duplicates: number;
+  possible_duplicates: number;
+  distinct: number;
+  sources: string[];
+}
+
 // ---------- Business DNA (Stage 01) ----------
 export interface BusinessProfile {
   id: string;

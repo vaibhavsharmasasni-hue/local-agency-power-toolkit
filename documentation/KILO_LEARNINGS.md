@@ -1522,3 +1522,41 @@ Closed the remaining Stage 03 acceptance gates: fixed cross-job comparison safet
 | 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
 
 **Overall:** Stage 03 acceptance gates pass: cohort-safe comparison (no cross-job/ICP ranking), real job save via segment handoff browser-verified, and 390px mobile QA performed. Backend 286/286, frontend green. No live research; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.
+
+---
+
+## Command 018-R16 — Stage 04: Multi-Source Company Discovery
+
+### Summary
+Implemented Stage 04 as a governed, offline multi-source discovery foundation: source registry (default-deny for live), two distinct synthetic adapters with different field formats, normalization, cautious entity resolution (confirmed/possible/distinct/insufficient), and a Discovery UI tab. Browser-verified normalization + dedup across two sources.
+
+### What Was Delivered
+- **Source governance** (`discovery.py`): `SourceDefinition` with `live_access_allowed` (always False for offline fixtures; requires APPROVED + license_verified + non-offline). `SOURCE_REGISTRY` with 2 synthetic sources (alpha CSV-style, beta JSON-style).
+- **Two distinct adapters**: `SYNTHETIC_ALPHA_ROWS` (company_name/industry/city/state/registration_id) vs `SYNTHETIC_BETA_ROWS` (legal_name/business_category/location/company_identifier) — different formats exercise real normalization.
+- **Normalization**: uniform record shape; missing fields stay None/UNKNOWN; original values preserved; no invented attributes.
+- **Entity resolution**: `resolve_duplicate` → CONFIRMED_DUPLICATE (same registration_id), POSSIBLE_DUPLICATE (same normalized name, no shared ID), DISTINCT, INSUFFICIENT_EVIDENCE. Names alone never prove identity.
+- **API**: `GET /research-jobs/discovery/sources` (registry + live_fetch_enabled:false) and `POST /research-jobs/discovery/execute` (offline, allowlisted, bounded).
+- **Frontend** (`Discovery.tsx`): source checkboxes (approval/live state), Run discovery, results table with dedup status + provenance, "SYNTHETIC DEMO" label.
+- **Tests** (`test_multi_source_discovery.py`, 10 tests): default-deny, two-source normalization, confirmed duplicate, distinct count, missing fields unknown, insufficient evidence, possible duplicate by name, distinct, unknown source rejected, no outreach fields.
+
+### Evidence (actual)
+- **Backend pytest: 296 passed, 0 failed, exit 0** (286 → 296, +10 discovery tests).
+- **Frontend tsc --noEmit: exit 0. vite build: exit 0** (`index-3xN0PMvB.js 237.21 kB`).
+- **API**: discovery/execute → 200, 4 records, 3 distinct, 1 confirmed dup (Acme REG-A-001 shared across sources).
+- **Browser (real Chrome, isolated R16 QA DB):** Discovery tab → 2 sources (APPROVED offline, live:no) → Run → 4 records; Acme Discovery Co (DISTINCT), Globex (DISTINCT), Acme Discovery Company (CONFIRMED_DUPLICATE), Initech (DISTINCT); 390px mobile renders results.
+- **Route shadowing fix**: `discovery/run` was shadowed by `/{job_id}/run` (fail-closed 403); renamed to `discovery/execute`.
+- QA DB removed; `crm_dev.db` untouched; real records 0.
+
+### Seven-Area Scorecard (Command 018-R16)
+
+| Area | Previous Weakness | Improvement | Evidence | Remaining Limitation | Next Target |
+|------|-------------------|-------------|----------|----------------------|-------------|
+| 1. Coding Quality | Stage 04 absent | Governed discovery + 2 adapters | 296 pass | — | Stage 05 |
+| 2. Evidence-First Debugging | — | Route shadowing found via browser 403 | Browser + fix | — | — |
+| 3. Architecture | Single-source | Multi-source registry + normalize | Clean layers | No live source | Authorized source |
+| 4. Security Engineering | — | Default-deny; dedup conservative | 10 tests | No prod auth | Prod IdP |
+| 5. Automated Testing | 286 | +10 = 296 | 296 passed | No frontend framework | vitest when authorized |
+| 6. Self-Verification | — | Synthetic vs real separated | Honest label | No live fetch | User-authorized source |
+| 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
+
+**Overall:** Stage 04 Multi-Source Company Discovery is implemented as a governed, offline, tenant-safe foundation with two distinct synthetic sources, normalization, and cautious entity resolution, browser-verified. Backend 296/296, frontend green. No live network; APPROVED_SOURCES empty; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.

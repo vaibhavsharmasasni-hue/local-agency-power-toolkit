@@ -361,3 +361,32 @@ export async function getMarketSegmentCandidates(params: {
     `/research-jobs/market-opportunities/candidates?${qs.toString()}`
   );
 }
+
+// ---------------------------------------------------------------------------
+// Multi-Source Discovery (Stage 04)
+// ---------------------------------------------------------------------------
+import type {
+  DiscoverySource,
+  DiscoveryResult,
+} from "./types";
+
+export async function listDiscoverySources(): Promise<{
+  sources: DiscoverySource[];
+  live_fetch_enabled: boolean;
+}> {
+  return api.get<{ sources: DiscoverySource[]; live_fetch_enabled: boolean }>(
+    "/research-jobs/discovery/sources"
+  );
+}
+
+export async function runDiscovery(
+  sourceIds: string[],
+  maxRecords = 100
+): Promise<DiscoveryResult> {
+  const qs = new URLSearchParams();
+  qs.set("max_records", String(maxRecords));
+  for (const sid of sourceIds) qs.append("source_ids", sid);
+  return api.post<DiscoveryResult>(
+    `/research-jobs/discovery/execute?${qs.toString()}`
+  );
+}

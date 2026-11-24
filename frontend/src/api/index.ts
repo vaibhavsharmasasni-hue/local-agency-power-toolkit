@@ -40,6 +40,8 @@ export {
   deleteIcp,
   getMarketOpportunities,
   getMarketSegmentCandidates,
+  listDiscoverySources,
+  runDiscovery,
 } from "./endpoints";
 
 export type { ReviewerInfo } from "./endpoints";
@@ -80,6 +82,9 @@ export type {
   MarketComparison,
   MarketOpportunitiesResponse,
   MarketSegmentCandidate,
+  DiscoverySource,
+  DiscoveryRecord,
+  DiscoveryResult,
   ResearchEvidenceRead as ResearchEvidenceReadType,
 } from "./types";
 
