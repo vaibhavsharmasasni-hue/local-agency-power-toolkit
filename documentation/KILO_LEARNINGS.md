@@ -2052,3 +2052,39 @@ Propagated stable evidence-record IDs through the research-job signals endpoint 
 - QA DB removed; `crm_dev.db` untouched; real records 0.
 
 **Overall:** Task 01 (stable evidence IDs) is complete: actual evidence primary keys propagate with lineage, same-URL observations remain distinct (tested), and server-side session revocation is verified. Backend 364/364, frontend green. No live network; APPROVED_SOURCES empty; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.
+
+---
+
+## Command 018-R26-R2 — Stage 07 Watchtower Batch Frontend (Job-Scoped Signals UI)
+
+### Summary
+Implemented the frontend for Stage 07 Buying-Signal Watchtower as a job-scoped batch signal viewer. Replaced the per-candidate signal approach with a single `GET /research-jobs/{job_id}/signals` batch endpoint that returns all events for a job's candidates in one request (avoiding N+1). Added JobSignalsResponse type, getJobSignals endpoint, Watchtower.tsx rewrite (job combobox, load signals, event table, expandable detail panel with evidence IDs), and removed the orphaned onSelect from LeadHunter.tsx.
+
+### What Was Delivered
+- **`api/types.ts`**: JobSignalsResponse type (job_id, candidate_count, event_count, events[], limit, offset, note), SignalEvent type (event_id, event_type, verification, observed_claim, evidence_sources, evaluated_at, note, candidate_id, research_job_id, company_name).
+- **`api/endpoints.ts`**: `getJobSignals(jobId, {limit, offset})` calling `GET /research-jobs/{job_id}/signals`.
+- **`api/index.ts`**: Consolidated exports of getJobSignals + JobSignalsResponse type.
+- **`Watchtower.tsx`**: Job-scoped batch UI — job combobox (loads via listResearchJobs), "Load signals" button (disabled until job selected), event table (company/event/observed claim/verification/detail), expandable detail panel per event showing event ID, category, observed claim, evidence IDs, verification status, evaluated_at, and a UNVERIFIED human-review-required banner. Shows "SYNTHETIC DEMO — NOT REAL COMPANY DATA" banner.
+- **`LeadHunter.tsx`**: Removed Watchtower onSelect prop (was orphaned/unused); Discovery and EntityGraph tabs remain wired.
+
+### Verification (actual)
+- **Backend pytest: 364 passed, 0 failed, exit 0** (unchanged; backend batch-signals endpoint from R23).
+- **Frontend tsc --noEmit: exit 0.**
+- **Frontend vite build: exit 0** (dist/ produced).
+- **QA backend (127.0.0.1:8000):** `GET /api/v1/research-jobs` returns seeded job; `GET /api/v1/research-jobs/{job_id}/signals?limit=200&offset=0` returns 2 events across 2 candidates (Acme Watch Co event_id b5aa76bf5b71b3e6ac87f14e4b3b15e6; Retail Watch LLC event_id ce13892ee30a8a58a078f59a1b0c0dc5), both STATUS_CHANGE/OBSERVED_EVENT with evidence_sources=["synthetic-alpha"].
+- **Browser QA:** NOT performed — no browser automation available; manual user verification recommended (open http://127.0.0.1:5173/, navigate to Lead Hunter → Buying Signals, select a job, click Load signals).
+- QA DB: crm_r15r1_qa.db (isolated); crm_dev.db untouched; real records 0.
+
+### Seven-Area Scorecard (Command 018-R26-R2)
+
+| Area | Improvement | Evidence | Remaining Limitation | Next Target |
+|------|-------------|----------|----------------------|-------------|
+| 1. Coding Quality | Job-scoped batch signals UI | tsc exit 0, build exit 0 | Browser QA not performed | Manual user QA |
+| 2. Evidence-First Debugging | QA backend signals endpoint verified via curl | Real API returns events | No browser test yet | User browser verification |
+| 3. Architecture | Batch endpoint avoids N+1 | Single request for all job events | — | — |
+| 4. Security Engineering | No intent/outreach from events | Synthetic label + UNVERIFIED banner | No prod auth | Prod IdP |
+| 5. Automated Testing | 364 backend tests unchanged | 364 passed | No frontend framework | vitest when authorized |
+| 6. Self-Verification | Backend API verified live | curl 200 + event data | Browser rendering unverified | Manual user QA |
+| 7. Git & Project Safety | Single commit 7e203d7 | 5 files staged+committed | 94 dirty entries preserved | User curation |
+
+**Overall:** Stage 07 Watchtower batch frontend is implemented (job-scoped signals UI, batch endpoint, event table, expandable evidence detail, synthetic labels). Backend 364/364, frontend green, QA backend API verified via curl. Browser QA not performed (no browser automation available). No live network; APPROVED_SOURCES empty; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.
