@@ -1766,3 +1766,36 @@ Resolved the R17 test-count discrepancy (actual = 314; "236" was an earlier part
 | 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
 
 **Overall:** Stage 06 Source Trust & Freshness is implemented as four separate, explainable dimensions (governance, evidence quality, freshness, relationships) with no single trust percentage; the V3.0 10-power-upgrade roadmap addendum is locked (post-Week-8, documentation-only). R17 test count reconciled (314). Backend 324/324, frontend green. No live network; APPROVED_SOURCES empty; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.
+
+---
+
+## Command 018-R19 — Stage 06 Frontend + Stage 07 Buying-Signal Watchtower
+
+### Summary
+Completed Stage 06 frontend (Source Trust & Freshness panel in Candidate Details, four dimensions, browser-verified desktop + 390px) and implemented Stage 07 Buying-Signal Watchtower (conservative, evidence-backed event detection from stored evidence; no fabricated intent; no live fetch).
+
+### What Was Delivered
+- **Stage 06 frontend**: `getCandidateSourceTrust`; CandidateDetails "Source Trust & Freshness" card (governance, evidence quality, freshness, relationships; "SYNTHETIC CROSS-SOURCE AGREEMENT" label when 2+ fixtures agree; distinct-from-intent note). API `GET /research-candidates/{id}/source-trust`.
+- **Stage 07 backend** (`signal_watchtower.py`): `assess_signals`/`detect_events` → conservative events (location change, status change) grounded in stored evidence. Conflicting locations → UNVERIFIED_CLAIM (not a confirmed move). Deterministic event ids (idempotent). Keeps company fact / observed event / hypothesis / buying intent / outreach permission strictly separate. API `GET /research-candidates/{id}/signals`.
+- **Tests** (`test_signal_watchtower.py`, 5 tests): conflicting locations → UNVERIFIED, no fabrication without evidence, deterministic ids, no buying intent, tenant isolation.
+
+### Evidence (actual)
+- **Backend pytest: 329 passed, 0 failed, exit 0** (324 → 329, +5 signal tests).
+- **Frontend tsc --noEmit: exit 0. vite build: exit 0** (`index-DjacasCa.js 244.11 kB`).
+- **APIs (isolated R19 QA DB):** source-trust (gov=SOURCE_ALLOWED_FOR_FIXTURE, quality=EVIDENCE_CORROBORATED, fresh=FRESHNESS_CURRENT); signals (2 events).
+- **Browser (real Chrome):** Candidate Details → "SOURCE TRUST & FRESHNESS" with all four dimensions, "SYNTHETIC CROSS-SOURCE AGREEMENT" label; 390px mobile renders panel.
+- QA DB removed; `crm_dev.db` untouched; real records 0.
+
+### Seven-Area Scorecard (Command 018-R19)
+
+| Area | Previous Weakness | Improvement | Evidence | Remaining Limitation | Next Target |
+|------|-------------------|-------------|----------|----------------------|-------------|
+| 1. Coding Quality | Source-trust backend-only | Frontend panel + signal engine | 329 pass | — | Stage 08 |
+| 2. Evidence-First Debugging | — | Conflicting-loc → UNVERIFIED | 5 tests | — | — |
+| 3. Architecture | No signal layer | signal_watchtower + endpoint | Clean | No live source | Authorized source |
+| 4. Security Engineering | — | No intent/outreach from events | Tests | No prod auth | Prod IdP |
+| 5. Automated Testing | 324 | +5 = 329 | 329 passed | No frontend framework | vitest when authorized |
+| 6. Self-Verification | — | Desktop + 390px verified | Real Chrome | — | — |
+| 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
+
+**Overall:** Stage 06 frontend is complete (Source Trust & Freshness panel, four dimensions, browser-verified desktop + 390px); Stage 07 Buying-Signal Watchtower is implemented as conservative, evidence-backed event detection (no fabricated intent, no live fetch). Backend 329/329, frontend green. No live network; APPROVED_SOURCES empty; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.

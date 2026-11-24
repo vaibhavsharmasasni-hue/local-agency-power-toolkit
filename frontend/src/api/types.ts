@@ -458,6 +458,39 @@ export interface CompanyDossier {
   generated_at: string;
 }
 
+// ---------- Source Trust & Freshness (Stage 06) ----------
+export interface SourceTrustAssessment {
+  candidate_id: string;
+  governance: {
+    source_ids: string[];
+    fixture_sources: string[];
+    live_sources: string[];
+    status: string;
+    note: string;
+  };
+  evidence_quality: {
+    status: string;
+    observations: number;
+    corroborating_sources: number;
+    note?: string;
+  };
+  freshness: {
+    status: string;
+    observation_date?: string | null;
+    import_date?: string | null;
+    age_days?: number;
+    policy_ttl_days?: number;
+    note: string;
+  };
+  relationships: {
+    duplicate_observations: boolean;
+    conflicting_observations: boolean;
+    note: string;
+  };
+  evaluated_at: string;
+  note: string;
+}
+
 // ---------- Business DNA (Stage 01) ----------
 export interface BusinessProfile {
   id: string;

@@ -197,6 +197,14 @@ export async function getCandidateDossier(
   );
 }
 
+export async function getCandidateSourceTrust(
+  candidateId: string
+): Promise<import("./types").SourceTrustAssessment> {
+  return api.get<import("./types").SourceTrustAssessment>(
+    `/research-candidates/${candidateId}/source-trust`
+  );
+}
+
 export async function updateResearchCandidate(id: string, objIn: ResearchCandidateUpdate): Promise<ResearchCandidateRead> {
   return api.put<ResearchCandidateRead>(`/research-candidates/${id}`, objIn);
 }

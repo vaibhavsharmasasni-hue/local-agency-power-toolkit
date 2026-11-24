@@ -44,12 +44,14 @@ export {
   runDiscovery,
   runJobDiscovery,
   getCandidateDossier,
+  getCandidateSourceTrust,
 } from "./endpoints";
 
 export type { ReviewerInfo } from "./endpoints";
 export type { JobDiscoverySummary } from "./endpoints";
 
 export type { CompanyDossier } from "./types";
+export type { SourceTrustAssessment } from "./types";
 
 export { api, ApiError } from "./client";
 

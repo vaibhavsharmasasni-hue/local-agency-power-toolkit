@@ -8,10 +8,12 @@ import {
   listResearchEvidence,
   listResearchReviews,
   getCandidateDossier,
+  getCandidateSourceTrust,
   type ResearchCandidateRead,
   type ResearchEvidenceRead,
   type ResearchReviewRead,
   type CompanyDossier,
+  type SourceTrustAssessment,
 } from "../api";
 
 export default function CandidateDetails({
@@ -25,6 +27,7 @@ export default function CandidateDetails({
   const [evidence, setEvidence] = useState<ResearchEvidenceRead[]>([]);
   const [reviews, setReviews] = useState<ResearchReviewRead[]>([]);
   const [dossier, setDossier] = useState<CompanyDossier | null>(null);
+  const [sourceTrust, setSourceTrust] = useState<SourceTrustAssessment | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -51,6 +54,13 @@ export default function CandidateDetails({
         if (!ac.signal.aborted) setDossier(d);
       } catch {
         // dossier optional
+      }
+      // Fetch source-trust assessment (optional).
+      try {
+        const st = await getCandidateSourceTrust(candidateId);
+        if (!ac.signal.aborted) setSourceTrust(st);
+      } catch {
+        // source-trust optional
       }
     } catch (err) {
       if (ac.signal.aborted) return;
@@ -253,6 +263,60 @@ export default function CandidateDetails({
           )}
           <p style={{ color: "var(--text-muted)", fontSize: "0.75rem", marginTop: "0.5rem", fontStyle: "italic" }}>
             Dossier facts are derived from stored evidence only; no buying intent, revenue, or contact data is inferred.
+          </p>
+        </div>
+      )}
+
+      {sourceTrust && (
+        <div className="card" style={{ marginBottom: "1.5rem" }}>
+          <h3 style={{ color: "var(--accent)", fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.75rem" }}>
+            Source Trust &amp; Freshness
+          </h3>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "0.75rem" }}>
+            <div>
+              <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", margin: 0 }}>Source governance</p>
+              <p style={{ fontSize: "0.85rem", fontWeight: 600, margin: 0 }}>{sourceTrust.governance.status}</p>
+              <p style={{ fontSize: "0.75rem", color: "var(--text-muted)", margin: 0 }}>
+                Sources: {sourceTrust.governance.source_ids.join(", ") || "—"}
+              </p>
+              <p style={{ fontSize: "0.75rem", color: "var(--text-muted)", margin: 0 }}>
+                Live access: {sourceTrust.governance.live_sources.length > 0 ? "present" : "BLOCKED"}
+              </p>
+            </div>
+            <div>
+              <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", margin: 0 }}>Evidence quality</p>
+              <p style={{ fontSize: "0.85rem", fontWeight: 600, margin: 0 }}>{sourceTrust.evidence_quality.status}</p>
+              <p style={{ fontSize: "0.75rem", color: "var(--text-muted)", margin: 0 }}>
+                {sourceTrust.evidence_quality.corroborating_sources} corroborating source(s)
+              </p>
+            </div>
+            <div>
+              <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", margin: 0 }}>Freshness</p>
+              <p style={{ fontSize: "0.85rem", fontWeight: 600, margin: 0 }}>{sourceTrust.freshness.status}</p>
+              <p style={{ fontSize: "0.75rem", color: "var(--text-muted)", margin: 0 }}>
+                Observed: {sourceTrust.freshness.observation_date ?? "UNKNOWN"}
+              </p>
+              <p style={{ fontSize: "0.75rem", color: "var(--text-muted)", margin: 0 }}>
+                Imported: {sourceTrust.freshness.import_date ?? "—"}
+              </p>
+            </div>
+            <div>
+              <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", margin: 0 }}>Relationships</p>
+              <p style={{ fontSize: "0.85rem", fontWeight: 600, margin: 0 }}>
+                {sourceTrust.relationships.conflicting_observations ? "CONFLICTED" : sourceTrust.relationships.duplicate_observations ? "DUPLICATE" : "OK"}
+              </p>
+              <p style={{ fontSize: "0.75rem", color: "var(--text-muted)", margin: 0 }}>
+                {sourceTrust.relationships.note}
+              </p>
+            </div>
+          </div>
+          {sourceTrust.evidence_quality.corroborating_sources >= 2 && (
+            <p style={{ color: "var(--warning, var(--text))", fontSize: "0.8rem", marginTop: "0.75rem", fontStyle: "italic" }}>
+              SYNTHETIC CROSS-SOURCE AGREEMENT — fixtures agree, but real-world independence is NOT established.
+            </p>
+          )}
+          <p style={{ color: "var(--text-muted)", fontSize: "0.75rem", marginTop: "0.5rem", fontStyle: "italic" }}>
+            Source trust is distinct from ICP fit, evidence confidence, and buying intent. No outreach permission is granted.
           </p>
         </div>
       )}

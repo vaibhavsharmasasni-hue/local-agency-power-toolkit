@@ -135,6 +135,31 @@ def get_candidate_source_trust(
     return assess_source_trust(candidate, evidence)
 
 
+@router.get(
+    "/{candidate_id}/signals",
+    summary="Buying-Signal Watchtower (Stage 07)",
+)
+def get_candidate_signals(
+    *,
+    db: Session = Depends(deps.get_db),
+    candidate_id: str,
+    current_client_id: str = Depends(deps.get_current_client_id),
+) -> Any:
+    """Assess buying signals from stored evidence (conservative, evidence-backed).
+
+    Derived only from stored evidence. An observed event is NOT proof of
+    purchase intent; no outreach permission is granted. Pure derivation.
+    """
+    from app.crud import research_candidate, research_evidence
+    from app.services.research.signal_watchtower import assess_signals
+
+    candidate = research_candidate.get(db, id=candidate_id, client_company_id=current_client_id)
+    if not candidate:
+        raise HTTPException(status_code=404, detail="Research candidate not found")
+    evidence = research_evidence.get_by_candidate(db, client_company_id=current_client_id, candidate_id=candidate_id)
+    return assess_signals(candidate, evidence)
+
+
 @router.put(
     "/{candidate_id}",
     response_model=ResearchCandidateRead,
