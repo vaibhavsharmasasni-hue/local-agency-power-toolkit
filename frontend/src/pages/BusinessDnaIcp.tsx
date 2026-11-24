@@ -59,6 +59,7 @@ export default function BusinessDnaIcp() {
   const [icpBuyerRoles, setIcpBuyerRoles] = useState("");
   const [icpPositive, setIcpPositive] = useState("");
   const [icpNegative, setIcpNegative] = useState("");
+  const [icpRequired, setIcpRequired] = useState("industry, geography");
 
   const load = useCallback(async () => {
     if (abortRef.current) abortRef.current.abort();
@@ -139,10 +140,11 @@ export default function BusinessDnaIcp() {
         buyer_roles: fromCsv(icpBuyerRoles),
         positive_fit: fromCsv(icpPositive),
         negative_fit: fromCsv(icpNegative),
+        required_criteria: fromCsv(icpRequired),
       });
       setIcps((prev) => [...prev, created]);
       setIcpName(""); setIcpIndustries(""); setIcpGeography("");
-      setIcpBuyerRoles(""); setIcpPositive(""); setIcpNegative("");
+      setIcpBuyerRoles(""); setIcpPositive(""); setIcpNegative(""); setIcpRequired("industry, geography");
       setSuccess("ICP created.");
     } catch (err) {
       setError(err instanceof Error ? err : new Error(String(err)));
@@ -233,6 +235,7 @@ export default function BusinessDnaIcp() {
             <FormInput id="icp-roles" label="Buyer roles (comma-separated)" value={icpBuyerRoles} onChange={(e) => setIcpBuyerRoles(e.target.value)} />
             <FormInput id="icp-pos" label="Positive fit (comma-separated)" value={icpPositive} onChange={(e) => setIcpPositive(e.target.value)} />
             <FormInput id="icp-neg" label="Negative fit / exclusions (comma-separated)" value={icpNegative} onChange={(e) => setIcpNegative(e.target.value)} />
+            <FormInput id="icp-req" label="Required criteria (comma-separated: industry, geography, size, business_activity, positive_fit)" value={icpRequired} onChange={(e) => setIcpRequired(e.target.value)} />
             <Button onClick={handleCreateIcp} disabled={saving || !icpName.trim()} variant="primary">
               {saving ? "Creating…" : "Create ICP"}
             </Button>

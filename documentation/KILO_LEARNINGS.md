@@ -1387,3 +1387,38 @@ Tightened ICP match semantics (required UNKNOWN now blocks a confirmed MATCH; op
 | 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
 
 **Overall:** ICP match semantics now correctly prevent false-positive MATCH from missing required data and never treat unverified exclusions as cleared. Navigation confirmed reachable (CandidateDetails + HumanReview), correcting the prior inaccurate report. Backend 271/271, frontend green, desktop + 390px browser-verified. No live research; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.
+
+---
+
+## Command 018-R14-R3 — Configurable ICP Requirements + Exclusion Clearance + Research Activities
+
+### Summary
+Added per-ICP configurable required/optional criteria, three-valued exclusion clearance (CLEAR/BLOCKED/UNVERIFIED), a derived research decision (READY_FOR_REVIEW/NEEDS_RESEARCH/REJECT), and verified Research Activities was already fixed (candidate selector, no hardcoded ID). Browser-verified the full workflow including MATCH/CLEAR/READY_FOR_REVIEW.
+
+### What Was Delivered
+- **Migration 007**: `ideal_customer_profiles.required_criteria` (JSON list).
+- **Configurable criteria**: ICP `required_criteria` persisted in model/schema/snapshot; matcher uses it (default industry+geography). Required UNKNOWN blocks MATCH; optional UNKNOWN is a warning.
+- **Exclusion clearance** (independent of fit): BLOCKED (detected), UNVERIFIED (absence not proven), CLEAR (no negative criteria). Conservative — missing evidence never becomes CLEAR.
+- **Research decision**: REJECT if fit MISMATCH or exclusion BLOCKED; READY_FOR_REVIEW if fit MATCH + exclusion CLEAR; NEEDS_RESEARCH otherwise.
+- **Frontend**: ICP required-criteria input; CandidateDetails shows Exclusion clearance + Research decision.
+- **Research Activities**: verified already uses a real candidate selector (no "sample-lead-id"); R14-R2 "error" was the stale server.
+
+### Evidence (actual)
+- **Backend pytest: 277 passed, 0 failed, exit 0** (271 → 277, +6: configurable required-size, exclusion CLEAR/BLOCKED/UNVERIFIED, decision derivation).
+- **Frontend tsc --noEmit: exit 0. vite build: exit 0** (`index-CM5vXNLl.js 225.34 kB`).
+- **Browser (real Chrome, isolated R14-R3 QA DB):** Candidate Details shows "MATCH · Exclusion clearance: CLEAR · Research decision: READY_FOR_REVIEW" for Acme Software (Industry MATCH, Geography MATCH, business_activity UNKNOWN); Globex shows UNKNOWN/NEEDS_RESEARCH (missing required size). Research Activities uses candidate selector.
+- QA DB removed; `crm_dev.db` untouched; real records 0.
+
+### Seven-Area Scorecard (Command 018-R14-R3)
+
+| Area | Previous Weakness | Improvement | Evidence | Remaining Limitation | Next Target |
+|------|-------------------|-------------|----------|----------------------|-------------|
+| 1. Coding Quality | Fixed criteria | Configurable required/optional | 277 pass | — | Stage 10 scoring |
+| 2. Evidence-First Debugging | — | Verified ResearchActivities already fixed | Code + browser | — | — |
+| 3. Architecture | — | required_criteria in model/schema/snapshot | Migration 007 | Live fetch none | Authorized source |
+| 4. Security Engineering | Exclusion ambiguous | CLEAR/BLOCKED/UNVERIFIED + decision | 6 tests | No prod auth | Prod IdP |
+| 5. Automated Testing | 271 | +6 = 277 | 277 passed | No frontend framework | vitest when authorized |
+| 6. Self-Verification | — | Real browser MATCH/CLEAR/READY | Chrome | 390px not re-run | Device flag |
+| 7. Git & Project Safety | 94 dirty | Reviewed staging | This commit | Backups/scripts untracked | User curation |
+
+**Overall:** ICP criteria are now configurable (required vs optional) with three-valued exclusion clearance and a derived research decision (READY_FOR_REVIEW/NEEDS_RESEARCH/REJECT), browser-verified (MATCH/CLEAR/READY_FOR_REVIEW). Research Activities confirmed already fixed. Backend 277/277, frontend green. No live research; no outreach; real records 0. Week 3 NOT marked complete; no production readiness claimed.

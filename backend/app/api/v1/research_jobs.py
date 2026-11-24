@@ -69,6 +69,7 @@ def create_research_job(
             "buyer_roles": icp.buyer_roles,
             "positive_fit": icp.positive_fit,
             "negative_fit": icp.negative_fit,
+            "required_criteria": getattr(icp, "required_criteria", []) or [],
             "min_evidence": icp.min_evidence,
         }
     elif business_profile_id:

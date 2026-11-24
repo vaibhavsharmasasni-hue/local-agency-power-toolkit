@@ -10,7 +10,11 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 
 from app.migrations.manager import run_migrations
-from app.services.research.icp_matcher import assess_candidate, MATCH, MISMATCH, UNKNOWN
+from app.services.research.icp_matcher import (
+    assess_candidate, MATCH, MISMATCH, UNKNOWN,
+    CLEAR, BLOCKED, UNVERIFIED,
+    READY_FOR_REVIEW, NEEDS_RESEARCH, REJECT,
+)
 
 TENANT = "dev-client-00000000-0000-0000-0000-000000000001"
 
@@ -136,6 +140,7 @@ def test_match_engine_exclusion_marks_mismatch():
             "business_activities": [], "positive_fit": [], "negative_fit": ["retail"]}
     r = assess_candidate({"industry": "retail", "business_description": "A retail store"}, snap)
     assert r["fit"] == MISMATCH
+    assert r["exclusion"] == "BLOCKED"
     assert "retail" in r["exclusions"]
 
 
@@ -166,21 +171,78 @@ def test_optional_unknown_does_not_block_match():
 
 
 def test_unverified_exclusion_not_treated_as_cleared():
-    """No exclusion evidence must NOT be reported as a clean clear; it's UNKNOWN."""
+    """No exclusion evidence must NOT be reported as a clean clear; it's UNVERIFIED."""
     snap = {"target_industries": [], "target_geography": [], "size_bands": [],
             "business_activities": [], "positive_fit": [], "negative_fit": ["tobacco"]}
     # Candidate evidence present, no tobacco mention -> exclusion NOT proven absent.
     r = assess_candidate({"industry": "software", "business_description": "A software firm"}, snap)
-    assert r["criteria"]["negative_fit"] == UNKNOWN
+    assert r["exclusion"] == UNVERIFIED
     assert r["exclusions"] == []
 
 
-def test_verified_exclusion_is_mismatch():
+def test_verified_exclusion_is_blocked():
     snap = {"target_industries": [], "target_geography": [], "size_bands": [],
             "business_activities": [], "positive_fit": [], "negative_fit": ["tobacco"]}
     r = assess_candidate({"industry": "tobacco", "business_description": "Tobacco retailer"}, snap)
     assert r["fit"] == MISMATCH
+    assert r["exclusion"] == "BLOCKED"
     assert "tobacco" in r["exclusions"]
+
+
+def test_no_negative_criteria_exclusion_clear():
+    """No negative criteria configured -> exclusion CLEAR."""
+    snap = {"target_industries": ["software"], "target_geography": [], "size_bands": [],
+            "business_activities": [], "positive_fit": [], "negative_fit": []}
+    r = assess_candidate({"industry": "software"}, snap)
+    assert r["exclusion"] == "CLEAR"
+
+
+def test_decision_ready_for_review():
+    """MATCH + CLEAR exclusion -> READY_FOR_REVIEW."""
+    snap = {"target_industries": ["software"], "target_geography": [], "size_bands": [],
+            "business_activities": [], "positive_fit": [], "negative_fit": []}
+    r = assess_candidate({"industry": "software"}, snap)
+    assert r["fit"] == MATCH
+    assert r["exclusion"] == "CLEAR"
+    assert r["decision"] == "READY_FOR_REVIEW"
+
+
+def test_decision_needs_research_on_unverified_exclusion():
+    """MATCH fit but UNVERIFIED exclusion -> NEEDS_RESEARCH (not sales-ready)."""
+    snap = {"target_industries": ["software"], "target_geography": [], "size_bands": [],
+            "business_activities": [], "positive_fit": [], "negative_fit": ["tobacco"]}
+    r = assess_candidate({"industry": "software", "business_description": "A software firm"}, snap)
+    assert r["fit"] == MATCH
+    assert r["exclusion"] == UNVERIFIED
+    assert r["decision"] == "NEEDS_RESEARCH"
+
+
+def test_decision_reject_on_mismatch():
+    snap = {"target_industries": ["software"], "target_geography": [], "size_bands": [],
+            "business_activities": [], "positive_fit": [], "negative_fit": []}
+    r = assess_candidate({"industry": "retail"}, snap)
+    assert r["fit"] == MISMATCH
+    assert r["decision"] == "REJECT"
+
+
+def test_configurable_required_size_blocks_match():
+    """Size configured as REQUIRED + missing -> UNKNOWN blocks MATCH."""
+    snap = {"target_industries": ["software"], "target_geography": [], "size_bands": ["50-200"],
+            "business_activities": [], "positive_fit": [], "negative_fit": [],
+            "required_criteria": ["industry", "size"]}
+    r = assess_candidate({"industry": "software", "company_size": None}, snap)
+    assert r["fit"] == UNKNOWN
+    assert r["required"]["size"] == UNKNOWN
+
+
+def test_configurable_optional_size_does_not_block():
+    """Size NOT required + missing -> warning only, MATCH stands."""
+    snap = {"target_industries": ["software"], "target_geography": [], "size_bands": ["50-200"],
+            "business_activities": [], "positive_fit": [], "negative_fit": [],
+            "required_criteria": ["industry"]}
+    r = assess_candidate({"industry": "software", "company_size": None}, snap)
+    assert r["fit"] == MATCH
+    assert any("size" in w.lower() for w in r["warnings"])
 
 
 def test_required_mismatch_overrides_optional_match():

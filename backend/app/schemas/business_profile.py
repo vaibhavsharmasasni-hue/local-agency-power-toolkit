@@ -72,6 +72,7 @@ class IdealCustomerProfileBase(BaseModel):
     buyer_roles: list = Field(default_factory=list)
     positive_fit: list = Field(default_factory=list)
     negative_fit: list = Field(default_factory=list)
+    required_criteria: list = Field(default_factory=list)
     min_evidence: Optional[str] = Field(None, max_length=255)
 
 
@@ -90,6 +91,7 @@ class IdealCustomerProfileUpdate(BaseModel):
     buyer_roles: Optional[list] = None
     positive_fit: Optional[list] = None
     negative_fit: Optional[list] = None
+    required_criteria: Optional[list] = None
     min_evidence: Optional[str] = Field(None, max_length=255)
 
 

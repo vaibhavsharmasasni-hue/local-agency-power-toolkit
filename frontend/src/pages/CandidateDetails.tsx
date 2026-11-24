@@ -113,13 +113,15 @@ export default function CandidateDetails({
   const researchStatus = candidate.research_status;
 
   const icp = candidate.icp_assessment as
-    | { fit?: string; reasons?: string[]; exclusions?: string[]; missing_evidence?: string[] }
+    | { fit?: string; reasons?: string[]; exclusions?: string[]; missing_evidence?: string[]; exclusion?: string; decision?: string }
     | null
     | undefined;
   const icpFit = icp?.fit ?? null;
   const icpReasons = icp?.reasons ?? [];
   const icpExclusions = icp?.exclusions ?? [];
   const icpMissing = icp?.missing_evidence ?? [];
+  const icpExclusion = icp?.exclusion ?? null;
+  const icpDecision = icp?.decision ?? null;
   const fitColor =
     icpFit === "MATCH" ? "var(--success)" : icpFit === "MISMATCH" ? "var(--danger)" : "var(--text-muted)";
 
@@ -178,6 +180,21 @@ export default function CandidateDetails({
           <p style={{ color: fitColor, fontSize: "0.95rem", fontWeight: 700, margin: "0 0 0.5rem" }}>
             {icpFit}
           </p>
+          {icpExclusion && (
+            <p style={{ fontSize: "0.85rem", margin: "0 0 0.5rem" }}>
+              Exclusion clearance:{" "}
+              <span style={{
+                fontWeight: 700,
+                color: icpExclusion === "BLOCKED" ? "var(--danger)" : icpExclusion === "CLEAR" ? "var(--success)" : "var(--text-muted)",
+              }}>{icpExclusion}</span>
+            </p>
+          )}
+          {icpDecision && (
+            <p style={{ fontSize: "0.85rem", margin: "0 0 0.5rem" }}>
+              Research decision:{" "}
+              <span style={{ fontWeight: 700, color: "var(--accent)" }}>{icpDecision}</span>
+            </p>
+          )}
           {icpReasons.map((r, i) => (
             <p key={i} style={{ color: "var(--text-muted)", fontSize: "0.8rem", margin: "0.15rem 0" }}>{r}</p>
           ))}

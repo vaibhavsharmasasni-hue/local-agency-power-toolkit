@@ -38,6 +38,7 @@ class IdealCustomerProfile(Base):
     buyer_roles: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
     positive_fit: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
     negative_fit: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
+    required_criteria: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
     min_evidence: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
 

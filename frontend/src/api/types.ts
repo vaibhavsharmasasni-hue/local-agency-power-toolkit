@@ -381,6 +381,7 @@ export interface IdealCustomerProfile {
   buyer_roles: string[];
   positive_fit: string[];
   negative_fit: string[];
+  required_criteria: string[];
   min_evidence?: string | null;
   version: number;
   created_at: string;
