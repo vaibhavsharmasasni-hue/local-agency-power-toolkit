@@ -674,6 +674,121 @@ export interface JobOpportunityPrioritiesResponse {
   note: string;
 }
 
+// ---------- AI Opportunity Brief (Stage 14) ----------
+export interface ObservedFact {
+  fact_type: string;
+  fact: string;
+  evidence_id: string;
+  source_id: string;
+  source_record_id: string;
+  source_url: string;
+  source_title?: string | null;
+  observation_timestamp?: string | null;
+  verification_outcome?: string | null;
+  provenance?: string | null;
+}
+
+export interface SourceClaim {
+  fact_type: string;
+  fact: string;
+  evidence_id: string;
+  source_id: string;
+  source_record_id: string;
+  source_url: string;
+  source_title?: string | null;
+  observation_timestamp?: string | null;
+  verification_outcome?: string | null;
+  note?: string;
+}
+
+export interface BusinessNeedHypothesisBrief {
+  fact_type: string;
+  hypothesis_id: string;
+  client_service: string;
+  proposed_need: string;
+  reasoning: string;
+  status: string;
+  supporting_evidence: string[];
+  evidence_refs: { evidence_id: string; candidate_id: string | null; source_url: string; source_record_id: string; source_title: string | null; fact_supported: string | null; observation_timestamp: string | null }[];
+  counter_evidence: string;
+  missing_information: string[];
+  verification_questions: string[];
+  note: string;
+}
+
+export interface RoleHypothesisBrief {
+  fact_type: string;
+  role_id: string;
+  role_category: string;
+  suggested_role: string;
+  rationale: string;
+  verification_status: string;
+  supporting_evidence: string[];
+  evidence_refs: { evidence_id: string; candidate_id: string | null; source_url: string; source_record_id: string; source_title: string | null; fact_supported: string | null; observation_timestamp: string | null }[];
+  missing_information: string[];
+  note: string;
+}
+
+export interface DiscoveryQuestion {
+  question: string;
+  type: string;
+  basis: string;
+}
+
+export interface EvidenceLineageEntry {
+  evidence_id: string;
+  candidate_id: string;
+  source_url: string;
+  source_record_id: string;
+  source_title: string | null;
+  fact_supported: string;
+  observation_timestamp: string | null;
+  verification_outcome: string | null;
+}
+
+export interface OpportunityBriefResult {
+  candidate_id: string;
+  research_job_id: string;
+  company_name: string;
+  brief_disposition: string;
+  brief_policy_version: string;
+  authorization_level: string;
+  observed_facts: ObservedFact[];
+  source_claims: SourceClaim[];
+  business_need_hypotheses: BusinessNeedHypothesisBrief[];
+  role_hypotheses: RoleHypothesisBrief[];
+  derived_assessments: Record<string, unknown>;
+  discovery_questions: DiscoveryQuestion[];
+  disposition_reasoning: string;
+  missing_information: string[];
+  blocking_factors: string[];
+  suggested_next_action: string;
+  evidence_lineage: EvidenceLineageEntry[];
+  signal_events: any[];
+  signal_event_count: number;
+  service_context: string;
+  immutable_job_context: Record<string, unknown>;
+  evaluation_timestamp: string;
+  note: string;
+}
+
+export interface JobOpportunityBriefsResponse {
+  job_id: string;
+  client_company_id: string;
+  brief_policy_version: string;
+  cohort_scope: string;
+  total_candidates: number;
+  processed_candidates: number;
+  omitted_candidates: number;
+  is_truncated: boolean;
+  candidate_limit: number;
+  offset: number;
+  brief_distribution: Record<string, number>;
+  results: OpportunityBriefResult[];
+  evaluated_at: string;
+  note: string;
+}
+
 // ---------- Negative Screening (Stage 11) ----------
 export interface ScreeningRule {
   rule_id: string;

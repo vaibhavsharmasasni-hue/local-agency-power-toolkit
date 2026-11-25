@@ -53,6 +53,7 @@ export {
   getCandidateScreening,
   getCandidateOpportunityPriority,
   getJobOpportunityPriorities,
+  getCandidateOpportunityBrief,
   getJobEntityGraph,
 } from "./endpoints";
 
@@ -67,6 +68,7 @@ export type { BuyerRoleHypothesis, BuyerRoleAssessment } from "./types";
 export type { QualificationDimension, QualificationAssessment } from "./types";
 export type { ScreeningRule, ScreeningAssessment } from "./types";
 export type { OpportunityPriorityResult, JobOpportunityPrioritiesResponse } from "./types";
+export type { OpportunityBriefResult, JobOpportunityBriefsResponse } from "./types";
 export type { EntityNode, EntityRelationship, EntityGraph } from "./types";
 
 export { api, ApiError } from "./client";

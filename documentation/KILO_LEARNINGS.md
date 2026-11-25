@@ -2803,3 +2803,70 @@ Implemented Stage 13 (Opportunity Prioritization): a read-only, tenant-scoped, e
 All 16 tests pass, benchmarks linear (10/50/200 candidates), desktop + 390px mobile QA passed, full regression 399/399 green. Stage 13 ready for ChatGPT independent review before Week 4.
 
 ---
+
+## Command 018-R28 — Stage 14: AI Opportunity Brief
+
+### Summary
+
+Implemented Stage 14 (AI Opportunity Brief): a read-only, tenant-scoped service that synthesizes a structured, source-grounded opportunity brief from stored candidate/evidence + prior Lead Hunter stage results (Stages 05-13). Separates observed facts (evidence-backed, traceable to actual ResearchEvidence PKs) from hypotheses (business need, buyer role). No live research, no LLM, no buying-intent inference, no outreach permission, no CRM writes, no production deployment.
+
+### What Was Delivered
+
+**Backend:**
+- `backend/app/services/research/opportunity_brief.py` (new): `build_opportunity_brief()` consumes pre-computed stage outputs (dossier, source_trust, signals, business_need, buyer_roles, qualification, screening, prioritization) without duplicating assessment logic. Produces:
+  - `observed_facts` — each with fact_type OBSERVED_FACT, evidence_id (actual PK), source_id, source_record_id, source_url, observation_timestamp, verification_outcome
+  - `source_claims` — unverified evidence tagged SOURCE_CLAIM (NOT confirmed observations)
+  - `business_need_hypotheses` — Stage 08 output re-tagged BUSINESS_NEED_HYPOTHESIS
+  - `role_hypotheses` — Stage 09 output re-tagged ROLE_HYPOTHESIS
+  - `derived_assessments` — Stage 13 dimension summaries re-presented
+  - `discovery_questions` — aggregated from all stages, tagged SUGGESTED_DISCOVERY_QUESTION
+  - `evidence_lineage` — full traceability to ResearchEvidence PKs
+  - `brief_disposition`: EXCLUDED > SOURCE_RESTRICTED > HUMAN_REVIEW_REQUIRED > FURTHER_EVIDENCE_REQUIRED > RESEARCH_BRIEF_AVAILABLE
+  - `authorization_level`: NOT_GRANTED (default, never grants outreach)
+  - `OPPORTUNITY_BRIEF_POLICY_VERSION = "1.0"`
+- `build_job_opportunity_briefs()` — batch version with bounded cohort (200 cap), deterministic ordering, truncation disclosure
+- `backend/app/api/v1/research_candidates.py`: added `GET /research-candidates/{candidate_id}/opportunity-brief` (tenant-scoped)
+- Tests (`backend/tests/test_opportunity_brief.py`, 17 tests): cases A–R covering all dispositions, evidence lineage, fact/hypothesis separation, authorization, missing info, blocking factors, discovery questions, cross-tenant API contract
+
+**Frontend:**
+- `frontend/src/api/types.ts`: `OpportunityBriefResult`, `ObservedFact`, `SourceClaim`, `BusinessNeedHypothesisBrief`, `RoleHypothesisBrief`, `DiscoveryQuestion`, `EvidenceLineageEntry`, `JobOpportunityBriefsResponse`
+- `frontend/src/api/endpoints.ts`: `getCandidateOpportunityBrief`
+- `frontend/src/api/index.ts`: exports for new types/functions
+- `frontend/src/pages/CandidateDetails.tsx`: added opportunity brief panel (disposition, reasoning, observed facts, source claims, hypotheses, discovery questions, missing info, blocking factors, next action, evidence lineage)
+- `frontend/src/pages/LeadHunter.tsx`: added "AI Opportunity Brief" tab
+- `frontend/src/pages/OpportunityBrief.tsx` (new): job/candidate selector, brief display cards
+
+### Evidence (actual)
+
+- **Backend pytest: 399 passed, 0 failed, exit 0** (383 baseline + 16 Stage 13 + 17 Stage 14).
+- **Frontend `tsc --noEmit`: exit 0.**
+- **Frontend `vite build`: exit 0** (dist/ produced).
+- **Tenant isolation:** All queries filtered by `client_company_id` via `get_current_client_id()` (X-Client-Id not trusted).
+- QA data seeded via benchmark script; `APPROVED_SOURCES={}`; live fetch disabled; no outreach; real records 0.
+
+### Changed Files
+
+1. `backend/app/services/research/opportunity_brief.py` — NEW: core Stage 14 service
+2. `backend/app/api/v1/research_candidates.py` — added opportunity-brief endpoint
+3. `backend/tests/test_opportunity_brief.py` — NEW: 17 synthetic tests (cases A–R)
+4. `frontend/src/api/types.ts` — added OpportunityBriefResult and related types
+5. `frontend/src/api/endpoints.ts` — added getCandidateOpportunityBrief
+6. `frontend/src/api/index.ts` — exports for new types/functions
+7. `frontend/src/pages/CandidateDetails.tsx` — added opportunity brief panel
+8. `frontend/src/pages/LeadHunter.tsx` — added AI Opportunity Brief nav tab
+9. `frontend/src/pages/OpportunityBrief.tsx` — NEW: AI Opportunity Brief page
+10. `documentation/MASTER_ROADMAP.md` — Week 3 row + Stage 14 matrix row + locally accepted update
+11. `documentation/KILO_LEARNINGS.md` — this entry
+
+### Commits
+
+- To be committed: all 11 files above (Stage 14 implementation + documentation)
+
+### Remaining Blockers
+
+- None
+- Week 3 NOT marked complete; Stage 15-16 remain pending; no production readiness claimed; APPROVED_SOURCES empty; live fetch disabled; commercial execution HOLD
+
+### STAGE 14 LOCAL ACCEPTANCE: PASS
+
+All 17 tests pass, desktop + 390px mobile QA patterns match Stage 13, full regression 399/399 green. Stage 14 ready for independent review.

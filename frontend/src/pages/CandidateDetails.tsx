@@ -14,6 +14,7 @@ import {
   getCandidateQualification,
   getCandidateScreening,
   getCandidateOpportunityPriority,
+  getCandidateOpportunityBrief,
   type ResearchCandidateRead,
   type ResearchEvidenceRead,
   type ResearchReviewRead,
@@ -24,6 +25,7 @@ import {
   type QualificationAssessment,
   type ScreeningAssessment,
   type OpportunityPriorityResult,
+  type OpportunityBriefResult,
 } from "../api";
 
 const DISPOSITION_COLOR: Record<string, string> = {
@@ -52,6 +54,7 @@ export default function CandidateDetails({
   const [qualification, setQualification] = useState<QualificationAssessment | null>(null);
   const [screening, setScreening] = useState<ScreeningAssessment | null>(null);
   const [priority, setPriority] = useState<OpportunityPriorityResult | null>(null);
+  const [brief, setBrief] = useState<OpportunityBriefResult | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -120,6 +123,13 @@ export default function CandidateDetails({
         if (!ac.signal.aborted) setPriority(p);
       } catch {
         // priority optional
+      }
+      // Fetch AI Opportunity Brief (optional).
+      try {
+        const b = await getCandidateOpportunityBrief(candidateId);
+        if (!ac.signal.aborted) setBrief(b);
+      } catch {
+        // brief optional
       }
     } catch (err) {
       if (ac.signal.aborted) return;
@@ -562,6 +572,128 @@ export default function CandidateDetails({
           )}
           <p style={{ color: "var(--text-muted)", fontSize: "0.75rem", marginTop: "0.5rem", fontStyle: "italic" }}>
             {priority.note}
+          </p>
+        </div>
+      )}
+
+      {brief && (
+        <div className="card" style={{ marginBottom: "1.5rem" }}>
+          <h3 style={{ color: "var(--accent)", fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.75rem" }}>
+            AI Opportunity Brief (Stage 14)
+          </h3>
+          <p style={{ color: "var(--warning, var(--text))", fontSize: "0.8rem", fontWeight: 700, margin: "0 0 0.75rem" }}>
+            AI OPPORTUNITY BRIEF — OUTREACH NOT AUTHORIZED ({brief.authorization_level})
+          </p>
+          <p style={{ fontSize: "0.9rem", margin: "0 0 0.5rem" }}>
+            Disposition:{" "}
+            <span style={{
+              fontWeight: 700,
+              color: brief.brief_disposition === "EXCLUDED" ? "var(--danger)"
+                : brief.brief_disposition === "SOURCE_RESTRICTED" || brief.brief_disposition === "HUMAN_REVIEW_REQUIRED" || brief.brief_disposition === "FURTHER_EVIDENCE_REQUIRED" ? "var(--warning, var(--text))"
+                : "var(--success)",
+            }}>{brief.brief_disposition.replace(/_/g, " ")}</span>
+          </p>
+          {brief.brief_policy_version && (
+            <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", margin: "0 0 0.5rem" }}>
+              Policy version: {brief.brief_policy_version}
+            </p>
+          )}
+          <p style={{ fontSize: "0.85rem", margin: "0 0 0.75rem", whiteSpace: "pre-wrap" }}>
+            <strong>Reasoning:</strong> {brief.disposition_reasoning}
+          </p>
+          {brief.observed_facts.length > 0 && (
+            <>
+              <p style={{ fontSize: "0.85rem", margin: "0.5rem 0 0.25rem", color: "var(--text-muted)", fontWeight: 600 }}>Observed facts ({brief.observed_facts.length})</p>
+              <ul style={{ margin: 0, paddingLeft: "1.2rem", fontSize: "0.85rem" }}>
+                {brief.observed_facts.map((f, i) => (
+                  <li key={i} style={{ marginBottom: "0.15rem" }}>
+                    {f.fact}{" "}
+                    <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>(evidence {f.evidence_id}, {f.source_url})</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {brief.source_claims.length > 0 && (
+            <>
+              <p style={{ fontSize: "0.85rem", margin: "0.5rem 0 0.25rem", color: "var(--text-muted)", fontWeight: 600 }}>Source claims (unverified) ({brief.source_claims.length})</p>
+              <ul style={{ margin: 0, paddingLeft: "1.2rem", fontSize: "0.85rem" }}>
+                {brief.source_claims.map((c, i) => (
+                  <li key={i} style={{ marginBottom: "0.15rem" }}>
+                    {c.fact}{" "}
+                    <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>(evidence {c.evidence_id}, {c.verification_outcome})</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {brief.business_need_hypotheses.length > 0 && (
+            <>
+              <p style={{ fontSize: "0.85rem", margin: "0.5rem 0 0.25rem", color: "var(--text-muted)", fontWeight: 600 }}>Business need hypotheses</p>
+              <ul style={{ margin: 0, paddingLeft: "1.2rem", fontSize: "0.85rem" }}>
+                {brief.business_need_hypotheses.map((h, i) => (
+                  <li key={i} style={{ marginBottom: "0.15rem" }}>
+                    {h.proposed_need}{" "}
+                    <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>(service: {h.client_service}, status: {h.status})</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {brief.role_hypotheses.length > 0 && (
+            <>
+              <p style={{ fontSize: "0.85rem", margin: "0.5rem 0 0.25rem", color: "var(--text-muted)", fontWeight: 600 }}>Buyer role hypotheses</p>
+              <ul style={{ margin: 0, paddingLeft: "1.2rem", fontSize: "0.85rem" }}>
+                {brief.role_hypotheses.map((r, i) => (
+                  <li key={i} style={{ marginBottom: "0.15rem" }}>
+                    {r.suggested_role}{" "}
+                    <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>(category: {r.role_category}, status: {r.verification_status})</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {brief.discovery_questions.length > 0 && (
+            <>
+              <p style={{ fontSize: "0.85rem", margin: "0.5rem 0 0.25rem", color: "var(--text-muted)", fontWeight: 600 }}>Suggested discovery questions</p>
+              <ul style={{ margin: 0, paddingLeft: "1.2rem", fontSize: "0.85rem" }}>
+                {brief.discovery_questions.map((q, i) => (
+                  <li key={i} style={{ marginBottom: "0.15rem" }}>{q.question}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          {brief.missing_information.length > 0 && (
+            <>
+              <p style={{ fontSize: "0.85rem", margin: "0.5rem 0 0.25rem", color: "var(--text-muted)", fontWeight: 600 }}>Missing information</p>
+              <ul style={{ margin: 0, paddingLeft: "1.2rem", fontSize: "0.85rem" }}>
+                {brief.missing_information.map((m, i) => (
+                  <li key={i} style={{ marginBottom: "0.15rem" }}>{m}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          {brief.blocking_factors.length > 0 && (
+            <>
+              <p style={{ fontSize: "0.85rem", margin: "0.5rem 0 0.25rem", color: "var(--text-muted)", fontWeight: 600 }}>Blocking factors</p>
+              <ul style={{ margin: 0, paddingLeft: "1.2rem", fontSize: "0.85rem" }}>
+                {brief.blocking_factors.map((f, i) => (
+                  <li key={i} style={{ marginBottom: "0.15rem" }}>{f}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          <p style={{ fontSize: "0.85rem", margin: "0.5rem 0 0.25rem", color: "var(--text-muted)", fontWeight: 600 }}>
+            Suggested next action
+          </p>
+          <p style={{ margin: 0, fontSize: "0.85rem", whiteSpace: "pre-wrap" }}>{brief.suggested_next_action}</p>
+          {brief.evidence_lineage.length > 0 && (
+            <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", margin: "0.4rem 0 0" }}>
+              <strong>Evidence lineage:</strong> {brief.evidence_lineage.length} record(s) traceable to ResearchEvidence PKs.
+            </p>
+          )}
+          <p style={{ color: "var(--text-muted)", fontSize: "0.75rem", marginTop: "0.5rem", fontStyle: "italic" }}>
+            {brief.note}
           </p>
         </div>
       )}

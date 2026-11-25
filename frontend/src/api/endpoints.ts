@@ -284,6 +284,18 @@ export async function getJobOpportunityPriorities(
 }
 
 // ---------------------------------------------------------------------------
+// AI Opportunity Brief (Stage 14)
+// ---------------------------------------------------------------------------
+
+export async function getCandidateOpportunityBrief(
+  candidateId: string
+): Promise<import("./types").OpportunityBriefResult> {
+  return api.get<import("./types").OpportunityBriefResult>(
+    `/research-candidates/${candidateId}/opportunity-brief`
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Entity Graph (Stage 12)
 // ---------------------------------------------------------------------------
 
