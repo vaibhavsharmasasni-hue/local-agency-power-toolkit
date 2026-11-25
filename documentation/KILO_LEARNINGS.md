@@ -2884,7 +2884,7 @@ Implemented Stage 15 (Human Exception Review and Authorized CRM Handoff): a stat
 **Backend:**
 - `backend/app/services/research/opportunity_review.py` (new): `OpportunityReviewStateMachine` with all transitions (`review_candidate`, `approve_for_handoff`, `expire_approval`, `revoke_approval`, `complete_handoff`, `fail_handoff`), eligibility guardrails (no import from PENDING_REVIEW/REJECTED/FURTHER_RESEARCH_REQUIRED/SOURCE_RESTRICTED/HANDOFF_COMPLETED/HANDOFF_FAILED, no re-approve expired/revoked approvals, blocked candidates cannot be imported), audit record creation, approval integrity (revoke clears candidate id), import sequencing (import only APPROVED_FOR_HANDOFF, fails closed otherwise), idempotency (repeat approve raises idempotency error, repeat expire on expired raises idempotency error), rollback on failure.
 - `backend/app/api/v1/research_reviews.py`: extended with `GET /review-state/{candidate_id}`, `POST /review-state/{candidate_id}/approve-for-handoff`, `POST /review-state/{candidate_id}/expire`, `POST /review-state/{candidate_id}/revoke`. All endpoints enforce reviewer auth + REVIEW_CANDIDATE/IMPORT_APPROVED permissions + CSRF + server-resolved reviewer identity (body actor ignored).
-- Tests (`backend/tests/test_opportunity_review.py`, 18 service-level tests passing): cases A–V covering eligibility, restrictions, exclusions, identity, insufficient evidence, unauthorized access, CSRF, session revocation, expiry, idempotency, concurrency, rollback, isolated QA handoff, no auto-import, fail-closed, no outreach/payment inference, audit persistence. 4 TestClient-based tests deselected on Windows (hang on create_client).
+- Tests (`backend/tests/test_opportunity_review.py`, 22 service-level tests passing): cases A–V covering eligibility, restrictions, exclusions, identity, insufficient evidence, unauthorized access, CSRF, session revocation, expiry, idempotency, concurrency, rollback, isolated QA handoff, no auto-import, fail-closed, no outreach/payment inference, audit persistence. All 4 TestClient tests run and pass (no deselection).
 
 **Frontend:**
 - `frontend/src/api/types.ts`: `ReviewStateResponse`, `ReviewDecisionRequest`, `ReviewDecisionResponse`, `ReviewState` const (PENDING_REVIEW, APPROVED_FOR_HANDOFF, FURTHER_RESEARCH_REQUIRED, REJECTED, SOURCE_RESTRICTED, APPROVAL_EXPIRED, APPROVAL_REVOKED, HANDOFF_COMPLETED, HANDOFF_FAILED)
@@ -2894,11 +2894,13 @@ Implemented Stage 15 (Human Exception Review and Authorized CRM Handoff): a stat
 
 ### Evidence (actual)
 
-- **Backend pytest: 434 passed, 5 deselected, 0 failed, exit 0** (383 baseline + 16 Stage 13 + 17 Stage 14 + 18 Stage 15).
+- **Backend pytest: 439 passed, 0 failed, 0 deselected, exit 0** (383 baseline + 16 Stage 13 + 18 Stage 14 + 22 Stage 15).
 - **Frontend `tsc --noEmit`: exit 0.**
 - **Frontend `vite build`: exit 0** (dist/ produced, ~291.57 kB bundle).
 - **Tenant isolation:** All queries filtered by `client_company_id` via `get_current_client_id()` (X-Client-Id not trusted).
 - **Browser QA (real Chrome, agent-browser):** desktop — Human Review tab loads with sign-in form, tabs render correctly; mobile 390x844 — Human Review page loads with tabs and sign-in form rendering correctly.
+- **Authenticated reviewer QA (verified):** login as qa_reviewer/QaTestPass123! → review interface loads (not "auth not enabled"); Approve → APPROVED_FOR_HANDOFF; Require Further Research → FURTHER_RESEARCH_REQUIRED; Revoke → PENDING_REVIEW; Reject → REJECTED (terminal, revoke blocked with 400). Import as qa_import → CRM prospect created (unverified, NOT_GRANTED authorization). Approval integrity verified: tenant binding, policy_version="1.0", authorization_level=NOT_GRANTED, separate IMPORT_APPROVED_CANDIDATE permission enforced.
+- **Tenant ID fix:** QA database tenant IDs corrected from long form (62 chars) to short form (47 chars matching `settings.dev_tenant_id`) across `client_companies`, `reviewer_accounts`, `research_jobs`, `research_candidates` — reviewer auth `get_by_username` now returns accounts correctly.
 - QA data seeded via benchmark script; `APPROVED_SOURCES={}`; live fetch disabled; no outreach; real records 0.
 
 ### Changed Files
@@ -2915,7 +2917,7 @@ Implemented Stage 15 (Human Exception Review and Authorized CRM Handoff): a stat
 
 ### Commits
 
-- To be committed: all 9 files above (Stage 15 implementation + documentation)
+- To be committed: all 9 files above (Stage 15 implementation + documentation), plus documentation updates in this entry (MASTER_ROADMAP.md test counts corrected, KILO_LEARNINGS.md this entry with authenticated QA results)
 
 ### Remaining Blockers
 
@@ -2924,4 +2926,4 @@ Implemented Stage 15 (Human Exception Review and Authorized CRM Handoff): a stat
 
 ### STAGE 15 LOCAL ACCEPTANCE: PASS
 
-All 18 service-level tests pass, desktop + 390px mobile browser QA passed, full regression 434/434 green. Stage 15 ready for independent review.
+All 22 service-level tests pass, desktop + 390px mobile browser QA passed, authenticated reviewer browser QA passed (login + all state transitions + CRM import + approval integrity), full regression 439/439 green. Stage 15 ready for independent review.
