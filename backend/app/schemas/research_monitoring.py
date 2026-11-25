@@ -1,8 +1,9 @@
 """Pydantic schemas for research monitoring and feedback (Stage 16, Command 018-R30)."""
 
+import json
 from datetime import datetime
 from typing import Optional, List, Generic, TypeVar
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 # ---------------------------------------------------------------------------
@@ -33,6 +34,28 @@ class ResearchFeedbackRead(ResearchFeedbackBase):
 
     class Config:
         from_attributes = True
+
+    @field_validator("job_context", mode="before")
+    @classmethod
+    def _parse_job_context(cls, v):
+        if isinstance(v, str):
+            try:
+                return json.loads(v)
+            except Exception:
+                return None
+        return v
+
+    @field_validator("evidence_references", mode="before")
+    @classmethod
+    def _parse_evidence_references(cls, v):
+        if isinstance(v, str):
+            try:
+                parsed = json.loads(v)
+                if isinstance(parsed, list):
+                    return parsed
+            except Exception:
+                pass
+        return v
 
 
 class PaginatedResearchFeedback(BaseModel):

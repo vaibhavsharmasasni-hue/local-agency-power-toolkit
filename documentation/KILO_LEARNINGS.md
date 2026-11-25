@@ -3013,3 +3013,65 @@ Implemented Stage 16 (Continuous Learning & Research Monitoring): a local-only f
 ### STAGE 16 LOCAL ACCEPTANCE: PASS
 
 All 22 service-level tests pass, desktop + 390px mobile browser QA passed, full regression 461/461 green. Stage 16 local foundation ready for independent review.
+
+---
+
+## Command 018-R31 — Command 018 Final Acceptance (Stage 16 + Week 3 Closeout)
+
+### Summary
+
+Completed final acceptance for Command 018 Stage 16 (Continuous Learning & Monitoring) and Week 3 closeout. Verified the full acceptance stack: browser integration desktop + mobile 390x844 via real Chrome (agent-browser), performance baseline 10/50/200 candidates (all operations < 30ms, payload ~5.4KB), full regression (pytest 461/461, tsc exit 0, vite build exit 0), Week 4 handoff contract readiness inspection, created WEEK_3_ACCEPTANCE.md, and fixed the `ResearchFeedbackRead` JSON string deserialization bug. Safe local commit prepared.
+
+### Bug Fix
+
+**`backend/app/schemas/research_monitoring.py` — `ResearchFeedbackRead` JSON string parsing**
+
+Added `@field_validator("job_context", mode="before")` and `@field_validator("evidence_references", mode="before")` to parse JSON strings stored in the DB into Python objects. Without this, feedback read from SQLite returns `job_context`/`evidence_references` as raw JSON strings, causing deserialization failures in the API response. Feedback now returns 201 with parsed `job_context`.
+
+### Browser Integration QA (Desktop + Mobile 390x844)
+
+- **Desktop:** Learning & Monitoring tab loads with all 6 sections (A–F): Research Health, Quality Metrics, Feedback Summary, Recurring Problems, Learning Recommendations, Outstanding Alerts. Submit feedback form renders. Data from real QA DB candidates renders correctly.
+- **Mobile 390x844:** `agent-browser set viewport 390 844` → same content renders without horizontal overflow, clipped controls, or layout breakage. Combobox options, text inputs, and all panels accessible.
+- Tool: agent-browser + real Chrome on Windows (no iOS simulator/Xcode required)
+
+### Performance Baseline (10/50/200 candidates)
+
+| Candidates | Summary(ms) | Quality(ms) | Feedback(ms) | Recs(ms) | Alerts(ms) | Payload(B) |
+|------------|-------------|-------------|--------------|----------|------------|------------|
+| 10 | 28.96 | 7.01 | 3.91 | 0.67 | 5.32 | 5456 |
+| 50 | 5.11 | 2.95 | 0.93 | 0.31 | 1.99 | 5490 |
+| 200 | 5.33 | 3.11 | 0.88 | 0.28 | 2.04 | 5539 |
+
+All operations under 30ms. Baseline script `measure_final_perf.py` executed and removed after verification.
+
+### Full Regression
+
+| Check | Result |
+|-------|--------|
+| Backend pytest | 461 passed, 0 failed, exit 0 |
+| TypeScript `tsc --noEmit` | exit 0 |
+| Vite `vite build` | exit 0 (~308 kB JS bundle) |
+| Migration 012 | Fresh DB + pre-012 upgrade: 12 migrations, 0 FK violations |
+
+### Week 4 Handoff Contract Readiness
+
+Stage 14 AI Opportunity Brief → Week 4 AI Sales Expert contract is READY:
+- Observed facts traceable to ResearchEvidence PKs (`evidence_id` actual PK per fact)
+- Source claims vs confirmed observations separated
+- Business need + buyer role hypotheses re-tagged from Stages 08/09
+- Discovery questions aggregated across stages
+- Full evidence lineage, brief disposition, `authorization_level: NOT_GRANTED`, policy version "1.0"
+- Tenant-scoped API: `GET /research-candidates/{candidate_id}/opportunity-brief`
+- 17 acceptance tests (cases A–R) all pass
+
+### Documentation
+
+- Created `documentation/WEEK_3_ACCEPTANCE.md` — full Week 3 acceptance record (Stages 01-16, per-stage matrix, Week 4 handoff contract, security boundaries, migration state, known limitations, final verdict)
+- `documentation/MASTER_ROADMAP.md` — already current from R30 (Stage 16 PASS, all stages 01-16 locally accepted, 461 tests)
+- `documentation/KILO_LEARNINGS.md` — this entry
+
+### Final Verdict
+
+**Week 3 Lead Hunter (Stages 01-16): LOCALLY ACCEPTED (synthetic data only).**  
+461/461 backend tests, tsc exit 0, vite build exit 0, desktop + 390px mobile browser QA passed, Week 4 handoff contract ready. Not production-ready. No commercial execution. APPROVED_SOURCES empty; live fetch disabled.
+
