@@ -487,6 +487,10 @@ def job_entity_graph(
 
     Tenant-scoped. Pure derivation from stored candidates + evidence. No
     fabricated ownership/subsidiary relationships. No CRM mutations.
+
+    Candidate filtering (tenant + job) occurs BEFORE the 200-candidate cap.
+    Response includes completeness metadata so the graph is never presented
+    as complete when truncated.
     """
     from app.crud import research_candidate, research_evidence
     from app.services.research.entity_graph import build_entity_graph
@@ -495,8 +499,32 @@ def job_entity_graph(
     if not job:
         raise HTTPException(status_code=404, detail="Research job not found")
 
-    candidates = research_candidate.get_multi(db, client_company_id=current_client_id, limit=200, offset=0)
-    job_candidates = [c for c in candidates if c.research_job_id == job_id]
+    CANDIDATE_LIMIT = 200
+
+    # Total candidates for this job (tenant-scoped, no limit) for metadata.
+    total_candidates = db.query(research_candidate.model).filter(
+        research_candidate.model.client_company_id == current_client_id,
+        research_candidate.model.research_job_id == job_id,
+        research_candidate.model.is_deleted == False,  # noqa: E712
+    ).count()
+
+    # Deterministic ordering by company_name, then limit after job filtering.
+    job_candidates = (
+        db.query(research_candidate.model)
+        .filter(
+            research_candidate.model.client_company_id == current_client_id,
+            research_candidate.model.research_job_id == job_id,
+            research_candidate.model.is_deleted == False,  # noqa: E712
+        )
+        .order_by(research_candidate.model.company_name.asc())
+        .limit(CANDIDATE_LIMIT)
+        .offset(0)
+        .all()
+    )
+
+    processed_candidates = len(job_candidates)
+    omitted_candidates = max(0, total_candidates - processed_candidates)
+    is_truncated = omitted_candidates > 0
 
     evidence_by_candidate: dict[str, list] = {}
     for c in job_candidates:
@@ -504,7 +532,16 @@ def job_entity_graph(
             db, client_company_id=current_client_id, candidate_id=c.id
         )
 
-    return build_entity_graph(job_candidates, evidence_by_candidate)
+    graph = build_entity_graph(job_candidates, evidence_by_candidate)
+
+    # Attach completeness metadata.
+    graph["total_candidates"] = total_candidates
+    graph["processed_candidates"] = processed_candidates
+    graph["omitted_candidates"] = omitted_candidates
+    graph["is_truncated"] = is_truncated
+    graph["candidate_limit"] = CANDIDATE_LIMIT
+
+    return graph
 
 
 @router.get(

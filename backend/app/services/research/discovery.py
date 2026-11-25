@@ -109,17 +109,19 @@ def is_source_available(source_id: str) -> bool:
 # Source A format: company_name / industry / city / state / registration_id
 SYNTHETIC_ALPHA_ROWS = [
     {"company_name": "Acme Discovery Co", "industry": "software", "city": "Austin",
-     "state": "TX", "registration_id": "REG-A-001"},
+     "state": "TX", "registration_id": "REG-A-001", "registration_namespace": "REG"},
     {"company_name": "Globex Discovery Inc", "industry": "software", "city": "Seattle",
-     "state": "WA", "registration_id": "REG-A-002"},
+     "state": "WA", "registration_id": "REG-A-002", "registration_namespace": "REG"},
 ]
 
 # Source B format: legal_name / business_category / location / company_identifier
 SYNTHETIC_BETA_ROWS = [
     {"legal_name": "Acme Discovery Company", "business_category": "software",
-     "location": "Austin, TX", "company_identifier": "REG-A-001"},  # same reg id as A-001 -> duplicate
+     "location": "Austin, TX", "company_identifier": "REG-A-001",  # same reg id as A-001 -> duplicate
+     "registration_namespace": "REG"},
     {"legal_name": "Initech Discovery LLC", "business_category": "software",
-     "location": "Boston, MA", "company_identifier": "REG-B-003"},
+     "location": "Boston, MA", "company_identifier": "REG-B-003",
+     "registration_namespace": "REG"},
 ]
 
 
@@ -146,6 +148,7 @@ def fetch_source_records(source_id: str) -> list[dict[str, Any]]:
                 "city": r["city"],
                 "region": r["state"],
                 "registration_id": r["registration_id"],
+                "registration_namespace": r.get("registration_namespace"),
                 "source_id": "synthetic-alpha",
                 "source_record_id": r["registration_id"],
                 "provenance": Provenance.SYNTHETIC_FIXTURE.value,
@@ -161,6 +164,7 @@ def fetch_source_records(source_id: str) -> list[dict[str, Any]]:
                 "city": city,
                 "region": region,
                 "registration_id": r["company_identifier"],
+                "registration_namespace": r.get("registration_namespace"),
                 "source_id": "synthetic-beta",
                 "source_record_id": r["company_identifier"],
                 "provenance": Provenance.SYNTHETIC_FIXTURE.value,
@@ -181,6 +185,7 @@ def normalize_record(raw: dict[str, Any]) -> dict[str, Any]:
         "city": (raw.get("city") or "").strip() or None,
         "region": (raw.get("region") or "").strip() or None,
         "registration_id": (raw.get("registration_id") or "").strip() or None,
+        "registration_namespace": (raw.get("registration_namespace") or "").strip() or None,
         "source_id": raw.get("source_id"),
         "source_record_id": raw.get("source_record_id"),
         "provenance": raw.get("provenance", Provenance.UNKNOWN_OR_UNVERIFIED.value),

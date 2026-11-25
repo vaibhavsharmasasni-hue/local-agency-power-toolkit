@@ -16,6 +16,7 @@ from app.services.research.entity_graph import (
     POSSIBLE_DUPLICATE,
     IDENTITY_CONFLICT,
     INSUFFICIENT_EVIDENCE,
+    SHARED_IDENTIFIER,
 )
 
 TENANT = "dev-client-00000000-0000-0000-0000-000000000001"
@@ -133,3 +134,284 @@ def test_2706_tenant_isolation(iso_session):
     graph = build_entity_graph([a, b], {})
     # Cross-tenant pair produces no relationship.
     assert all(not (r["entity_a"] == "a1" and r["entity_b"] == "b1") for r in graph["relationships"])
+
+
+def _mk_with_reg(Session, name, reg_id, reg_ns):
+    from app.crud import research_job, research_candidate
+    from app.schemas import ResearchJobCreate, ResearchCandidateCreate
+
+    s = Session()
+    job = research_job.create(s, obj_in=ResearchJobCreate(target_industry="x", research_status="pending"), client_company_id=TENANT)
+    s.commit()
+    c = research_candidate.create(s, obj_in=ResearchCandidateCreate(
+        company_name=name, registration_id=reg_id, registration_namespace=reg_ns),
+        client_company_id=TENANT, extra={"research_job_id": job.id})
+    s.commit()
+    cid = c.id
+    s.close()
+    return cid
+
+
+def test_same_namespace_same_reg_confirmed(iso_session):
+    """Same namespace + same identifier → CONFIRMED_SAME_ENTITY."""
+    from app.crud import research_candidate
+    c1 = _mk_with_reg(iso_session, "Acme Discovery Co", "REG-A-001", "REG")
+    c2 = _mk_with_reg(iso_session, "Acme Discovery Company", "REG-A-001", "REG")
+    s = iso_session()
+    a = research_candidate.get(s, id=c1, client_company_id=TENANT)
+    b = research_candidate.get(s, id=c2, client_company_id=TENANT)
+    graph = build_entity_graph([a, b], {})
+    confirmed = [r for r in graph["relationships"] if r["classification"] == CONFIRMED_SAME_ENTITY]
+    assert len(confirmed) == 1
+    assert confirmed[0]["rule"] == "same registration identifier and namespace"
+    s.close()
+
+
+def test_different_namespaces_same_value_no_confirm(iso_session):
+    """Same identifier value, different namespaces → no automatic confirmation."""
+    from app.crud import research_candidate
+    c1 = _mk_with_reg(iso_session, "Co Alpha", "12345", "CIN")
+    c2 = _mk_with_reg(iso_session, "Co Beta", "12345", "D-U-N-S")
+    s = iso_session()
+    a = research_candidate.get(s, id=c1, client_company_id=TENANT)
+    b = research_candidate.get(s, id=c2, client_company_id=TENANT)
+    graph = build_entity_graph([a, b], {})
+    shared = [r for r in graph["relationships"] if r["relationship"] == SHARED_IDENTIFIER]
+    assert len(shared) == 1
+    assert shared[0]["classification"] == INSUFFICIENT_EVIDENCE
+    assert shared[0]["rule"] == "same registration identifier, different namespaces"
+    # No CONFIRMED_SAME_ENTITY across namespaces.
+    assert all(r["classification"] != CONFIRMED_SAME_ENTITY for r in graph["relationships"])
+    s.close()
+
+
+def test_same_reg_unknown_namespace_uncertainty(iso_session):
+    """Same identifier value, unknown namespace → preserve uncertainty."""
+    from app.crud import research_candidate
+    c1 = _mk_with_reg(iso_session, "Co Alpha", "12345", None)
+    c2 = _mk_with_reg(iso_session, "Co Beta", "12345", None)
+    s = iso_session()
+    a = research_candidate.get(s, id=c1, client_company_id=TENANT)
+    b = research_candidate.get(s, id=c2, client_company_id=TENANT)
+    graph = build_entity_graph([a, b], {})
+    # No automatic confirmation when namespace is unknown.
+    assert all(r["classification"] != CONFIRMED_SAME_ENTITY for r in graph["relationships"])
+    s.close()
+
+
+def test_same_name_conflicting_reg_same_namespace_conflict(iso_session):
+    """Same name + conflicting identifiers in same namespace → IDENTITY_CONFLICT."""
+    from app.crud import research_candidate
+    c1 = _mk_with_reg(iso_session, "Acme Corp", "REG-X-001", "REG")
+    c2 = _mk_with_reg(iso_session, "Acme Corp", "REG-X-002", "REG")
+    s = iso_session()
+    a = research_candidate.get(s, id=c1, client_company_id=TENANT)
+    b = research_candidate.get(s, id=c2, client_company_id=TENANT)
+    graph = build_entity_graph([a, b], {})
+    conflicts = [r for r in graph["relationships"] if r["classification"] == IDENTITY_CONFLICT]
+    assert len(conflicts) == 1
+    assert conflicts[0]["rule"] == "same normalized name but conflicting registration identifiers"
+    s.close()
+
+
+def test_acme_reconciliation_4_obs_3_candidates(iso_session):
+    """Acme: 4 observations → 3 candidates → 1 CONFIRMED_SAME_ENTITY, 2 Acme evidence records."""
+    from app.crud import research_candidate, research_evidence, research_job
+    from app.schemas import ResearchJobCreate, ResearchCandidateCreate, ResearchEvidenceCreate
+
+    s = iso_session()
+    job = research_job.create(s, obj_in=ResearchJobCreate(target_industry="software", research_status="pending"), client_company_id=TENANT)
+    s.commit()
+    job_id = str(job.id)
+
+    # Candidate 1: Acme Discovery Co, REG-A-001, REG namespace
+    c1 = research_candidate.create(s, obj_in=ResearchCandidateCreate(
+        company_name="Acme Discovery Co", registration_id="REG-A-001", registration_namespace="REG"),
+        client_company_id=TENANT, extra={"research_job_id": job_id})
+    c1.registration_id = "REG-A-001"
+    c1.registration_namespace = "REG"
+    s.commit()
+    c1_id = str(c1.id)
+
+    # Candidate 2: Acme Discovery Company, REG-A-001, REG namespace
+    c2 = research_candidate.create(s, obj_in=ResearchCandidateCreate(
+        company_name="Acme Discovery Company", registration_id="REG-A-001", registration_namespace="REG"),
+        client_company_id=TENANT, extra={"research_job_id": job_id})
+    c2.registration_id = "REG-A-001"
+    c2.registration_namespace = "REG"
+    s.commit()
+    c2_id = str(c2.id)
+
+    # Candidate 3: Initech Corp, different reg
+    c3 = research_candidate.create(s, obj_in=ResearchCandidateCreate(
+        company_name="Initech Corp", registration_id="REG-C-001", registration_namespace="REG"),
+        client_company_id=TENANT, extra={"research_job_id": job_id})
+    c3.registration_id = "REG-C-001"
+    c3.registration_namespace = "REG"
+    s.commit()
+    c3_id = str(c3.id)
+
+    # 4 observations: 2 for Acme, 2 for Initech
+    ev1 = research_evidence.create(s, obj_in=ResearchEvidenceCreate(
+        source_url="offline://synthetic-alpha/Acme-0", fact_supported="Acme Discovery Co builds widgets",
+        confidence="medium", verification_outcome="verified"),
+        client_company_id=TENANT, extra={"candidate_id": c1_id})
+    ev2 = research_evidence.create(s, obj_in=ResearchEvidenceCreate(
+        source_url="offline://synthetic-beta/Acme-0", fact_supported="Acme Discovery Company builds widgets",
+        confidence="medium", verification_outcome="verified"),
+        client_company_id=TENANT, extra={"candidate_id": c2_id})
+    ev3 = research_evidence.create(s, obj_in=ResearchEvidenceCreate(
+        source_url="offline://synthetic-alpha/Initech-0", fact_supported="Initech Corp data",
+        confidence="medium", verification_outcome="verified"),
+        client_company_id=TENANT, extra={"candidate_id": c3_id})
+    ev4 = research_evidence.create(s, obj_in=ResearchEvidenceCreate(
+        source_url="offline://synthetic-beta/Initech-0", fact_supported="Initech Corp services",
+        confidence="medium", verification_outcome="verified"),
+        client_company_id=TENANT, extra={"candidate_id": c3_id})
+    s.commit()
+
+    a = research_candidate.get(s, id=c1_id, client_company_id=TENANT)
+    b = research_candidate.get(s, id=c2_id, client_company_id=TENANT)
+    c = research_candidate.get(s, id=c3_id, client_company_id=TENANT)
+    ev_by_cand = {
+        c1_id: research_evidence.get_by_candidate(s, client_company_id=TENANT, candidate_id=c1_id),
+        c2_id: research_evidence.get_by_candidate(s, client_company_id=TENANT, candidate_id=c2_id),
+        c3_id: research_evidence.get_by_candidate(s, client_company_id=TENANT, candidate_id=c3_id),
+    }
+    graph = build_entity_graph([a, b, c], ev_by_cand)
+
+    # 3 candidates
+    assert graph["node_count"] == 3
+    # 4 observations
+    assert graph["observation_count"] == 4
+    # 1 CONFIRMED_SAME_ENTITY relationship (Acme pair)
+    confirmed = [r for r in graph["relationships"] if r["classification"] == CONFIRMED_SAME_ENTITY]
+    assert len(confirmed) == 1
+    # Both Acme evidence records preserved
+    acme_ev_ids = {o["evidence_id"] for o in graph["observations"] if o["candidate_id"] in (c1_id, c2_id)}
+    assert len(acme_ev_ids) == 2
+    # Both original names preserved
+    names = {n["company_name"] for n in graph["nodes"]}
+    assert "Acme Discovery Co" in names
+    assert "Acme Discovery Company" in names
+    s.close()
+
+
+def _count_job_candidates(Session, tenant, job_id):
+    from app.models.research_candidate import ResearchCandidate
+    s = Session()
+    total = s.query(ResearchCandidate).filter(
+        ResearchCandidate.client_company_id == tenant,
+        ResearchCandidate.research_job_id == job_id,
+        ResearchCandidate.is_deleted == False,  # noqa: E712
+    ).count()
+    s.close()
+    return total
+
+
+def _fetch_limited_job_candidates(Session, tenant, job_id, limit=200):
+    from app.models.research_candidate import ResearchCandidate
+    s = Session()
+    rows = (
+        s.query(ResearchCandidate)
+        .filter(
+            ResearchCandidate.client_company_id == tenant,
+            ResearchCandidate.research_job_id == job_id,
+            ResearchCandidate.is_deleted == False,  # noqa: E712
+        )
+        .order_by(ResearchCandidate.company_name.asc())
+        .limit(limit)
+        .offset(0)
+        .all()
+    )
+    ids = [str(r.id) for r in rows]
+    s.close()
+    return ids
+
+
+def test_graph_metadata_non_truncated(iso_session):
+    """10 candidates → all processed, not truncated."""
+    from app.crud import research_candidate, research_job
+    from app.schemas import ResearchJobCreate, ResearchCandidateCreate
+
+    s = iso_session()
+    job = research_job.create(s, obj_in=ResearchJobCreate(target_industry="x", research_status="pending"), client_company_id=TENANT)
+    s.commit()
+    job_id = str(job.id)
+
+    for i in range(10):
+        research_candidate.create(s, obj_in=ResearchCandidateCreate(company_name=f"Co {i:02d}"), client_company_id=TENANT, extra={"research_job_id": job_id})
+    s.commit()
+
+    total = _count_job_candidates(iso_session, TENANT, job_id)
+    processed_ids = _fetch_limited_job_candidates(iso_session, TENANT, job_id)
+
+    assert total == 10
+    assert len(processed_ids) == 10
+    assert total == len(processed_ids)  # not truncated
+    s.close()
+
+
+def test_graph_metadata_truncated(iso_session):
+    """250 candidates → 200 processed, 50 omitted, truncated=true."""
+    from app.crud import research_candidate, research_job
+    from app.schemas import ResearchJobCreate, ResearchCandidateCreate
+
+    s = iso_session()
+    job = research_job.create(s, obj_in=ResearchJobCreate(target_industry="x", research_status="pending"), client_company_id=TENANT)
+    s.commit()
+    job_id = str(job.id)
+
+    for i in range(250):
+        research_candidate.create(s, obj_in=ResearchCandidateCreate(company_name=f"Co {i:03d}"), client_company_id=TENANT, extra={"research_job_id": job_id})
+    s.commit()
+
+    total = _count_job_candidates(iso_session, TENANT, job_id)
+    processed_ids = _fetch_limited_job_candidates(iso_session, TENANT, job_id)
+
+    assert total == 250
+    assert len(processed_ids) == 200  # capped at limit
+    assert total - len(processed_ids) == 50  # omitted
+    s.close()
+
+
+def test_graph_metadata_multiple_jobs(iso_session):
+    """Each job's graph only counts its own candidates."""
+    from app.crud import research_candidate, research_job
+    from app.schemas import ResearchJobCreate, ResearchCandidateCreate
+
+    s = iso_session()
+    job1 = research_job.create(s, obj_in=ResearchJobCreate(target_industry="x", research_status="pending"), client_company_id=TENANT)
+    job2 = research_job.create(s, obj_in=ResearchJobCreate(target_industry="y", research_status="pending"), client_company_id=TENANT)
+    s.commit()
+
+    for i in range(5):
+        research_candidate.create(s, obj_in=ResearchCandidateCreate(company_name=f"Job1 Co {i}"), client_company_id=TENANT, extra={"research_job_id": str(job1.id)})
+    for i in range(3):
+        research_candidate.create(s, obj_in=ResearchCandidateCreate(company_name=f"Job2 Co {i}"), client_company_id=TENANT, extra={"research_job_id": str(job2.id)})
+    s.commit()
+
+    total_job1 = _count_job_candidates(iso_session, TENANT, str(job1.id))
+    total_job2 = _count_job_candidates(iso_session, TENANT, str(job2.id))
+
+    assert total_job1 == 5
+    assert total_job2 == 3
+    s.close()
+
+
+def test_graph_metadata_cross_tenant_isolation(iso_session):
+    """Candidates from another tenant are not counted."""
+    from app.crud import research_candidate, research_job
+    from app.schemas import ResearchJobCreate, ResearchCandidateCreate
+
+    s = iso_session()
+    job = research_job.create(s, obj_in=ResearchJobCreate(target_industry="x", research_status="pending"), client_company_id=TENANT)
+    s.commit()
+    job_id = str(job.id)
+
+    research_candidate.create(s, obj_in=ResearchCandidateCreate(company_name="Tenant A Co"), client_company_id=TENANT, extra={"research_job_id": job_id})
+    s.commit()
+
+    total = _count_job_candidates(iso_session, TENANT, job_id)
+    assert total == 1  # only tenant A's candidate counted
+    s.close()

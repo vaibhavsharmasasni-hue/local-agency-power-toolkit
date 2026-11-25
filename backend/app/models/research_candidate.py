@@ -52,6 +52,7 @@ class ResearchCandidate(Base):
     data_source: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
     source_url: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     registration_id: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    registration_namespace: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     research_status: Mapped[str] = mapped_column(
         String(50), nullable=False, default="discovered"
     )

@@ -9,7 +9,7 @@ Locked eight-week development sequence. Do not alter stages without authorizatio
 | Week 1 | Environment audit and project foundation | Hardware/software audit, resource diagnostics, project scaffold, Git, FastAPI health endpoint, frontend config |
 | Week 2 | CRM Backend — DEVELOPMENT ACCEPTED | PostgreSQL schema, CRM data layer |
 | Week 2 | CRM Frontend — COMPLETE | React dashboard connected to FastAPI CRM API. Command 015-V4: CRM search/persistence fixed and browser verified. Command 016: Live CRM Dashboard implemented — tenant-scoped metrics API, KPI cards, stage breakdowns, pipeline by currency, recent activity, manual refresh + ~60s polling. |
-| Week 3 | AI Lead Hunter — IN PROGRESS (Stages 01-12 locally accepted) | Lead Hunter research engine — research job API, tenant-scoped data model (research_jobs, research_candidates, research_evidence, research_reviews), source adapter framework with SSRF protection, duplicate detection, qualification engine, review-first CRM import, negative screening (5 dispositions), entity graph with registration_id persistence (migration 010). Commands 018-R26-R3B through 018-R26-R6: browser QA recovered (agent-browser set viewport 390 844 on Windows Chrome), 8-stage evidence audit, 374/374 backend tests, tsc exit 0, vite build exit 0. Stage 13: NEXT DEVELOPMENT TARGET, pending ChatGPT review. |
+| Week 3 | AI Lead Hunter — IN PROGRESS (Stages 01-12 locally accepted) | Lead Hunter research engine — research job API, tenant-scoped data model (research_jobs, research_candidates, research_evidence, research_reviews), source adapter framework with SSRF protection, duplicate detection, qualification engine, review-first CRM import, negative screening (5 dispositions), entity graph with registration_id + registration_namespace persistence (migrations 010-011), namespace-aware identity comparison, graph completeness disclosure. Commands 018-R26-R3B through 018-R26-R6A: browser QA recovered (agent-browser set viewport 390 844 on Windows Chrome), 8-stage evidence audit, 383/383 backend tests, tsc exit 0, vite build exit 0. Stage 13: NEXT DEVELOPMENT TARGET, pending ChatGPT review. |
 | Week 4 | AI Sales Expert reasoning and sales training | Agent 2: consultative sales, objection handling, ethical negotiation, call analysis |
 | Week 5 | Hindi/Hinglish browser voice agent | STT/TTS integration, voice conversation pipeline, latency benchmarking |
 | Week 6 | Compliant telephony and permissions | Calling-permission verification, consent, telecom compliance |
@@ -120,8 +120,8 @@ Status legend: IMPLEMENTED / PARTIAL / NOT STARTED / BLOCKED / DEFERRED. "Design
 
 | # | Stage | Required outcome | Existing impl | Missing | Deps | Phase | Test evidence | Browser evidence | Acceptance criteria | Status |
 |---|-------|------------------|---------------|---------|------|-------|---------------|------------------|---------------------|--------|
-| 01 | Client Business DNA | Products/services/ICP inputs | ClientCompany fields | Structured DNA capture | — | Wk3 | 374 backend tests | API verified | DNA captured & used | PASS (local synthetic) |
-| 02 | Smart ICP Builder | Industry/geo/size/roles/exclusions | research_jobs target fields | Size/roles/exclusions | 01 | Wk3 | 374 backend tests | API verified | ICP filters discovery | PASS (local synthetic) |
+| 01 | Client Business DNA | Products/services/ICP inputs | ClientCompany fields | Structured DNA capture | — | Wk3 | 383 backend tests | API verified | DNA captured & used | PASS (local synthetic) |
+| 02 | Smart ICP Builder | Industry/geo/size/roles/exclusions | research_jobs target fields | Size/roles/exclusions | 01 | Wk3 | 383 backend tests | API verified | ICP filters discovery | PASS (local synthetic) |
 | 03 | Market Opportunity Mapping | Segments/gaps/clusters | — | Whole stage | 02 | Wk3+ | none | none | Segments derived legally | NOT STARTED |
 | 04 | Multi-source Discovery | Permitted sources only | PublicSourceAdapter (disabled), FixtureAdapter | Approved live sources | 02 | Wk3 | 14 transport tests | fixture | Only approved sources | PASS (local synthetic) |
 | 05 | Deep Company Intelligence | Identity/ops/services/facts | dossier.py + CandidateDetails | Deep enrichment | 04 | Wk3 | 8 dossier tests | Chrome desktop+390px | Facts from evidence | PASS (local synthetic) |
@@ -131,7 +131,7 @@ Status legend: IMPLEMENTED / PARTIAL / NOT STARTED / BLOCKED / DEFERRED. "Design
 | 09 | Buyer Role Mapping | Decision roles, no PII harvest | — | Whole stage | 05 | Wk3+ | none | none | No fabricated identities | NOT STARTED |
 | 10 | Multi-dimensional Qualification | 5 explainable dimensions | qualifier (score+confidence) | Fit/timing/completeness dims | 05 | Wk3 | qualifier tests | partial | Separate explainable dims | PASS (local synthetic) |
 | 11 | Negative Screening | Disqualify bad-fit | duplicate_detector → screening engine (5 dispositions) | Full screening | 10 | Wk3 | dedup + screening tests | Chrome desktop+390px | Bad-fit removed | PASS (local synthetic) |
-| 12 | Entity Graph & Dedup | CIN-based resolution | dedup by name → registration_id graph (migration 010) | CIN graph, aliases | 06 | Wk3 | dedup + ingestion + identity tests A-J | Chrome desktop+390px | Identity rules verified | PASS (local synthetic) |
+| 12 | Entity Graph & Dedup | CIN-based resolution | dedup by name → registration_id + namespace graph (migrations 010-011) | CIN graph, aliases | 06 | Wk3 | dedup + ingestion + identity tests + namespace safety + graph completeness | Chrome desktop+390px | Identity rules verified, truncation disclosed | PASS (local synthetic) |
 | 13 | Opportunity Prioritization | Ranked, confidence-visible | qualification_score | Ranking rules | 10,11 | Wk3+ | partial | uncertainty visible | Ranked with confidence | PARTIAL |
 | 14 | AI Opportunity Brief | Source-grounded handoff | — | Brief schema | 05-13 | Wk3 | none | none | Handoff contract | DEFERRED (Wk4 consumption) |
 | 15 | Human Exception Review & CRM Handoff | Trusted auth review/import | Reviewer auth + fail-closed import | Prod reviewer auth | — | Wk3 | 13 auth tests | partial | Trusted auth required | PARTIAL |
@@ -146,7 +146,7 @@ Status legend: IMPLEMENTED / PARTIAL / NOT STARTED / BLOCKED / DEFERRED. "Design
 - Real approved live source ingestion — BLOCKED pending explicit source authorization + verifiable API key.
 - Production reviewer/executor authentication — BLOCKED pending reviewed identity provider.
 
-**Locally accepted (synthetic data only, NOT production-ready): Stages 01-12.** 374/374 backend tests, tsc exit 0, vite build exit 0. Desktop + 390px mobile browser QA completed for stages 05-12. APPROVED_SOURCES remains empty; live fetch disabled; commercial execution HOLD.
+**Locally accepted (synthetic data only, NOT production-ready): Stages 01-12.** 383/383 backend tests, tsc exit 0, vite build exit 0. Desktop + 390px mobile browser QA completed for stages 05-12. APPROVED_SOURCES remains empty; live fetch disabled; commercial execution HOLD.
 
 No stage is marked complete merely because this design document exists.
 

@@ -99,6 +99,17 @@ export default function EntityGraphView() {
               <h3 style={{ marginBottom: "0.5rem" }}>
                 {graph.node_count} entities · {graph.observation_count} observations · {graph.relationship_count} relationships
               </h3>
+              {graph.is_truncated && (
+                <p style={{ color: "var(--warning, var(--text))", fontWeight: 600, marginBottom: "0.5rem" }}>
+                  Showing {graph.processed_candidates} of {graph.total_candidates} candidates.
+                  {graph.omitted_candidates} candidates are outside this graph.
+                </p>
+              )}
+              {!graph.is_truncated && graph.total_candidates > 0 && (
+                <p style={{ color: "var(--text-muted)", fontSize: "0.85rem", marginBottom: "0.5rem" }}>
+                  All {graph.total_candidates} candidates included in this graph.
+                </p>
+              )}
               {graph.relationships.length === 0 ? (
                 <p style={{ color: "var(--text-muted)" }}>No relationships detected among the resolved candidates.</p>
               ) : (

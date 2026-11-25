@@ -47,6 +47,10 @@ def _reg_key(reg: Optional[str]) -> str:
     return (reg or "").strip().lower()
 
 
+def _ns_key(ns: Optional[str]) -> str:
+    return (ns or "").strip().lower()
+
+
 def build_entity_graph(
     candidates: list[ResearchCandidate],
     evidence_by_candidate: dict[str, list[ResearchEvidence]],
@@ -65,6 +69,8 @@ def build_entity_graph(
             "research_job_id": c.research_job_id,
             "is_duplicate": bool(c.is_duplicate),
             "duplicate_of": str(c.duplicate_of) if c.duplicate_of else None,
+            "registration_id": getattr(c, "registration_id", None),
+            "registration_namespace": getattr(c, "registration_namespace", None),
         })
 
     # Observation nodes (evidence records).
@@ -114,47 +120,69 @@ def _extract_record_id(source_url: str) -> str:
 def _assess_relationship(a: ResearchCandidate, b: ResearchCandidate) -> dict[str, Any]:
     """Assess the relationship between two candidates. Conservative.
 
-    Different registration identifiers alone do NOT establish a conflict —
-    unrelated companies naturally have different identifiers. A conflict
-    requires credible same-entity indicators (e.g. same normalized name)
-    combined with conflicting identifiers.
+    Namespace-aware identifier comparison:
+    - Same namespace + same identifier → CONFIRMED_SAME_ENTITY
+    - Same identifier value, different namespaces → SHARED_IDENTIFIER (no automatic confirmation)
+    - Same identifier value, unknown namespace → preserve uncertainty (no confirmation)
+    - Different identifiers + same name → IDENTITY_CONFLICT (only if namespaces are comparable)
+    - Same name, no shared identifier → POSSIBLE_DUPLICATE (not confirmed)
+    - No reliable match → INSUFFICIENT_EVIDENCE
     """
     reg_a = _reg_key(getattr(a, "registration_id", None))
     reg_b = _reg_key(getattr(b, "registration_id", None))
+    ns_a = _ns_key(getattr(a, "registration_namespace", None))
+    ns_b = _ns_key(getattr(b, "registration_namespace", None))
     name_a = _norm_name(a.company_name)
     name_b = _norm_name(b.company_name)
 
     same_name = bool(name_a and name_b and name_a == name_b)
+    same_reg_value = bool(reg_a and reg_b and reg_a == reg_b)
+    same_namespace = bool(ns_a and ns_b and ns_a == ns_b)
+    both_have_reg = bool(reg_a and reg_b)
+    both_have_namespace = bool(ns_a and ns_b)
 
-    # Strong identifier match.
-    if reg_a and reg_b:
-        if reg_a == reg_b:
+    # Strong identifier match: same namespace + same value.
+    if both_have_reg and same_reg_value:
+        if same_namespace:
             return {
                 "entity_a": str(a.id),
                 "entity_b": str(b.id),
                 "relationship": SAME_ENTITY_SUPPORTED,
                 "classification": CONFIRMED_SAME_ENTITY,
-                "rule": "same registration identifier",
+                "rule": "same registration identifier and namespace",
                 "evidence": [str(a.id), str(b.id)],
             }
-        # Different identifiers: conflict ONLY if credible same-entity indicators
-    # (same normalized name) exist; otherwise they are distinct entities.
-        if same_name:
-            return {
-                "entity_a": str(a.id),
-                "entity_b": str(b.id),
-                "relationship": IDENTITY_CONFLICT_REL,
-                "classification": IDENTITY_CONFLICT,
-                "rule": "same normalized name but conflicting registration identifiers",
-                "evidence": [str(a.id), str(b.id)],
-            }
+        # Same value, different namespaces: no automatic confirmation.
+        return {
+            "entity_a": str(a.id),
+            "entity_b": str(b.id),
+            "relationship": SHARED_IDENTIFIER,
+            "classification": INSUFFICIENT_EVIDENCE,
+            "rule": "same registration identifier, different namespaces",
+            "evidence": [str(a.id), str(b.id)],
+        }
+
+    # Same identifier value but unknown namespace: preserve uncertainty.
+    if same_reg_value and not both_have_namespace:
         return {
             "entity_a": str(a.id),
             "entity_b": str(b.id),
             "relationship": UNRESOLVED,
-            "classification": DISTINCT_ENTITIES,
-            "rule": "different registration identifiers, no same-entity indicator",
+            "classification": INSUFFICIENT_EVIDENCE,
+            "rule": "same registration identifier, namespace unknown",
             "evidence": [],
+        }
+
+    # Different identifiers: conflict ONLY if credible same-entity indicators
+    # (same normalized name) exist AND namespaces are comparable.
+    if both_have_reg and not same_reg_value and same_name and both_have_namespace:
+        return {
+            "entity_a": str(a.id),
+            "entity_b": str(b.id),
+            "relationship": IDENTITY_CONFLICT_REL,
+            "classification": IDENTITY_CONFLICT,
+            "rule": "same normalized name but conflicting registration identifiers",
+            "evidence": [str(a.id), str(b.id)],
         }
 
     # Name-only match → possible (not confirmed).

@@ -611,6 +611,11 @@ export interface EntityGraph {
   node_count: number;
   observation_count: number;
   relationship_count: number;
+  total_candidates: number;
+  processed_candidates: number;
+  omitted_candidates: number;
+  is_truncated: boolean;
+  candidate_limit: number;
   note: string;
 }
 

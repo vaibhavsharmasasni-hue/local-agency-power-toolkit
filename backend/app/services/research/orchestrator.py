@@ -465,6 +465,7 @@ class ResearchOrchestrator:
                 candidate.city = rec.get("city")
                 candidate.region = rec.get("region")
                 candidate.registration_id = reg if reg else None
+                candidate.registration_namespace = (rec.get("registration_namespace") or "").strip() or None
                 self.db.add(candidate)
                 self.db.commit()
                 candidates.append(candidate)

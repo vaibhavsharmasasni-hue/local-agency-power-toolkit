@@ -17,6 +17,7 @@ class ResearchCandidateBase(BaseModel):
     data_source: Optional[str] = Field(None, max_length=100)
     source_url: Optional[str] = Field(None, max_length=255)
     registration_id: Optional[str] = Field(None, max_length=255)
+    registration_namespace: Optional[str] = Field(None, max_length=255)
 
 
 class ResearchCandidateCreate(ResearchCandidateBase):

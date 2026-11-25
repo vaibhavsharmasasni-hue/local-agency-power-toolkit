@@ -2606,3 +2606,134 @@ All stages locally accepted on synthetic data. Full regression green.
 Stage 13 (Opportunity Prioritization) is the next development target, pending ChatGPT independent review. Do not begin Stage 13 or Week 4 until reviewed.
 
 ---
+
+## Command 018-R26-R6A — Final Two Entity Graph Integrity Fixes
+
+### Summary
+Closed two targeted correctness defects in Stage 12 Entity Graph: (1) identifier namespace safety — same identifier value in different namespaces no longer incorrectly produces CONFIRMED_SAME_ENTITY; (2) graph completeness disclosure — API now returns total/processed/omitted candidate counts with is_truncated flag, and frontend visibly discloses truncation. 383/383 backend tests (+9 new), tsc exit 0, vite build exit 0.
+
+### Baseline Verification
+- Git HEAD: `ae2c0fc` (main), branch: main
+- Worktree clean except 6 pre-existing untracked strays
+- Backend pytest: **383 passed, 0 failed, exit 0** (was 374, +9 new tests)
+
+### TASK 1 — Identifier Namespace Safety
+
+**Defect:** `entity_graph.py:_assess_relationship` compared `registration_id` values without considering namespace. Same identifier value in different namespaces (e.g. CIN "12345" vs D-U-N-S "12345") incorrectly produced CONFIRMED_SAME_ENTITY.
+
+**Fix:** Added `registration_namespace` column and namespace-aware comparison:
+
+| Layer | File | Change |
+|-------|------|--------|
+| Migration | `backend/app/migrations/011_registration_namespace.sql` | `ALTER TABLE research_candidates ADD COLUMN registration_namespace VARCHAR(255)` |
+| Model | `backend/app/models/research_candidate.py` | Added `registration_namespace: Mapped[Optional[str]]` |
+| Schema | `backend/app/schemas/research_candidate.py` | Added `registration_namespace` to `ResearchCandidateBase` |
+| Schema | `backend/app/schemas/__init__.py` | Added `registration_namespace` to duplicate `ResearchCandidateBase` |
+| Discovery | `backend/app/services/research/discovery.py` | Added `registration_namespace` to fixtures + `normalize_record` |
+| Orchestrator | `backend/app/services/research/orchestrator.py` | Persists `registration_namespace` on candidate creation |
+| Entity graph | `backend/app/services/research/entity_graph.py` | Namespace-aware `_assess_relationship` |
+
+**Namespace-aware comparison rules:**
+1. Same namespace + same identifier → CONFIRMED_SAME_ENTITY (SAME_ENTITY_SUPPORTED)
+2. Same value, different namespaces → SHARED_IDENTIFIER, INSUFFICIENT_EVIDENCE (no confirmation)
+3. Same value, unknown namespace → INSUFFICIENT_EVIDENCE, uncertainty preserved
+4. Same name + conflicting identifiers, same namespace → IDENTITY_CONFLICT
+5. Same name, no shared identifier → POSSIBLE_DUPLICATE (existing behavior)
+
+**Test results (all PASS):**
+| Test | Description |
+|------|-------------|
+| Same namespace + same reg ID | CONFIRMED_SAME_ENTITY |
+| Different namespaces + same value | SHARED_IDENTIFIER, no confirmation |
+| Same reg ID, unknown namespace | Uncertainty preserved |
+| Same name + conflicting regs, same namespace | IDENTITY_CONFLICT |
+| Acme reconciliation | 4 observations → 3 candidates → 1 CONFIRMED_SAME_ENTITY, 2 Acme evidence IDs |
+
+### TASK 2 — Graph Completeness Disclosure
+
+**Defect:** Entity-graph endpoint used `get_multi(tenant-only, limit=200)` then filtered by job in Python — candidates from other jobs consumed the 200 cap, potentially returning 0 for a job with many candidates. No truncation metadata was returned.
+
+**Fix:**
+- Endpoint now filters by tenant + job_id FIRST, then applies 200-candidate cap
+- Deterministic ordering by `company_name`
+- Response metadata: `total_candidates`, `processed_candidates`, `omitted_candidates`, `is_truncated`, `candidate_limit`
+- Frontend visibly discloses: "Showing N of M candidates. K candidates are outside this graph." when truncated
+
+**Test results (all PASS):**
+| Test | Description |
+|------|-------------|
+| 10 candidates | All processed, not truncated |
+| 250 candidates | 200 processed, 50 omitted, truncated=true |
+| Multiple jobs | Each job's count is independent |
+| Cross-tenant isolation | Only tenant's candidates counted |
+
+**API response example (benchmark-10):**
+```json
+{"total_candidates":10,"processed_candidates":10,"omitted_candidates":0,"is_truncated":false,"candidate_limit":200,...}
+```
+
+**Frontend:** EntityGraphView.tsx shows truncation warning in warning color when `is_truncated` is true, confirmation message when all candidates are included.
+
+### Browser QA (desktop + 390px mobile)
+- `agent-browser set viewport 390 844` → ✓ Done
+- Desktop: Entity Graph page loads, job selector works, Build button functional, graph renders (entities/observations/relationships), no truncation for 10-candidate job
+- 390px mobile: Same content renders correctly, no horizontal overflow, no clipped controls
+- API verified directly: metadata fields present in response
+
+### Final Regression
+| Check | Result |
+|-------|--------|
+| Backend pytest | **383 passed, 0 failed, exit 0** |
+| TypeScript `tsc --noEmit` | **exit 0** |
+| Vite `vite build` | **exit 0** |
+
+### Changed Files
+1. `backend/app/migrations/011_registration_namespace.sql` — NEW
+2. `backend/app/models/research_candidate.py` — Added registration_namespace column
+3. `backend/app/schemas/research_candidate.py` — Added registration_namespace field
+4. `backend/app/schemas/__init__.py` — Added registration_namespace field (duplicate definition)
+5. `backend/app/services/research/discovery.py` — Added registration_namespace to fixtures + normalize_record
+6. `backend/app/services/research/orchestrator.py` — Persist registration_namespace
+7. `backend/app/services/research/entity_graph.py` — Namespace-aware comparison + node metadata
+8. `backend/app/api/v1/research_jobs.py` — Job-first filtering, metadata, deterministic ordering
+9. `backend/tests/test_entity_graph.py` — 9 new tests (namespace safety + graph completeness)
+10. `frontend/src/api/types.ts` — Added metadata fields to EntityGraph
+11. `frontend/src/pages/EntityGraphView.tsx` — Truncation disclosure banner
+12. `documentation/MASTER_ROADMAP.md` — Stage 12 row + test counts updated
+13. `documentation/KILO_LEARNINGS.md` — This entry
+
+### Lessons Learned (R26-R6A)
+
+**Identifier namespace:** Never compare identifier values without namespace context. "12345" in CIN namespace is not the same as "12345" in D-U-N-S namespace. Always store and compare namespace + value together.
+
+**Query ordering:** Filter by tenant + job BEFORE applying limits. Applying limit first then filtering can return zero results for a specific job even when it has many candidates.
+
+**Completeness disclosure:** Never present a potentially-truncated graph as complete. Always expose total/processed/omitted counts so the UI can honestly disclose scope.
+
+**Frontend type safety:** Adding fields to the backend response requires matching TypeScript interface updates — tsc catches mismatches at compile time.
+
+**Prevention rules:**
+1. Always add namespace column alongside identifier columns
+2. Filter by all tenant+job criteria before applying LIMIT
+3. Always expose completeness metadata for capped queries
+4. Run full pytest + tsc + vite build after any model/schema/API change
+
+### Commits
+- To be committed: all 13 files above
+
+### Remaining Blockers
+- None
+- Week 3 NOT marked complete; Stages 13-16 remain pending; no production readiness claimed; APPROVED_SOURCES empty; live fetch disabled; commercial execution HOLD
+
+### VERDICTS
+
+| Verdict | Result |
+|---------|--------|
+| IDENTIFIER INTEGRITY | PASS |
+| GRAPH COMPLETENESS | PASS |
+| STAGE 12 FINAL ACCEPTANCE | PASS |
+| STAGE 13 READINESS | READY FOR REVIEW |
+
+Stage 13 (Opportunity Prioritization) is the next development target, pending ChatGPT independent review. Do not begin Stage 13 or Week 4 until reviewed.
+
+---
