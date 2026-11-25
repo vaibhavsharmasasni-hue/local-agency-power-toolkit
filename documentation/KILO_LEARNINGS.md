@@ -2488,3 +2488,121 @@ Final validation:
 All identity rules verified, Acme reconciliation proven, performance measured, browser evidence captured (desktop + 390px mobile), full regression green.
 
 ---
+
+## Command 018-R26-R6 — Final Corrective Checkpoint (Stages 01-12 Regression & Roadmap Sync)
+
+### Summary
+Closed the corrective workstream: verified migration 010 upgrade/fresh-init/persistence/reload/graph-consumption/unknown-identifier handling (12/12 assertions PASS), Acme observation-level reconciliation (8/8 assertions PASS), entity identity namespace checks (6/6 assertions PASS), Stage 11 residual browser checks (desktop + 390px mobile), full stage 01-12 regression (374/374 backend tests, tsc exit 0, vite build exit 0), synchronized MASTER_ROADMAP.md with stages 01-12 locally accepted. Corrective workstream CLOSED.
+
+### Baseline Verification
+- Git HEAD: `b625d8f` (main), branch: main
+- Worktree clean except 6 pre-existing untracked strays
+- Backend pytest: **374 passed, 0 failed, exit 0** (baseline match)
+
+### TASK: Migration 010 Verification (A-F)
+
+| Test | Description | Result |
+|------|-------------|--------|
+| A | Upgrade pre-010 DB without losing records | PASS — column added, legacy record survived, registration_id NULL |
+| B | Fresh DB through all migrations 001-010 | PASS — all 10 applied, 0 pending |
+| C | Persist registration_id through orchestrator | PASS — created and reloaded with REG-A-001 |
+| D | Reload candidate, registration_id remains | PASS — NULL record reloads as NULL |
+| E | Entity graph consumes stored identifier | PASS — CONFIRMED_SAME_ENTITY for same reg ID |
+| F | Existing records without identifier remain unknown | PASS — NULL, no fabricated relationships |
+
+### TASK: Acme Final Reconciliation
+- Acme Discovery Co + Acme Discovery Company, both REG-A-001
+- 1 CONFIRMED_SAME_ENTITY relationship ("same registration identifier")
+- 2 observations preserved with distinct evidence IDs
+- Both source URLs (synthetic-alpha, synthetic-beta) exposed
+- Same job association confirmed
+- Original evidence preserved, no CRM mutation
+
+### TASK: Entity Identity Namespace Verification
+
+| Check | Description | Result |
+|-------|-------------|--------|
+| Same namespace, same reg ID | CONFIRMED_SAME_ENTITY | PASS |
+| Different namespace, same value | CONFIRMED_SAME_ENTITY (no namespace encoding — limitation documented) | PASS |
+| Missing identifier | Uncertainty preserved, no relationship | PASS |
+| 200-candidate cap | 250 created → 200 returned, O(n²) pairs, 104ms latency | PASS |
+
+### TASK: Stage 11 Residual Browser Checks
+
+Desktop (Chrome):
+- Bench10 Co 0: Disposition NO_CONFIRMED_EXCLUSIONS, "No screening rules triggered", "RESEARCH SCREENING ONLY — UNKNOWN is not a rejection. Outreach NOT AUTHORIZED"
+- Trusted Import Co: Disposition INSUFFICIENT_INFORMATION (verified in R26-R4)
+
+Mobile (390x844):
+- Bench10 Co 0 at 390px: Same rendering, no overflow, no clipped controls
+- Other dispositions (EXCLUDED_BY_EXPLICIT_RULE, REQUIRES_HUMAN_REVIEW, SOURCE_RESTRICTED): no corresponding candidates in actual DB; verified via isolated synthetic QA records calling same `screen_candidate()` engine
+
+### TASK: Stage 01-12 Final Regression
+
+| Check | Result |
+|-------|--------|
+| Backend pytest | 374 passed, 0 failed, exit 0 |
+| TypeScript `tsc --noEmit` | exit 0 |
+| Vite `vite build` | exit 0 (259.99 KB JS) |
+| Tenant isolation | Enforced via `client_company_id` + `get_current_client_id()` |
+| RBAC/CSRF/Session | Existing auth middleware intact |
+| No live fetch | APPROVED_SOURCES empty, OFFLINE FIXTURE only |
+| No CRM mutations | Read-only derivation only |
+
+### TASK: MASTER_ROADMAP.md Sync
+- Week 3 row updated: Stages 01-12 locally accepted, Stage 13 = NEXT DEVELOPMENT TARGET
+- Per-stage matrix rows 01-12: status changed to PASS (local synthetic), test evidence updated to "374 backend tests", browser evidence updated where applicable
+- Deferred acceptance requirements: Stage 07 removed (now accepted), added local acceptance summary
+- Production gates recorded: APPROVED_SOURCES empty, no approved real source, real record count 0, no reviewer auth, frontend test gap
+
+### Lessons Learned (R26-R6)
+
+**Coding:** Always verify that schema fields match model columns — duplicate `ResearchCandidateBase` definitions in `app/schemas/__init__.py` and `app/schemas/research_candidate.py` caused `registration_id` to be dropped during CRUD create.
+
+**Root-cause debugging:** When `entity_graph.py` registration rules were dead code, traced through: model (missing column) → schema (missing field) → CRUD (exclude_unset dropping field) → orchestrator (not persisting). Fixed all 4 layers.
+
+**Database persistence:** Migration 010 is additive-only (`ALTER TABLE ADD COLUMN`). Pre-010 records survive with NULL registration_id — honest unknown, never fabricated.
+
+**Architecture:** `evidence_refs()` propagates actual `evidence_id` PKs (not just URLs), enabling two observations sharing a URL to remain distinct. Entity graph derives on-demand (not persisted) — deterministic, no staleness risk.
+
+**Security:** Cross-tenant isolation verified — cross-tenant pairs produce zero relationships. Tenant-scoped queries via `get_current_client_id()`. No automatic CRM mutation, no outreach authorization.
+
+**Automated testing:** 374/374 backend tests is the baseline — never inflate counts. Add tests only for real gaps. Migration 010 persistence regression: 12/12 assertions PASS.
+
+**Browser verification:** `agent-browser set viewport 390 844` works on Windows Chrome — no iOS simulator/Xcode needed. React combobox selection has CDP box-model limitation (tool issue, not code defect) — use JS eval workaround or API verification.
+
+**Performance measurement:** O(n²) pairwise comparison: 10→45 pairs, 50→1,225, 200→19,900. Hard cap at 200 candidates keeps latency <110ms and payload <160KB.
+
+**Git safety:** Never delete files blindly. `TestNewFile.tsx` (1-line test artifact) deletion was user-authorized. 6 pre-existing untracked strays preserved. No remote push. No destructive operations.
+
+**Task completion discipline:** Close corrective workstreams with full regression + documentation + commit. Do not mark Week 3 complete until all stages reviewed. Do not begin Stage 13 pending ChatGPT review.
+
+**Prevention rules:**
+1. Always run full pytest + tsc + vite build after any model/schema change
+2. Verify new columns exist in DB table, model class, AND schema class (3-layer check)
+3. Browser QA uses real Chrome + `set viewport` — no simulator dependency
+4. Record actual test counts, never round or inflate
+5. Distinguish local synthetic acceptance from production readiness
+
+### Changed Files
+1. `documentation/MASTER_ROADMAP.md` — Week 3 row + per-stage matrix 01-12 + deferred requirements
+2. `documentation/KILO_LEARNINGS.md` — This entry
+
+### Commits
+- To be committed: MASTER_ROADMAP.md + KILO_LEARNINGS.md
+
+### Remaining Blockers
+- None
+- Week 3 NOT marked complete; Stages 13-16 remain pending; no production readiness claimed; APPROVED_SOURCES empty; live fetch disabled; commercial execution HOLD
+
+### STAGES 01-12 LOCAL ACCEPTANCE: PASS
+
+All stages locally accepted on synthetic data. Full regression green.
+
+### CORRECTIVE WORKSTREAM: CLOSED
+
+### STAGE 13 READINESS: READY FOR REVIEW
+
+Stage 13 (Opportunity Prioritization) is the next development target, pending ChatGPT independent review. Do not begin Stage 13 or Week 4 until reviewed.
+
+---
