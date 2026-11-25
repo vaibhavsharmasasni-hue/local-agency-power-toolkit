@@ -9,6 +9,7 @@ import EntityGraphView from "./EntityGraphView";
 import ResearchCandidates from "./ResearchCandidates";
 import CandidateDetails from "./CandidateDetails";
 import HumanReview from "./HumanReview";
+import LearningMonitoring from "./LearningMonitoring";
 import ResearchActivities from "./ResearchActivities";
 import OpportunityPrioritization from "./OpportunityPrioritization";
 import OpportunityBrief from "./OpportunityBrief";
@@ -26,7 +27,8 @@ type View =
   | "review"
   | "activities"
   | "opportunity-prioritization"
-  | "opportunity-brief";
+  | "opportunity-brief"
+  | "learning-monitoring";
 
 const TABS: { id: View; label: string }[] = [
   { id: "overview", label: "Overview" },
@@ -41,7 +43,8 @@ const TABS: { id: View; label: string }[] = [
   { id: "activities", label: "Activities" },
         { id: "opportunity-prioritization", label: "Opportunity Prioritization" },
         { id: "opportunity-brief", label: "AI Opportunity Brief" },
-];
+        { id: "learning-monitoring", label: "Learning & Monitoring" },
+      ];
 
 export default function LeadHunter() {
   const [view, setView] = useState<View>("overview");
@@ -158,6 +161,8 @@ export default function LeadHunter() {
       {view === "opportunity-prioritization" && <OpportunityPrioritization />}
 
       {view === "opportunity-brief" && <OpportunityBrief />}
+
+      {view === "learning-monitoring" && <LearningMonitoring />}
     </div>
   );
 }

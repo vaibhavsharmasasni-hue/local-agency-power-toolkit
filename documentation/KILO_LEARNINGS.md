@@ -2927,3 +2927,89 @@ Implemented Stage 15 (Human Exception Review and Authorized CRM Handoff): a stat
 ### STAGE 15 LOCAL ACCEPTANCE: PASS
 
 All 22 service-level tests pass, desktop + 390px mobile browser QA passed, authenticated reviewer browser QA passed (login + all state transitions + CRM import + approval integrity), full regression 439/439 green. Stage 15 ready for independent review.
+
+
+## Command 018-R30 — Stage 16: Continuous Learning & Research Monitoring
+
+### Summary
+
+Implemented Stage 16 (Continuous Learning & Research Monitoring): a local-only foundation for research quality monitoring, structured human feedback capture, and evidence-derived learning recommendations. All metrics are computed on-demand from actual stored research events (jobs, candidates, evidence, reviews, handoffs). No live fetch, no autonomous policy changes, no fabricated outcomes. Recommendations default to REVIEW_REQUIRED and do not modify active research policies.
+
+### What Was Delivered
+
+**Backend:**
+
+- `backend/app/migrations/012_research_feedback_monitoring.sql` (new): `research_feedback` and `research_monitoring_snapshot` tables with tenant-scoped FKs and indexes
+- `backend/app/models/research_feedback.py` (new): `ResearchFeedback` model — append-only structured feedback with immutable job context, policy version, evidence references
+- `backend/app/models/research_monitoring.py` (new): `ResearchMonitoringSnapshot` model — computed-on-demand metric cache
+- `backend/app/crud/research_feedback.py` (new): Tenant-scoped CRUD for feedback (create, get_by_candidate, get_by_job, count, list_recent)
+- `backend/app/crud/research_monitoring.py` (new): Tenant-scoped CRUD for monitoring snapshots (upsert, get_latest, list_by_period)
+- `backend/app/services/research/research_monitoring.py` (new): `ResearchMonitoring` service — computing monitoring summary, quality metrics (with NOT_AVAILABLE for zero denominators), feedback summary, learning recommendations, health alerts — all from actual stored events
+- `backend/app/services/research/research_feedback.py` (new): `ResearchFeedbackService` — append-only feedback submission with validation, retrieval by candidate/job, recent listing
+- `backend/app/api/v1/research_monitoring.py` (new): Tenant-scoped, authenticated API endpoints — GET monitoring summary, quality metrics, feedback summary, learning recommendations, health alerts, feedback reasons catalog, policy version; POST submit feedback (requires reviewer auth + CSRF + REVIEW_CANDIDATE permission); GET list feedback
+- Tests (`backend/tests/test_stage16_monitoring.py`, 22 synthetic tests passing): cases A–V covering empty dataset, successful/failed jobs, duplicates, missing/stale evidence, identity conflicts, review rejection, further research, repeated feedback → recommendation, insufficient feedback → no recommendation, historical context preservation, cross-tenant isolation, unauthorized feedback rejection, duplicate feedback non-inflation, zero denominator handling, synthetic/real distinction, recommendation review-required status, source restrictions, no auto CRM handoff, no external communications, deterministic recommendations, bounded cohort processing
+
+**Frontend:**
+
+- `frontend/src/api/types.ts`: Stage 16 types (ResearchFeedbackRead/Create, PaginatedResearchFeedback, MetricResult, ResearchMonitoringSummary, QualityMetric, ResearchQualityMetrics, ResearchFeedbackSummary, LearningRecommendation/LearningRecommendations, HealthAlert/ResearchHealthAlerts, MonitoringQuery, FEEDBACK_REASONS, RESEARCH_MONITORING_POLICY_VERSION)
+- `frontend/src/api/endpoints.ts`: getMonitoringSummary, getQualityMetrics, getFeedbackSummary, getLearningRecommendations, getHealthAlerts, getFeedbackReasons, submitFeedback, listFeedback, getPolicyVersion
+- `frontend/src/api/index.ts`: exports for all new types and functions
+- `frontend/src/pages/LearningMonitoring.tsx` (new): "Learning & Monitoring" view with sections A–F (Research Health, Quality Metrics, Feedback Summary, Recurring Problems, Learning Recommendations, Outstanding Alerts) + submit feedback form. Synthetic data banner, REVIEW_REQUIRED status, no fabricated statistics
+- `frontend/src/pages/LeadHunter.tsx`: Added "Learning & Monitoring" tab registration
+
+**Documentation:**
+
+- `documentation/MASTER_ROADMAP.md`: Stage 16 matrix row updated to PASS (local synthetic), test count corrected to 22, locally accepted scope extended to Stages 01-16 (461 tests)
+- `documentation/KILO_LEARNINGS.md`: this entry
+
+### Evidence (actual)
+
+- **Backend pytest: 461 passed, 0 failed, exit 0** (383 baseline + 16 Stage 13 + 18 Stage 14 + 22 Stage 15 + 22 Stage 16).
+- **Frontend `tsc --noEmit`: exit 0.**
+- **Frontend `vite build`: exit 0** (dist/ produced, ~308.30 kB bundle).
+- **Browser QA (real Chrome, agent-browser):** desktop — Learning & Monitoring tab loads with all 6 sections (A–F), monitoring data renders correctly, feedback form functional; mobile 390x844 — same content renders correctly, no clipped controls, no horizontal overflow.
+- **Performance measurements (10/50/200 candidates):** monitoring summary 4.7–26.2ms, quality metrics 3.08–5.8ms, feedback 0.89–3.54ms, recommendations 0.28–0.81ms, health alerts 1.98–6.12ms; payload ~5.4KB.
+- **Tenant isolation:** All queries filtered by `client_company_id` via `get_current_client_id()` (X-Client-Id not trusted). Cross-tenant access returns 404.
+- **RBAC and CSRF:** Feedback submission requires reviewer authentication, REVIEW_CANDIDATE permission, and valid CSRF double-submit token. Read-only monitoring endpoints require tenant scope only.
+- **Zero denominator handling:** All quality metrics return NOT_AVAILABLE (null value) with documented limitations when denominator is 0.
+- **Controlled learning boundary:** Recommendations default to REVIEW_REQUIRED; no automatic policy modification, no CRM import, no outreach, no payments, no external model training.
+- **Historical context:** Feedback records store immutable job context snapshot, policy version, reviewer identity, and timestamp. Append-only — never overwritten.
+- QA data seeded via benchmark script; `APPROVED_SOURCES={}`; live fetch disabled; no outreach; real records 0.
+
+### Changed Files
+
+1. `backend/app/migrations/012_research_feedback_monitoring.sql` — NEW: feedback + monitoring tables
+2. `backend/app/models/research_feedback.py` — NEW: ResearchFeedback model
+3. `backend/app/models/research_monitoring.py` — NEW: ResearchMonitoringSnapshot model
+4. `backend/app/models/__init__.py` — import new models
+5. `backend/app/crud/research_feedback.py` — NEW: feedback CRUD
+6. `backend/app/crud/research_monitoring.py` — NEW: monitoring CRUD
+7. `backend/app/crud/__init__.py` — export new CRUD modules
+8. `backend/app/services/research/research_monitoring.py` — NEW: monitoring service
+9. `backend/app/services/research/research_feedback.py` — NEW: feedback service
+10. `backend/app/schemas/research_monitoring.py` — NEW: monitoring/feedback schemas
+11. `backend/app/schemas/__init__.py` — export new schemas
+12. `backend/app/api/v1/research_monitoring.py` — NEW: monitoring/feedback API router
+13. `backend/app/api/v1/__init__.py` — register monitoring router
+14. `backend/tests/test_stage16_monitoring.py` — NEW: 22 synthetic tests (cases A–V)
+15. `frontend/src/api/types.ts` — Stage 16 types
+16. `frontend/src/api/endpoints.ts` — Stage 16 API functions
+17. `frontend/src/api/index.ts` — exports for new types/functions
+18. `frontend/src/pages/LearningMonitoring.tsx` — NEW: Learning & Monitoring UI page
+19. `frontend/src/pages/LeadHunter.tsx` — register Learning & Monitoring tab
+20. `documentation/MASTER_ROADMAP.md` — Stage 16 row + locally accepted scope
+21. `documentation/KILO_LEARNINGS.md` — this entry
+
+### Commits
+
+- To be committed: all files above (Stage 16 implementation + documentation)
+
+### Remaining Blockers
+
+- Week 3 NOT marked complete; final integrated audit pending independent review
+- Stage 16 24x7 runtime (scheduling, durable execution, recovery) still deferred to Weeks 7-8
+- No production readiness claimed; APPROVED_SOURCES empty; live fetch disabled; commercial execution HOLD
+
+### STAGE 16 LOCAL ACCEPTANCE: PASS
+
+All 22 service-level tests pass, desktop + 390px mobile browser QA passed, full regression 461/461 green. Stage 16 local foundation ready for independent review.

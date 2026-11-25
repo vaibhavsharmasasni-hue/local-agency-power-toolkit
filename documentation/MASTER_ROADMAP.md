@@ -135,18 +135,19 @@ Status legend: IMPLEMENTED / PARTIAL / NOT STARTED / BLOCKED / DEFERRED. "Design
 | 13 | Opportunity Prioritization | Ranked, confidence-visible | opportunity_prioritization.py (10 dims A–J, 6-tier disposition, bounded cohort) | Ranking rules | 10,11,12 | Wk3+ | 16 tests (cases A–O + mixed dispositions) | desktop + 390px mobile | Ranked with confidence, truncation disclosed | PASS (local synthetic) |
 | 14 | AI Opportunity Brief | Source-grounded handoff brief | opportunity_brief.py + endpoint + UI panel + tab | Brief schema | 05-13 | Wk3 | 18 tests (cases A–R) | desktop + 390px mobile | Handoff contract | PASS (local synthetic) |
 | 15 | Human Exception Review & CRM Handoff | Trusted auth review/import | Reviewer auth + fail-closed import + state machine + expiry/revoke/rollback | Prod reviewer auth | — | Wk3 | 22 service tests (cases A–V) | desktop + 390px mobile + authenticated browser QA | Trusted auth required, fail-closed import | PASS (local synthetic) |
-| 16 | Continuous Learning & Monitoring | 24x7 learning/ops | — | Whole stage | all | Wk7/Wk8 | none | none | Verified outcomes only | DEFERRED (Wk7/8) |
+| 16 | Continuous Learning & Monitoring | Research quality monitoring + feedback + recommendations | research_monitoring.py + research_feedback.py + monitoring API + Learning & Monitoring UI | Monitoring policy v1.0 | 01-15 | Wk3 | 22 tests (cases A–V) | desktop + 390px mobile + real Chrome | Deterministic metrics, REVIEW_REQUIRED recommendations, fail-closed | PASS (local synthetic) |
 
 ### Deferred acceptance requirements (tracked, not complete)
 
 - Stage 03 Market Opportunity Mapping — deferred.
 - Stage 09 Buyer Role Mapping — deferred.
 - Stage 14 conversational consumption — Week 4 (AI Sales Expert).
-- Stage 16 24x7 runtime (scheduling, durable execution, recovery, budgets, alerts, auto-pause) — Weeks 7-8.
+- Stage 16 local foundation (monitoring, feedback, recommendations, API, UI) — Command 018-R30, PASS (local synthetic).
+- Stage 16 24x7 runtime (scheduling, durable execution, recovery, budgets, auto-pause) — Weeks 7-8, still deferred.
 - Real approved live source ingestion — BLOCKED pending explicit source authorization + verifiable API key.
 - Production reviewer/executor authentication — BLOCKED pending reviewed identity provider.
 
-**Locally accepted (synthetic data only, NOT production-ready): Stages 01-15.** 439/439 backend tests (383 baseline + 16 Stage 13 + 18 Stage 14 + 22 Stage 15), tsc exit 0, vite build exit 0. Desktop + 390px mobile browser QA completed for stages 05-15. Authenticated reviewer browser QA completed for Stage 15. CRM import verified (qa_import → QA Restricted Co → unverified prospect, NOT_GRANTED authorization). APPROVED_SOURCES remains empty; live fetch disabled; commercial execution HOLD.
+**Locally accepted (synthetic data only, NOT production-ready): Stages 01-16.** 461/461 backend tests (383 baseline + 16 Stage 13 + 18 Stage 14 + 22 Stage 15 + 22 Stage 16), tsc exit 0, vite build exit 0. Desktop + 390px mobile browser QA completed for stages 05-16. Authenticated reviewer browser QA completed for Stage 15. CRM import verified (qa_import → QA Restricted Co → unverified prospect, NOT_GRANTED authorization). APPROVED_SOURCES remains empty; live fetch disabled; commercial execution HOLD.
 
 No stage is marked complete merely because this design document exists.
 

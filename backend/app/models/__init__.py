@@ -10,3 +10,5 @@ from app.models.audit_event import AuditEvent  # noqa: F401
 from app.models.reviewer_account import ReviewerAccount  # noqa: F401
 from app.models.business_profile import BusinessProfile  # noqa: F401
 from app.models.ideal_customer_profile import IdealCustomerProfile  # noqa: F401
+from app.models.research_feedback import ResearchFeedback  # noqa: F401
+from app.models.research_monitoring import ResearchMonitoringSnapshot  # noqa: F401

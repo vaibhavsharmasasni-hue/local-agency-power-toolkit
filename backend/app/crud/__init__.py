@@ -15,3 +15,5 @@ from app.crud.research_review import research_review
 from app.crud.reviewer_account import reviewer_account
 from app.crud.business_profile import business_profile
 from app.crud.ideal_customer_profile import ideal_customer_profile
+from app.crud.research_feedback import research_feedback
+from app.crud.research_monitoring import research_monitoring

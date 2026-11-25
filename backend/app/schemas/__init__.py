@@ -475,4 +475,22 @@ from app.schemas.business_profile import (  # noqa: E402
     IdealCustomerProfileUpdate,
     IdealCustomerProfileRead,
 )
+from app.schemas.research_monitoring import (  # noqa: E402
+    ResearchFeedbackBase,
+    ResearchFeedbackCreate,
+    ResearchFeedbackRead,
+    PaginatedResearchFeedback,
+    MetricResult,
+    ResearchMonitoringSummary,
+    QualityMetric,
+    ResearchQualityMetrics,
+    FeedbackReasonCount,
+    ResearchFeedbackSummary,
+    LearningRecommendation,
+    LearningRecommendations,
+    HealthAlert,
+    ResearchHealthAlerts,
+    FeedbackQuery,
+    MonitoringQuery,
+)
 

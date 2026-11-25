@@ -61,6 +61,15 @@ export {
   getJobOpportunityPriorities,
   getCandidateOpportunityBrief,
   getJobEntityGraph,
+  getMonitoringSummary,
+  getQualityMetrics,
+  getFeedbackSummary,
+  getLearningRecommendations,
+  getHealthAlerts,
+  getFeedbackReasons,
+  submitFeedback,
+  listFeedback,
+  getPolicyVersion,
 } from "./endpoints";
 
 export type { ReviewerInfo } from "./endpoints";
@@ -76,6 +85,23 @@ export type { ScreeningRule, ScreeningAssessment } from "./types";
 export type { OpportunityPriorityResult, JobOpportunityPrioritiesResponse } from "./types";
 export type { OpportunityBriefResult, JobOpportunityBriefsResponse } from "./types";
 export type { EntityNode, EntityRelationship, EntityGraph } from "./types";
+export type {
+  ResearchFeedbackRead,
+  ResearchFeedbackCreate,
+  PaginatedResearchFeedback,
+  MetricResult,
+  ResearchMonitoringSummary,
+  QualityMetric,
+  ResearchQualityMetrics,
+  FeedbackReasonCount,
+  ResearchFeedbackSummary,
+  LearningRecommendation,
+  LearningRecommendations,
+  HealthAlert,
+  ResearchHealthAlerts,
+  MonitoringQuery,
+} from "./types";
+export { FEEDBACK_REASONS, RESEARCH_MONITORING_POLICY_VERSION } from "./types";
 
 export { api, ApiError } from "./client";
 

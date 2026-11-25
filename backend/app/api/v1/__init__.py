@@ -18,6 +18,7 @@ from app.api.v1 import (
     research_jobs,
     research_reviews,
     audit_events,
+    research_monitoring,
 )
 
 api_router = APIRouter()
@@ -74,4 +75,8 @@ api_router.include_router(
 api_router.include_router(
     business_profile.router,
     tags=["business-profile"],
+)
+api_router.include_router(
+    research_monitoring.router,
+    tags=["research-monitoring"],
 )

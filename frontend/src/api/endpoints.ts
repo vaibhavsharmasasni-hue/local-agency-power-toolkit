@@ -589,3 +589,119 @@ export async function runJobDiscovery(
 }
 
 export { REVIEW_STATE } from "./types";
+
+// ---------------------------------------------------------------------------
+// Stage 16: Research Monitoring & Feedback
+// ---------------------------------------------------------------------------
+import type {
+  ResearchMonitoringSummary,
+  ResearchQualityMetrics,
+  ResearchFeedbackSummary,
+  LearningRecommendations,
+  ResearchHealthAlerts,
+  ResearchFeedbackRead,
+  ResearchFeedbackCreate,
+  PaginatedResearchFeedback,
+  MonitoringQuery,
+  FEEDBACK_REASONS,
+} from "./types";
+
+export async function getMonitoringSummary(
+  params?: MonitoringQuery
+): Promise<ResearchMonitoringSummary> {
+  const qs = new URLSearchParams();
+  if (params?.period_start) qs.set("period_start", params.period_start);
+  if (params?.period_end) qs.set("period_end", params.period_end);
+  if (params?.job_id) qs.set("job_id", params.job_id);
+  const query = qs.toString() ? `?${qs.toString()}` : "";
+  return api.get<ResearchMonitoringSummary>(
+    `/research/monitoring/summary${query}`
+  );
+}
+
+export async function getQualityMetrics(
+  params?: MonitoringQuery
+): Promise<ResearchQualityMetrics> {
+  const qs = new URLSearchParams();
+  if (params?.period_start) qs.set("period_start", params.period_start);
+  if (params?.period_end) qs.set("period_end", params.period_end);
+  const query = qs.toString() ? `?${qs.toString()}` : "";
+  return api.get<ResearchQualityMetrics>(
+    `/research/monitoring/quality-metrics${query}`
+  );
+}
+
+export async function getFeedbackSummary(
+  params?: MonitoringQuery
+): Promise<ResearchFeedbackSummary> {
+  const qs = new URLSearchParams();
+  if (params?.period_start) qs.set("period_start", params.period_start);
+  if (params?.period_end) qs.set("period_end", params.period_end);
+  const query = qs.toString() ? `?${qs.toString()}` : "";
+  return api.get<ResearchFeedbackSummary>(
+    `/research/feedback/summary${query}`
+  );
+}
+
+export async function getLearningRecommendations(
+  params?: MonitoringQuery
+): Promise<LearningRecommendations> {
+  const qs = new URLSearchParams();
+  if (params?.period_start) qs.set("period_start", params.period_start);
+  if (params?.period_end) qs.set("period_end", params.period_end);
+  const query = qs.toString() ? `?${qs.toString()}` : "";
+  return api.get<LearningRecommendations>(
+    `/research/learning/recommendations${query}`
+  );
+}
+
+export async function getHealthAlerts(
+  params?: MonitoringQuery
+): Promise<ResearchHealthAlerts> {
+  const qs = new URLSearchParams();
+  if (params?.period_start) qs.set("period_start", params.period_start);
+  if (params?.period_end) qs.set("period_end", params.period_end);
+  const query = qs.toString() ? `?${qs.toString()}` : "";
+  return api.get<ResearchHealthAlerts>(
+    `/research/monitoring/health-alerts${query}`
+  );
+}
+
+export async function getFeedbackReasons(): Promise<Record<string, string>> {
+  return api.get<Record<string, string>>("/research/feedback/reasons");
+}
+
+export async function submitFeedback(
+  data: ResearchFeedbackCreate
+): Promise<ResearchFeedbackRead> {
+  return api.post<ResearchFeedbackRead>("/research/feedback/", data, {
+    headers: csrfHeaders(),
+  });
+}
+
+export async function listFeedback(
+  params?: {
+    limit?: number;
+    offset?: number;
+    candidate_id?: string;
+    research_job_id?: string;
+    feedback_reason?: string;
+  }
+): Promise<PaginatedResearchFeedback> {
+  const qs = new URLSearchParams();
+  if (params?.limit !== undefined) qs.set("limit", String(params.limit));
+  if (params?.offset !== undefined) qs.set("offset", String(params.offset));
+  if (params?.candidate_id) qs.set("candidate_id", params.candidate_id);
+  if (params?.research_job_id) qs.set("research_job_id", params.research_job_id);
+  if (params?.feedback_reason) qs.set("feedback_reason", params.feedback_reason);
+  const query = qs.toString() ? `?${qs.toString()}` : "";
+  return api.get<PaginatedResearchFeedback>(
+    `/research/feedback/${query}`
+  );
+}
+
+export async function getPolicyVersion(): Promise<{ policy_version: string }> {
+  return api.get<{ policy_version: string }>("/research/monitoring/policy-version");
+}
+
+export { FEEDBACK_REASONS };

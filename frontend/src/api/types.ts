@@ -926,3 +926,178 @@ export interface IdealCustomerProfile {
 
 export type IdealCustomerProfileCreate = Omit<IdealCustomerProfile, "id" | "client_company_id" | "version" | "created_at" | "updated_at">;
 export type IdealCustomerProfileUpdate = Partial<IdealCustomerProfileCreate>;
+
+// ---------- Stage 16: Continuous Learning & Research Monitoring ----------
+
+export interface ResearchFeedbackRead {
+  id: string;
+  client_company_id: string;
+  candidate_id: string;
+  research_job_id: string;
+  reviewer_id: string;
+  reviewer_actor: string;
+  feedback_reason: string;
+  feedback_reason_other: string | null;
+  evidence_references: string[] | null;
+  review_decision: string;
+  policy_version: string;
+  job_context: Record<string, unknown> | null;
+  created_at: string;
+}
+
+export interface ResearchFeedbackCreate {
+  candidate_id: string;
+  research_job_id: string;
+  feedback_reason: string;
+  feedback_reason_other?: string | null;
+  evidence_references?: string[] | null;
+  review_decision: string;
+  policy_version?: string | null;
+  job_context?: Record<string, unknown> | null;
+}
+
+export interface PaginatedResearchFeedback {
+  items: ResearchFeedbackRead[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export interface MetricResult {
+  metric_name: string;
+  metric_value: number;
+  numerator: number;
+  denominator: number;
+  sample_size: number;
+  period_start: string;
+  period_end: string;
+  limitations: string | null;
+}
+
+export interface ResearchMonitoringSummary {
+  tenant_id: string;
+  period_start: string;
+  period_end: string;
+  jobs_created: number;
+  jobs_completed: number;
+  jobs_failed: number;
+  source_observations: number;
+  unique_candidates: number;
+  duplicate_observations: number;
+  identity_conflicts: number;
+  missing_evidence: number;
+  stale_evidence: number;
+  source_restrictions: number;
+  qualification_dispositions: Record<string, number>;
+  priority_distributions: Record<string, number>;
+  brief_generation_outcomes: Record<string, number>;
+  human_review_decisions: Record<string, number>;
+  authorized_handoff_outcomes: Record<string, number>;
+  metrics: MetricResult[];
+  generated_at: string;
+}
+
+export interface QualityMetric {
+  name: string;
+  value: number | null;
+  numerator: number;
+  denominator: number;
+  sample_size: number;
+  period_start: string;
+  period_end: string;
+  limitations: string | null;
+}
+
+export interface ResearchQualityMetrics {
+  tenant_id: string;
+  period_start: string;
+  period_end: string;
+  evidence_coverage_rate: QualityMetric;
+  missing_information_rate: QualityMetric;
+  identity_conflict_rate: QualityMetric;
+  duplicate_observation_rate: QualityMetric;
+  research_job_failure_rate: QualityMetric;
+  human_review_rejection_rate: QualityMetric;
+  further_research_requirement_rate: QualityMetric;
+  authorized_handoff_failure_rate: QualityMetric;
+}
+
+export interface FeedbackReasonCount {
+  reason: string;
+  count: number;
+}
+
+export interface ResearchFeedbackSummary {
+  tenant_id: string;
+  period_start: string;
+  period_end: string;
+  total_feedback: number;
+  feedback_by_reason: FeedbackReasonCount[];
+  feedback_by_decision: Record<string, number>;
+  recent_feedback: ResearchFeedbackRead[];
+  generated_at: string;
+}
+
+export interface LearningRecommendation {
+  recommendation_id: string;
+  problem_category: string;
+  supporting_feedback_records: string[];
+  relevant_evidence_ids: string[];
+  sample_size: number;
+  affected_research_scope: string;
+  current_policy_version: string;
+  proposed_improvement: string;
+  expected_validation_method: string;
+  limitations_and_uncertainty: string;
+  status: string;
+  generated_at: string;
+}
+
+export interface LearningRecommendations {
+  tenant_id: string;
+  period_start: string;
+  period_end: string;
+  recommendations: LearningRecommendation[];
+  generated_at: string;
+}
+
+export interface HealthAlert {
+  alert_id: string;
+  alert_type: string;
+  severity: string;
+  description: string;
+  affected_resources: string[];
+  detected_at: string;
+  requires_action: boolean;
+}
+
+export interface ResearchHealthAlerts {
+  tenant_id: string;
+  period_start: string;
+  period_end: string;
+  alerts: HealthAlert[];
+  generated_at: string;
+}
+
+export interface MonitoringQuery {
+  period_start?: string | null;
+  period_end?: string | null;
+  job_id?: string | null;
+}
+
+export const RESEARCH_MONITORING_POLICY_VERSION = "1.0";
+
+// Valid feedback reasons (must match backend FEEDBACK_REASONS)
+export const FEEDBACK_REASONS: Record<string, string> = {
+  incorrect_identity: "Incorrect company identity",
+  incorrect_industry: "Incorrect industry classification",
+  weak_icp_relevance: "Weak ICP relevance",
+  insufficient_evidence: "Insufficient evidence",
+  stale_source: "Stale source information",
+  duplicate_candidate: "Duplicate candidate",
+  incorrect_business_need: "Incorrect business need hypothesis",
+  inappropriate_buyer_role: "Inappropriate buyer role hypothesis",
+  explicit_exclusion: "Explicit exclusion",
+  source_governance_restriction: "Source governance restriction",
+  other: "Other documented review reason",
+};
