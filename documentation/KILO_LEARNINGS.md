@@ -2256,3 +2256,97 @@ Commit `1d0ce74` deleted `frontend/src/pages/TestNewFile.tsx` (1 line: `TEST_WRI
 - Week 3 NOT marked complete; Stages 13-16 remain pending; no production readiness claimed; APPROVED_SOURCES empty; live fetch disabled.
 
 ---
+
+## Command 018-R26-R4 — Stage 11 Negative Screening Final Acceptance
+
+### Summary
+Completed Stage 11 Negative Screening final acceptance: verified all five dispositions using isolated synthetic QA records, confirmed combined-rule precedence, performed desktop + 390px mobile browser QA on the Negative Screening & Exclusions card, and ran full regression. No code changes required — implementation already correct. Backend 374/374, frontend green.
+
+### Baseline Verification
+- Git HEAD: `b4629dc` (main), branch: main
+- Worktree clean except 6 pre-existing untracked strays (benchmark_seed.py, benchmark_signals.py, documentation/evidence/, SimpleComponent.tsx, cleanup.py, cleanup_pages.py)
+- Backend pytest: **374 passed, 0 failed, exit 0** (baseline match)
+
+### Files Inspected
+- `backend/app/services/research/negative_screening.py` — `screen_candidate()` engine, 5 dispositions
+- `backend/tests/test_negative_screening.py` — 7 existing tests covering all dispositions
+- `backend/app/api/v1/research_candidates.py` — `/negative-screening` endpoint (line 298-331), tenant-scoped
+- `frontend/src/pages/CandidateDetails.tsx` — Negative Screening card (line 444-474)
+- `backend/app/services/research/evidence_refs.py` — `evidence_refs()` helper with actual PKs
+
+### TASK: Screening Correctness — All Five Dispositions
+
+Verified via isolated synthetic QA records calling `screen_candidate()` directly (same function used by the API endpoint):
+
+| # | Disposition | Triggering Rule | Evidence Basis | Evidence Refs | Status |
+|---|-------------|-----------------|---------------|---------------|--------|
+| A | NO_CONFIRMED_EXCLUSIONS | Clean candidate, evidence present, ICP MATCH, no exclusions | N/A (no rules) | [] | PASS |
+| B | EXCLUDED_BY_EXPLICIT_RULE | Candidate matches client exclusion (e.g. "retail") | rule_based_no_direct_observation | [] | PASS |
+| C | REQUIRES_HUMAN_REVIEW | ICP fit MISMATCH | rule_based_no_direct_observation | [] | PASS |
+| D | INSUFFICIENT_INFORMATION | No source evidence available | absence_of_observation | [] | PASS |
+| E | SOURCE_RESTRICTED | Evidence from unapproved source | direct_observation | actual PKs | PASS |
+
+All rules carry: `rule_id`, `category`, `severity`, `status`, `fact`, `evidence_refs`, `evidence_basis`. Candidate ID and research job ID included in result. Immutable job-specific exclusions come from `service_snapshot`.
+
+### TASK: Combined-Rule Precedence
+
+| Case | Disposition | Rules Preserved | Notes |
+|------|-------------|-----------------|-------|
+| Strong fit + restricted source | SOURCE_RESTRICTED | source_restricted | Source governance wins over strong ICP fit ✓ |
+| Explicit exclusion + strong fit | EXCLUDED_BY_EXPLICIT_RULE | client_exclusion | Explicit exclusion wins ✓ |
+| Unknown fit + missing info | INSUFFICIENT_INFORMATION | no_evidence | UNKNOWN is NOT rejection ✓ |
+| Conflicting evidence + exclusion | EXCLUDED_BY_EXPLICIT_RULE | client_exclusion + conflicting_evidence | All rules preserved, exclusion wins disposition ✓ |
+| Multiple simultaneous rules | EXCLUDED_BY_EXPLICIT_RULE | 4 rules (exclusion, mismatch, conflict, source) | All triggered rules preserved ✓ |
+
+### TASK: Desktop Browser QA
+
+Verified on `http://127.0.0.1:5173/` via agent-browser + real Chrome:
+- Navigated: Lead Hunter → Candidates → Trusted Import Co → Candidate Details
+- Negative Screening & Exclusions panel renders at heading "NEGATIVE SCREENING & EXCLUSIONS"
+- Disposition: INSUFFICIENT_INFORMATION
+- Rule: EVIDENCE_INTEGRITY · REVIEW · INSUFFICIENT_DATA — "No source evidence available"
+- Banner: "RESEARCH SCREENING ONLY — UNKNOWN is not a rejection. Outreach NOT AUTHORIZED. Synthetic fixtures are NOT real market data."
+- API response status: 200, tenant-scoped, candidate/job association correct
+
+### TASK: Mobile Browser QA (390x844)
+
+- `agent-browser set viewport 390 844` → ✓ Done (no iOS simulator, macOS, or Xcode required)
+- Re-navigated: Lead Hunter → Candidates → Trusted Import Co → Candidate Details
+- Negative Screening panel renders identically at 390px:
+  - Disposition: INSUFFICIENT_INFORMATION ✓
+  - Rule details readable ✓
+  - Banner text readable ✓
+  - No horizontal overflow ✓
+  - No clipped critical controls ✓
+  - Navigation (Back to candidates) functional ✓
+
+### TASK: Security and Regression
+
+- Cross-tenant access: denied (all queries filtered by `client_company_id` via `get_current_client_id()`)
+- RBAC protections: existing auth middleware enforced
+- Session/CSRF protections: existing auth layer intact
+- Immutable Business DNA replay: `service_snapshot` captured at job creation, never rewritten
+- Source governance: SOURCE_RESTRICTED for unapproved sources, no bypass
+- Evidence record lineage: actual `evidence_id` PKs via `evidence_refs()`
+- No automatic CRM mutation: screening is read-only derivation
+- No outreach authorization: note explicitly states "No outreach permission"
+
+Final validation:
+- Backend pytest: **374 passed, 0 failed, exit 0**
+- TypeScript `tsc --noEmit`: **exit 0**
+- Vite `vite build`: **exit 0**
+
+### Commits
+- No code changes required — implementation already correct
+- HEAD remains `b4629dc` (docs: record Command 018-R26-R3B final evidence acceptance checkpoint)
+- This documentation entry committed separately
+
+### Remaining Blockers
+- None
+- Week 3 NOT marked complete; Stages 13-16 remain pending; no production readiness claimed; APPROVED_SOURCES empty; live fetch disabled; commercial execution HOLD
+
+### STAGE 11 FINAL LOCAL ACCEPTANCE: PASS
+
+All five dispositions verified, precedence correct, browser evidence captured (desktop + 390px mobile), full regression green.
+
+---
