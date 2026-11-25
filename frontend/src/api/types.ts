@@ -328,6 +328,52 @@ export interface ResearchReviewRead extends ResearchReviewBase {
   created_at: string;
 }
 
+// ---------- Stage 15: Human Exception Review & CRM Handoff ----------
+export interface ReviewStateResponse {
+  candidate_id: string;
+  company_name: string;
+  review_state: string;
+  is_imported_to_crm: boolean;
+  crm_prospect_id: string | null;
+  policy_version: string;
+  authorization_level: string;
+}
+
+export interface ReviewDecisionRequest {
+  decision: string;
+  reason?: string | null;
+  idempotency_key?: string | null;
+}
+
+export interface ApproveForHandoffRequest {
+  idempotency_key?: string | null;
+  opportunity_brief?: Record<string, unknown> | null;
+}
+
+export interface RevokeApprovalRequest {
+  reason?: string | null;
+  idempotency_key?: string | null;
+}
+
+export interface RequireFurtherResearchRequest {
+  reason: string;
+  idempotency_key?: string | null;
+}
+
+// Stage 15 review state constants
+export const REVIEW_STATE = {
+  PENDING_REVIEW: "PENDING_REVIEW",
+  APPROVED_FOR_HANDOFF: "APPROVED_FOR_HANDOFF",
+  FURTHER_RESEARCH_REQUIRED: "FURTHER_RESEARCH_REQUIRED",
+  REJECTED: "REJECTED",
+  SOURCE_RESTRICTED: "SOURCE_RESTRICTED",
+  APPROVAL_EXPIRED: "APPROVAL_EXPIRED",
+  APPROVAL_REVOKED: "APPROVAL_REVOKED",
+  HANDOFF_COMPLETED: "HANDOFF_COMPLETED",
+  HANDOFF_FAILED: "HANDOFF_FAILED",
+} as const;
+
+
 // ---------- Pagination ----------
 export interface PaginatedResponse<T> {
   items: T[];

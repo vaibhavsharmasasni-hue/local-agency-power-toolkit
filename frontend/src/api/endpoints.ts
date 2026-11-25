@@ -20,7 +20,11 @@ import type {
   ResearchCandidateUpdate,
   ResearchEvidenceRead,
   ResearchReviewRead,
-  ResearchReviewCreate,
+  ReviewStateResponse,
+  ReviewDecisionRequest,
+  ApproveForHandoffRequest,
+  RevokeApprovalRequest,
+  RequireFurtherResearchRequest,
 } from "./types";
 
 export async function listProspectCompanies(
@@ -337,10 +341,57 @@ export async function listResearchReviews(
 
 export async function submitReviewDecision(
   candidateId: string,
-  objIn: ResearchReviewCreate
+  objIn: ReviewDecisionRequest
 ): Promise<ResearchReviewRead> {
   return api.post<ResearchReviewRead>(
     `/research-candidates/${candidateId}/reviews/`,
+    objIn,
+    { headers: csrfHeaders() }
+  );
+}
+
+export async function getReviewState(candidateId: string): Promise<ReviewStateResponse> {
+  return api.get<ReviewStateResponse>(
+    `/research-candidates/${candidateId}/review-state`
+  );
+}
+
+export async function approveForHandoff(
+  candidateId: string,
+  objIn: ApproveForHandoffRequest
+): Promise<ReviewStateResponse> {
+  return api.post<ReviewStateResponse>(
+    `/research-candidates/${candidateId}/approve-for-handoff`,
+    objIn,
+    { headers: csrfHeaders() }
+  );
+}
+
+export async function expireApproval(candidateId: string): Promise<ReviewStateResponse> {
+  return api.post<ReviewStateResponse>(
+    `/research-candidates/${candidateId}/expire-approval`,
+    undefined,
+    { headers: csrfHeaders() }
+  );
+}
+
+export async function revokeApproval(
+  candidateId: string,
+  objIn: RevokeApprovalRequest
+): Promise<ReviewStateResponse> {
+  return api.post<ReviewStateResponse>(
+    `/research-candidates/${candidateId}/revoke-approval`,
+    objIn,
+    { headers: csrfHeaders() }
+  );
+}
+
+export async function requireFurtherResearch(
+  candidateId: string,
+  objIn: RequireFurtherResearchRequest
+): Promise<ReviewStateResponse> {
+  return api.post<ReviewStateResponse>(
+    `/research-candidates/${candidateId}/require-further-research`,
     objIn,
     { headers: csrfHeaders() }
   );
@@ -536,3 +587,5 @@ export async function runJobDiscovery(
     { headers: csrfHeaders() }
   );
 }
+
+export { REVIEW_STATE } from "./types";

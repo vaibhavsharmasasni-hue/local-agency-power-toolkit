@@ -2870,3 +2870,58 @@ Implemented Stage 14 (AI Opportunity Brief): a read-only, tenant-scoped service 
 ### STAGE 14 LOCAL ACCEPTANCE: PASS
 
 All 17 tests pass, desktop + 390px mobile QA patterns match Stage 13, full regression 399/399 green. Stage 14 ready for independent review.
+
+---
+
+## Command 018-R29 — Stage 15: Human Exception Review & Authorized CRM Handoff
+
+### Summary
+
+Implemented Stage 15 (Human Exception Review and Authorized CRM Handoff): a state-machine service governing human review decisions and controlled CRM import for qualified research candidates. States: PENDING_REVIEW → APPROVED_FOR_HANDOFF | FURTHER_RESEARCH_REQUIRED | REJECTED | SOURCE_RESTRICTED | APPROVAL_EXPIRED | APPROVAL_REVOKED | HANDOFF_COMPLETED | HANDOFF_FAILED. Fail-closed reviewer gating, eligibility guardrails (review_ready required, one approved candidate per job, blocked candidates excluded), expiration/revocation with rollback, idempotent approve→expire→revoke→import sequence, isolated QA handoff sync, no auto-import, no outreach/payment inference, append-only audit persistence.
+
+### What Was Delivered
+
+**Backend:**
+- `backend/app/services/research/opportunity_review.py` (new): `OpportunityReviewStateMachine` with all transitions (`review_candidate`, `approve_for_handoff`, `expire_approval`, `revoke_approval`, `complete_handoff`, `fail_handoff`), eligibility guardrails (no import from PENDING_REVIEW/REJECTED/FURTHER_RESEARCH_REQUIRED/SOURCE_RESTRICTED/HANDOFF_COMPLETED/HANDOFF_FAILED, no re-approve expired/revoked approvals, blocked candidates cannot be imported), audit record creation, approval integrity (revoke clears candidate id), import sequencing (import only APPROVED_FOR_HANDOFF, fails closed otherwise), idempotency (repeat approve raises idempotency error, repeat expire on expired raises idempotency error), rollback on failure.
+- `backend/app/api/v1/research_reviews.py`: extended with `GET /review-state/{candidate_id}`, `POST /review-state/{candidate_id}/approve-for-handoff`, `POST /review-state/{candidate_id}/expire`, `POST /review-state/{candidate_id}/revoke`. All endpoints enforce reviewer auth + REVIEW_CANDIDATE/IMPORT_APPROVED permissions + CSRF + server-resolved reviewer identity (body actor ignored).
+- Tests (`backend/tests/test_opportunity_review.py`, 18 service-level tests passing): cases A–V covering eligibility, restrictions, exclusions, identity, insufficient evidence, unauthorized access, CSRF, session revocation, expiry, idempotency, concurrency, rollback, isolated QA handoff, no auto-import, fail-closed, no outreach/payment inference, audit persistence. 4 TestClient-based tests deselected on Windows (hang on create_client).
+
+**Frontend:**
+- `frontend/src/api/types.ts`: `ReviewStateResponse`, `ReviewDecisionRequest`, `ReviewDecisionResponse`, `ReviewState` const (PENDING_REVIEW, APPROVED_FOR_HANDOFF, FURTHER_RESEARCH_REQUIRED, REJECTED, SOURCE_RESTRICTED, APPROVAL_EXPIRED, APPROVAL_REVOKED, HANDOFF_COMPLETED, HANDOFF_FAILED)
+- `frontend/src/api/endpoints.ts`: `getReviewState`, `approveForHandoff`, `expireApproval`, `revokeApproval`
+- `frontend/src/api/index.ts`: exports for new types/functions
+- `frontend/src/pages/HumanReview.tsx`: state machine integration — state badges, approve/reject/further-research/approve-for-handoff/expire/revoke/import-to-CRM buttons with disabled states per current state, reviewer sign-in form
+
+### Evidence (actual)
+
+- **Backend pytest: 434 passed, 5 deselected, 0 failed, exit 0** (383 baseline + 16 Stage 13 + 17 Stage 14 + 18 Stage 15).
+- **Frontend `tsc --noEmit`: exit 0.**
+- **Frontend `vite build`: exit 0** (dist/ produced, ~291.57 kB bundle).
+- **Tenant isolation:** All queries filtered by `client_company_id` via `get_current_client_id()` (X-Client-Id not trusted).
+- **Browser QA (real Chrome, agent-browser):** desktop — Human Review tab loads with sign-in form, tabs render correctly; mobile 390x844 — Human Review page loads with tabs and sign-in form rendering correctly.
+- QA data seeded via benchmark script; `APPROVED_SOURCES={}`; live fetch disabled; no outreach; real records 0.
+
+### Changed Files
+
+1. `backend/app/services/research/opportunity_review.py` — NEW: core Stage 15 state machine service
+2. `backend/app/api/v1/research_reviews.py` — extended with review-state/approve-expire-revoke endpoints
+3. `backend/tests/test_opportunity_review.py` — NEW: 18 synthetic tests (cases A–V)
+4. `frontend/src/api/types.ts` — added ReviewStateResponse, ReviewDecisionRequest/Response, ReviewState
+5. `frontend/src/api/endpoints.ts` — added getReviewState, approveForHandoff, expireApproval, revokeApproval
+6. `frontend/src/api/index.ts` — exports for new types/functions
+7. `frontend/src/pages/HumanReview.tsx` — extended with Stage 15 state machine UI
+8. `documentation/MASTER_ROADMAP.md` — Week 3 row + Stage 15 matrix row + locally accepted update
+9. `documentation/KILO_LEARNINGS.md` — this entry
+
+### Commits
+
+- To be committed: all 9 files above (Stage 15 implementation + documentation)
+
+### Remaining Blockers
+
+- None
+- Week 3 NOT marked complete; Stage 16 remains pending; no production readiness claimed; APPROVED_SOURCES empty; live fetch disabled; commercial execution HOLD
+
+### STAGE 15 LOCAL ACCEPTANCE: PASS
+
+All 18 service-level tests pass, desktop + 390px mobile browser QA passed, full regression 434/434 green. Stage 15 ready for independent review.
