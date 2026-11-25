@@ -13,6 +13,7 @@ import {
   getCandidateBuyerRoles,
   getCandidateQualification,
   getCandidateScreening,
+  getCandidateOpportunityPriority,
   type ResearchCandidateRead,
   type ResearchEvidenceRead,
   type ResearchReviewRead,
@@ -22,7 +23,17 @@ import {
   type BuyerRoleAssessment,
   type QualificationAssessment,
   type ScreeningAssessment,
+  type OpportunityPriorityResult,
 } from "../api";
+
+const DISPOSITION_COLOR: Record<string, string> = {
+  HIGH_RESEARCH_PRIORITY: "var(--success)",
+  STANDARD_RESEARCH_PRIORITY: "var(--accent)",
+  FURTHER_EVIDENCE_REQUIRED: "var(--warning, var(--text))",
+  HUMAN_REVIEW_REQUIRED: "var(--warning, var(--text))",
+  EXCLUDED_BY_EXPLICIT_RULE: "var(--danger)",
+  SOURCE_RESTRICTED: "var(--warning, var(--text))",
+};
 
 export default function CandidateDetails({
   candidateId,
@@ -40,6 +51,7 @@ export default function CandidateDetails({
   const [buyerRoles, setBuyerRoles] = useState<BuyerRoleAssessment | null>(null);
   const [qualification, setQualification] = useState<QualificationAssessment | null>(null);
   const [screening, setScreening] = useState<ScreeningAssessment | null>(null);
+  const [priority, setPriority] = useState<OpportunityPriorityResult | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -101,6 +113,13 @@ export default function CandidateDetails({
         if (!ac.signal.aborted) setScreening(sc);
       } catch {
         // screening optional
+      }
+      // Fetch opportunity priority (optional).
+      try {
+        const p = await getCandidateOpportunityPriority(candidateId);
+        if (!ac.signal.aborted) setPriority(p);
+      } catch {
+        // priority optional
       }
     } catch (err) {
       if (ac.signal.aborted) return;
@@ -469,6 +488,80 @@ export default function CandidateDetails({
           )}
           <p style={{ color: "var(--text-muted)", fontSize: "0.75rem", marginTop: "0.5rem", fontStyle: "italic" }}>
             RESEARCH SCREENING ONLY — UNKNOWN is not a rejection. Outreach NOT AUTHORIZED. Synthetic fixtures are NOT real market data.
+          </p>
+        </div>
+      )}
+
+      {priority && (
+        <div className="card" style={{ marginBottom: "1.5rem" }}>
+          <h3 style={{ color: "var(--accent)", fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.75rem" }}>
+            Research Priority (Stage 13)
+          </h3>
+          <p style={{ color: "var(--warning, var(--text))", fontSize: "0.8rem", fontWeight: 700, margin: "0 0 0.75rem" }}>
+            RESEARCH PRIORITY ONLY — OUTREACH NOT AUTHORIZED
+          </p>
+          <p style={{ fontSize: "0.9rem", margin: "0 0 0.5rem" }}>
+            Disposition:{" "}
+            <span style={{ fontWeight: 700, color: DISPOSITION_COLOR[priority.priority_disposition] }}>
+              {priority.priority_disposition.replace(/_/g, " ")}
+            </span>
+          </p>
+          {priority.priority_policy_version && (
+            <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", margin: "0 0 0.5rem" }}>
+              Policy version: {priority.priority_policy_version}
+            </p>
+          )}
+          {priority.positive_contributing_factors.length > 0 && (
+            <>
+              <p style={{ fontSize: "0.85rem", margin: "0.5rem 0 0.25rem", color: "var(--text-muted)", fontWeight: 600 }}>Positive factors</p>
+              <ul style={{ margin: 0, paddingLeft: "1.2rem", fontSize: "0.85rem" }}>
+                {priority.positive_contributing_factors.map((f, i) => (
+                  <li key={i} style={{ marginBottom: "0.15rem" }}>{f}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          {priority.blocking_factors.length > 0 && (
+            <>
+              <p style={{ fontSize: "0.85rem", margin: "0.5rem 0 0.25rem", color: "var(--text-muted)", fontWeight: 600 }}>Blocking factors</p>
+              <ul style={{ margin: 0, paddingLeft: "1.2rem", fontSize: "0.85rem" }}>
+                {priority.blocking_factors.map((f, i) => (
+                  <li key={i} style={{ marginBottom: "0.15rem" }}>{f}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          {priority.missing_information.length > 0 && (
+            <>
+              <p style={{ fontSize: "0.85rem", margin: "0.5rem 0 0.25rem", color: "var(--text-muted)", fontWeight: 600 }}>Missing information</p>
+              <ul style={{ margin: 0, paddingLeft: "1.2rem", fontSize: "0.85rem" }}>
+                {priority.missing_information.map((m, i) => (
+                  <li key={i} style={{ marginBottom: "0.15rem" }}>{m}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          {priority.identity_limitations.length > 0 && (
+            <>
+              <p style={{ fontSize: "0.85rem", margin: "0.5rem 0 0.25rem", color: "var(--text-muted)", fontWeight: 600 }}>Identity limitations</p>
+              <ul style={{ margin: 0, paddingLeft: "1.2rem", fontSize: "0.85rem" }}>
+                {priority.identity_limitations.map((l, i) => (
+                  <li key={i} style={{ marginBottom: "0.15rem" }}>{l}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          <p style={{ fontSize: "0.85rem", margin: "0.5rem 0 0.25rem", color: "var(--text-muted)", fontWeight: 600 }}>
+            Suggested next research action
+          </p>
+          <p style={{ margin: 0, fontSize: "0.85rem", whiteSpace: "pre-wrap" }}>{priority.suggested_next_research_action}</p>
+          {priority.supporting_evidence_record_ids.length > 0 && (
+            <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", margin: "0.4rem 0 0" }}>
+              <strong>Supporting evidence record IDs:</strong> {priority.supporting_evidence_record_ids.join(", ")}
+            </p>
+          )}
+          <p style={{ color: "var(--text-muted)", fontSize: "0.75rem", marginTop: "0.5rem", fontStyle: "italic" }}>
+            {priority.note}
           </p>
         </div>
       )}

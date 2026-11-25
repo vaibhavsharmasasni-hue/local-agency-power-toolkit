@@ -19,6 +19,8 @@ from app.schemas.research_job import (
     ResearchJobUpdate,
 )
 
+from app.services.research.opportunity_prioritization import DEFAULT_CANDIDATE_LIMIT
+
 router = APIRouter()
 
 
@@ -542,6 +544,40 @@ def job_entity_graph(
     graph["candidate_limit"] = CANDIDATE_LIMIT
 
     return graph
+
+
+@router.get(
+    "/{job_id}/opportunity-priorities",
+    summary="Job-wide opportunity priorities (Stage 13)",
+)
+def job_opportunity_priorities(
+    *,
+    db: Session = Depends(deps.get_db),
+    job_id: str,
+    limit: int = Query(DEFAULT_CANDIDATE_LIMIT, ge=1, le=DEFAULT_CANDIDATE_LIMIT),
+    offset: int = Query(0, ge=0),
+    current_client_id: str = Depends(deps.get_current_client_id),
+) -> Any:
+    """Return explainable research priorities for all candidates in a job.
+
+    Tenant-scoped, read-only, bounded cohort. Filter by tenant + job BEFORE
+    limits. Deterministic ordering within tiers. Restricted and excluded
+    records are visible in separate outcomes, not ranked as actionable.
+    """
+    from app.services.research.opportunity_prioritization import prioritize_job
+
+    job = research_job.get(db, id=job_id, client_company_id=current_client_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Research job not found")
+
+    effective_limit = min(limit, DEFAULT_CANDIDATE_LIMIT)
+    return prioritize_job(
+        db,
+        job_id=job_id,
+        client_company_id=current_client_id,
+        limit=effective_limit,
+        offset=offset,
+    )
 
 
 @router.get(

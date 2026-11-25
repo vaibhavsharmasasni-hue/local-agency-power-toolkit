@@ -258,6 +258,35 @@ export async function getCandidateScreening(
   );
 }
 
+// ---------------------------------------------------------------------------
+// Opportunity Prioritization (Stage 13)
+// ---------------------------------------------------------------------------
+
+export async function getCandidateOpportunityPriority(
+  candidateId: string
+): Promise<import("./types").OpportunityPriorityResult> {
+  return api.get<import("./types").OpportunityPriorityResult>(
+    `/research-candidates/${candidateId}/opportunity-priority`
+  );
+}
+
+export async function getJobOpportunityPriorities(
+  jobId: string,
+  params?: { limit?: number; offset?: number }
+): Promise<import("./types").JobOpportunityPrioritiesResponse> {
+  const qs = new URLSearchParams();
+  if (params?.limit !== undefined) qs.set("limit", String(params.limit));
+  if (params?.offset !== undefined) qs.set("offset", String(params.offset));
+  const query = qs.toString() ? `?${qs.toString()}` : "";
+  return api.get<import("./types").JobOpportunityPrioritiesResponse>(
+    `/research-jobs/${jobId}/opportunity-priorities${query}`
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Entity Graph (Stage 12)
+// ---------------------------------------------------------------------------
+
 export async function getJobEntityGraph(
   jobId: string
 ): Promise<import("./types").EntityGraph> {

@@ -619,6 +619,61 @@ export interface EntityGraph {
   note: string;
 }
 
+// ---------- Opportunity Prioritization (Stage 13) ----------
+export interface PriorityDimension {
+  level: string;
+  [key: string]: unknown;
+}
+
+export interface OpportunityPriorityResult {
+  candidate_id: string;
+  research_job_id: string;
+  company_name: string;
+  priority_disposition: string;
+  priority_policy_version: string;
+  dimensions: Record<string, PriorityDimension>;
+  positive_contributing_factors: string[];
+  blocking_factors: string[];
+  missing_information: string[];
+  triggered_screening_rules: string[];
+  supporting_evidence_record_ids: string[];
+  contextual_evidence_references: {
+    evidence_id: string;
+    candidate_id: string | null;
+    source_url: string;
+    source_record_id: string;
+    fact_supported: string;
+  }[];
+  identity_limitations: string[];
+  human_review_requirements: {
+    requirement: string;
+    reason: string;
+    severity: string;
+    basis: string;
+  }[];
+  suggested_next_research_action: string;
+  immutable_job_context: Record<string, unknown>;
+  evaluation_timestamp: string;
+  note: string;
+}
+
+export interface JobOpportunityPrioritiesResponse {
+  job_id: string;
+  client_company_id: string;
+  priority_policy_version: string;
+  cohort_scope: string;
+  total_candidates: number;
+  processed_candidates: number;
+  omitted_candidates: number;
+  is_truncated: boolean;
+  candidate_limit: number;
+  offset: number;
+  priority_distribution: Record<string, number>;
+  results: OpportunityPriorityResult[];
+  evaluated_at: string;
+  note: string;
+}
+
 // ---------- Negative Screening (Stage 11) ----------
 export interface ScreeningRule {
   rule_id: string;

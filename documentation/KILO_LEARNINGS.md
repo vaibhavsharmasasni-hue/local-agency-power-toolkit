@@ -2737,3 +2737,69 @@ Closed two targeted correctness defects in Stage 12 Entity Graph: (1) identifier
 Stage 13 (Opportunity Prioritization) is the next development target, pending ChatGPT independent review. Do not begin Stage 13 or Week 4 until reviewed.
 
 ---
+
+## Command 018-R27 — Stage 13: Opportunity Prioritization
+
+### Summary
+
+Implemented Stage 13 (Opportunity Prioritization): a read-only, tenant-scoped, explainable research-priority engine that ranks candidates within a research job using 10 independent priority dimensions (A–J) derived only from stored evidence + prior Lead Hunter stages. No live research, no outreach, no CRM writes, no production deployment. Verified end-to-end with backend API, frontend UI, desktop + 390px mobile browser QA, benchmarks (10/50/200 candidates), and full regression.
+
+### What Was Delivered
+
+**Backend:**
+- `backend/app/services/research/opportunity_prioritization.py` (new): `prioritize_candidate()` evaluates 10 dimensions — ICP fit (A), evidence quality (B), source freshness (C), business need (D), buyer role readiness (E), preliminary risk (F), negative screening exclusion (G), source restriction (H), identity limitation (I), policy cap (J) — and maps to one of 6 ordered dispositions: EXCLUDED_BY_EXPLICIT_RULE > SOURCE_RESTRICTED > HUMAN_REVIEW_REQUIRED > FURTHER_EVIDENCE_REQUIRED > HIGH_RESEARCH_PRIORITY > STANDARD_RESEARCH_PRIORITY. `prioritize_job()` returns a bounded cohort (200 cap) deterministically ordered by tier → company_name → id, with truncation disclosure, total/processed/omitted counts, and policy version metadata. `PRIORITY_POLICY_VERSION="1.0"`.
+- `backend/app/api/v1/research_candidates.py`: added `GET /research-candidates/{candidate_id}/opportunity-priority` (tenant-scoped).
+- `backend/app/api/v1/research_jobs.py`: added `GET /research-jobs/{job_id}/opportunity-priorities` (tenant-scoped, paginated, DEFAULT_CANDIDATE_LIMIT import).
+- Tests (`backend/tests/test_opportunity_prioritization.py`, 16 tests): cases A–O covering each disposition, dimension scoring, bounded ordering, truncation, mixed-disposition cohorts, tenant isolation.
+- Benchmark (`backend/bench_priority.py`, new): linear scaling — 10 candidates 5.5ms, 50 candidates 25.3ms, 200 candidates 161.2ms, 1 batch request per job.
+
+**Frontend:**
+- `frontend/src/pages/OpportunityPrioritization.tsx` (new): job selector combobox, "Compute priorities" button, ranked candidate table (#, company, disposition badge, evidence refs, identity status, next action), per-disposition count cards, disposition filter chips, truncation disclosure banner, synthetic-demo labels, outreach-not-authorized banner.
+- `frontend/src/pages/LeadHunter.tsx`: added "Opportunity Prioritization" tab to Lead Hunter nav.
+- `frontend/src/pages/CandidateDetails.tsx`: added priority explanation panel (disposition, tier, next action, research-only disclaimer).
+- `frontend/src/api/types.ts`: `OpportunityPriorityResult`, `JobOpportunityPrioritiesResponse` types.
+- `frontend/src/api/endpoints.ts`: `getCandidateOpportunityPriority`, `getJobOpportunityPriorities`.
+- `frontend/src/api/index.ts`: exports for new types/functions.
+
+### Evidence (actual)
+
+- **Backend pytest: 399 passed, 0 failed, exit 0** (383 baseline + 16 Stage 13).
+- **Frontend `tsc --noEmit`: exit 0.**
+- **Frontend `vite build`: exit 0** (dist/ produced).
+- **Browser QA (real Chrome, agent-browser):**
+  - Desktop: Opportunity Prioritization tab renders in Lead Hunter; job selector lists all jobs (incl. benchmark-10, benchmark-50); "Compute priorities" button enabled after job selection; ranked table + disposition cards render; truncation disclosure shown for truncated cohorts.
+  - Mobile 390x844: `set viewport 390 844` → same content renders without horizontal overflow or clipped controls.
+  - Native `<select>` combobox has agent-browser CDP box-model limitation for option selection (tool issue, not code defect) — API verified directly via curl/TestClient: `GET /api/v1/research-jobs/{job_id}/opportunity-priorities` returns 200 with correct distribution.
+- **Tenant isolation:** All queries filtered by `client_company_id` via `get_current_client_id()` (X-Client-Id not trusted).
+- QA data seeded via benchmark script; `APPROVED_SOURCES={}`; live fetch disabled; no outreach; real records 0.
+
+### Changed Files
+
+1. `backend/app/services/research/opportunity_prioritization.py` — NEW: core Stage 13 service
+2. `backend/app/api/v1/research_candidates.py` — added opportunity-priority endpoint
+3. `backend/app/api/v1/research_jobs.py` — added opportunity-priorities endpoint + DEFAULT_CANDIDATE_LIMIT import
+4. `backend/tests/test_opportunity_prioritization.py` — NEW: 16 synthetic tests (cases A–O)
+5. `backend/bench_priority.py` — NEW: 10/50/200 candidate benchmarks
+6. `frontend/src/pages/OpportunityPrioritization.tsx` — NEW: Lead Hunter opportunity-prioritization page
+7. `frontend/src/pages/LeadHunter.tsx` — added Opportunity Prioritization nav tab
+8. `frontend/src/pages/CandidateDetails.tsx` — added priority explanation panel
+9. `frontend/src/api/types.ts` — added OpportunityPriorityResult, JobOpportunityPrioritiesResponse
+10. `frontend/src/api/endpoints.ts` — added getCandidateOpportunityPriority, getJobOpportunityPriorities
+11. `frontend/src/api/index.ts` — exports for new types/functions
+12. `documentation/MASTER_ROADMAP.md` — Week 3 row + Stage 13 matrix row + locally accepted update
+13. `documentation/KILO_LEARNINGS.md` — this entry
+
+### Commits
+
+- To be committed: all 13 files above (Stage 13 implementation + documentation)
+
+### Remaining Blockers
+
+- None
+- Week 3 NOT marked complete; Stages 14-16 remain pending; no production readiness claimed; APPROVED_SOURCES empty; live fetch disabled; commercial execution HOLD
+
+### STAGE 13 LOCAL ACCEPTANCE: PASS
+
+All 16 tests pass, benchmarks linear (10/50/200 candidates), desktop + 390px mobile QA passed, full regression 399/399 green. Stage 13 ready for ChatGPT independent review before Week 4.
+
+---

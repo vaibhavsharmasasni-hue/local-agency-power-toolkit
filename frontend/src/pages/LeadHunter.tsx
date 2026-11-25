@@ -10,6 +10,7 @@ import ResearchCandidates from "./ResearchCandidates";
 import CandidateDetails from "./CandidateDetails";
 import HumanReview from "./HumanReview";
 import ResearchActivities from "./ResearchActivities";
+import OpportunityPrioritization from "./OpportunityPrioritization";
 
 type View =
   | "overview"
@@ -22,7 +23,8 @@ type View =
   | "candidates"
   | "candidate-detail"
   | "review"
-  | "activities";
+  | "activities"
+  | "opportunity-prioritization";
 
 const TABS: { id: View; label: string }[] = [
   { id: "overview", label: "Overview" },
@@ -35,6 +37,7 @@ const TABS: { id: View; label: string }[] = [
   { id: "candidates", label: "Candidates" },
   { id: "review", label: "Human Review" },
   { id: "activities", label: "Activities" },
+  { id: "opportunity-prioritization", label: "Opportunity Prioritization" },
 ];
 
 export default function LeadHunter() {
@@ -148,6 +151,8 @@ export default function LeadHunter() {
       {view === "review" && <HumanReview onSelect={openCandidate} />}
 
       {view === "activities" && <ResearchActivities onSelect={openCandidate} />}
+
+      {view === "opportunity-prioritization" && <OpportunityPrioritization />}
     </div>
   );
 }

@@ -360,3 +360,103 @@ def update_research_candidate(
         client_company_id=current_client_id,
         obj_in=obj_in,
     )
+
+
+@router.get(
+    "/{candidate_id}/opportunity-priority",
+    summary="Opportunity Prioritization (Stage 13)",
+)
+def get_candidate_opportunity_priority(
+    *,
+    db: Session = Depends(deps.get_db),
+    candidate_id: str,
+    current_client_id: str = Depends(deps.get_current_client_id),
+) -> Any:
+    """Explainable research priority for a single candidate (Stage 13).
+
+    Derived from stored candidate/evidence + prior Lead Hunter stage results.
+    Tenant-scoped, read-only. No outreach permission. No CRM writes.
+    """
+    from app.crud import research_candidate, research_evidence, research_job
+    from app.services.research.opportunity_prioritization import prioritize_candidate
+
+    candidate = research_candidate.get(db, id=candidate_id, client_company_id=current_client_id)
+    if not candidate:
+        raise HTTPException(status_code=404, detail="Research candidate not found")
+
+    evidence = research_evidence.get_by_candidate(db, client_company_id=current_client_id, candidate_id=candidate_id)
+    job = research_job.get(db, id=candidate.research_job_id, client_company_id=current_client_id)
+    icp_snapshot = job.icp_snapshot if job else None
+    service_snapshot = job.service_snapshot if job else None
+
+    from app.crud import business_profile
+    client_services: list[str] = []
+    service_context = "UNAVAILABLE"
+    if service_snapshot:
+        client_services = list(service_snapshot.get("product_categories") or []) + list(service_snapshot.get("offerings") or [])
+        service_context = "IMMUTABLE_JOB_SNAPSHOT"
+    else:
+        bp = business_profile.get_by_client(db, client_company_id=current_client_id)
+        if bp:
+            client_services = list(bp.product_categories or []) + list(bp.offerings or [])
+            service_context = "CURRENT_CONTEXT"
+
+    from app.services.research.entity_graph import build_entity_graph
+    from app.services.research.dossier import build_dossier
+    from app.services.research.source_trust import assess_source_trust
+    from app.services.research.signal_watchtower import assess_signals
+    from app.services.research.business_need import assess_business_need
+    from app.services.research.buyer_role_mapping import assess_buyer_roles
+    from app.services.research.qualification import qualify_candidate
+    from app.services.research.negative_screening import screen_candidate
+
+    icp_assessment = getattr(candidate, "icp_assessment", None) or {}
+    dossier = build_dossier(candidate, evidence, job_icp_snapshot=icp_snapshot)
+    st = assess_source_trust(candidate, evidence)
+    sig = assess_signals(candidate, evidence)
+    bn = assess_business_need(candidate, evidence, client_services=client_services, icp_snapshot=icp_snapshot)
+    br = assess_buyer_roles(candidate, evidence, client_services=client_services, icp_snapshot=icp_snapshot)
+    q = qualify_candidate(
+        candidate, evidence,
+        icp_assessment=icp_assessment,
+        business_need=bn,
+        buyer_roles=br,
+        icp_snapshot=icp_snapshot,
+    )
+    sc = screen_candidate(
+        candidate, evidence,
+        icp_assessment=icp_assessment,
+        service_snapshot=service_snapshot,
+    )
+
+    graph = build_entity_graph([candidate], {str(candidate.id): evidence})
+    rels = graph.get("relationships", [])
+    cid = str(candidate.id)
+    entity_relationships = [
+        {**r, "other_entity": r.get("entity_b") if r.get("entity_a") == cid else r.get("entity_a")}
+        for r in rels
+        if r.get("entity_a") == cid or r.get("entity_b") == cid
+    ]
+
+    job_context = {
+        "job_id": str(candidate.research_job_id),
+        "icp_snapshot": icp_snapshot,
+        "service_snapshot": service_snapshot,
+        "research_status": getattr(job, "research_status", None) if job else None,
+        "created_at": job.created_at.isoformat() if job and getattr(job, "created_at", None) else None,
+    }
+
+    return prioritize_candidate(
+        candidate, evidence,
+        icp_assessment=icp_assessment,
+        business_need=bn,
+        buyer_roles=br,
+        qualification=q,
+        screening=sc,
+        source_trust=st,
+        entity_relationships=entity_relationships,
+        dossier=dossier,
+        signals=sig,
+        service_context=service_context,
+        job_context=job_context,
+    )
