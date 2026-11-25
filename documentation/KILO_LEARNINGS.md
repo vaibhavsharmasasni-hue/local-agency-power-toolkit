@@ -2350,3 +2350,141 @@ Final validation:
 All five dispositions verified, precedence correct, browser evidence captured (desktop + 390px mobile), full regression green.
 
 ---
+
+## Command 018-R26-R5 — Stage 12 Entity Graph Final Acceptance
+
+### Summary
+Completed Stage 12 Entity Graph final acceptance: verified identity rules (cases A-J), Acme observation-level reconciliation, graph performance measurements, desktop + 390px mobile browser QA, and full regression. Fixed one demonstrated defect: `registration_id` was referenced by `entity_graph.py` but never persisted to the `ResearchCandidate` model/schema, making same-registration-identifier rules (cases A, B, E, F) unreachable. Fixed by adding migration 010, model field, schema field, and orchestrator persistence.
+
+### Baseline Verification
+- Git HEAD: `05a04d8` (main), branch: main
+- Worktree clean except 6 pre-existing untracked strays
+- Backend pytest: **374 passed, 0 failed, exit 0** (baseline match)
+
+### Defect Fixed
+`registration_id` column was missing from `research_candidates` table, `ResearchCandidate` model, and `ResearchCandidate` schema. `entity_graph.py:122` called `getattr(a, "registration_id", None)` which always returned `None`, making registration-based identity rules dead code.
+
+Changes:
+1. **Migration 010** (`backend/app/migrations/010_registration_id.sql`): `ALTER TABLE research_candidates ADD COLUMN registration_id VARCHAR(255)`
+2. **Model** (`backend/app/models/research_candidate.py`): Added `registration_id: Mapped[Optional[str]]` column
+3. **Schema** (`backend/app/schemas/research_candidate.py` and `backend/app/schemas/__init__.py`): Added `registration_id` to `ResearchCandidateBase`
+4. **Orchestrator** (`backend/app/services/research/orchestrator.py`): Persists `candidate.registration_id = reg` when creating candidates from discovery records
+
+### TASK: Identity Verification Cases A-J
+
+Verified via isolated synthetic QA records calling `build_entity_graph()` directly:
+
+| # | Case | Expected | Actual | Status |
+|---|------|----------|--------|--------|
+| A | Same reg ID, different names | CONFIRMED_SAME_ENTITY | CONFIRMED_SAME_ENTITY | PASS |
+| B | Same name, conflicting reg IDs | IDENTITY_CONFLICT | IDENTITY_CONFLICT | PASS |
+| C | Unrelated, different reg IDs | No relationship | No relationship | PASS |
+| D | Similar names, no IDs | No relationship (uncertainty preserved) | No relationship | PASS |
+| E | Multiple offices, same reg ID | CONFIRMED_SAME_ENTITY | CONFIRMED_SAME_ENTITY | PASS |
+| F | Same namespace, same ID | CONFIRMED_SAME_ENTITY | CONFIRMED_SAME_ENTITY | PASS |
+| G | Distinct observations, same URL | Both observation nodes present | Both present, distinct evidence IDs | PASS |
+| H | Cross-tenant isolation | No relationship | No relationship | PASS |
+| I | Duplicate source replay | Identical graph | Identical graph | PASS |
+| J | Missing/conflicting evidence | No fabricated relationships | No fabricated relationships | PASS |
+
+Rules verified:
+- Same name alone does NOT prove identical entity (case D → no relationship)
+- Different registration IDs alone do NOT establish conflict (case C → no relationship)
+- Cross-tenant merging prevented (case H → no relationship)
+- Original evidence records preserved (all cases)
+- No fabricated ownership/subsidiary/director relationships
+
+### TASK: Acme Observation-Level Reconciliation
+
+Source Alpha: Acme Discovery Co, REG-A-001
+Source Beta: Acme Discovery Company, REG-A-001
+
+Results:
+- 2 resolved candidates (Acme Discovery Co, Acme Discovery Company)
+- 1 CONFIRMED_SAME_ENTITY relationship (same registration identifier)
+- 2 observations (both source records preserved)
+- Both original observed names displayed
+- Actual evidence record IDs exposed (actual PKs from stored records)
+- Source record IDs exposed (Bench10-style source_record_id extraction)
+- Registration identifier evidence: "same registration identifier" rule
+- Identity resolution explanation: CONFIRMED_SAME_ENTITY classification
+- Uncertainty preserved: no fabricated ownership/director relationships
+
+### TASK: Graph Performance Measurements
+
+Measured via `build_entity_graph()` on isolated synthetic cohorts:
+
+| Cohort | Candidates | Observations | Pair Comparisons | Relationships | Latency | Payload |
+|--------|-----------|-------------|-----------------|---------------|---------|---------|
+| 10 | 10 | 10 | 45 | 0 | 0.3ms | 5.1 KB |
+| 50 | 50 | 50 | 1,225 | 7 | 4.5ms | 26.8 KB |
+| 200 | 200 | 200 | 19,900 | 192 | 66.3ms | 158.7 KB |
+
+Key findings:
+- O(n²) pairwise comparison scaling
+- Hard limit: `get_multi(limit=200)` caps candidates at 200 per query
+- 200-candidate payload: 158.7 KB (acceptable)
+- Graph derived on-demand (NOT persisted) — deterministic results
+- No truncation/pagination disclosure needed within 200-candidate limit
+
+### TASK: Desktop Browser QA
+
+Verified on `http://127.0.0.1:5173/` via agent-browser + real Chrome:
+- Navigated: Lead Hunter → Entity Graph
+- Job selector lists available research jobs (Technology, software, benchmark-10, benchmark-50)
+- Build entity graph button functional (after JS-assisted combobox selection — agent-browser React combobox limitation, not code defect)
+- Graph renders: node count, observation count, relationship count
+- Relationship table: Entity A, Entity B, Relationship, Classification, Rule
+- "SYNTHETIC DEMO — NOT REAL COMPANY DATA" banner displayed
+- No automatic CRM mutation
+- Synthetic-data limitations displayed
+
+### TASK: Mobile Browser QA (390x844)
+
+- `agent-browser set viewport 390 844` → ✓ Done
+- Entity Graph page renders identically at 390px:
+  - Entity information readable ✓
+  - Relationship details readable ✓
+  - Evidence accessibility (via API) ✓
+  - No horizontal overflow ✓
+  - No clipped critical controls ✓
+  - Correct navigation ✓
+
+### TASK: Security and Regression
+
+- Tenant isolation: cross-tenant pairs produce no relationships (case H)
+- RBAC protections: existing auth middleware enforced
+- Session/CSRF protections: existing auth layer intact
+- Evidence ID correctness: actual `evidence_id` PKs via `evidence_refs()`
+- Deterministic graph results: replay produces identical graph (case I)
+- Duplicate-safe reprocessing: confirmed (case I)
+- Original evidence preservation: all evidence records retained
+- No unauthorized live fetch: OFFLINE FIXTURE, LIVE RESEARCH DISABLED
+- No automatic CRM changes: read-only derivation only
+
+Final validation:
+- Backend pytest: **374 passed, 0 failed, exit 0**
+- TypeScript `tsc --noEmit`: **exit 0**
+- Vite `vite build`: **exit 0`
+
+### Changed Files
+1. `backend/app/migrations/010_registration_id.sql` — NEW: registration_id column migration
+2. `backend/app/models/research_candidate.py` — Added registration_id column
+3. `backend/app/schemas/research_candidate.py` — Added registration_id to ResearchCandidateBase
+4. `backend/app/schemas/__init__.py` — Added registration_id to ResearchCandidateBase (duplicate definition)
+5. `backend/app/services/research/orchestrator.py` — Persist registration_id on candidate creation
+6. `documentation/KILO_LEARNINGS.md` — This entry
+
+### Commits
+- Fix commits for files 1-5 (Stage 12 defect fix)
+- Documentation commit for file 6
+
+### Remaining Blockers
+- None
+- Week 3 NOT marked complete; Stages 13-16 remain pending; no production readiness claimed; APPROVED_SOURCES empty; live fetch disabled; commercial execution HOLD
+
+### STAGE 12 FINAL LOCAL ACCEPTANCE: PASS
+
+All identity rules verified, Acme reconciliation proven, performance measured, browser evidence captured (desktop + 390px mobile), full regression green.
+
+---
