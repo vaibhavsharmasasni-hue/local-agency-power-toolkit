@@ -23,6 +23,7 @@ const MODULES: Module[] = [
   { id: "solution-matching", label: "Solution Matching", available: true, route: "#/solution-matching" },
   { id: "conversation-intelligence", label: "Conversation Intelligence", available: true, route: "#/conversation-intelligence" },
   { id: "objection-handling", label: "Objection Handling", available: true, route: "#/objection-handling" },
+  { id: "negotiation-intelligence", label: "Negotiation Intelligence", available: true, route: "#/negotiation-intelligence" },
   { id: "crm", label: "CRM", available: true, route: "#/crm" },
   { id: "contacts", label: "Contacts", available: true, route: "#/contacts" },
   { id: "leads", label: "Leads", available: true, route: "#/leads" },
@@ -40,6 +41,7 @@ import CustomerDiscovery from "./pages/CustomerDiscovery";
 import SolutionMatching from "./pages/SolutionMatching";
 import ConversationIntelligence from "./pages/ConversationIntelligence";
 import ObjectionHandling from "./pages/ObjectionHandling";
+import NegotiationIntelligence from "./pages/NegotiationIntelligence";
 
 const PAGE_COMPONENTS: Record<string, React.ComponentType> = {
   overview: Dashboard,
@@ -55,6 +57,7 @@ const PAGE_COMPONENTS: Record<string, React.ComponentType> = {
   "solution-matching": SolutionMatching,
   "conversation-intelligence": ConversationIntelligence,
   "objection-handling": ObjectionHandling,
+  "negotiation-intelligence": NegotiationIntelligence,
 };
 
 function NavLink({ module }: { module: Module }) {

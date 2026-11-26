@@ -25,6 +25,7 @@ from app.api.v1 import (
     solution_matching,
     conversation_intelligence,
     objection_handling,
+    negotiation_intelligence,
 )
 
 api_router = APIRouter()
@@ -115,4 +116,9 @@ api_router.include_router(
     objection_handling.router,
     prefix="/objection-handling",
     tags=["objection-handling"],
+)
+api_router.include_router(
+    negotiation_intelligence.router,
+    prefix="/negotiation-intelligence",
+    tags=["negotiation-intelligence"],
 )

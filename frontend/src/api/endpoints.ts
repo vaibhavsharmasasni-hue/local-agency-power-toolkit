@@ -902,3 +902,29 @@ export async function createObjection(data: any) {
 export async function resolveObjection(id: string) {
   return api.post<any>(`/objection-handling/objections/${id}/resolve`, {}, { headers: csrfHeaders() });
 }
+
+export async function listPolicies() {
+  return api.get<any>(`/negotiation-intelligence/policies`);
+}
+
+export async function createPolicy(data: any) {
+  return api.post<any>(`/negotiation-intelligence/policies`, data, { headers: csrfHeaders() });
+}
+
+export async function listNegotiations(params?: { limit?: number; offset?: number }) {
+  const qs = new URLSearchParams();
+  if (params?.limit) qs.set("limit", String(params.limit));
+  if (params?.offset) qs.set("offset", String(params.offset));
+  const q = qs.toString();
+  return api.get<any>(`/negotiation-intelligence/negotiations${q ? "?" + q : ""}`);
+}
+
+export async function evaluateNegotiation(policyId: string, customerRequest: string, requestType?: string, requestedPrice?: number, requestedDiscountPercent?: number) {
+  const qs = new URLSearchParams();
+  qs.set("policy_id", policyId);
+  qs.set("customer_request", customerRequest);
+  if (requestType) qs.set("request_type", requestType);
+  if (requestedPrice != null) qs.set("requested_price", String(requestedPrice));
+  if (requestedDiscountPercent != null) qs.set("requested_discount_percent", String(requestedDiscountPercent));
+  return api.post<any>(`/negotiation-intelligence/negotiations/evaluate?${qs.toString()}`, {}, { headers: csrfHeaders() });
+}
