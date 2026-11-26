@@ -20,4 +20,5 @@ from app.models.conversation_intelligence import ConversationSession, Conversati
 from app.models.objection_handling import ObjectionRecord
 from app.models.negotiation_intelligence import NegotiationPolicy, NegotiationRecord
 from app.models.proposal_intelligence import Proposal
-from app.models.customer_memory import CustomerMemory  # noqa: F401
+from app.models.customer_memory import CustomerMemory
+from app.models.sales_progression import SalesProgression  # noqa: F401
