@@ -233,3 +233,39 @@ Marketing: evidence-backed target accounts, legitimate inbound enquiries, qualif
 No automatic ad spend, vendor purchasing, financial commitments, unsupported revenue promises, use of private customer data for marketing, prohibited platform automation, unapproved external comms, cross-tenant lead sharing, or unrestricted model/tool access. Any budget/price/forecast = assumption. Preserve India-first commercial planning docs.
 
 *End of locked V3.1 addendum.*
+
+---
+
+## LOCKED V3.1-SB — SELLBIRD INTERNAL AGENCY CLIENT ACQUISITION INTEGRATION
+
+**Purpose:** Sellbird supports acquisition of paying customers for our own AI Sales Agency, not client-service delivery and not replacement of existing core agents.
+
+**Architecture:**
+- AI Marketing Agent reuses AI Lead Hunter.
+- AI Agency Sales Agent reuses AI Sales Expert.
+- Sellbird is an isolated supporting integration.
+- Exactly two core AI agents.
+- Agency CRM is the system of record.
+- Separate agency and client tenants.
+- No cross-client confidential data reuse.
+
+**Locked integration gates:**
+- SB-01: Feasibility, pinned version, license, security, provider terms, Windows compatibility and cost.
+- SB-02: Isolated synthetic sandbox and verified tools.
+- SB-03: Agency CRM integration, provenance, deduplication, evidence-backed qualification and audit trail.
+- SB-04: Authorized marketing, email verification, personalized drafts, reply classification, follow-ups, approval and opt-out controls.
+- SB-05: Owner-authorized bounded paying-client pilot, demos, contracts, verified subscription/payment and client onboarding.
+- SB-06: Measured revenue, acquisition cost, retention, contribution margin and controlled scaling.
+
+**Activation requirements:**
+- Original Week 8 formally accepted.
+- Separate owner implementation authorization.
+- Source/channel-specific permissions.
+- Approved cost caps and security verification.
+- License review before any AGPL code reuse.
+- Least-privilege integration and kill switch.
+- No unlimited subscription usage assumptions.
+
+**Reference:** https://github.com/ethanplusai/sellbird | https://sellbird.ai/open-source/
+
+**STATUS: LOCKED — DOCUMENTATION ONLY. No clone, install, configure or execute.**

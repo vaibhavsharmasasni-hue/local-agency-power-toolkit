@@ -23,6 +23,7 @@ from app.api.v1 import (
     product_service_intelligence,
     customer_discovery,
     solution_matching,
+    conversation_intelligence,
 )
 
 api_router = APIRouter()
@@ -103,4 +104,9 @@ api_router.include_router(
     solution_matching.router,
     prefix="/solution-matching",
     tags=["solution-matching"],
+)
+api_router.include_router(
+    conversation_intelligence.router,
+    prefix="/conversation-intelligence",
+    tags=["conversation-intelligence"],
 )
