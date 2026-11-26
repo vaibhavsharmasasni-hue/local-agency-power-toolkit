@@ -22,6 +22,7 @@ from app.api.v1 import (
     sales_expert,
     product_service_intelligence,
     customer_discovery,
+    solution_matching,
 )
 
 api_router = APIRouter()
@@ -97,4 +98,9 @@ api_router.include_router(
     customer_discovery.router,
     prefix="/customer-discovery",
     tags=["customer-discovery"],
+)
+api_router.include_router(
+    solution_matching.router,
+    prefix="/solution-matching",
+    tags=["solution-matching"],
 )

@@ -510,4 +510,5 @@ from app.schemas.sales_expert import (  # noqa: E402
 )
 from app.schemas.product_service_intelligence import *  # noqa: F401,F403
 from app.schemas.customer_discovery import *  # noqa: F401,F403
+from app.schemas.solution_match import *  # noqa: F401,F403
 
