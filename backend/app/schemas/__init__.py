@@ -493,4 +493,19 @@ from app.schemas.research_monitoring import (  # noqa: E402
     FeedbackQuery,
     MonitoringQuery,
 )
+from app.schemas.sales_expert import (  # noqa: E402
+    SalesOpportunityContextRead,
+    SalesOpportunityContextCreate,
+    SalesOpportunityContextReadWithBrief,
+    SalesPreparationSessionRead,
+    SalesPreparationSessionCreate,
+    SalesReadinessGate,
+    SalesOpportunityIntake,
+    SalesCommercialGuardrails,
+    PaginatedSalesOpportunityContext,
+    PaginatedSalesPreparationSession,
+    SALES_READINESS_STATES,
+    SALES_SESSION_STATES,
+    SALES_POLICY_VERSION,
+)
 

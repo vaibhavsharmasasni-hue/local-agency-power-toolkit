@@ -17,7 +17,7 @@ type Module = {
 const MODULES: Module[] = [
   { id: "overview", label: "Overview", available: true, route: "#/overview" },
   { id: "lead-hunter", label: "Lead Hunter", available: true, route: "#/lead-hunter" },
-  { id: "sales-expert", label: "Sales Expert", available: false },
+  { id: "sales-expert", label: "Sales Expert", available: true, route: "#/sales-expert" },
   { id: "crm", label: "CRM", available: true, route: "#/crm" },
   { id: "contacts", label: "Contacts", available: true, route: "#/contacts" },
   { id: "leads", label: "Leads", available: true, route: "#/leads" },
@@ -29,6 +29,8 @@ const MODULES: Module[] = [
   { id: "settings", label: "Settings & Compliance", available: false },
 ];
 
+import SalesExpert from "./pages/SalesExpert";
+
 const PAGE_COMPONENTS: Record<string, React.ComponentType> = {
   overview: Dashboard,
   crm: ProspectCompanies,
@@ -37,6 +39,7 @@ const PAGE_COMPONENTS: Record<string, React.ComponentType> = {
   activities: CrmActivities,
   pipeline: SalesPipeline,
   "lead-hunter": LeadHunter,
+  "sales-expert": SalesExpert,
 };
 
 function NavLink({ module }: { module: Module }) {

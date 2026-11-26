@@ -3016,6 +3016,136 @@ All 22 service-level tests pass, desktop + 390px mobile browser QA passed, full 
 
 ---
 
+## Command 019-R1 — Week 4 AI Sales Expert Foundation (SE-01)
+
+### Summary
+
+Implemented SE-01 (AI Sales Expert Foundation): the first coherent Week 4 module. Created a modular `backend/app/services/sales/` package with versioned sales opportunity context (built from Lead Hunter Stage 14 Opportunity Brief), server-side sales readiness gates (6 states), local sales preparation session foundation, and commercial guardrails (internal contract). Added authenticated tenant-scoped API endpoints (intake, context, readiness, session CRUD, guardrails). Added frontend AI Sales Expert page with intake display, readiness gate, hypotheses, missing info, evidence IDs, session management, and guardrails. 23 new tests (A-R + 5 additional). Full regression green: 484/484 backend tests, tsc exit 0, vite build exit 0. Desktop + 390px mobile browser QA passed.
+
+### What Was Delivered
+
+**Backend (12 new files + 4 modified):**
+- `backend/app/migrations/013_sales_expert_context.sql` — `sales_opportunity_context` + `sales_preparation_session` tables with tenant-scoped FKs and indexes
+- `backend/app/models/sales_opportunity.py` — `SalesOpportunityContext` model (versioned internal context, readiness state, authorization level, context snapshot JSON)
+- `backend/app/models/sales_session.py` — `SalesPreparationSession` model (session state, policy version, immutable context binding)
+- `backend/app/crud/sales_opportunity.py` — tenant-scoped CRUD (get_by_candidate, get_by_id, create_context, list_by_tenant, update_readiness, count_by_tenant)
+- `backend/app/crud/sales_session.py` — tenant-scoped CRUD (get_by_id, get_by_context, create_session, list_by_tenant, update_state, count_by_tenant)
+- `backend/app/schemas/sales_expert.py` — Pydantic schemas (context read/create, session read/create, readiness gate, intake, guardrails, paginated responses)
+- `backend/app/services/sales/__init__.py` — package init
+- `backend/app/services/sales/context.py` — `build_sales_opportunity_context()` (versioned context from Stage 14 brief), `determine_readiness_state()`
+- `backend/app/services/sales/readiness.py` — `assess_sales_readiness()` (6-state eligibility assessment)
+- `backend/app/services/sales/session.py` — `create_preparation_session()` (idempotent), `get_session_state()`, `update_session_state()` (revoked sessions cannot reactivate)
+- `backend/app/services/sales/guardrails.py` — `get_default_guardrails()` (internal contract, all pricing UNKNOWN, no payment/contract execution)
+- `backend/app/api/v1/sales_expert.py` — 9 authenticated tenant-scoped endpoints (list opportunities, get context, get intake, get readiness, create session, get session, revoke session, list sessions, get guardrails)
+- Modified: `models/__init__.py`, `crud/__init__.py`, `schemas/__init__.py`, `api/v1/__init__.py` — register new modules
+
+**Frontend (1 new file + 3 modified):**
+- `frontend/src/pages/SalesExpert.tsx` — AI Sales Expert page (candidate list, intake display, readiness gate, hypotheses, missing info, evidence IDs, session management, guardrails)
+- Modified: `frontend/src/api/types.ts` — SE-01 types (11 interfaces)
+- Modified: `frontend/src/api/endpoints.ts` — SE-01 API functions (9 functions)
+- Modified: `frontend/src/api/index.ts` — exports for new types/functions
+- Modified: `frontend/src/App.tsx` — registered Sales Expert page + navigation (available: true)
+
+**Tests:**
+- `backend/tests/test_sales_expert.py` — 23 tests (cases A-R + 5 additional)
+
+### Lead Hunter Integration
+
+- Consumes Stage 14 Opportunity Brief via `GET /research-candidates/{candidate_id}/opportunity-brief`
+- Intake includes: tenant ID, candidate ID, research job ID, brief reference, schema version, research priority, company intelligence (observed facts), business need hypotheses, buyer role hypotheses, supporting/contextual evidence IDs, discovery questions, missing information, identity limitations, screening restrictions, human review status, authorization status
+- Immutable research context preserved (job context snapshot from brief)
+- No duplicate research or CRM systems created
+
+### Sales Opportunity Context
+
+Separates:
+- **Verified company information** (from observed facts only — never hypotheses)
+- **Source claims** (unverified — NOT confirmed)
+- **Research hypotheses** (business need + buyer role — labeled HYPOTHESIS, NOT confirmed)
+- **Customer-confirmed information** (always empty/UNKNOWN in SE-01)
+- **Missing information** (preserved from brief)
+- **Proposed sales actions** (internal only — NOT authorized)
+- **Authorized sales actions** (empty — NOT_GRANTED)
+
+### Sales Readiness Gates
+
+6 states: RESEARCH_CONTEXT_AVAILABLE, FURTHER_RESEARCH_REQUIRED, HUMAN_REVIEW_REQUIRED, INTERNAL_PREPARATION_ALLOWED, SOURCE_RESTRICTED, EXCLUDED.
+
+Restricted/excluded opportunities do not receive actionable sales plans. Unresolved identity conflicts remain subject to review. CRM import approval does not grant outreach permission.
+
+### Authorization Boundaries
+
+- Default outbound authorization: NOT_GRANTED
+- No automatic outreach
+- No payment or contract execution
+- No invented quotations or discounts
+- Pricing remains UNKNOWN
+- All mutations require reviewer auth + CSRF + REVIEW_CANDIDATE permission
+- Cross-tenant access denied (404)
+- Revoked sessions cannot be reactivated
+- Duplicate sessions are idempotent (returns existing)
+
+### Evidence (actual)
+
+- **Backend pytest: 484 passed, 0 failed, exit 0** (461 baseline + 23 SE-01)
+- **Frontend `tsc --noEmit`: exit 0**
+- **Frontend `vite build`: exit 0** (dist/ produced, ~318 kB bundle)
+- **Browser (real Chrome, agent-browser):** desktop — Sales Expert page renders with "Load Candidates" button, internal preparation banner, synthetic demo labels; mobile 390x844 — same content renders without overflow or clipped controls
+- **Tenant isolation:** All queries filtered by `client_company_id` via `get_current_client_id()`
+- **No external network requests:** All data from stored research context
+
+### Changed Files
+
+1. `backend/app/migrations/013_sales_expert_context.sql` — NEW
+2. `backend/app/models/sales_opportunity.py` — NEW
+3. `backend/app/models/sales_session.py` — NEW
+4. `backend/app/models/__init__.py` — modified (import new models)
+5. `backend/app/crud/sales_opportunity.py` — NEW
+6. `backend/app/crud/sales_session.py` — NEW
+7. `backend/app/crud/__init__.py` — modified (export new CRUD)
+8. `backend/app/schemas/sales_expert.py` — NEW
+9. `backend/app/schemas/__init__.py` — modified (export new schemas)
+10. `backend/app/services/sales/__init__.py` — NEW
+11. `backend/app/services/sales/context.py` — NEW
+12. `backend/app/services/sales/readiness.py` — NEW
+13. `backend/app/services/sales/session.py` — NEW
+14. `backend/app/services/sales/guardrails.py` — NEW
+15. `backend/app/api/v1/sales_expert.py` — NEW
+16. `backend/app/api/v1/__init__.py` — modified (register router)
+17. `backend/tests/test_sales_expert.py` — NEW (23 tests)
+18. `frontend/src/api/types.ts` — modified (SE-01 types)
+19. `frontend/src/api/endpoints.ts` — modified (SE-01 functions)
+20. `frontend/src/api/index.ts` — modified (SE-01 exports)
+21. `frontend/src/pages/SalesExpert.tsx` — NEW
+22. `frontend/src/App.tsx` — modified (register page + nav)
+23. `documentation/MASTER_ROADMAP.md` — modified (Week 3 accepted, Week 4 in progress)
+
+### Commits
+
+- To be committed: all files above
+
+### Remaining Blockers
+
+- None (SE-01 local acceptance complete)
+- Week 3 LOCAL DEVELOPMENT ACCEPTED
+- Week 4 IN PROGRESS (SE-01 complete, SE-02+ pending)
+- No production readiness claimed; APPROVED_SOURCES empty; live fetch disabled; commercial execution HOLD
+- SE-02 (Product/service intelligence) is the next module, pending independent review
+
+### VERDICTS
+
+| Verdict | Result |
+|---------|--------|
+| WEEK 3 LOCAL CLOSURE | PASS |
+| SE-01 LOCAL ACCEPTANCE | PASS |
+| SE-02 READINESS | READY FOR REVIEW |
+| PRODUCTION READINESS | NOT READY |
+| COMMERCIAL EXECUTION | HOLD |
+
+COMMAND 019-R1 COMPLETE — AWAITING CHATGPT INDEPENDENT REVIEW.
+
+---
+
 ## Command 018-R31 — Command 018 Final Acceptance (Stage 16 + Week 3 Closeout)
 
 ### Summary

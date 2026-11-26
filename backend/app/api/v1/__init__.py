@@ -19,6 +19,7 @@ from app.api.v1 import (
     research_reviews,
     audit_events,
     research_monitoring,
+    sales_expert,
 )
 
 api_router = APIRouter()
@@ -79,4 +80,9 @@ api_router.include_router(
 api_router.include_router(
     research_monitoring.router,
     tags=["research-monitoring"],
+)
+api_router.include_router(
+    sales_expert.router,
+    prefix="/sales-expert",
+    tags=["sales-expert"],
 )

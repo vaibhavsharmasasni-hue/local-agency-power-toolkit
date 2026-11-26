@@ -705,3 +705,79 @@ export async function getPolicyVersion(): Promise<{ policy_version: string }> {
 }
 
 export { FEEDBACK_REASONS };
+
+// ---------------------------------------------------------------------------
+// Stage SE-01: AI Sales Expert foundation
+// ---------------------------------------------------------------------------
+
+export async function listSalesOpportunities(params?: {
+  limit?: number;
+  offset?: number;
+}): Promise<{ items: import("./types").SalesOpportunityContextRead[]; total: number; limit: number; offset: number }> {
+  const qs = new URLSearchParams();
+  if (params?.limit) qs.set("limit", String(params.limit));
+  if (params?.offset) qs.set("offset", String(params.offset));
+  const q = qs.toString();
+  return api.get<{ items: import("./types").SalesOpportunityContextRead[]; total: number; limit: number; offset: number }>(
+    `/sales-expert/opportunities${q ? "?" + q : ""}`
+  );
+}
+
+export async function getSalesContext(candidateId: string): Promise<{
+  sales_opportunity_context: import("./types").SalesOpportunityContextRead;
+  context_snapshot: Record<string, unknown>;
+  readiness_state: string;
+  authorization_level: string;
+}> {
+  return api.get<{
+    sales_opportunity_context: import("./types").SalesOpportunityContextRead;
+    context_snapshot: Record<string, unknown>;
+    readiness_state: string;
+    authorization_level: string;
+  }>(`/sales-expert/opportunities/${candidateId}/context`);
+}
+
+export async function getSalesIntake(candidateId: string): Promise<import("./types").SalesOpportunityIntake> {
+  return api.get<import("./types").SalesOpportunityIntake>(`/sales-expert/opportunities/${candidateId}/intake`);
+}
+
+export async function getSalesReadiness(candidateId: string): Promise<import("./types").SalesReadinessGate> {
+  return api.get<import("./types").SalesReadinessGate>(`/sales-expert/opportunities/${candidateId}/readiness`);
+}
+
+export async function createSalesSession(objIn: import("./types").SalesPreparationSessionCreate): Promise<import("./types").SalesPreparationSessionRead & { is_duplicate?: boolean }> {
+  return api.post<import("./types").SalesPreparationSessionRead & { is_duplicate?: boolean }>(
+    `/sales-expert/sessions`,
+    objIn,
+    { headers: csrfHeaders() }
+  );
+}
+
+export async function getSalesSession(sessionId: string): Promise<import("./types").SalesPreparationSessionRead> {
+  return api.get<import("./types").SalesPreparationSessionRead>(`/sales-expert/sessions/${sessionId}`);
+}
+
+export async function revokeSalesSession(sessionId: string): Promise<import("./types").SalesPreparationSessionRead> {
+  return api.post<import("./types").SalesPreparationSessionRead>(
+    `/sales-expert/sessions/${sessionId}/revoke`,
+    {},
+    { headers: csrfHeaders() }
+  );
+}
+
+export async function listSalesSessions(params?: {
+  limit?: number;
+  offset?: number;
+}): Promise<{ items: import("./types").SalesPreparationSessionRead[]; total: number; limit: number; offset: number }> {
+  const qs = new URLSearchParams();
+  if (params?.limit) qs.set("limit", String(params.limit));
+  if (params?.offset) qs.set("offset", String(params.offset));
+  const q = qs.toString();
+  return api.get<{ items: import("./types").SalesPreparationSessionRead[]; total: number; limit: number; offset: number }>(
+    `/sales-expert/sessions${q ? "?" + q : ""}`
+  );
+}
+
+export async function getSalesGuardrails(): Promise<import("./types").SalesCommercialGuardrails> {
+  return api.get<import("./types").SalesCommercialGuardrails>(`/sales-expert/guardrails`);
+}

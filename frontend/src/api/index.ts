@@ -70,6 +70,15 @@ export {
   submitFeedback,
   listFeedback,
   getPolicyVersion,
+  listSalesOpportunities,
+  getSalesContext,
+  getSalesIntake,
+  getSalesReadiness,
+  createSalesSession,
+  getSalesSession,
+  revokeSalesSession,
+  listSalesSessions,
+  getSalesGuardrails,
 } from "./endpoints";
 
 export type { ReviewerInfo } from "./endpoints";
@@ -100,6 +109,18 @@ export type {
   HealthAlert,
   ResearchHealthAlerts,
   MonitoringQuery,
+} from "./types";
+export type {
+  SalesOpportunityContextRead,
+  SalesOpportunityContextCreate,
+  SalesOpportunityContextReadWithBrief,
+  SalesPreparationSessionRead,
+  SalesPreparationSessionCreate,
+  SalesReadinessGate,
+  SalesOpportunityIntake,
+  SalesCommercialGuardrails,
+  PaginatedSalesOpportunityContext,
+  PaginatedSalesPreparationSession,
 } from "./types";
 export { FEEDBACK_REASONS, RESEARCH_MONITORING_POLICY_VERSION } from "./types";
 

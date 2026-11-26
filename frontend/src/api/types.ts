@@ -1101,3 +1101,127 @@ export const FEEDBACK_REASONS: Record<string, string> = {
   source_governance_restriction: "Source governance restriction",
   other: "Other documented review reason",
 };
+// ---------------------------------------------------------------------------
+// Stage SE-01: AI Sales Expert foundation
+// ---------------------------------------------------------------------------
+
+export interface SalesOpportunityContextRead {
+  id: string;
+  client_company_id: string;
+  candidate_id: string;
+  research_job_id: string;
+  crm_opportunity_reference: string | null;
+  brief_schema_version: string;
+  research_priority: string | null;
+  company_name: string;
+  readiness_state: string;
+  authorization_level: string;
+  context_snapshot: Record<string, unknown> | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SalesOpportunityContextCreate {
+  candidate_id: string;
+  research_job_id: string;
+  crm_opportunity_reference?: string | null;
+  brief_schema_version?: string;
+  research_priority?: string | null;
+  company_name: string;
+}
+
+export interface SalesOpportunityContextReadWithBrief extends SalesOpportunityContextRead {
+  opportunity_brief_disposition?: string | null;
+  observed_facts_count: number;
+  hypotheses_count: number;
+  missing_information_count: number;
+  blocking_factors: string[];
+}
+
+export interface SalesPreparationSessionRead {
+  id: string;
+  client_company_id: string;
+  candidate_id: string;
+  research_job_id: string;
+  sales_opportunity_context_id: string;
+  session_state: string;
+  sales_policy_version: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SalesPreparationSessionCreate {
+  sales_opportunity_context_id: string;
+}
+
+export interface SalesReadinessGate {
+  candidate_id: string;
+  research_job_id: string;
+  readiness_state: string;
+  authorization_level: string;
+  blocking_reasons: string[];
+  missing_prerequisites: string[];
+  evidence_ids_preserved: boolean;
+  human_review_completed: boolean;
+  identity_conflict_unresolved: boolean;
+  source_restricted: boolean;
+  explicitly_excluded: boolean;
+  crm_import_approved: boolean;
+  crm_import_grants_outreach: boolean;
+  evaluated_at: string;
+}
+
+export interface SalesOpportunityIntake {
+  candidate_id: string;
+  research_job_id: string;
+  tenant_id: string;
+  crm_opportunity_reference: string | null;
+  opportunity_brief_reference: string | null;
+  brief_schema_version: string;
+  research_priority: string | null;
+  company_name: string;
+  company_intelligence: Record<string, unknown>[] | null;
+  business_need_hypotheses: Record<string, unknown>[];
+  buyer_role_hypotheses: Record<string, unknown>[];
+  supporting_evidence_ids: string[];
+  contextual_evidence_ids: string[];
+  suggested_discovery_questions: string[];
+  missing_information: string[];
+  identity_limitations: string[];
+  screening_restrictions: string[];
+  human_review_status: string | null;
+  authorization_level: string;
+  readiness_state: string;
+  sales_policy_version: string;
+  created_at: string;
+}
+
+export interface SalesCommercialGuardrails {
+  approved_products_services: string[];
+  approved_claims: string[];
+  pricing_available: boolean;
+  discount_authority: string;
+  commercial_exclusions: string[];
+  required_human_approvals: string[];
+  pricing_unknown: boolean;
+  no_invented_quotations: boolean;
+  no_invented_discounts: boolean;
+  no_payment_execution: boolean;
+  no_contract_execution: boolean;
+  policy_version: string;
+  note: string;
+}
+
+export interface PaginatedSalesOpportunityContext {
+  items: SalesOpportunityContextRead[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export interface PaginatedSalesPreparationSession {
+  items: SalesPreparationSessionRead[];
+  total: number;
+  limit: number;
+  offset: number;
+}
