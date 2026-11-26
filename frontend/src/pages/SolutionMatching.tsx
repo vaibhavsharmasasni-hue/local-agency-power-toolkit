@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useOpportunityContext } from "../hooks/useOpportunityContext";
-import { listMatches, runMatching } from "../api";
+import { listMatches, runMatching, listDiscoveries } from "../api";
 
 export default function SolutionMatching() {
   const ctx = useOpportunityContext(); void ctx;
@@ -15,6 +15,12 @@ export default function SolutionMatching() {
     try {
       const res = await listMatches({ limit: 100 });
       setMatches(res.items || res || []);
+      // auto-select latest discovery if available
+      const dRes = await listDiscoveries({ limit: 10 });
+      const items = dRes.items || dRes || [];
+      if (items.length > 0 && !discoveryId) {
+        setDiscoveryId(items[0].id);
+      }
     } catch (e: any) {
       setError(e?.message || "Failed to load");
     } finally {
