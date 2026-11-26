@@ -39,9 +39,8 @@ export default function CustomerDiscovery() {
       const data = {
         business_situation: { current_operations: form.business_situation },
         business_problems: { pain_points: form.pain_points ? [form.pain_points] : [] },
-        mandatory_requirements: form.mandatory_requirements ? [form.mandatory_requirements] : [],
-        budget_range: form.budget || null,
-        decision_maker_context: form.decision_maker || null,
+        requirements: { mandatory_requirements: form.mandatory_requirements ? [form.mandatory_requirements] : [] },
+        commercial_context: { budget_range: form.budget || null, decision_maker_context: form.decision_maker || null },
       };
       await createDiscovery(data);
       setForm({ business_situation: "", pain_points: "", mandatory_requirements: "", budget: "", decision_maker: "" });

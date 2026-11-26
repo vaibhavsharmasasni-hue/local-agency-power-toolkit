@@ -95,7 +95,7 @@ def main():
                 approved_faqs=json.dumps([]),
                 supporting_evidence=json.dumps([]),
                 approval_status="APPROVED",
-                approved_pricing=250.0,
+                knowledge_lifecycle="APPROVED",
                 currency="INR",
                 pricing_model="per employee",
                 pricing_conditions=json.dumps([]),
