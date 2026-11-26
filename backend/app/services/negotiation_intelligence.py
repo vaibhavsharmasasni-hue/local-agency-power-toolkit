@@ -35,21 +35,23 @@ def evaluate_negotiation(
     requested_price: Optional[float] = None,
     requested_discount_percent: Optional[float] = None,
 ) -> Dict[str, Any]:
-    base_price = float(policy.base_price)
-    max_discount = float(policy.max_discount_percent)
-    min_price = float(policy.min_approved_price)
+    # Use Decimal for exact monetary arithmetic
+    base_price = Decimal(str(policy.base_price))
+    max_discount = Decimal(str(policy.max_discount_percent))
+    min_price = Decimal(str(policy.min_approved_price))
     currency = policy.currency or "INR"
 
-    # Calculate discount from requested price
     calc_discount_pct = None
     calc_price = None
+
     if requested_price is not None and base_price > 0:
-        discount = ((base_price - requested_price) / base_price) * 100
-        calc_discount_pct = round(discount, 2)
-        calc_price = requested_price
+        req = Decimal(str(requested_price))
+        discount = ((base_price - req) / base_price) * Decimal("100")
+        calc_discount_pct = discount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        calc_price = req
     elif requested_discount_percent is not None:
-        calc_discount_pct = requested_discount_percent
-        calc_price = base_price * (1 - requested_discount_percent / 100)
+        calc_discount_pct = Decimal(str(requested_discount_percent)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        calc_price = (base_price * (Decimal("1") - Decimal(str(requested_discount_percent)) / Decimal("100"))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
     # Determine disposition
     disposition = "INSUFFICIENT_INFORMATION"
@@ -91,8 +93,7 @@ def evaluate_negotiation(
             suggested_alt = f"Minimum approved price is {min_price} {currency}"
             recommended_action = "OFFER_ALTERNATIVE"
     elif calc_discount_pct is not None and calc_discount_pct > max_discount:
-        # Check if within human approval threshold
-        threshold = policy.human_approval_threshold
+        threshold = Decimal(str(policy.human_approval_threshold)) if policy.human_approval_threshold is not None else None
         if threshold is not None and calc_discount_pct <= threshold:
             disposition = "APPROVAL_REQUIRED"
             required_approvals = ["commercial_manager"]
@@ -108,24 +109,18 @@ def evaluate_negotiation(
             disposition = "OUTSIDE_APPROVED_POLICY"
         suggested_alt = f"Minimum approved price is {min_price} {currency}. Offer at {min_price} {currency}."
 
-    # Check combined concessions
-    concessions = json.loads(policy.approved_concessions) if policy.approved_concessions else []
-    if len(concessions) > 0:
-        # Could add combined concession logic here
-        pass
-
     # Check unknown payment terms
     if not policy.approved_payment_terms:
         missing.append("Approved payment terms not specified (UNKNOWN)")
 
-    # Check offer validity
-    if policy.offer_validity_days:
-        pass  # Could check expiration
+    # Final values as float for JSON serialization (exact decimal preserved via quantize)
+    final_price = float(calc_price) if calc_price is not None else None
+    final_discount = float(calc_discount_pct) if calc_discount_pct is not None else None
 
     return {
         "disposition": disposition,
-        "calculated_price": round(calc_price, 2) if calc_price is not None else None,
-        "calculated_discount_percent": calc_discount_pct,
+        "calculated_price": final_price,
+        "calculated_discount_percent": final_discount,
         "suggested_alternative": suggested_alt,
         "required_approvals": required_approvals,
         "missing_information": missing,
