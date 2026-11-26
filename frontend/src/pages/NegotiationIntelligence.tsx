@@ -33,7 +33,8 @@ export default function NegotiationIntelligence() {
     setCreating(true);
     setError("");
     try {
-      await evaluateNegotiation(selectedPolicy, request.trim(), undefined, price ? parseFloat(price) : undefined);
+      const pricePaise = price ? Math.round(parseFloat(price) * 100) : undefined;
+      await evaluateNegotiation(selectedPolicy, request.trim(), undefined, pricePaise);
       setRequest("");
       setPrice("");
       await load();
@@ -56,12 +57,12 @@ export default function NegotiationIntelligence() {
             <option value="">Select Policy</option>
             {policies.map((p: any) => (
               <option key={p.id} value={p.id}>
-                {p.currency} {p.base_price} (max disc: {p.max_discount_percent}%, min: {p.min_approved_price})
+                {p.currency} {(p.base_price_paise / 100).toFixed(2)} (max disc: {p.max_discount_percent}%, min: {(p.min_approved_price_paise / 100).toFixed(2)})
               </option>
             ))}
           </select>
           <input value={request} onChange={(e) => setRequest(e.target.value)} placeholder="Customer request..." style={{ flex: 1, padding: 8 }} />
-          <input value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Requested price" style={{ width: 120, padding: 8 }} />
+          <input value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Requested price (INR)" style={{ width: 140, padding: 8 }} />
           <button onClick={handleEvaluate} disabled={creating || !selectedPolicy || !request.trim()}>
             {creating ? "Evaluating..." : "Evaluate"}
           </button>
@@ -86,7 +87,7 @@ export default function NegotiationIntelligence() {
           </div>
           <div style={{ fontSize: 12, marginBottom: 4 }}>
             Disposition: <b>{n.disposition}</b>
-            {n.calculated_price != null && ` | Calculated: ${n.calculated_price}`}
+            {n.calculated_price_paise != null && ` | Calculated: ${(n.calculated_price_paise / 100).toFixed(2)}`}
             {n.calculated_discount_percent != null && ` (${n.calculated_discount_percent}% discount)`}
           </div>
           {n.suggested_alternative && (
