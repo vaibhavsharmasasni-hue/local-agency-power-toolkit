@@ -30,6 +30,7 @@ def create_lead(
     db: Session = Depends(deps.get_db),
     obj_in: LeadCreate,
     current_client_id: str = Depends(deps.get_current_client_id),
+    _csrf: None = Depends(deps.require_csrf),
 ) -> Any:
     owner = client_company.get(db, id=current_client_id)
     if not owner:
@@ -135,6 +136,7 @@ def update_lead_stage(
     lead_id: str,
     lead_stage: str = Query(..., max_length=50),
     current_client_id: str = Depends(deps.get_current_client_id),
+    _csrf: None = Depends(deps.require_csrf),
 ) -> Any:
     if lead_stage not in ALLOWED_LEAD_STAGES:
         raise HTTPException(

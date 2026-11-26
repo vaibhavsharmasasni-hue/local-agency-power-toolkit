@@ -28,6 +28,7 @@ def create_prospect_company(
     db: Session = Depends(deps.get_db),
     obj_in: ProspectCompanyCreate,
     current_client_id: str = Depends(deps.get_current_client_id),
+    _csrf: None = Depends(deps.require_csrf),
 ) -> Any:
     owner = client_company.get(db, id=current_client_id)
     if not owner:

@@ -30,6 +30,7 @@ def create_deal(
     db: Session = Depends(deps.get_db),
     obj_in: DealCreate,
     current_client_id: str = Depends(deps.get_current_client_id),
+    _csrf: None = Depends(deps.require_csrf),
 ) -> Any:
     owner = client_company.get(db, id=current_client_id)
     if not owner:
@@ -126,6 +127,7 @@ def update_deal_stage(
     deal_id: str,
     deal_stage: str = Query(..., max_length=50),
     current_client_id: str = Depends(deps.get_current_client_id),
+    _csrf: None = Depends(deps.require_csrf),
 ) -> Any:
     if deal_stage not in ALLOWED_DEAL_STAGES:
         raise HTTPException(
