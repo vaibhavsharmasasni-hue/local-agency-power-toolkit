@@ -79,6 +79,20 @@ export {
   revokeSalesSession,
   listSalesSessions,
   getSalesGuardrails,
+  listProducts,
+  getProduct,
+  createProduct,
+  updateProduct,
+  approveProduct,
+  revokeProduct,
+  getProductGuardrails,
+  listDiscoveries,
+  getDiscovery,
+  createDiscovery,
+  updateDiscovery,
+  generateQuestions,
+  listMatches,
+  runMatching,
 } from "./endpoints";
 
 export type { ReviewerInfo } from "./endpoints";

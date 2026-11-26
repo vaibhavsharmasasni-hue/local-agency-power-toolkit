@@ -18,6 +18,9 @@ const MODULES: Module[] = [
   { id: "overview", label: "Overview", available: true, route: "#/overview" },
   { id: "lead-hunter", label: "Lead Hunter", available: true, route: "#/lead-hunter" },
   { id: "sales-expert", label: "Sales Expert", available: true, route: "#/sales-expert" },
+  { id: "product-intelligence", label: "Product Intelligence", available: true, route: "#/product-intelligence" },
+  { id: "customer-discovery", label: "Customer Discovery", available: true, route: "#/customer-discovery" },
+  { id: "solution-matching", label: "Solution Matching", available: true, route: "#/solution-matching" },
   { id: "crm", label: "CRM", available: true, route: "#/crm" },
   { id: "contacts", label: "Contacts", available: true, route: "#/contacts" },
   { id: "leads", label: "Leads", available: true, route: "#/leads" },
@@ -30,6 +33,9 @@ const MODULES: Module[] = [
 ];
 
 import SalesExpert from "./pages/SalesExpert";
+import ProductIntelligence from "./pages/ProductIntelligence";
+import CustomerDiscovery from "./pages/CustomerDiscovery";
+import SolutionMatching from "./pages/SolutionMatching";
 
 const PAGE_COMPONENTS: Record<string, React.ComponentType> = {
   overview: Dashboard,
@@ -40,6 +46,9 @@ const PAGE_COMPONENTS: Record<string, React.ComponentType> = {
   pipeline: SalesPipeline,
   "lead-hunter": LeadHunter,
   "sales-expert": SalesExpert,
+  "product-intelligence": ProductIntelligence,
+  "customer-discovery": CustomerDiscovery,
+  "solution-matching": SolutionMatching,
 };
 
 function NavLink({ module }: { module: Module }) {

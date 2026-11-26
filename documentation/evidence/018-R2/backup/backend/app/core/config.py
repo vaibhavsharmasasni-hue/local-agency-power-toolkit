@@ -1,0 +1,49 @@
+"""Application configuration.
+
+All runtime configuration is sourced from environment variables with
+sensible development defaults. No secrets are stored in this file.
+"""
+
+from functools import lru_cache
+from pydantic_settings import BaseSettings
+
+
+class Settings(BaseSettings):
+    app_name: str = "ai-sales-agency-backend"
+    app_env: str = "development"
+    debug: bool = True
+
+    # Database. Defaults to SQLite stored inside the project directory.
+    # Override with DATABASE_URL for PostgreSQL in production.
+    database_url: str = "sqlite+aiosqlite:///./crm_dev.db"
+
+    # Development tenant configuration.
+    # In development mode, the backend resolves tenant identity from this
+    # server-configured value — NEVER from an arbitrary request header.
+    # Set DEV_MODE=false to disable development tenant resolution (fail closed).
+    dev_mode: bool = True
+    dev_tenant_id: str = "dev-client-00000000-0000-0000-0000-000000000001"
+
+    # Bootstrap mode controls whether the public POST /client-companies/ API
+    # can create new tenants. In local development this may be enabled for
+    # convenience. In production it must remain False — tenant creation is
+    # handled by a controlled administrative process, not a public endpoint.
+    bootstrap_enabled: bool = False
+
+    @property
+    def database_connect_args(self) -> dict:
+        if self.database_url.startswith("sqlite"):
+            return {"check_same_thread": False}
+        return {}
+
+    class Config:
+        env_file = ".env"
+        env_file_encoding = "utf-8"
+
+
+@lru_cache()
+def get_settings() -> Settings:
+    return Settings()
+
+
+settings = get_settings()

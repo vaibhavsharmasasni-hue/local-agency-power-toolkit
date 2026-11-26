@@ -1,0 +1,133 @@
+import { useEffect, useState } from "react";
+import Dashboard from "./pages/Dashboard";
+import ProspectCompanies from "./pages/ProspectCompanies";
+import Contacts from "./pages/Contacts";
+import Leads from "./pages/Leads";
+import CrmActivities from "./pages/CrmActivities";
+import SalesPipeline from "./pages/SalesPipeline";
+import LeadHunter from "./pages/LeadHunter";
+
+type Module = {
+  id: string;
+  label: string;
+  available: boolean;
+  route?: string;
+};
+
+const MODULES: Module[] = [
+  { id: "overview", label: "Overview", available: true, route: "#/overview" },
+  { id: "lead-hunter", label: "Lead Hunter", available: true, route: "#/lead-hunter" },
+  { id: "sales-expert", label: "Sales Expert", available: false },
+  { id: "crm", label: "CRM", available: true, route: "#/crm" },
+  { id: "contacts", label: "Contacts", available: true, route: "#/contacts" },
+  { id: "leads", label: "Leads", available: true, route: "#/leads" },
+  { id: "activities", label: "CRM Activities", available: true, route: "#/activities" },
+  { id: "live-calls", label: "Live Calls", available: false },
+  { id: "sales-pipeline", label: "Sales Pipeline", available: true, route: "#/pipeline" },
+  { id: "payments", label: "Payments & Commissions", available: false },
+  { id: "training-lab", label: "AI Training Lab", available: false },
+  { id: "settings", label: "Settings & Compliance", available: false },
+];
+
+const PAGE_COMPONENTS: Record<string, React.ComponentType> = {
+  overview: Dashboard,
+  crm: ProspectCompanies,
+  contacts: Contacts,
+  leads: Leads,
+  activities: CrmActivities,
+  pipeline: SalesPipeline,
+  "lead-hunter": LeadHunter,
+};
+
+function NavLink({ module }: { module: Module }) {
+  const isAvailable = module.available && !!module.route;
+  return (
+    <button
+      onClick={() => {
+        if (module.route) window.location.hash = module.route;
+      }}
+      className={`nav-link${module.available ? "" : " unavailable"}`}
+      aria-disabled={!isAvailable}
+      disabled={!isAvailable}
+      title={
+        isAvailable
+          ? module.label
+          : `${module.label} — not implemented yet`
+      }
+    >
+      {module.label}
+      {!isAvailable && <span className="sr-only"> — not implemented yet</span>}
+    </button>
+  );
+}
+
+export default function App() {
+  const [currentRoute, setCurrentRoute] = useState(() => {
+    const hash = window.location.hash.replace(/^#\//, "");
+    return hash || "overview";
+  });
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const hash = window.location.hash.replace(/^#\//, "");
+      setCurrentRoute(hash || "overview");
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+
+  const PageComponent = PAGE_COMPONENTS[currentRoute];
+
+  return (
+    <div className="layout">
+      <header>
+        <span className="brand">AI Sales Agency — <span>Command Center</span></span>
+        <span className="status-chip">Week 2 · CRM Integration</span>
+      </header>
+      <main>
+        <nav aria-label="Main navigation">
+          {MODULES.map((m) => (
+            <NavLink key={m.id} module={m} />
+          ))}
+        </nav>
+
+        {currentRoute === "overview" && (
+          <section className="module" aria-labelledby="dashboard-heading">
+            <Dashboard />
+          </section>
+        )}
+        {currentRoute === "crm" && (
+          <section className="module" aria-labelledby="crm-heading">
+            <h2 id="crm-heading">CRM — Prospect Companies</h2>
+            <ProspectCompanies />
+          </section>
+        )}
+        {currentRoute === "pipeline" && (
+          <section className="module" aria-labelledby="pipeline-heading">
+            <h2 id="pipeline-heading">Sales Pipeline — Deals</h2>
+            <SalesPipeline />
+          </section>
+        )}
+        {currentRoute === "lead-hunter" && (
+          <section className="module" aria-labelledby="lead-hunter-heading">
+            <h2 id="lead-hunter-heading">Lead Hunter — Research Workspace</h2>
+            <LeadHunter />
+          </section>
+        )}
+        {currentRoute !== "overview" &&
+          currentRoute !== "crm" &&
+          currentRoute !== "pipeline" &&
+          currentRoute !== "lead-hunter" &&
+          PageComponent && (
+          <section className="module">
+            <h2>{currentRoute}</h2>
+            <PageComponent />
+          </section>
+        )}
+      </main>
+      <footer>
+        AI Sales Agency · CRM integration · No calls, outreach, or payments
+      </footer>
+    </div>
+  );
+}

@@ -1,0 +1,14 @@
+"""CRUD package exports."""
+
+from app.crud.base import CRUDBase
+from app.crud.client_company import client_company
+from app.crud.prospect_company import prospect_company
+from app.crud.contact import contact
+from app.crud.lead import lead
+from app.crud.deal import deal
+from app.crud.crm_activity import crm_activity
+from app.crud.audit_event import audit_event
+from app.crud.research_candidate import research_candidate
+from app.crud.research_evidence import research_evidence
+from app.crud.research_job import research_job
+from app.crud.research_review import research_review

@@ -1,0 +1,10 @@
+import sqlite3
+conn = sqlite3.connect("qa_review.db")
+cur = conn.cursor()
+cur.execute("SELECT username, role FROM reviewer_accounts")
+rows = cur.fetchall()
+print("Reviewer accounts:", rows)
+cur.execute("SELECT company_name, research_status FROM research_candidates")
+rows = cur.fetchall()
+print("Candidates:", rows)
+conn.close()

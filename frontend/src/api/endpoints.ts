@@ -781,3 +781,77 @@ export async function listSalesSessions(params?: {
 export async function getSalesGuardrails(): Promise<import("./types").SalesCommercialGuardrails> {
   return api.get<import("./types").SalesCommercialGuardrails>(`/sales-expert/guardrails`);
 }
+
+
+export async function listProducts(params?: { limit?: number; offset?: number; approval_status?: string; knowledge_lifecycle?: string; category?: string }) {
+  const qs = new URLSearchParams();
+  if (params?.limit) qs.set("limit", String(params.limit));
+  if (params?.offset) qs.set("offset", String(params.offset));
+  if (params?.approval_status) qs.set("approval_status", params.approval_status);
+  if (params?.knowledge_lifecycle) qs.set("knowledge_lifecycle", params.knowledge_lifecycle);
+  if (params?.category) qs.set("category", params.category);
+  const q = qs.toString();
+  return api.get<any>(`/product-service/products${q ? "?" + q : ""}`);
+}
+
+export async function getProduct(id: string) {
+  return api.get<any>(`/product-service/products/${id}`);
+}
+
+export async function createProduct(data: any) {
+  return api.post<any>(`/product-service/products`, data, { headers: csrfHeaders() });
+}
+
+export async function updateProduct(id: string, data: any) {
+  return api.put<any>(`/product-service/products/${id}`, data, { headers: csrfHeaders() });
+}
+
+export async function approveProduct(id: string) {
+  return api.post<any>(`/product-service/products/${id}/approve`, {}, { headers: csrfHeaders() });
+}
+
+export async function revokeProduct(id: string) {
+  return api.post<any>(`/product-service/products/${id}/revoke`, {}, { headers: csrfHeaders() });
+}
+
+export async function getProductGuardrails() {
+  return api.get<any>(`/product-service/guardrails`);
+}
+
+export async function listDiscoveries(params?: { limit?: number; offset?: number; readiness?: string }) {
+  const qs = new URLSearchParams();
+  if (params?.limit) qs.set("limit", String(params.limit));
+  if (params?.offset) qs.set("offset", String(params.offset));
+  if (params?.readiness) qs.set("readiness", params.readiness);
+  const q = qs.toString();
+  return api.get<any>(`/customer-discovery/discoveries${q ? "?" + q : ""}`);
+}
+
+export async function getDiscovery(id: string) {
+  return api.get<any>(`/customer-discovery/discoveries/${id}`);
+}
+
+export async function createDiscovery(data: any) {
+  return api.post<any>(`/customer-discovery/discoveries`, data, { headers: csrfHeaders() });
+}
+
+export async function updateDiscovery(id: string, data: any) {
+  return api.put<any>(`/customer-discovery/discoveries/${id}`, data, { headers: csrfHeaders() });
+}
+
+export async function generateQuestions(id: string) {
+  return api.post<any>(`/customer-discovery/discoveries/${id}/questions`, {}, { headers: csrfHeaders() });
+}
+
+export async function listMatches(params?: { limit?: number; offset?: number; disposition?: string }) {
+  const qs = new URLSearchParams();
+  if (params?.limit) qs.set("limit", String(params.limit));
+  if (params?.offset) qs.set("offset", String(params.offset));
+  if (params?.disposition) qs.set("disposition", params.disposition);
+  const q = qs.toString();
+  return api.get<any>(`/solution-matching/matches${q ? "?" + q : ""}`);
+}
+
+export async function runMatching(discoveryId: string) {
+  return api.post<any>(`/solution-matching/matches/run?customer_discovery_id=${discoveryId}`, {}, { headers: csrfHeaders() });
+}
