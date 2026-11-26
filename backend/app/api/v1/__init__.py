@@ -29,6 +29,7 @@ from app.api.v1 import (
     proposal_intelligence,
     customer_memory,
     sales_progression,
+    escalation,
 )
 
 api_router = APIRouter()
@@ -137,4 +138,8 @@ api_router.include_router(
 api_router.include_router(
     sales_progression.router,
     tags=["sales-progression"],
+)
+api_router.include_router(
+    escalation.router,
+    tags=["escalations"],
 )
