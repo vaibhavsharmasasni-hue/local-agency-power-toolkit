@@ -20,6 +20,8 @@ from app.crud.research_monitoring import research_monitoring
 from app.crud.sales_opportunity import sales_opportunity_context
 from app.crud.sales_session import sales_preparation_session
 from app.crud.client_product_service import client_product_service_catalog
+from app.crud.customer_discovery import customer_discovery
 from app.crud.sales_opportunity import sales_opportunity_context
 from app.crud.sales_session import sales_preparation_session
 from app.crud.client_product_service import client_product_service_catalog
+from app.crud.customer_discovery import customer_discovery
