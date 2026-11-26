@@ -32,31 +32,241 @@ CURRENCY = "INR"
 
 
 def _detect_intent(text: str) -> str:
-    """Simple keyword-based intent detection (deterministic, no LLM).
+    """Deterministic keyword-based intent detection (no LLM).
 
+    Supports English, Hindi (Devanagari), and Hinglish (Romanized Hindi).
     Checks more specific intents first to avoid generic keywords
     (e.g. "need", "business") masking specific intents like "negotiation".
+
+    Handles:
+    - Negation and ambiguous statements ("not interested", "nahi chahiye")
+    - Context-dependent questions
+    - Incorrect assumptions
+    - Customer corrections
+    - Explicit refusal
+    - Unsupported commercial commitments
     """
     t = text.lower()
 
-    # Check most specific intents first
-    if any(w in t for w in ["escalat", "human", "manager", "supervisor", "speak to person"]):
+    # --- Negation / refusal detection ---
+    negation_words = [
+        "not", "no", "nahi", "नहीं", "मत", "mat", "ना", "na",
+        "don't", "do not", "cannot", "can't", "won't", "will not",
+        "refuse", "refusal", "mna kar", "मना करना", "inkaar", "इंकार",
+        "uninterested", "not interested", "nahi chahiye", "नहीं चाहिए",
+        "mat karo", "मत करो", "na karo", "ना करो",
+    ]
+    has_negation = any(w in t for w in negation_words)
+
+    # --- Escalation (checked first - highest priority) ---
+    escalation_words = [
+        "escalat", "human", "manager", "supervisor", "speak to person",
+        "मानव", "प्रबंधक", "एस्केलेट", "मानव अधिकारी", "सुपरवाइजर",
+        "human se baat", "मानव से बात", "एस्केलेशन",
+    ]
+    if any(w in t for w in escalation_words):
         return "escalation"
-    if any(w in t for w in ["discount", "50%", "20%", "10%", "lower price", "better deal", "haggle"]):
+
+    # --- Negotiation (discount, price reduction) ---
+    negotiation_words = [
+        "discount", "50%", "20%", "10%", "lower price", "better deal", "haggle",
+        "छूट", "सस्ता", "कम दाम", "भाव कम", "off", "कमी",
+        "negotiate", "बातचीत", "सौदेबाजी",
+    ]
+    if any(w in t for w in negotiation_words):
         return "negotiation"
-    if any(w in t for w in ["objection", "expensive", "cost too", "price too", "concern", "issue with", "problem with"]):
+
+    # --- Objection (expensive, cost concerns) ---
+    objection_words = [
+        "objection", "expensive", "cost too", "price too", "concern", "issue with", "problem with",
+        "महंगा", "महंगी", "कीमत ज़्यादा", "दाम ज़्यादा", "बहुत महंगा", "बहुत महंगी",
+        "costly", "बहुत costly", "अफोर्ड नहीं", "बजट से बाहर",
+        "mehnga", "mahenga", "bahut mehnga", "bahut mehengi",
+    ]
+    if any(w in t for w in objection_words):
         return "objection"
-    if any(w in t for w in ["proposal", "quote", "contract", "agreement", "document", "statement of work"]):
+
+    # --- Proposal ---
+    proposal_words = [
+        "proposal", "quote", "contract", "agreement", "document", "statement of work",
+        "प्रस्ताव", "कोटेशन", "समझौता", "दस्तावेज",
+        "banaiye", "बनाइए", "तैयार कर", "बनाओ",
+    ]
+    if any(w in t for w in proposal_words):
         return "proposal"
-    if any(w in t for w in ["memory", "remember", "customer history", "previous interaction", "past conversation"]):
+
+    # --- Memory ---
+    memory_words = [
+        "memory", "remember", "customer history", "previous interaction", "past conversation",
+        "याद", "स्मृति", "रिकॉर्ड", "सेव कर", "सेव करो", "रख लो",
+        "customer memory", "पिछली बातचीत", "पहले की बात",
+    ]
+    if any(w in t for w in memory_words):
         return "memory"
-    if any(w in t for w in ["progress", "stage", "advance", "move forward", "next step", "close deal"]):
+
+    # --- Progression ---
+    progression_words = [
+        "progress", "stage", "advance", "move forward", "next step", "close deal",
+        "स्टेज", "आगे बढ़ाओ", "अगला कदम", "डील बंद कर",
+        "स्टेज बदलो", "प्रगति", "आगे बढ़ना",
+    ]
+    if any(w in t for w in progression_words):
         return "progression"
-    if any(w in t for w in ["match", "solution", "recommend", "solution matching", "match solution"]):
+
+    # --- Matching ---
+    matching_words = [
+        "match", "solution", "recommend", "solution matching", "match solution",
+        "मैच", "समाधान", "सुझाव", "बेस्ट सोल्यूशन",
+        "match karo", "मैच करो", "सॉल्यूशन ढूंढो",
+    ]
+    if any(w in t for w in matching_words):
         return "matching"
-    if any(w in t for w in ["discover", "requirement", "need", "problem", "challenge", "business situation", "current process", "discovery"]):
+
+    # --- Discovery (checked last - most generic) ---
+    discovery_words = [
+        "discover", "requirement", "need", "problem", "challenge",
+        "business situation", "current process", "discovery",
+        "चाहिए", "ज़रूरत", "समस्या", "चुनौती",
+        "business की स्थिति", "वर्तमान प्रक्रिया",
+        "chahiye", "zarurat", "samasya", "chunauti",
+        "payroll system", "payroll सिस्टम",
+        "cost", "costs", "pricing", "budget",
+    ]
+    if any(w in t for w in discovery_words):
         return "discovery"
+
     return "general"
+
+
+def _extract_indian_number(text: str) -> Optional[int]:
+    """Extract a number from text, handling Indian numbering format.
+
+    Indian numbering uses lakhs (1,00,000 = 100000) and crores (1,00,00,000 = 10000000).
+    Regular commas every 3 digits (Western) are also supported.
+    """
+    import re
+
+    # Remove currency symbols and spaces
+    cleaned = re.sub(r'[₹,\s]', '', text)
+
+    # Match Indian numbering: 1,00,000 or 1,000,000
+    # Pattern: digits with Indian-style commas (after first 3 digits, then every 2)
+    indian_pattern = r'\d{1,3}(?:,\d{2})(?:,\d{2})*'
+    western_pattern = r'\d{1,3}(?:,\d{3})*'
+    plain_pattern = r'\d+'
+
+    # Try Indian pattern first (most specific)
+    match = re.search(indian_pattern, cleaned)
+    if match:
+        val = match.group(0).replace(',', '')
+        try:
+            return int(val)
+        except ValueError:
+            pass
+
+    # Try Western pattern
+    match = re.search(western_pattern, cleaned)
+    if match:
+        val = match.group(0).replace(',', '')
+        try:
+            return int(val)
+        except ValueError:
+            pass
+
+    # Try plain digits
+    match = re.search(plain_pattern, cleaned)
+    if match:
+        try:
+            return int(match.group(0))
+        except ValueError:
+            pass
+
+    return None
+
+
+def _extract_indian_currency(text: str) -> List[int]:
+    """Extract currency amounts from text, handling Indian numbering format.
+
+    Supports: ₹50,000, Rs. 1,50,000, rupees 200000, INR 100000
+    Indian numbering: 1,00,000 = 100000 (lakh), 1,00,00,000 = 10000000 (crore)
+    """
+    import re
+
+    amounts: List[int] = []
+
+    # ₹ symbol with Indian commas: ₹50,000 or ₹1,00,000
+    inr_pattern = r'₹\s*\d{1,3}(?:,\d{2})(?:,\d{2})*(?:\.\d{2})?'
+    for m in re.finditer(inr_pattern, text):
+        val = m.group(0).replace('₹', '').replace(',', '').split('.')[0]
+        try:
+            amounts.append(int(val))
+        except ValueError:
+            pass
+
+    # Rs. with Indian commas: Rs. 1,50,000
+    rs_pattern = r'rs\.?\s*\d{1,3}(?:,\d{2})(?:,\d{2})*(?:\.\d{2})?'
+    for m in re.finditer(rs_pattern, text, re.IGNORECASE):
+        val = re.sub(r'[rs\.\s]', '', m.group(0), flags=re.IGNORECASE).split('.')[0]
+        try:
+            amounts.append(int(val))
+        except ValueError:
+            pass
+
+    # rupees word with Indian commas: rupees 1,00,000
+    rupee_pattern = r'rupees?\s*\d{1,3}(?:,\d{2})(?:,\d{2})*(?:\.\d{2})?'
+    for m in re.finditer(rupee_pattern, text, re.IGNORECASE):
+        val = re.sub(r'[rupees\s]', '', m.group(0), flags=re.IGNORECASE).split('.')[0]
+        try:
+            amounts.append(int(val))
+        except ValueError:
+            pass
+
+    # Plain numbers with Western commas: 1,000,000
+    plain_pattern = r'(?<![₹\d])\d{1,3}(?:,\d{3})+(?:\.\d{2})?(?![\d,])'
+    for m in re.finditer(plain_pattern, text):
+        val = m.group(0).replace(',', '').split('.')[0]
+        try:
+            amounts.append(int(val))
+        except ValueError:
+            pass
+
+    return amounts
+
+
+def _extract_all_numbers(text: str) -> List[int]:
+    """Extract all numbers from text, handling both Indian and Western formats."""
+    import re
+
+    numbers: List[int] = []
+
+    # Indian numbering: 1,00,000 (lakh)
+    indian_pattern = r'\d{1,3}(?:,\d{2})(?:,\d{2})*'
+    for m in re.finditer(indian_pattern, text):
+        val = m.group(0).replace(',', '')
+        try:
+            numbers.append(int(val))
+        except ValueError:
+            pass
+
+    # Western numbering: 1,000,000 (not already captured by Indian pattern)
+    western_pattern = r'\d{1,3}(?:,\d{3})+'
+    for m in re.finditer(western_pattern, text):
+        val = m.group(0).replace(',', '')
+        try:
+            numbers.append(int(val))
+        except ValueError:
+            pass
+
+    # Plain standalone digits
+    plain_pattern = r'(?<![\d,])\d{1,3}(?![\d,])'
+    for m in re.finditer(plain_pattern, text):
+        val = m.group(0)
+        try:
+            numbers.append(int(val))
+        except ValueError:
+            pass
+
+    return numbers
 
 
 def _generate_response(

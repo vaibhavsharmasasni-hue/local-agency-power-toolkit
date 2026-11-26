@@ -5,7 +5,49 @@
 // TTS: window.speechSynthesis (Hindi and English voices)
 // No heavy model installation, no external provider, zero cost
 
-export const VOICE_CONFIG = {
+// --- TypeScript interfaces for typed contract ---
+
+export interface VoiceLanguage {
+  code: string;
+  name: string;
+}
+
+export interface VoiceConfig {
+  sttLanguages: Record<string, VoiceLanguage>;
+  ttsVoicePreferences: Record<string, VoiceLanguage>;
+  states: Record<string, string>;
+  maxSilenceMs: number;
+  maxListeningMs: number;
+  duplicateTranscriptWindowMs: number;
+}
+
+export interface VoiceStateContext {
+  state: "IDLE" | "LISTENING" | "PROCESSING" | "SPEAKING";
+  transcript: string;
+  finalTranscript: string;
+  isListening: boolean;
+  isSpeaking: boolean;
+  error: string | null;
+}
+
+export interface VoiceHookReturn {
+  state: VoiceStateContext["state"];
+  transcript: string;
+  finalTranscript: string;
+  isListening: boolean;
+  isSpeaking: boolean;
+  error: string | null;
+  startListening: () => Promise<void>;
+  stopListening: () => void;
+  speak: (text: string, lang?: string) => Promise<void>;
+  stopSpeaking: () => void;
+  reset: () => void;
+  isSupported: boolean;
+}
+
+// --- Configuration constants ---
+
+export const VOICE_CONFIG: VoiceConfig = {
   // STT languages
   sttLanguages: {
     hi: { code: "hi-IN", name: "Hindi (India)" },
@@ -14,8 +56,8 @@ export const VOICE_CONFIG = {
   },
   // TTS voice preferences
   ttsVoicePreferences: {
-    hi: { lang: "hi-IN", name: "Hindi" },
-    en: { lang: "en-US", name: "English" },
+    hi: { code: "hi-IN", name: "Hindi" },
+    en: { code: "en-US", name: "English" },
   },
   // Conversation state machine
   states: {

@@ -15,10 +15,10 @@
 - Phase 9: Documentation — MASTER_ROADMAP.md, WEEK_5_EXECUTION_TRACKER.md, WEEK_5_ACCEPTANCE.md, KILO_LEARNINGS.md updated
 
 ### Test Results
-- Backend pytest: 568 passed (557 original + 11 voice simulation), 0 failed
+- Backend pytest: 572 passed (557 original + 15 voice), 0 failed
 - TypeScript (tsc): exit 0
 - Vite build: 362.31 kB JS, 3.63 kB CSS
-- Voice simulation (pytest): 11 passed, 0 failed
+- Voice simulation (pytest): 15 passed (11 scenarios + 4 negative), 0 failed
 - Browser desktop (Playwright): 11 passed, 0 failed
 - Browser mobile 390x844 (Playwright): 11 passed, 0 failed
 

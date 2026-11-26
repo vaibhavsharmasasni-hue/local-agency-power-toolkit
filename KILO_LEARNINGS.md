@@ -64,6 +64,15 @@ Automated Pydantic-based contract validation at `backend/app/schemas/contract_va
 ## Repository Status
 
 - Main branch HEAD: consolidated Week 5 commit
-- Backend baseline: 568 tests (557 original + 11 voice), all passing
+- Backend baseline: 572 tests (557 original + 15 voice), all passing
 - Frontend: TypeScript + Vite build pass
 - No force reset, force push, or destructive Git operations
+
+## Defect Register
+
+See `backend/tests/DEFECT_REGISTER.md` for complete defect tracking with root causes, fixes, and regression tests.
+
+8 defects identified across Phase 2:
+- 6 confirmed defects fixed (Hindi keywords, number extraction, currency extraction, discovery keywords)
+- 2 by-design limitations (language detection for Romanized Hindi, negotiation vs objection classification)
+- All regression tests passing

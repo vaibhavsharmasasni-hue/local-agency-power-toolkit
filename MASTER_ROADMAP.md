@@ -26,7 +26,7 @@
 | Phase 6 — Real-Time Conversation Engine | COMPLETE | State machine IDLE → LISTENING → PROCESSING → SPEAKING → LISTENING; turn-taking, interruption, duplicate transcript prevention, timeout recovery |
 | Phase 7 — Voice Sales Simulation | COMPLETE | 11 scenarios (A-J + guardrails) executed via backend API; all passed |
 | Phase 8 — Automated Voice Acceptance | COMPLETE | 11 Playwright browser tests pass on desktop and mobile 390x844 viewport |
-| Phase 9 — Week 5 Closure | IN PROGRESS | Documentation update, consolidated commit |
+| Phase 9 — Week 5 Closure | COMPLETE | Documentation updated, consolidated commit; 572 backend tests pass (557 + 15 voice); 22 Playwright browser tests pass; Vite build pass |
 
 ## Acceptance Matrix (SE-01 to SE-12 + V-01 to V-12)
 

@@ -283,3 +283,59 @@ def test_voice_guardrails() -> None:
         assert data["no_contract_execution"] is True
     finally:
         _close_client(client, orig)
+
+
+# ---------------------------------------------------------------------------
+# Negative tests — security and validation
+# ---------------------------------------------------------------------------
+def test_voice_missing_csrf() -> None:
+    """Mutating endpoint without CSRF token must return 403."""
+    client, orig = _make_client()
+    try:
+        client.cookies.clear()
+        resp = client.post(
+            "/api/v1/voice/process",
+            params={"transcript": "test", "language": "en-US"},
+        )
+        assert resp.status_code == 403, f"Expected 403, got {resp.status_code}"
+    finally:
+        _close_client(client, orig)
+
+
+def test_voice_invalid_language() -> None:
+    """Invalid language code must return 422."""
+    client, orig = _make_client()
+    try:
+        resp = client.post(
+            "/api/v1/voice/process",
+            params={"transcript": "test", "language": "xx-XX"},
+        )
+        assert resp.status_code == 422, f"Expected 422, got {resp.status_code}"
+    finally:
+        _close_client(client, orig)
+
+
+def test_voice_empty_transcript() -> None:
+    """Empty transcript must return 422."""
+    client, orig = _make_client()
+    try:
+        resp = client.post(
+            "/api/v1/voice/process",
+            params={"transcript": "", "language": "en-US"},
+        )
+        assert resp.status_code == 422, f"Expected 422, got {resp.status_code}"
+    finally:
+        _close_client(client, orig)
+
+
+def test_voice_missing_transcript() -> None:
+    """Missing transcript parameter must return 422."""
+    client, orig = _make_client()
+    try:
+        resp = client.post(
+            "/api/v1/voice/process",
+            params={"language": "en-US"},
+        )
+        assert resp.status_code == 422, f"Expected 422, got {resp.status_code}"
+    finally:
+        _close_client(client, orig)

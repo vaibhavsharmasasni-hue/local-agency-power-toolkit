@@ -40,8 +40,8 @@
 
 | Test Category | Result | Count |
 |---------------|--------|-------|
-| Backend pytest | PASS | 568 passed, 0 failed |
-| Voice simulation tests | PASS | 11 passed, 0 failed |
+| Backend pytest | PASS | 572 passed, 0 failed |
+| Voice simulation tests | PASS | 15 passed, 0 failed |
 | CSRF enforcement | PASS | All mutating voice endpoints require valid CSRF token |
 | Tenant isolation | PASS | All voice records scoped to client_company_id |
 | Reviewer authentication | PASS | Voice endpoints require reviewer auth + REVIEW_CANDIDATE permission |
