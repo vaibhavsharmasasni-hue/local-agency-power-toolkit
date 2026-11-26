@@ -94,7 +94,7 @@ def create_policy(
     payload: NegotiationPolicyCreate,
     db: Session = Depends(deps.get_db),
     current_client_id: str = Depends(deps.get_current_client_id),
-    reviewer: dict = Depends(deps.review_permission),
+    reviewer: dict = Depends(deps.manage_commercial_policy_permission),
     _csrf: None = Depends(deps.require_csrf),
 ):
     record = np_crud.create_policy(db, data=payload.model_dump(), client_company_id=current_client_id)
@@ -174,7 +174,7 @@ def approve_negotiation(
     record_id: str,
     db: Session = Depends(deps.get_db),
     current_client_id: str = Depends(deps.get_current_client_id),
-    reviewer: dict = Depends(deps.review_permission),
+    reviewer: dict = Depends(deps.approve_commercial_exception_permission),
     _csrf: None = Depends(deps.require_csrf),
 ):
     record = nr_crud.update_status(db, record_id, current_client_id, status="APPROVED_FOR_INTERNAL_USE", approved_by=reviewer.get("reviewer_id", "unknown"))

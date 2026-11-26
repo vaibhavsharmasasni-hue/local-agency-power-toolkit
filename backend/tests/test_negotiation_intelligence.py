@@ -52,6 +52,9 @@ def _make_client(iso_session, tenant_id=TENANT):
     app.dependency_overrides[deps.get_db] = override_db
     app.dependency_overrides[deps.get_current_client_id] = lambda: tenant_id
     app.dependency_overrides[deps.review_permission] = lambda: {"reviewer_id": "test-reviewer", "role": "reviewer"}
+    app.dependency_overrides[deps.manage_commercial_policy_permission] = lambda: {"reviewer_id": "test-reviewer", "role": "commercial_approver"}
+    app.dependency_overrides[deps.approve_commercial_exception_permission] = lambda: {"reviewer_id": "test-reviewer", "role": "commercial_approver"}
+    app.dependency_overrides[deps.approve_proposal_permission] = lambda: {"reviewer_id": "test-reviewer", "role": "commercial_approver"}
     app.dependency_overrides[deps.require_csrf] = lambda: None
     return TestClient(app)
 

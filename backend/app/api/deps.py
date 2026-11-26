@@ -133,6 +133,9 @@ from app.services.auth_security import (  # noqa: E402
     PERMISSION_VIEW_RESEARCH,
     PERMISSION_REVIEW_CANDIDATE,
     PERMISSION_IMPORT_APPROVED,
+    PERMISSION_MANAGE_COMMERCIAL_POLICY,
+    PERMISSION_APPROVE_COMMERCIAL_EXCEPTION,
+    PERMISSION_APPROVE_PROPOSAL,
 )
 
 SESSION_COOKIE = "reviewer_session"
@@ -229,3 +232,6 @@ def require_csrf(request: Request) -> None:
 # Named dependency instances so tests can override them by object identity.
 review_permission = require_permission(PERMISSION_REVIEW_CANDIDATE)
 import_permission = require_permission(PERMISSION_IMPORT_APPROVED)
+manage_commercial_policy_permission = require_permission(PERMISSION_MANAGE_COMMERCIAL_POLICY)
+approve_commercial_exception_permission = require_permission(PERMISSION_APPROVE_COMMERCIAL_EXCEPTION)
+approve_proposal_permission = require_permission(PERMISSION_APPROVE_PROPOSAL)

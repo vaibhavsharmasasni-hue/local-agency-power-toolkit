@@ -30,7 +30,7 @@ def generate_proposal_draft(
         "subtotal_paise": subtotal if subtotal > 0 else None,
         "discount_paise": None,
         "tax_paise": None,
-        "total_paise": subtotal if subtotal > 0 else None,
+        "total_paise": None,
         "scope_of_work": scope_of_work,
         "deliverables": deliverables or [],
         "exclusions": exclusions or [],

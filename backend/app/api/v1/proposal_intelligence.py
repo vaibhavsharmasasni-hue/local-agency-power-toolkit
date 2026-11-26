@@ -105,9 +105,12 @@ def approve_proposal(
     record_id: str,
     db: Session = Depends(deps.get_db),
     current_client_id: str = Depends(deps.get_current_client_id),
-    reviewer: dict = Depends(deps.review_permission),
+    reviewer: dict = Depends(deps.approve_proposal_permission),
     _csrf: None = Depends(deps.require_csrf),
 ):
+    record = prop_crud.get_by_id(db, record_id, current_client_id)
+    if record and record.total_paise is None:
+        raise HTTPException(status_code=409, detail="Cannot approve: total payable amount unknown (tax required)")
     record = prop_crud.update_status(db, record_id, current_client_id, status="APPROVED_FOR_INTERNAL_USE", approved_by=reviewer.get("reviewer_id", "unknown"))
     if not record:
         raise HTTPException(status_code=404, detail="Proposal not found")

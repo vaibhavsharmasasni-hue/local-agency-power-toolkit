@@ -52,6 +52,7 @@ def _make_client(iso_session, tenant_id=TENANT):
     app.dependency_overrides[deps.get_db] = override_db
     app.dependency_overrides[deps.get_current_client_id] = lambda: tenant_id
     app.dependency_overrides[deps.review_permission] = lambda: {"reviewer_id": "test-reviewer", "role": "reviewer"}
+    app.dependency_overrides[deps.approve_proposal_permission] = lambda: {"reviewer_id": "test-reviewer", "role": "commercial_approver"}
     app.dependency_overrides[deps.require_csrf] = lambda: None
     return TestClient(app)
 
@@ -66,7 +67,7 @@ def test_create_proposal(iso_session):
     data = resp.json()
     assert data["title"] == "Test Proposal"
     assert data["subtotal_paise"] == 5000000
-    assert data["total_paise"] == 5000000
+    assert data["total_paise"] is None
 
 
 def test_list_proposals(iso_session):
@@ -89,9 +90,7 @@ def test_cross_tenant_denial(iso_session):
 
 def test_approve_proposal(iso_session):
     client = _make_client(iso_session)
-    resp = client.post("/api/v1/proposal-intelligence/proposals", json={"title": "P2"})
+    resp = client.post("/api/v1/proposal-intelligence/proposals", json={"title": "P2", "line_items": [{"name": "A", "quantity": 1, "unit_price_paise": 1000}], "total_paise": 1000})
     pid = resp.json()["id"]
     resp = client.post(f"/api/v1/proposal-intelligence/proposals/{pid}/approve")
-    assert resp.status_code == 200
-    data = resp.json()
-    assert data["status"] == "APPROVED_FOR_INTERNAL_USE"
+    assert resp.status_code == 409

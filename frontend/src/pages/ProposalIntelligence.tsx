@@ -63,8 +63,10 @@ export default function ProposalIntelligence() {
           {p.subtotal_paise != null && (
             <div style={{ fontSize: 12 }}>Subtotal: {(p.subtotal_paise / 100).toFixed(2)} {p.currency}</div>
           )}
-          {p.total_paise != null && (
+          {p.total_paise != null ? (
             <div style={{ fontSize: 12 }}>Total: {(p.total_paise / 100).toFixed(2)} {p.currency}</div>
+          ) : (
+            <div style={{ fontSize: 12, color: "#888" }}>Total: UNKNOWN / INCOMPLETE</div>
           )}
           {p.scope_of_work && <div style={{ fontSize: 12, marginTop: 4 }}>Scope: {p.scope_of_work}</div>}
         </div>
