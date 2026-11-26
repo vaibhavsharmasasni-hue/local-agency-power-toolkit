@@ -25,6 +25,7 @@ const MODULES: Module[] = [
   { id: "objection-handling", label: "Objection Handling", available: true, route: "#/objection-handling" },
   { id: "negotiation-intelligence", label: "Negotiation Intelligence", available: true, route: "#/negotiation-intelligence" },
   { id: "proposal-intelligence", label: "Proposal Intelligence", available: true, route: "#/proposal-intelligence" },
+  { id: "login", label: "Login", available: true, route: "#/login" },
   { id: "customer-memory", label: "Customer Memory", available: true, route: "#/customer-memory" },
   { id: "sales-progression", label: "Sales Progression", available: true, route: "#/sales-progression" },
   { id: "human-escalation", label: "Human Escalation", available: true, route: "#/human-escalation" },
@@ -47,6 +48,7 @@ import ConversationIntelligence from "./pages/ConversationIntelligence";
 import ObjectionHandling from "./pages/ObjectionHandling";
 import NegotiationIntelligence from "./pages/NegotiationIntelligence";
 import ProposalIntelligence from "./pages/ProposalIntelligence";
+import Login from "./pages/Login";
 import CustomerMemory from "./pages/CustomerMemory";
 import SalesProgression from "./pages/SalesProgression";
 import HumanEscalation from "./pages/HumanEscalation";
@@ -67,6 +69,7 @@ const PAGE_COMPONENTS: Record<string, React.ComponentType> = {
   "objection-handling": ObjectionHandling,
   "negotiation-intelligence": NegotiationIntelligence,
   "proposal-intelligence": ProposalIntelligence,
+  "login": Login,
   "customer-memory": CustomerMemory,
   "sales-progression": SalesProgression,
   "human-escalation": HumanEscalation,
