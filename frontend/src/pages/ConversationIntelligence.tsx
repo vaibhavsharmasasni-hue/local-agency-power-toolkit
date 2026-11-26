@@ -57,6 +57,10 @@ export default function ConversationIntelligence() {
     }
   };
 
+  const handleObjection = () => {
+    window.location.hash = "#/objection-handling";
+  };
+
   const handleSend = async () => {
     if (!selectedId || !input.trim()) return;
     setLoading(true);
@@ -94,6 +98,7 @@ export default function ConversationIntelligence() {
         <button onClick={handleCreate} disabled={creating}>
           {creating ? "Creating..." : "New Conversation"}
         </button>
+        <button onClick={handleObjection}>Handle Objection</button>
       </div>
 
       <div style={{ display: "flex", gap: 16 }}>
