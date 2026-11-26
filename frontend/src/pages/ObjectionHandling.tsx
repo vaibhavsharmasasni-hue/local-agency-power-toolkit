@@ -25,6 +25,10 @@ export default function ObjectionHandling() {
 
   useEffect(() => { load(); }, []);
 
+  const handleNegotiation = () => {
+    window.location.hash = "#/negotiation-intelligence";
+  };
+
   const handleCreate = async () => {
     if (!statement.trim()) return;
     setCreating(true);
@@ -57,6 +61,7 @@ export default function ObjectionHandling() {
         <button onClick={handleCreate} disabled={creating || !statement.trim()}>
           {creating ? "Analyzing..." : "Analyze Objection"}
         </button>
+        <button onClick={handleNegotiation}>Start Negotiation</button>
       </div>
 
       {loading && <div>Loading...</div>}
