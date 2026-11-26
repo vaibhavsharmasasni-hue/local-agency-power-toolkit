@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
+import { useOpportunityContext } from "../hooks/useOpportunityContext";
 import { listConversations, createConversation, listTurns, addTurn, generateResponse } from "../api";
 
 export default function ConversationIntelligence() {
+  const ctx = useOpportunityContext(); void ctx;
   const [conversations, setConversations] = useState<any[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [turns, setTurns] = useState<any[]>([]);

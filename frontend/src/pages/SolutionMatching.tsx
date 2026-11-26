@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
+import { useOpportunityContext } from "../hooks/useOpportunityContext";
 import { listMatches, runMatching } from "../api";
 
 export default function SolutionMatching() {
+  const ctx = useOpportunityContext(); void ctx;
   const [matches, setMatches] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");

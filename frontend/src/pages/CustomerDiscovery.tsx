@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
 import { listDiscoveries, createDiscovery, generateQuestions } from "../api";
+import { useOpportunityContext } from "../hooks/useOpportunityContext";
 
 export default function CustomerDiscovery() {
+  const ctx = useOpportunityContext(); void ctx;
   const [discoveries, setDiscoveries] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");

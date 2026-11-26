@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
 import { listObjections, createObjection } from "../api";
+import { useOpportunityContext } from "../hooks/useOpportunityContext";
 
 export default function ObjectionHandling() {
+  const ctx = useOpportunityContext(); void ctx;
   const [objections, setObjections] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
