@@ -512,4 +512,5 @@ from app.schemas.product_service_intelligence import *  # noqa: F401,F403
 from app.schemas.customer_discovery import *  # noqa: F401,F403
 from app.schemas.solution_match import *  # noqa: F401,F403
 from app.schemas.conversation_intelligence import *  # noqa: F401,F403
+from app.schemas.objection_handling import *  # noqa: F401,F403
 

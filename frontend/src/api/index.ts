@@ -98,6 +98,9 @@ export {
   addTurn,
   generateResponse,
   listConversations,
+  listObjections,
+  createObjection,
+  resolveObjection,
   createConversation,
 } from "./endpoints";
 

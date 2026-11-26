@@ -883,3 +883,22 @@ export async function listConversations(params?: { limit?: number; offset?: numb
 export async function createConversation(data: any) {
   return api.post<any>(`/conversation-intelligence/conversations`, data || {}, { headers: csrfHeaders() });
 }
+
+export async function listObjections(params?: { limit?: number; offset?: number; category?: string; status?: string; session_id?: string }) {
+  const qs = new URLSearchParams();
+  if (params?.limit) qs.set("limit", String(params.limit));
+  if (params?.offset) qs.set("offset", String(params.offset));
+  if (params?.category) qs.set("category", params.category);
+  if (params?.status) qs.set("status", params.status);
+  if (params?.session_id) qs.set("session_id", params.session_id);
+  const q = qs.toString();
+  return api.get<any>(`/objection-handling/objections${q ? "?" + q : ""}`);
+}
+
+export async function createObjection(data: any) {
+  return api.post<any>(`/objection-handling/objections`, data, { headers: csrfHeaders() });
+}
+
+export async function resolveObjection(id: string) {
+  return api.post<any>(`/objection-handling/objections/${id}/resolve`, {}, { headers: csrfHeaders() });
+}

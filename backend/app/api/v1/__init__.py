@@ -24,6 +24,7 @@ from app.api.v1 import (
     customer_discovery,
     solution_matching,
     conversation_intelligence,
+    objection_handling,
 )
 
 api_router = APIRouter()
@@ -109,4 +110,9 @@ api_router.include_router(
     conversation_intelligence.router,
     prefix="/conversation-intelligence",
     tags=["conversation-intelligence"],
+)
+api_router.include_router(
+    objection_handling.router,
+    prefix="/objection-handling",
+    tags=["objection-handling"],
 )

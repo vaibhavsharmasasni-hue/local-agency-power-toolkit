@@ -16,4 +16,5 @@ from app.models.sales_opportunity import SalesOpportunityContext  # noqa: F401
 from app.models.client_product_service import ClientProductServiceCatalog
 from app.models.customer_discovery import CustomerDiscovery
 from app.models.solution_match import SolutionMatch
-from app.models.conversation_intelligence import ConversationSession, ConversationTurn  # noqa: F401
+from app.models.conversation_intelligence import ConversationSession, ConversationTurn
+from app.models.objection_handling import ObjectionRecord  # noqa: F401
