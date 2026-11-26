@@ -949,3 +949,33 @@ export async function getProposal(id: string) {
 export async function approveProposal(id: string) {
   return api.post<any>(`/proposal-intelligence/proposals/${id}/approve`, {}, { headers: csrfHeaders() });
 }
+
+// ---------------------------------------------------------------------------
+// Voice API endpoints (Phase 1-4)
+// ---------------------------------------------------------------------------
+
+export async function processVoiceTranscript(
+  transcript: string,
+  language: string = "en-US",
+  opportunityContextId?: string
+) {
+  const qs = new URLSearchParams();
+  qs.set("transcript", transcript);
+  qs.set("language", language);
+  if (opportunityContextId) qs.set("opportunity_context_id", opportunityContextId);
+  return api.post<any>(`/voice/process?${qs.toString()}`, {}, { headers: csrfHeaders() });
+}
+
+export async function getVoiceGuardrails() {
+  return api.get<any>("/voice/guardrails");
+}
+
+export async function escalateVoiceConversation(
+  opportunityContextId: string,
+  reason: string = "Human escalation requested via voice"
+) {
+  const qs = new URLSearchParams();
+  qs.set("opportunity_context_id", opportunityContextId);
+  qs.set("reason", reason);
+  return api.post<any>(`/voice/escalate?${qs.toString()}`, {}, { headers: csrfHeaders() });
+}

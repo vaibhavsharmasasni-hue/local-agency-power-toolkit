@@ -110,6 +110,9 @@ export {
   createProposal,
   getProposal,
   approveProposal,
+  processVoiceTranscript,
+  getVoiceGuardrails,
+  escalateVoiceConversation,
 } from "./endpoints";
 
 export type { ReviewerInfo } from "./endpoints";

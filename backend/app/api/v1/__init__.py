@@ -20,6 +20,7 @@ from app.api.v1 import (
     audit_events,
     research_monitoring,
     sales_expert,
+    voice,
     product_service_intelligence,
     customer_discovery,
     solution_matching,
@@ -142,4 +143,7 @@ api_router.include_router(
 api_router.include_router(
     escalation.router,
     tags=["escalations"],
+)
+api_router.include_router(
+    voice.router, prefix="/voice", tags=["voice"]
 )

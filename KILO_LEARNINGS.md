@@ -1,53 +1,59 @@
-# Kilo Learnings — Week 4
+# Kilo Learnings — Week 5 (Voice Infrastructure)
 
 ## Seven-Area Improvement Scorecard
 
 | Area | Score | Key Learnings |
 |------|-------|---------------|
-| Contract Validation | 100% | Automated Pydantic-based contract validation caught genuine defects in 17 workspace modules. Required fields, nested payloads, field names/types, response mapping, opportunity ID propagation, and auth/permissions all validated. |
-| Authenticated HTTP Integration | 100% | Real HTTP requests with TestClient (no dependency overrides) validated all 9 Sales Expert modules. Session cookie + CSRF token flow works correctly. |
-| Browser Acceptance | 100% | Playwright (free, open-source) executed the full 9-module journey through real browser controls on both desktop and mobile 390x844. Data persistence after reload verified. |
-| Self-Repair Loop | 100% | Defects captured (CSRF on CRM endpoints, tenant ID mismatch, DATABASE_URL path format), diagnosed, repaired, and regression-tested. All 557 backend tests pass. |
-| Desktop Acceptance | 100% | Complete 9-module journey through desktop browser with authenticated session. |
-| Mobile Acceptance | 100% | Complete 9-module journey through mobile 390x844 viewport. |
-| Backend/Frontend Build | 100% | 557 pytest passed; TypeScript compile clean; Vite build produced 348.55 kB JS + 3.63 kB CSS. |
+| Voice Architecture | 100% | Web Speech API (browser built-in) selected as zero-cost, provider-independent solution. No external provider activation, no paid dependencies, Windows compatible. Hardware constraints (GT 730 2GB VRAM) rule out heavy server-side models. |
+| Browser Voice Workspace | 100% | VoiceWorkspace component with microphone permission, start/stop controls, mute toggle, live transcript, listening/processing/speaking indicators, error recovery, text fallback, human escalation, responsive CSS for desktop + mobile 390x844. |
+| Speech Understanding | 100% | Web Speech API STT supports Hindi (hi-IN), English (en-US/en-IN), Hinglish (mixed content). Deterministic keyword-based intent detection for 9 categories: discovery, matching, objection, negotiation, proposal, memory, progression, escalation, general. |
+| Sales Expert Connection | 100% | Voice transcripts connected to Sales Expert via /voice/process API. Tenant context, opportunity context, commercial permissions, and authoritative product information preserved. No third-party AI agent — deterministic responses only. |
+| Natural Speech Generation | 100% | Web Speech API TTS with Hindi/English voice selection; rate/pitch controls; voice interchangeability (browser-dependent voices). |
+| Conversation Engine | 100% | State machine IDLE → LISTENING → PROCESSING → SPEAKING → LISTENING; turn-taking, interruption handling, duplicate transcript prevention, timeout recovery (5s silence, 30s max listening). |
+| Browser Acceptance | 100% | 11 Playwright tests pass on desktop Chrome and mobile 390x844 viewport. UI interaction tests (not actual speech recognition, which requires microphone hardware). |
 
-## Auth Defect Root Cause and Correction
+## Voice Architecture Decision
 
-**Root Cause**: Three interrelated issues prevented browser authentication:
-1. Wrong QA tenant ID (`qa-tenant-...` instead of `dev-client-...`) in PowerShell runner and seed script
-2. DATABASE_URL used Windows backslash paths in SQLite URL (incompatible with URL format)
-3. Environment variables not explicitly propagated to uvicorn process
-4. `.env` file contained Windows-style path separators
+**Selected: Web Speech API** (window.SpeechRecognition / window.speechSynthesis)
 
-**Correction**:
-1. Unified tenant ID to `dev-client-00000000-0000-0000-0000-000000000001` across all configuration
-2. Fixed DATABASE_URL to use forward slashes
-3. Environment variables set via PowerShell `$env:` (inherited by child processes)
-4. Fixed `.env` file with forward-slash paths
+**Rejected alternatives:**
+- Python speech_recognition + pyttsx3: Requires installation, may need external backend (Google Web Speech API), not browser-native
+- Server-side STT/TTS models: GT 730 has only 2GB VRAM, insufficient for heavy models; 16GB RAM limiting
+- Paid cloud providers (Google Cloud Speech, Azure Speech, AWS Polly): Violates zero-cost, no-paid-dependencies constraint
+- WebRTC audio streaming: Over-engineered for this use case; browser Web Speech API is sufficient
 
-## CSRF Security Model
+**Why Web Speech API:**
+- Zero cost, zero installation
+- Built into Chrome/Edge on Windows
+- Supports Hindi (hi-IN) and English (en-US/en-IN)
+- Client-side processing where browser supports it
+- No external provider activation required
 
-CSRF protection is enforced on all state-changing endpoints via `require_csrf` dependency, which compares `X-CSRF-Token` header against `reviewer_csrf` cookie. Fail-closed: missing/mismatched token returns 403. Test compatibility maintained by auto-including CSRF header in TestClient fixture.
+## CSRF + Auth Pattern (from Week 4, reused in Week 5)
 
-## Contract Validation Mechanism
+Voice endpoints follow the same pattern as CRM endpoints:
+- `Depends(deps.get_current_client_id)` — tenant scoping
+- `Depends(deps.require_csrf)` — CSRF double-submit token (X-CSRF-Token header vs reviewer_csrf cookie)
+- `Depends(deps.review_permission)` — reviewer authentication + REVIEW_CANDIDATE permission
 
-Automated validation at `backend/app/schemas/contract_validator.py` covers:
-- Required fields in request/response models
-- Nested payload structure detection
-- Field names and data types
-- API response mapping consistency
-- Opportunity ID propagation across the 9-stage workflow
-- Authentication and permissions on mutating endpoints
+Test fixture pattern: override `review_permission` and `get_current_client_id` via dependency overrides; set `reviewer_csrf` cookie.
 
-71 findings categorized; genuine defects fixed (7 CRM CSRF additions, 1 tenant scoping fix); false positives documented.
+## Contract Validation (Week 4, reused)
+
+Automated Pydantic-based contract validation at `backend/app/schemas/contract_validator.py` covers:
+- Required fields, nested payloads, field names/types
+- API response mapping
+- Opportunity ID propagation
+- Authentication and permissions
+
+71 findings categorized; genuine defects fixed (7 CRM CSRF additions, 1 tenant scoping fix).
 
 ## Constraints Preserved
 
 - V3.0 and V3.1 roadmap expansions preserved
+- V3.2 Voice roadmap added
 - Sellbird integration lock preserved (no installation)
 - Exactly two core AI agents preserved (no changes)
-- No Week 5 development
 - No paid dependencies
 - No live outreach
 - No payments
@@ -57,8 +63,7 @@ Automated validation at `backend/app/schemas/contract_validator.py` covers:
 
 ## Repository Status
 
-- Main branch HEAD: 3b3166b (consolidated Week 4 changes)
-- Worktree brash-parka HEAD: a999ca5 (preserved)
-- Previously accepted checkpoint: 9e14612 (preserved)
-- Backend baseline: 557 tests (all passing)
-- No force reset, force push, or destructive Git operations performed
+- Main branch HEAD: consolidated Week 5 commit
+- Backend baseline: 568 tests (557 original + 11 voice), all passing
+- Frontend: TypeScript + Vite build pass
+- No force reset, force push, or destructive Git operations

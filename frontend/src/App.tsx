@@ -29,6 +29,7 @@ const MODULES: Module[] = [
   { id: "customer-memory", label: "Customer Memory", available: true, route: "#/customer-memory" },
   { id: "sales-progression", label: "Sales Progression", available: true, route: "#/sales-progression" },
   { id: "human-escalation", label: "Human Escalation", available: true, route: "#/human-escalation" },
+  { id: "voice-sales", label: "Voice Sales Expert", available: true, route: "#/voice-sales" },
   { id: "crm", label: "CRM", available: true, route: "#/crm" },
   { id: "contacts", label: "Contacts", available: true, route: "#/contacts" },
   { id: "leads", label: "Leads", available: true, route: "#/leads" },
@@ -41,6 +42,7 @@ const MODULES: Module[] = [
 ];
 
 import SalesExpert from "./pages/SalesExpert";
+import VoiceSalesExpert from "./pages/VoiceSalesExpert";
 import ProductIntelligence from "./pages/ProductIntelligence";
 import CustomerDiscovery from "./pages/CustomerDiscovery";
 import SolutionMatching from "./pages/SolutionMatching";
@@ -73,6 +75,7 @@ const PAGE_COMPONENTS: Record<string, React.ComponentType> = {
   "customer-memory": CustomerMemory,
   "sales-progression": SalesProgression,
   "human-escalation": HumanEscalation,
+  "voice-sales": VoiceSalesExpert,
 };
 
 function NavLink({ module }: { module: Module }) {
