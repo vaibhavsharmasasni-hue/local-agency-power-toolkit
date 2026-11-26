@@ -928,3 +928,24 @@ export async function evaluateNegotiation(policyId: string, customerRequest: str
   if (requestedDiscountPercent != null) qs.set("requested_discount_percent", String(requestedDiscountPercent));
   return api.post<any>(`/negotiation-intelligence/negotiations/evaluate?${qs.toString()}`, {}, { headers: csrfHeaders() });
 }
+
+export async function listProposals(params?: { limit?: number; offset?: number; status?: string }) {
+  const qs = new URLSearchParams();
+  if (params?.limit) qs.set("limit", String(params.limit));
+  if (params?.offset) qs.set("offset", String(params.offset));
+  if (params?.status) qs.set("status", params.status);
+  const q = qs.toString();
+  return api.get<any>(`/proposal-intelligence/proposals${q ? "?" + q : ""}`);
+}
+
+export async function createProposal(data: any) {
+  return api.post<any>(`/proposal-intelligence/proposals`, data, { headers: csrfHeaders() });
+}
+
+export async function getProposal(id: string) {
+  return api.get<any>(`/proposal-intelligence/proposals/${id}`);
+}
+
+export async function approveProposal(id: string) {
+  return api.post<any>(`/proposal-intelligence/proposals/${id}/approve`, {}, { headers: csrfHeaders() });
+}

@@ -25,6 +25,7 @@ from app.crud.solution_match import solution_match
 from app.crud.conversation_intelligence import conversation_session, conversation_turn
 from app.crud.objection_handling import objection_record
 from app.crud.negotiation_intelligence import negotiation_policy, negotiation_record
+from app.crud.proposal_intelligence import proposal
 from app.crud.sales_opportunity import sales_opportunity_context
 from app.crud.sales_session import sales_preparation_session
 from app.crud.client_product_service import client_product_service_catalog
@@ -33,3 +34,4 @@ from app.crud.solution_match import solution_match
 from app.crud.conversation_intelligence import conversation_session, conversation_turn
 from app.crud.objection_handling import objection_record
 from app.crud.negotiation_intelligence import negotiation_policy, negotiation_record
+from app.crud.proposal_intelligence import proposal

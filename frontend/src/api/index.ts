@@ -106,6 +106,10 @@ export {
   createPolicy,
   listNegotiations,
   evaluateNegotiation,
+  listProposals,
+  createProposal,
+  getProposal,
+  approveProposal,
 } from "./endpoints";
 
 export type { ReviewerInfo } from "./endpoints";

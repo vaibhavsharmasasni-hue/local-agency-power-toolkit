@@ -18,4 +18,5 @@ from app.models.customer_discovery import CustomerDiscovery
 from app.models.solution_match import SolutionMatch
 from app.models.conversation_intelligence import ConversationSession, ConversationTurn
 from app.models.objection_handling import ObjectionRecord
-from app.models.negotiation_intelligence import NegotiationPolicy, NegotiationRecord  # noqa: F401
+from app.models.negotiation_intelligence import NegotiationPolicy, NegotiationRecord
+from app.models.proposal_intelligence import Proposal  # noqa: F401
