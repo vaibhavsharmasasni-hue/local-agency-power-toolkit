@@ -508,4 +508,5 @@ from app.schemas.sales_expert import (  # noqa: E402
     SALES_SESSION_STATES,
     SALES_POLICY_VERSION,
 )
+from app.schemas.product_service_intelligence import *  # noqa: F401,F403
 

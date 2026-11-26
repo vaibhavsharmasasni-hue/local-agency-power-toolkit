@@ -20,6 +20,7 @@ from app.api.v1 import (
     audit_events,
     research_monitoring,
     sales_expert,
+    product_service_intelligence,
 )
 
 api_router = APIRouter()
@@ -85,4 +86,9 @@ api_router.include_router(
     sales_expert.router,
     prefix="/sales-expert",
     tags=["sales-expert"],
+)
+api_router.include_router(
+    product_service_intelligence.router,
+    prefix="/product-service",
+    tags=["product-service"],
 )

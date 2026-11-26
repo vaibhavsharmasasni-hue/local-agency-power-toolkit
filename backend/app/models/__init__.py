@@ -13,4 +13,4 @@ from app.models.ideal_customer_profile import IdealCustomerProfile  # noqa: F401
 from app.models.research_feedback import ResearchFeedback  # noqa: F401
 from app.models.research_monitoring import ResearchMonitoringSnapshot  # noqa: F401
 from app.models.sales_opportunity import SalesOpportunityContext  # noqa: F401
-from app.models.sales_session import SalesPreparationSession  # noqa: F401
+from app.models.client_product_service import ClientProductServiceCatalog  # noqa: F401
