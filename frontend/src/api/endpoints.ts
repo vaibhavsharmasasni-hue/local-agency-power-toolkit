@@ -855,3 +855,31 @@ export async function listMatches(params?: { limit?: number; offset?: number; di
 export async function runMatching(discoveryId: string) {
   return api.post<any>(`/solution-matching/matches/run?customer_discovery_id=${discoveryId}`, {}, { headers: csrfHeaders() });
 }
+
+export async function getConversation(id: string) {
+  return api.get<any>(`/conversation-intelligence/conversations/${id}`);
+}
+
+export async function listTurns(id: string) {
+  return api.get<any>(`/conversation-intelligence/conversations/${id}/turns`);
+}
+
+export async function addTurn(sessionId: string, data: any) {
+  return api.post<any>(`/conversation-intelligence/conversations/${sessionId}/turns`, data, { headers: csrfHeaders() });
+}
+
+export async function generateResponse(sessionId: string, message: string) {
+  return api.post<any>(`/conversation-intelligence/conversations/${sessionId}/respond?message=${encodeURIComponent(message)}`);
+}
+
+export async function listConversations(params?: { limit?: number; offset?: number }) {
+  const qs = new URLSearchParams();
+  if (params?.limit) qs.set("limit", String(params.limit));
+  if (params?.offset) qs.set("offset", String(params.offset));
+  const q = qs.toString();
+  return api.get<any>(`/conversation-intelligence/conversations${q ? "?" + q : ""}`);
+}
+
+export async function createConversation(data: any) {
+  return api.post<any>(`/conversation-intelligence/conversations`, data || {}, { headers: csrfHeaders() });
+}

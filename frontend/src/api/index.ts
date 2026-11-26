@@ -93,6 +93,12 @@ export {
   generateQuestions,
   listMatches,
   runMatching,
+  getConversation,
+  listTurns,
+  addTurn,
+  generateResponse,
+  listConversations,
+  createConversation,
 } from "./endpoints";
 
 export type { ReviewerInfo } from "./endpoints";
