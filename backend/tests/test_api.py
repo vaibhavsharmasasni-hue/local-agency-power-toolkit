@@ -34,6 +34,25 @@ def client() -> Generator[TestClient, None, None]:
     settings.bootstrap_enabled = True
     app = create_app()
     with TestClient(app) as c:
+        # Set CSRF cookie for state-changing request validation
+        c.cookies.set("reviewer_csrf", "test-csrf-token")
+        # Patch mutating methods to auto-include CSRF header
+        _orig_post, _orig_put = c.post, c.put
+        _orig_delete, _orig_patch = c.delete, c.patch
+
+        def _with_csrf(orig):
+            def wrapper(url, *args, **kwargs):
+                headers = dict(kwargs.get("headers", {}))
+                headers["x-csrf-token"] = "test-csrf-token"
+                kwargs["headers"] = headers
+                return orig(url, *args, **kwargs)
+            return wrapper
+
+        c.post = _with_csrf(_orig_post)
+        c.put = _with_csrf(_orig_put)
+        c.delete = _with_csrf(_orig_delete)
+        c.patch = _with_csrf(_orig_patch)
+
         yield c
     settings.bootstrap_enabled = original_bootstrap
 

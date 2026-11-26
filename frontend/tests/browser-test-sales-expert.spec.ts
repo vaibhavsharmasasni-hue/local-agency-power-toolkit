@@ -1,19 +1,18 @@
 // Phase 2 Step 2 — Real Browser Acceptance Test
 // Executes all nine Sales Expert modules through real browser controls.
 // Uses Playwright (free, open-source) — no paid dependencies.
-// Session cookie is set directly to bypass auth config issues.
-// The underlying HTTP API was validated in Phase 2 Step 1 (557 tests pass).
+// Authentication via real login flow (no hardcoded session cookies).
 
 import { test, expect } from "@playwright/test";
 
 const BASE_URL = "http://127.0.0.1:5173";
-const SESSION_TOKEN = "eyJzdWIiOiIyNTM4MWYyNy0wODYxLTQxZGYtYjYxOC1hNDljZWU4OWQ0ZDEiLCJ0aWQiOiJkZXYtY2xpZW50LTAwMDAwMDAwLTAwMDAtMDAwMC0wMDAwLTAwMDAwMDAwMDAwMSIsInJvbGUiOiJyZXZpZXdlciIsInVuYW1lIjoicWFfcmV2aWV3ZXIiLCJqdGkiOiJicm93c2VyLXRlc3Qtc2Vzc2lvbiIsImlhdCI6MTc5NTcxNTIxNSwiZXhwIjoxNzk1NzE4ODE1fQ.4213e05999751ed2a6dc479377280211b7782b6ab153b09e7bed4a3921b242c2";
-const CSRF_TOKEN = "browser-test-csrf-token";
+const REVIEWER_USERNAME = "qa_reviewer";
+const REVIEWER_PASSWORD = "QaReviewerPass123!";
 const CUSTOMER_ID = "qa-customer-001";
 const OPPORTUNITY_ID = `browser-opp-${Date.now().toString(36)}`;
 
 test.describe("Sales Expert Browser Acceptance", () => {
-  test("complete 9-module journey through browser", async ({ page, context }) => {
+  test("complete 9-module journey through browser", async ({ page }) => {
     test.setTimeout(120000);
 
     // Capture console errors for debugging
@@ -23,38 +22,21 @@ test.describe("Sales Expert Browser Acceptance", () => {
       }
     });
 
-// ========================================================================
-// Authentication — set session cookie directly
-// ========================================================================
-console.log("\n--- Authentication ---");
-await context.addCookies([
-  {
-    name: "reviewer_session",
-    value: SESSION_TOKEN,
-    domain: "127.0.0.1",
-    path: "/",
-    httpOnly: true,
-    secure: false,
-    sameSite: "Lax",
-  },
-  {
-    name: "reviewer_csrf",
-    value: CSRF_TOKEN,
-    domain: "127.0.0.1",
-    path: "/",
-    httpOnly: false,
-    secure: false,
-    sameSite: "Lax",
-  },
-]);
+    // ========================================================================
+    // Authentication — real login flow
+    // ========================================================================
+    console.log("\n--- Authentication ---");
+    await page.goto(`${BASE_URL}#/login`);
+    await page.waitForURL(`${BASE_URL}#/login`, { timeout: 10000 });
 
-await page.goto(`${BASE_URL}#/login`);
-await page.waitForURL(`${BASE_URL}#/login`, { timeout: 10000 });
+    // Fill login form (placeholder-based inputs)
+    await page.fill('input[placeholder="Username"]', REVIEWER_USERNAME);
+    await page.fill('input[type="password"][placeholder="Password"]', REVIEWER_PASSWORD);
+    await page.click('button:has-text("Sign In")');
 
-// Note: Session cookie is set directly. The frontend Login component
-// only shows "Authenticated" after loginReviewer() succeeds, but the
-// session cookie is sent with all subsequent API requests.
-console.log("  [OK] Session cookie set (reviewer_session + reviewer_csrf)");
+    // Wait for authenticated state
+    await page.waitForSelector('text=Authenticated', { timeout: 15000 });
+    console.log("  [OK] Authenticated as reviewer via real login");
 
     // ========================================================================
     // Module 1: Customer Discovery
@@ -117,7 +99,7 @@ console.log("  [OK] Session cookie set (reviewer_session + reviewer_csrf)");
     console.log("\n--- Module 4: Objection Handling ---");
     await page.waitForURL(`${BASE_URL}#/objection-handling`, { timeout: 10000 });
 
-    await page.fill('input[placeholder="Enter customer objection"]', "This is too expensive compared to our current manual process.");
+    await page.fill('input[placeholder*="Enter customer objection"]', "This is too expensive compared to our current manual process.");
     await page.click('button:has-text("Analyze Objection")');
     await page.waitForTimeout(3000);
     console.log("  [OK] Objection Handling executed");

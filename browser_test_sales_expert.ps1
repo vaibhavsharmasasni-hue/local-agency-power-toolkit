@@ -29,9 +29,11 @@ if (Test-Path $qaDbPath) {
 }
 
 # Set environment variables for the backend
-$env:DATABASE_URL = "sqlite:///$qaDbPath"
+# Convert path to forward slashes for SQLite URL compatibility
+$qaDbUrlPath = $qaDbPath.Replace('\', '/')
+$env:DATABASE_URL = "sqlite:///$qaDbUrlPath"
 $env:DEV_MODE = "true"
-$env:DEV_TENANT_ID = "qa-tenant-00000000-0000-0000-0000-000000000001"
+$env:DEV_TENANT_ID = "dev-client-00000000-0000-0000-0000-000000000001"
 $env:REVIEWER_AUTH_ENABLED = "true"
 $env:REVIEWER_SESSION_SECRET = "qa-browser-test-secret-do-not-use-in-production"
 $env:BOOTSTRAP_ENABLED = "false"
@@ -43,7 +45,7 @@ sys.path.insert(0, r'$backendDir')
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 
-QA_DB_PATH = r'$qaDbPath'
+QA_DB_PATH = r'$qaDbUrlPath'
 engine = create_engine(f"sqlite:///{QA_DB_PATH}", connect_args={"check_same_thread": False})
 
 @event.listens_for(engine, "connect")
@@ -63,7 +65,7 @@ try:
     from app.schemas import ClientCompanyCreate, NegotiationPolicyCreate
     from app.services.auth_security import hash_password
 
-    TENANT_ID = "qa-tenant-00000000-0000-0000-0000-000000000001"
+    TENANT_ID = "dev-client-00000000-0000-0000-0000-000000000001"
     REVIEWER_USERNAME = "qa_reviewer"
     REVIEWER_PASSWORD = "QaReviewerPass123!"
 
