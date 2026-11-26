@@ -27,6 +27,7 @@ from app.api.v1 import (
     objection_handling,
     negotiation_intelligence,
     proposal_intelligence,
+    customer_memory,
 )
 
 api_router = APIRouter()
@@ -127,4 +128,9 @@ api_router.include_router(
     proposal_intelligence.router,
     prefix="/proposal-intelligence",
     tags=["proposal-intelligence"],
+)
+api_router.include_router(
+    customer_memory.router,
+    prefix="/customer-memory",
+    tags=["customer-memory"],
 )
