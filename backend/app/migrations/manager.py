@@ -85,7 +85,8 @@ def run_migrations(engine: Engine) -> List[str]:
                 statement = statement.strip()
                 if statement:
                     conn.execute(text(statement))
-            _record_migration(engine, version)
+
+        _record_migration(engine, version)
 
         newly_applied.append(version)
 

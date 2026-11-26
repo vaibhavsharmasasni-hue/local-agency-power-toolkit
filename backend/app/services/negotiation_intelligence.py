@@ -36,16 +36,16 @@ def evaluate_negotiation(
     requested_discount_percent: Optional[float] = None,
 ) -> Dict[str, Any]:
     # Use Decimal for exact monetary arithmetic
-    base_price = Decimal(str(policy.base_price))
+    base_price = Decimal(policy.base_price_paise) / Decimal("100")
     max_discount = Decimal(str(policy.max_discount_percent))
-    min_price = Decimal(str(policy.min_approved_price))
+    min_price = Decimal(policy.min_approved_price_paise) / Decimal("100")
     currency = policy.currency or "INR"
 
     calc_discount_pct = None
     calc_price = None
 
     if requested_price is not None and base_price > 0:
-        req = Decimal(str(requested_price))
+        req = Decimal(requested_price) / Decimal("100")
         discount = ((base_price - req) / base_price) * Decimal("100")
         calc_discount_pct = discount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
         calc_price = req
@@ -114,12 +114,12 @@ def evaluate_negotiation(
         missing.append("Approved payment terms not specified (UNKNOWN)")
 
     # Final values as float for JSON serialization (exact decimal preserved via quantize)
-    final_price = float(calc_price) if calc_price is not None else None
+    final_price_paise = int((calc_price * Decimal("100")).to_integral_value(rounding=ROUND_HALF_UP)) if calc_price is not None else None
     final_discount = float(calc_discount_pct) if calc_discount_pct is not None else None
 
     return {
         "disposition": disposition,
-        "calculated_price": final_price,
+        "calculated_price_paise": final_price_paise,
         "calculated_discount_percent": final_discount,
         "suggested_alternative": suggested_alt,
         "required_approvals": required_approvals,

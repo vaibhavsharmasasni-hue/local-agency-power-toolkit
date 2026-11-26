@@ -24,11 +24,11 @@ NEGOTIATION_STATUSES = [
 
 class NegotiationPolicyCreate(BaseModel):
     product_service_catalog_id: Optional[str] = None
-    base_price: float
+    base_price_paise: int
     currency: str = "INR"
     pricing_unit: Optional[str] = None
     max_discount_percent: float = 0.0
-    min_approved_price: float
+    min_approved_price_paise: int
     approved_payment_terms: Optional[str] = None
     contract_duration_months: Optional[int] = None
     offer_validity_days: Optional[int] = None
@@ -45,11 +45,11 @@ class NegotiationPolicyRead(BaseModel):
     id: str
     client_company_id: str
     product_service_catalog_id: Optional[str] = None
-    base_price: float
+    base_price_paise: int
     currency: str = "INR"
     pricing_unit: Optional[str] = None
     max_discount_percent: float = 0.0
-    min_approved_price: float
+    min_approved_price_paise: int
     approved_payment_terms: Optional[str] = None
     contract_duration_months: Optional[int] = None
     offer_validity_days: Optional[int] = None
@@ -89,9 +89,9 @@ class NegotiationRecordRead(BaseModel):
     objection_record_id: Optional[str] = None
     request_type: str
     customer_request: str
-    requested_price: Optional[float] = None
+    requested_price_paise: Optional[int] = None
     requested_discount_percent: Optional[float] = None
-    calculated_price: Optional[float] = None
+    calculated_price_paise: Optional[int] = None
     calculated_discount_percent: Optional[float] = None
     disposition: str
     suggested_alternative: Optional[str] = None

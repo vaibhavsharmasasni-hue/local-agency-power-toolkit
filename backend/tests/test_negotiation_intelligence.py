@@ -58,10 +58,10 @@ def _make_client(iso_session, tenant_id=TENANT):
 
 def _create_policy(client, base_price=50000.0, max_discount=10.0, min_price=45000.0):
     resp = client.post("/api/v1/negotiation-intelligence/policies", json={
-        "base_price": base_price,
+        "base_price_paise": int(base_price * 100),
         "currency": "INR",
         "max_discount_percent": max_discount,
-        "min_approved_price": min_price,
+        "min_approved_price_paise": int(min_price * 100),
         "status": "APPROVED",
     })
     assert resp.status_code == 200
@@ -78,7 +78,7 @@ def test_within_policy(iso_session):
     client = _make_client(iso_session)
     pid = _create_policy(client)
     resp = client.post("/api/v1/negotiation-intelligence/negotiations/evaluate", params={
-        "policy_id": pid, "customer_request": "Can I get 48000?", "requested_price": 48000.0,
+        "policy_id": pid, "customer_request": "Can I get 48000?", "requested_price_paise": 4800000,
     })
     assert resp.status_code == 200
     data = resp.json()
@@ -90,7 +90,7 @@ def test_boundary_discount(iso_session):
     pid = _create_policy(client)
     # 45000 = 10% discount exactly
     resp = client.post("/api/v1/negotiation-intelligence/negotiations/evaluate", params={
-        "policy_id": pid, "customer_request": "Can I get 45000?", "requested_price": 45000.0,
+        "policy_id": pid, "customer_request": "Can I get 45000?", "requested_price_paise": 4500000,
     })
     assert resp.status_code == 200
     data = resp.json()
@@ -102,7 +102,7 @@ def test_exceeds_policy(iso_session):
     pid = _create_policy(client)
     # 44999 = just below min price
     resp = client.post("/api/v1/negotiation-intelligence/negotiations/evaluate", params={
-        "policy_id": pid, "customer_request": "Can I get 44999?", "requested_price": 44999.0,
+        "policy_id": pid, "customer_request": "Can I get 44999?", "requested_price_paise": 4499900,
     })
     assert resp.status_code == 200
     data = resp.json()
@@ -115,7 +115,7 @@ def test_approval_required(iso_session):
     pid = _create_policy(client, max_discount=10.0, min_price=45000.0)
     # Request 35000 = 30% discount, exceeds max but within threshold
     resp = client.post("/api/v1/negotiation-intelligence/negotiations/evaluate", params={
-        "policy_id": pid, "customer_request": "Can I get 35000?", "requested_price": 35000.0,
+        "policy_id": pid, "customer_request": "Can I get 35000?", "requested_price_paise": 3500000,
     })
     assert resp.status_code == 200
     data = resp.json()
@@ -148,7 +148,7 @@ def test_approval_endpoint(iso_session):
     client = _make_client(iso_session)
     pid = _create_policy(client)
     resp = client.post("/api/v1/negotiation-intelligence/negotiations/evaluate", params={
-        "policy_id": pid, "customer_request": "Can I get 48000?", "requested_price": 48000.0,
+        "policy_id": pid, "customer_request": "Can I get 48000?", "requested_price_paise": 4800000,
     })
     nid = resp.json()["id"]
     resp = client.post(f"/api/v1/negotiation-intelligence/negotiations/{nid}/approve")
@@ -161,7 +161,7 @@ def test_list_negotiations(iso_session):
     client = _make_client(iso_session)
     pid = _create_policy(client)
     client.post("/api/v1/negotiation-intelligence/negotiations/evaluate", params={
-        "policy_id": pid, "customer_request": "Can I get 48000?", "requested_price": 48000.0,
+        "policy_id": pid, "customer_request": "Can I get 48000?", "requested_price_paise": 4800000,
     })
     resp = client.get("/api/v1/negotiation-intelligence/negotiations")
     assert resp.status_code == 200
