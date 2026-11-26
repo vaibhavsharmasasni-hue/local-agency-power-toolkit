@@ -25,6 +25,9 @@ const MODULES: Module[] = [
   { id: "objection-handling", label: "Objection Handling", available: true, route: "#/objection-handling" },
   { id: "negotiation-intelligence", label: "Negotiation Intelligence", available: true, route: "#/negotiation-intelligence" },
   { id: "proposal-intelligence", label: "Proposal Intelligence", available: true, route: "#/proposal-intelligence" },
+  { id: "customer-memory", label: "Customer Memory", available: true, route: "#/customer-memory" },
+  { id: "sales-progression", label: "Sales Progression", available: true, route: "#/sales-progression" },
+  { id: "human-escalation", label: "Human Escalation", available: true, route: "#/human-escalation" },
   { id: "crm", label: "CRM", available: true, route: "#/crm" },
   { id: "contacts", label: "Contacts", available: true, route: "#/contacts" },
   { id: "leads", label: "Leads", available: true, route: "#/leads" },
@@ -44,6 +47,9 @@ import ConversationIntelligence from "./pages/ConversationIntelligence";
 import ObjectionHandling from "./pages/ObjectionHandling";
 import NegotiationIntelligence from "./pages/NegotiationIntelligence";
 import ProposalIntelligence from "./pages/ProposalIntelligence";
+import CustomerMemory from "./pages/CustomerMemory";
+import SalesProgression from "./pages/SalesProgression";
+import HumanEscalation from "./pages/HumanEscalation";
 
 const PAGE_COMPONENTS: Record<string, React.ComponentType> = {
   overview: Dashboard,
@@ -61,6 +67,9 @@ const PAGE_COMPONENTS: Record<string, React.ComponentType> = {
   "objection-handling": ObjectionHandling,
   "negotiation-intelligence": NegotiationIntelligence,
   "proposal-intelligence": ProposalIntelligence,
+  "customer-memory": CustomerMemory,
+  "sales-progression": SalesProgression,
+  "human-escalation": HumanEscalation,
 };
 
 function NavLink({ module }: { module: Module }) {
