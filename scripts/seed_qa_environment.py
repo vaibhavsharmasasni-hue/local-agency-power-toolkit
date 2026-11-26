@@ -69,8 +69,43 @@ def main():
             s.add(acc)
             s.commit()
 
+    # Seed product/service catalog
+    from app.models.client_product_service import ClientProductServiceCatalog
+    import json
+    for tid in ("qa-tenant-a",):
+        existing = s.query(ClientProductServiceCatalog).filter_by(client_company_id=tid, name="Payroll Management Service").first()
+        if not existing:
+            cat = ClientProductServiceCatalog(
+                id=str(__import__("uuid").uuid4()),
+                client_company_id=tid,
+                name="Payroll Management Service",
+                category="HR",
+                description="Payroll management for small businesses",
+                version="1.0",
+                features=json.dumps(["payroll", "tax", "compliance"]),
+                approved_benefits=json.dumps(["automated payroll", "tax compliance"]),
+                target_customers=json.dumps(["small business"]),
+                suitable_use_cases=json.dumps(["payroll management"]),
+                eligibility_criteria=json.dumps([]),
+                deliverables=json.dumps(["monthly payroll"]),
+                exclusions=json.dumps([]),
+                limitations=json.dumps([]),
+                dependencies=json.dumps([]),
+                approved_differentiators=json.dumps([]),
+                approved_faqs=json.dumps([]),
+                supporting_evidence=json.dumps([]),
+                approval_status="APPROVED",
+                approved_pricing=250.0,
+                currency="INR",
+                pricing_model="per employee",
+                pricing_conditions=json.dumps([]),
+                package_inclusions=json.dumps([]),
+                package_exclusions=json.dumps([]),
+            )
+            s.add(cat)
+            s.commit()
+
     s.close()
-    print(f"QA environment provisioned at {db_path}")
     print("Test credentials (DO NOT COMMIT):")
     print("  operator: qa_operator / qa-operator-pass")
     print("  commercial: qa_commercial / qa-commercial-pass")
