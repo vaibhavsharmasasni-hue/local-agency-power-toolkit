@@ -72,6 +72,7 @@ export default function SolutionMatching() {
           {m.is_stale && <div style={{ fontSize: 12, color: "red", marginTop: 4 }}>STALE: {m.stale_reason}</div>}
         </div>
       ))}
+      <button onClick={() => { window.location.hash = "#/conversation-intelligence"; }} style={{ marginTop: 12 }}>Start Sales Conversation</button>
     </div>
   );
 }
