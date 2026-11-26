@@ -47,14 +47,23 @@ class CustomerMemoryCRUD:
             CustomerMemory.is_archived == 0,
         ).order_by(CustomerMemory.created_at.desc()).all()
 
-    def archive(self, db: Session, record_id: str, client_company_id: str) -> Optional[CustomerMemory]:
-        record = self.get_by_id(db, record_id, client_company_id)
-        if not record:
+    def supersede(self, db: Session, old_id: str, new_id: str, client_company_id: str) -> Optional[CustomerMemory]:
+        old = self.get_by_id(db, old_id, client_company_id)
+        if not old:
             return None
-        record.is_archived = 1
+        old.superseded_by = new_id
+        old.verification_status = "SUPERSEDED"
         db.commit()
-        db.refresh(record)
-        return record
+        db.refresh(old)
+        return old
+
+    def find_conflicts(self, db: Session, client_company_id: str, customer_id: str, category: str, content: str) -> list:
+        existing = self.list_by_customer(db, client_company_id, customer_id)
+        conflicts = []
+        for r in existing:
+            if r.memory_category == category and r.memory_content != content and r.verification_status in ("CONFIRMED_FACT", "CUSTOMER_STATED"):
+                conflicts.append(r)
+        return conflicts
 
 
 customer_memory = CustomerMemoryCRUD()

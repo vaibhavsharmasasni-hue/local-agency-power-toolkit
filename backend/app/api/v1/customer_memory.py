@@ -4,7 +4,7 @@ from pydantic import BaseModel
 from typing import List, Optional
 
 from app.api import deps
-from app.crud import customer_memory as cm_crud
+from app.crud.customer_memory import customer_memory as cm_crud
 
 router = APIRouter(prefix="/customer-memory", tags=["customer-memory"])
 
@@ -95,7 +95,56 @@ def list_memories(
     return [_to_read(r) for r in records]
 
 
-@router.delete("/memories/{record_id}")
+@router.get("/context/{customer_id}")
+def get_context(
+    customer_id: str,
+    db: Session = Depends(deps.get_db),
+    current_client_id: str = Depends(deps.get_current_client_id),
+):
+    records = cm_crud.list_by_customer(db, current_client_id, customer_id)
+    confirmed = [r for r in records if r.verification_status == "CONFIRMED_FACT"]
+    stated = [r for r in records if r.verification_status == "CUSTOMER_STATED"]
+    hypotheses = [r for r in records if r.verification_status == "HYPOTHESIS"]
+    stale = [r for r in records if r.verification_status == "STALE"]
+    superseded = [r for r in records if r.verification_status == "SUPERSEDED"]
+    restrictions = [r for r in records if r.memory_category == "REFUSAL_RESTRICTION"]
+    return {
+        "customer_id": customer_id,
+        "confirmed_facts": [_to_read(r).model_dump() for r in confirmed],
+        "customer_stated": [_to_read(r).model_dump() for r in stated],
+        "hypotheses": [_to_read(r).model_dump() for r in hypotheses],
+        "stale": [_to_read(r).model_dump() for r in stale],
+        "superseded": [_to_read(r).model_dump() for r in superseded],
+        "restrictions": [_to_read(r).model_dump() for r in restrictions],
+    }
+
+
+@router.post("/correct/{record_id}", response_model=MemoryRead)
+def correct_memory(
+    record_id: str,
+    payload: MemoryCreate,
+    db: Session = Depends(deps.get_db),
+    current_client_id: str = Depends(deps.get_current_client_id),
+    reviewer: dict = Depends(deps.review_permission),
+    _csrf: None = Depends(deps.require_csrf),
+):
+    old = cm_crud.get_by_id(db, record_id, current_client_id)
+    if not old:
+        raise HTTPException(status_code=404, detail="Memory not found")
+    new_record = cm_crud.create(db, data={
+        "client_company_id": current_client_id,
+        "customer_id": payload.customer_id,
+        "contact_id": payload.contact_id,
+        "opportunity_id": payload.opportunity_id,
+        "memory_category": payload.memory_category,
+        "memory_content": payload.memory_content,
+        "source_type": payload.source_type,
+        "source_record_id": payload.source_record_id,
+        "supporting_evidence": payload.supporting_evidence or [],
+        "verification_status": "CUSTOMER_STATED",
+    })
+    cm_crud.supersede(db, old.id, new_record.id, current_client_id)
+    return _to_read(new_record)
 def archive_memory(
     record_id: str,
     db: Session = Depends(deps.get_db),

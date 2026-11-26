@@ -131,6 +131,5 @@ api_router.include_router(
 )
 api_router.include_router(
     customer_memory.router,
-    prefix="/customer-memory",
     tags=["customer-memory"],
 )
