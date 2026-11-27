@@ -89,7 +89,6 @@
 ## Constraints Preserved
 
 - V3.0 and V3.1 roadmap expansions preserved
-- V3.2 Voice added as extension
 - Sellbird integration lock preserved (no installation)
 - Exactly two core AI agents preserved (no changes)
 - No paid dependencies

@@ -267,7 +267,8 @@ def _generate_response(
             "next_step": "HUMAN_ESCALATION",
         }
 
-    # Check for negation/refusal
+    # Check for negation/refusal using word-boundary matching to avoid
+    # false positives (e.g., "na" matching in "नमस्ते" or "manager")
     negation_words = [
         "not", "no", "nahi", "नहीं", "मत", "mat", "ना", "na",
         "don't", "do not", "cannot", "can't", "won't", "will not",
@@ -275,7 +276,15 @@ def _generate_response(
         "uninterested", "not interested", "nahi chahiye", "नहीं चाहिए",
         "mat karo", "मत करो", "na karo", "ना करो",
     ]
-    has_negation = any(w in text.lower() for w in negation_words)
+    has_negation = False
+    for w in negation_words:
+        # Use word-boundary matching: wrap word in non-word boundaries
+        # This prevents "na" from matching in "नमस्ते" or "manager"
+        import re as _re
+        pattern = r"(?:^|[^\w])" + _re.escape(w) + r"(?:[^\w]|$)"
+        if _re.search(pattern, text.lower()):
+            has_negation = True
+            break
 
     if has_negation:
         response = (
