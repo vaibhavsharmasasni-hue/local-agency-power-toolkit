@@ -67,16 +67,7 @@ def _detect_intent(text: str) -> str:
     if any(w in t for w in escalation_words):
         return "escalation"
 
-    # --- Negotiation (discount, price reduction) ---
-    negotiation_words = [
-        "discount", "50%", "20%", "10%", "lower price", "better deal", "haggle",
-        "छूट", "सस्ता", "कम दाम", "भाव कम", "off", "कमी",
-        "negotiate", "बातचीत", "सौदेबाजी",
-    ]
-    if any(w in t for w in negotiation_words):
-        return "negotiation"
-
-    # --- Objection (expensive, cost concerns) ---
+    # --- Objection (expensive, cost concerns - checked before negotiation) ---
     objection_words = [
         "objection", "expensive", "cost too", "price too", "concern", "issue with", "problem with",
         "महंगा", "महंगी", "कीमत ज़्यादा", "दाम ज़्यादा", "बहुत महंगा", "बहुत महंगी",
@@ -85,6 +76,15 @@ def _detect_intent(text: str) -> str:
     ]
     if any(w in t for w in objection_words):
         return "objection"
+
+    # --- Negotiation (discount, price reduction) ---
+    negotiation_words = [
+        "discount", "50%", "20%", "10%", "lower price", "better deal", "haggle",
+        "छूट", "सस्ता", "कम दाम", "भाव कम", "off", "कमी",
+        "negotiate", "बातचीत", "सौदेबाजी",
+    ]
+    if any(w in t for w in negotiation_words):
+        return "negotiation"
 
     # --- Proposal ---
     proposal_words = [

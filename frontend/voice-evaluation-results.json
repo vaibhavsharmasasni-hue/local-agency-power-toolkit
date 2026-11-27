@@ -1,0 +1,345 @@
+{
+  "dataset": [
+    {
+      "id": 1,
+      "text": "I need to discover customer requirements for a new payroll system",
+      "lang": "english",
+      "expectedIntent": "discovery",
+      "expectedNumbers": [],
+      "expectedCurrency": []
+    },
+    {
+      "id": 2,
+      "text": "We need automated payroll for 100 employees with tax calculation and direct deposit",
+      "lang": "english",
+      "expectedIntent": "discovery",
+      "expectedNumbers": [
+        100
+      ],
+      "expectedCurrency": []
+    },
+    {
+      "id": 3,
+      "text": "Can you recommend a payroll solution for our business?",
+      "lang": "english",
+      "expectedIntent": "matching",
+      "expectedNumbers": [],
+      "expectedCurrency": []
+    },
+    {
+      "id": 4,
+      "text": "What is the pricing for the payroll service?",
+      "lang": "english",
+      "expectedIntent": "discovery",
+      "expectedNumbers": [],
+      "expectedCurrency": []
+    },
+    {
+      "id": 5,
+      "text": "This is too expensive compared to our current manual process",
+      "lang": "english",
+      "expectedIntent": "objection",
+      "expectedNumbers": [],
+      "expectedCurrency": []
+    },
+    {
+      "id": 6,
+      "text": "Can you give us a 10% discount on the annual contract?",
+      "lang": "english",
+      "expectedIntent": "negotiation",
+      "expectedNumbers": [
+        10
+      ],
+      "expectedCurrency": []
+    },
+    {
+      "id": 7,
+      "text": "I need a 50% discount, this is mandatory for our budget",
+      "lang": "english",
+      "expectedIntent": "negotiation",
+      "expectedNumbers": [
+        50
+      ],
+      "expectedCurrency": []
+    },
+    {
+      "id": 8,
+      "text": "No, we are not interested in any payroll service at this time",
+      "lang": "english",
+      "expectedIntent": "general",
+      "expectedNumbers": [],
+      "expectedCurrency": []
+    },
+    {
+      "id": 9,
+      "text": "I want to speak to a human manager about this",
+      "lang": "english",
+      "expectedIntent": "escalation",
+      "expectedNumbers": [],
+      "expectedCurrency": []
+    },
+    {
+      "id": 10,
+      "text": "Create a proposal for the payroll automation project",
+      "lang": "english",
+      "expectedIntent": "proposal",
+      "expectedNumbers": [],
+      "expectedCurrency": []
+    },
+    {
+      "id": 11,
+      "text": "नमस्ते, मुझे पेरोल सिस्टम चाहिए",
+      "lang": "hindi",
+      "expectedIntent": "discovery",
+      "expectedNumbers": [],
+      "expectedCurrency": []
+    },
+    {
+      "id": 12,
+      "text": "हमें 100 कर्मचारियों के लिए स्वचालित पेरोल चाहिए",
+      "lang": "hindi",
+      "expectedIntent": "discovery",
+      "expectedNumbers": [
+        100
+      ],
+      "expectedCurrency": []
+    },
+    {
+      "id": 13,
+      "text": "यह बहुत महंगा है",
+      "lang": "hindi",
+      "expectedIntent": "objection",
+      "expectedNumbers": [],
+      "expectedCurrency": []
+    },
+    {
+      "id": 14,
+      "text": "मैं एक मानव प्रबंधक से बात करना चाहता हूं",
+      "lang": "hindi",
+      "expectedIntent": "escalation",
+      "expectedNumbers": [],
+      "expectedCurrency": []
+    },
+    {
+      "id": 15,
+      "text": "कृपया एक प्रस्ताव बनाएं",
+      "lang": "hindi",
+      "expectedIntent": "proposal",
+      "expectedNumbers": [],
+      "expectedCurrency": []
+    },
+    {
+      "id": 16,
+      "text": "Hello, mujhe payroll system chahiye",
+      "lang": "hinglish",
+      "expectedIntent": "discovery",
+      "expectedNumbers": [],
+      "expectedCurrency": []
+    },
+    {
+      "id": 17,
+      "text": "Humare paas 100 employees hain aur humein automated payroll chahiye",
+      "lang": "hinglish",
+      "expectedIntent": "discovery",
+      "expectedNumbers": [
+        100
+      ],
+      "expectedCurrency": []
+    },
+    {
+      "id": 18,
+      "text": "Yeh bahut mehnga hai, humein discount chahiye",
+      "lang": "hinglish",
+      "expectedIntent": "objection",
+      "expectedNumbers": [],
+      "expectedCurrency": []
+    },
+    {
+      "id": 19,
+      "text": "Mujhe human manager se baat karni hai",
+      "lang": "hinglish",
+      "expectedIntent": "escalation",
+      "expectedNumbers": [],
+      "expectedCurrency": []
+    },
+    {
+      "id": 20,
+      "text": "Kya aap 20% discount de sakte hain?",
+      "lang": "hinglish",
+      "expectedIntent": "negotiation",
+      "expectedNumbers": [
+        20
+      ],
+      "expectedCurrency": []
+    },
+    {
+      "id": 21,
+      "text": "Payroll automation ke liye proposal banaiye",
+      "lang": "hinglish",
+      "expectedIntent": "proposal",
+      "expectedNumbers": [],
+      "expectedCurrency": []
+    },
+    {
+      "id": 22,
+      "text": "Humare business ke liye best solution match karo",
+      "lang": "hinglish",
+      "expectedIntent": "matching",
+      "expectedNumbers": [],
+      "expectedCurrency": []
+    },
+    {
+      "id": 23,
+      "text": "Main ye deal nahi kar raha, yeh bahut costly hai",
+      "lang": "hinglish",
+      "expectedIntent": "objection",
+      "expectedNumbers": [],
+      "expectedCurrency": []
+    },
+    {
+      "id": 24,
+      "text": "Customer memory mein yeh record save karo",
+      "lang": "hinglish",
+      "expectedIntent": "memory",
+      "expectedNumbers": [],
+      "expectedCurrency": []
+    },
+    {
+      "id": 25,
+      "text": "Sales progression stage advance karo",
+      "lang": "hinglish",
+      "expectedIntent": "progression",
+      "expectedNumbers": [],
+      "expectedCurrency": []
+    },
+    {
+      "id": 26,
+      "text": "The annual contract costs ₹50,000 per year",
+      "lang": "english",
+      "expectedIntent": "discovery",
+      "expectedNumbers": [
+        50000
+      ],
+      "expectedCurrency": [
+        50000
+      ]
+    },
+    {
+      "id": 27,
+      "text": "Humne ₹75,000 budget allocate kiya hai",
+      "lang": "hinglish",
+      "expectedIntent": "discovery",
+      "expectedNumbers": [
+        75000
+      ],
+      "expectedCurrency": [
+        75000
+      ]
+    },
+    {
+      "id": 28,
+      "text": "The quote is Rs. 1,50,000 for the full implementation",
+      "lang": "english",
+      "expectedIntent": "proposal",
+      "expectedNumbers": [
+        150000
+      ],
+      "expectedCurrency": [
+        150000
+      ]
+    },
+    {
+      "id": 29,
+      "text": "Maybe we can consider it next quarter",
+      "lang": "english",
+      "expectedIntent": "general",
+      "expectedNumbers": [],
+      "expectedCurrency": []
+    },
+    {
+      "id": 30,
+      "text": "I'm not sure if this is the right time",
+      "lang": "english",
+      "expectedIntent": "general",
+      "expectedNumbers": [],
+      "expectedCurrency": []
+    },
+    {
+      "id": 31,
+      "text": "Mujhe pata nahi, sochte hain",
+      "lang": "hinglish",
+      "expectedIntent": "general",
+      "expectedNumbers": [],
+      "expectedCurrency": []
+    },
+    {
+      "id": 32,
+      "text": "The implementation will take 6 months and cost around ₹2,00,000",
+      "lang": "english",
+      "expectedIntent": "proposal",
+      "expectedNumbers": [
+        6,
+        200000
+      ],
+      "expectedCurrency": [
+        200000
+      ]
+    }
+  ],
+  "summary": {
+    "total": 32,
+    "intentCorrect": 30,
+    "langCorrect": 32,
+    "numberCorrect": 32,
+    "currencyCorrect": 32,
+    "intentAccuracy": "93.8",
+    "langAccuracy": "100.0",
+    "numberAccuracy": "100.0",
+    "currencyAccuracy": "100.0"
+  },
+  "failures": [
+    {
+      "id": 26,
+      "text": "The annual contract costs ₹50,000 per year",
+      "expectedIntent": "discovery",
+      "detectedIntent": "proposal",
+      "expectedLang": "english",
+      "detectedLang": "english",
+      "expectedNumbers": [
+        50000
+      ],
+      "detectedNumbers": [
+        50000
+      ],
+      "expectedCurrency": [
+        50000
+      ],
+      "detectedCurrency": [
+        50000
+      ]
+    },
+    {
+      "id": 32,
+      "text": "The implementation will take 6 months and cost around ₹2,00,000",
+      "expectedIntent": "proposal",
+      "detectedIntent": "discovery",
+      "expectedLang": "english",
+      "detectedLang": "english",
+      "expectedNumbers": [
+        6,
+        200000
+      ],
+      "detectedNumbers": [
+        6,
+        200000
+      ],
+      "expectedCurrency": [
+        200000
+      ],
+      "detectedCurrency": [
+        200000
+      ]
+    }
+  ],
+  "timestamp": "2026-11-27T06:18:20.018Z"
+}

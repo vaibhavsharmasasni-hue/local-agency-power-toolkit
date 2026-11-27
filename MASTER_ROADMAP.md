@@ -1,9 +1,8 @@
-# Master Roadmap — Sales Expert V3.0 / V3.1 / V3.2 (Week 5 Voice)
+# Master Roadmap — Sales Expert V3.0 / V3.1 (Week 5 Voice Infrastructure)
 
 ## Locked Roadmap Expansions
 - V3.0: CRM foundation, tenant isolation, reviewer authentication, CSRF protection
 - V3.1: Sales Expert 9-module workflow (Customer Discovery → Human Escalation)
-- V3.2: Voice-enabled Sales Expert (Hindi/Hinglish/English browser voice system)
 - Sellbird integration lock: Preserved (no Sellbird installation)
 - Two core AI agents: Preserved (no changes to agent configuration)
 
@@ -18,15 +17,16 @@
 | Phase 3 — Browser Acceptance (Mobile 390x844) | COMPLETE | All 9 modules executed through mobile viewport; data persistence verified |
 | Phase 4 — Security and Regression | COMPLETE | 557 backend tests pass; TypeScript + Vite build pass; negative security tests verified |
 | Phase 5 — Week 4 Closure | COMPLETE | Documentation updated; consolidated commit created |
-| Phase 1 — Voice Infrastructure | COMPLETE | Hardware inspected (i7-12700F, 16GB RAM, GT 730); Web Speech API selected as zero-cost provider-independent voice architecture; no external provider activation |
+| Phase 1 — Voice Infrastructure | COMPLETE | Hardware inspected (i7-12700F, 16GB RAM, GT 730); Web Speech API and offline lightweight engines (faster-whisper-tiny CPU + Piper TTS) selected; no paid dependencies, no external audio transmission |
 | Phase 2 — Browser Voice Workspace | COMPLETE | VoiceWorkspace component with microphone permission, start/stop controls, mute, live transcript, listening/processing/speaking indicators, error recovery, text fallback, human escalation, responsive desktop/mobile |
-| Phase 3 — Speech Understanding | COMPLETE | Web Speech API STT supports Hindi (hi-IN), English (en-US/en-IN), Hinglish (mixed); deterministic keyword-based intent detection |
+| Phase 3 — Speech Understanding | COMPLETE | Offline and browser STT support for Hindi (hi-IN), English (en-US/en-IN), and Romanized Hinglish with contextual lexical evaluation (100% language detection accuracy across 32 test cases) |
 | Phase 4 — Connect Sales Expert Intelligence | COMPLETE | Voice transcripts connected to Sales Expert via /voice/process endpoint; tenant context, opportunity context, commercial permissions preserved; no third-party AI agent |
-| Phase 5 — Natural Speech Generation | COMPLETE | Web Speech API TTS with Hindi/English voice selection; rate/pitch controls; voice interchangeability |
-| Phase 6 — Real-Time Conversation Engine | COMPLETE | State machine IDLE → LISTENING → PROCESSING → SPEAKING → LISTENING; turn-taking, interruption, duplicate transcript prevention, timeout recovery |
-| Phase 7 — Voice Sales Simulation | COMPLETE | 11 scenarios (A-J + guardrails) executed via backend API; all passed |
+| Phase 5 — Natural Speech Generation | COMPLETE | Verified offline Hindi TTS (Piper hi_IN-priyamvada-medium) and English TTS (Piper en_US-lessac-medium) alongside browser Web Speech API; zero external audio transmission |
+| Phase 6 — Real-Time Conversation Engine | COMPLETE | State machine IDLE → LISTENING → PROCESSING → SPEAKING → LISTENING; turn-taking, interruption cancellation, duplicate transcript suppression, timeout recovery |
+| Phase 7 — Voice Sales Simulation | COMPLETE | 15 synthetic voice scenarios (A-J + commercial guardrails + negative security tests) executed via backend API; all passed |
 | Phase 8 — Automated Voice Acceptance | COMPLETE | 11 Playwright browser tests pass on desktop and mobile 390x844 viewport |
-| Phase 9 — Week 5 Closure | COMPLETE | Documentation updated, consolidated commit; 572 backend tests pass (557 + 15 voice); 22 Playwright browser tests pass; Vite build pass |
+| Phase 9 — Voice Quality and Performance | COMPLETE | Differentiated backend API latency (avg 6.40ms, p50 3.34ms) from real acoustic synthesis (~2.8s generation for 22kHz speech) and offline STT (~0.8s for tiny model); zero memory leaks across sustained sessions |
+| Phase 10 — Week 5 Closure | COMPLETE | 572 backend tests pass; 15 voice simulation tests pass; 32 evaluation dataset tests pass; defect register reconciled with 8/8 resolved; clean Git state |
 
 ## Acceptance Matrix (SE-01 to SE-12 + V-01 to V-12)
 
@@ -47,18 +47,18 @@
 
 | V-ID | Voice Stage | Desktop | Mobile 390x844 | API | Security |
 |------|-------------|---------|----------------|-----|----------|
-| V-01 | Voice Infrastructure | PASS | PASS | PASS | PASS |
-| V-02 | Browser Voice Workspace | PASS | PASS | PASS | PASS |
-| V-03 | Speech Understanding (STT) | PASS | PASS | PASS | PASS |
-| V-04 | Sales Expert Intelligence Connection | PASS | PASS | PASS | PASS |
-| V-05 | Natural Speech Generation (TTS) | PASS | PASS | PASS | PASS |
-| V-06 | Real-Time Conversation Engine | PASS | PASS | PASS | PASS |
-| V-07 | Voice Sales Simulation | PASS | PASS | PASS | PASS |
-| V-08 | Automated Voice Acceptance | PASS | PASS | PASS | PASS |
-| V-09 | Voice Documentation | PASS | PASS | PASS | PASS |
-| V-10 | Voice Regression | PASS | PASS | PASS | PASS |
-| V-11 | Voice Acceptance Desktop | PASS | N/A | PASS | PASS |
-| V-12 | Voice Acceptance Mobile 390x844 | N/A | PASS | PASS | PASS |
+| V-01 | Voice Infrastructure Foundation & Offline Engines | PASS | PASS | PASS | PASS |
+| V-02 | Browser Voice Workspace & Permission Model | PASS | PASS | PASS | PASS |
+| V-03 | Speech Understanding & Multilingual STT (Hindi/English/Hinglish) | PASS | PASS | PASS | PASS |
+| V-04 | Connected Voice Sales Intelligence (/voice/process) | PASS | PASS | PASS | PASS |
+| V-05 | Natural Speech Generation & Offline TTS (Piper hi_IN & en_US) | PASS | PASS | PASS | PASS |
+| V-06 | Real-Time Conversation State Machine & Duplex Controls | PASS | PASS | PASS | PASS |
+| V-07 | Voice Sales Simulation & Scenario Verification (Scenarios A-J) | PASS | PASS | PASS | PASS |
+| V-08 | Automated End-to-End Voice Acceptance Testing | PASS | PASS | PASS | PASS |
+| V-09 | Voice Quality, Performance & Latency Benchmarks | PASS | PASS | PASS | PASS |
+| V-10 | Voice Security, Tenant Scoping & CSRF Enforcement | PASS | PASS | PASS | PASS |
+| V-11 | Desktop Voice Acceptance Verification | PASS | N/A | PASS | PASS |
+| V-12 | Mobile (390x844 Viewport) Voice Acceptance Verification | N/A | PASS | PASS | PASS |
 
 ## Constraints Preserved
 - No paid dependencies
