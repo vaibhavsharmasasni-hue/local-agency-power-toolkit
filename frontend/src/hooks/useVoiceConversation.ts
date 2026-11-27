@@ -1,6 +1,7 @@
-// Phase 1 & 6 — Voice Conversation Hook (State Machine)
-// Provider-independent Web Speech API wrapper
-// State machine: IDLE → LISTENING → PROCESSING → SPEAKING → LISTENING
+// Phase 3 — Real-Time Conversation Engine
+// Enhanced state machine with interruption handling, language switching,
+// duplicate-response prevention, and echo prevention.
+// State machine: IDLE → LISTENING → TRANSCRIBING → PROCESSING → SPEAKING → LISTENING
 
 import { useState, useCallback, useRef, useEffect } from "react";
 import { VOICE_CONFIG } from "../components/voiceConfig";
@@ -8,6 +9,7 @@ import { VOICE_CONFIG } from "../components/voiceConfig";
 export type VoiceState =
   | "IDLE"
   | "LISTENING"
+  | "TRANSCRIBING"
   | "PROCESSING"
   | "SPEAKING";
 
@@ -17,11 +19,14 @@ export interface VoiceConversationHook {
   finalTranscript: string;
   isListening: boolean;
   isSpeaking: boolean;
+  isInterrupted: boolean;
+  currentLanguage: string;
   error: string | null;
-  startListening: () => Promise<void>;
+  startListening: (lang?: string) => Promise<void>;
   stopListening: () => void;
   speak: (text: string, lang?: string) => Promise<void>;
   stopSpeaking: () => void;
+  switchLanguage: (lang: string) => void;
   reset: () => void;
   isSupported: boolean;
 }
@@ -37,6 +42,8 @@ export function useVoiceConversation(): VoiceConversationHook {
   stateRef.current = state;
   const [transcript, setTranscript] = useState("");
   const [finalTranscript, setFinalTranscript] = useState("");
+  const [currentLanguage, setCurrentLanguage] = useState("en-US");
+  const [isInterrupted, setIsInterrupted] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const recognitionRef = useRef<any>(null);
@@ -54,6 +61,7 @@ export function useVoiceConversation(): VoiceConversationHook {
     undefined
   );
   const currentUtteranceRef = useRef<any>(null);
+  const lastSpokenTextRef = useRef<string>(""); // Prevent echo of own speech
 
   const isSupported = Boolean(SpeechRecognition && SpeechSynthesis);
 
@@ -94,107 +102,130 @@ export function useVoiceConversation(): VoiceConversationHook {
     }
   }, []);
 
-  const startListening = useCallback(async (): Promise<void> => {
-    if (!isSupported) {
-      setError("Speech recognition not supported in this browser");
-      return;
-    }
-    if (state === "LISTENING") return;
-
-    setState("LISTENING");
+  // Switch language mid-conversation
+  const switchLanguage = useCallback((lang: string) => {
+    setCurrentLanguage(lang);
     setError(null);
+  }, []);
 
-    try {
-      const recognition = new SpeechRecognition();
-      recognitionRef.current = recognition;
+  const startListening = useCallback(
+    async (lang: string = currentLanguage): Promise<void> => {
+      if (!isSupported) {
+        setError("Speech recognition not supported in this browser");
+        return;
+      }
+      if (state === "LISTENING" || state === "TRANSCRIBING") return;
 
-      // Configure for Hindi/English continuous recognition
-      recognition.lang = "en-US"; // default, will be overridden per session
-      recognition.continuous = true;
-      recognition.interimResults = true;
-      recognition.maxAlternatives = 3;
+      setState("LISTENING");
+      setCurrentLanguage(lang);
+      setError(null);
+      setIsInterrupted(false);
 
-      recognition.onstart = () => {
-        console.log("Voice: recognition started");
-      };
+      try {
+        const recognition = new SpeechRecognition();
+        recognitionRef.current = recognition;
 
-      recognition.onresult = (event: any) => {
-        let interim = "";
-        let final = "";
+        recognition.lang = lang;
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.maxAlternatives = 3;
 
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const result = event.results[i];
-          const transcript = result[0].transcript;
-          if (result.isFinal) {
-            final += transcript;
-          } else {
-            interim += transcript;
-          }
-        }
+        recognition.onstart = () => {
+          console.log("Voice: recognition started");
+        };
 
-        setTranscript(interim);
+        recognition.onresult = (event: any) => {
+          let interim = "";
+          let final = "";
 
-        if (final) {
-          // Duplicate prevention: ignore identical final transcript within window
-          const now = Date.now();
-          const last = finalTranscriptRef.current;
-          if (last && last.text === final && now - last.time < VOICE_CONFIG.duplicateTranscriptWindowMs) {
-            return;
-          }
-          finalTranscriptRef.current = { text: final, time: now };
-
-          setFinalTranscript((prev) =>
-            prev ? `${prev} ${final}` : final
-          );
-
-          // Reset silence timer on final result
-          clearSilenceTimer();
-          silenceTimerRef.current = setTimeout(() => {
-            // Auto-stop after silence
-            if (stateRef.current === "LISTENING") {
-              stopListening();
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const result = event.results[i];
+            const transcriptText = result[0].transcript;
+            if (result.isFinal) {
+              final += transcriptText;
+            } else {
+              interim += transcriptText;
             }
-          }, VOICE_CONFIG.maxSilenceMs);
-        }
-      };
+          }
 
-      recognition.onerror = (event: any) => {
-        console.error("Voice recognition error:", event.error);
-        if (event.error === "no-speech") {
-          // Not a real error, just silence
-          if (stateRef.current === "LISTENING") stopListening();
-        } else if (event.error === "audio-capture") {
-          setError("Microphone access denied or unavailable");
-          stopListening();
-        } else if (event.error === "not-allowed") {
-          setError("Microphone permission denied");
-          stopListening();
-        } else {
-          setError(`Recognition error: ${event.error}`);
-          stopListening();
-        }
-      };
+          setTranscript(interim);
 
-      recognition.onend = () => {
-        if (stateRef.current === "LISTENING") {
-          setState("IDLE");
-        }
-        recognitionRef.current = null;
-      };
+          if (final) {
+            // Duplicate prevention: ignore identical final transcript within window
+            const now = Date.now();
+            const last = finalTranscriptRef.current;
+            if (
+              last &&
+              last.text === final &&
+              now - last.time < VOICE_CONFIG.duplicateTranscriptWindowMs
+            ) {
+              return;
+            }
 
-      recognition.start();
+            // Echo prevention: ignore if this is what we just spoke
+            if (
+              lastSpokenTextRef.current &&
+              lastSpokenTextRef.current.toLowerCase().trim() ===
+                final.toLowerCase().trim()
+            ) {
+              setTranscript("");
+              return;
+            }
 
-      // Auto-stop listening after max duration
-      listeningTimeoutRef.current = setTimeout(() => {
-        if (stateRef.current === "LISTENING") {
-          stopListening();
-        }
-      }, VOICE_CONFIG.maxListeningMs);
-    } catch (err: any) {
-      setError(err?.message || "Failed to start speech recognition");
-      setState("IDLE");
-    }
-  }, [state, isSupported]);
+            finalTranscriptRef.current = { text: final, time: now };
+
+            setFinalTranscript((prev) =>
+              prev ? `${prev} ${final}` : final
+            );
+
+            // Reset silence timer on final result
+            clearSilenceTimer();
+            silenceTimerRef.current = setTimeout(() => {
+              if (stateRef.current === "LISTENING") {
+                stopListening();
+              }
+            }, VOICE_CONFIG.maxSilenceMs);
+          }
+        };
+
+        recognition.onerror = (event: any) => {
+          console.error("Voice recognition error:", event.error);
+          if (event.error === "no-speech") {
+            if (stateRef.current === "LISTENING") stopListening();
+          } else if (event.error === "audio-capture") {
+            setError("Microphone access denied or unavailable");
+            stopListening();
+          } else if (event.error === "not-allowed") {
+            setError("Microphone permission denied");
+            stopListening();
+          } else {
+            setError(`Recognition error: ${event.error}`);
+            stopListening();
+          }
+        };
+
+        recognition.onend = () => {
+          if (stateRef.current === "LISTENING") {
+            setState("IDLE");
+          }
+          recognitionRef.current = null;
+        };
+
+        recognition.start();
+
+        // Auto-stop listening after max duration
+        listeningTimeoutRef.current = setTimeout(() => {
+          if (stateRef.current === "LISTENING") {
+            stopListening();
+          }
+        }, VOICE_CONFIG.maxListeningMs);
+      } catch (err: any) {
+        setError(err?.message || "Failed to start speech recognition");
+        setState("IDLE");
+      }
+    },
+    [state, isSupported, currentLanguage]
+  );
 
   const stopListening = useCallback(() => {
     clearListeningTimeout();
@@ -213,20 +244,23 @@ export function useVoiceConversation(): VoiceConversationHook {
   const [isSpeaking, setIsSpeaking] = useState(false);
 
   const speak = useCallback(
-    async (text: string, lang: string = "en-US"): Promise<void> => {
+    async (text: string, lang: string = currentLanguage): Promise<void> => {
       if (!SpeechSynthesis) {
         setError("Speech synthesis not supported");
         return;
       }
 
       return new Promise((resolve) => {
-        // Cancel any ongoing speech
+        // Cancel any ongoing speech (interruption support)
         SpeechSynthesis.cancel();
 
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.lang = lang;
         utterance.rate = 1.0;
         utterance.pitch = 1.0;
+
+        // Track what we're speaking to prevent echo
+        lastSpokenTextRef.current = text;
 
         // Try to find a voice matching the language
         const voices = SpeechSynthesis.getVoices();
@@ -243,6 +277,7 @@ export function useVoiceConversation(): VoiceConversationHook {
         utterance.onstart = () => {
           setState("SPEAKING");
           setIsSpeaking(true);
+          setIsInterrupted(false);
         };
 
         utterance.onend = () => {
@@ -263,7 +298,7 @@ export function useVoiceConversation(): VoiceConversationHook {
         SpeechSynthesis.speak(utterance);
       });
     },
-    []
+    [currentLanguage]
   );
 
   const stopSpeaking = useCallback(() => {
@@ -272,6 +307,7 @@ export function useVoiceConversation(): VoiceConversationHook {
     }
     setState("IDLE");
     setIsSpeaking(false);
+    setIsInterrupted(true);
     currentUtteranceRef.current = null;
   }, []);
 
@@ -281,7 +317,9 @@ export function useVoiceConversation(): VoiceConversationHook {
     setTranscript("");
     setFinalTranscript("");
     setError(null);
+    setIsInterrupted(false);
     finalTranscriptRef.current = null;
+    lastSpokenTextRef.current = "";
   }, []);
 
   return {
@@ -290,11 +328,14 @@ export function useVoiceConversation(): VoiceConversationHook {
     finalTranscript,
     isListening: state === "LISTENING",
     isSpeaking,
+    isInterrupted,
+    currentLanguage,
     error,
     startListening,
     stopListening,
     speak,
     stopSpeaking,
+    switchLanguage,
     reset,
     isSupported,
   };

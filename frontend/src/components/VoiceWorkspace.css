@@ -48,6 +48,11 @@
   animation: pulse 1.5s infinite;
 }
 
+.status-indicator.transcribing {
+  background: #ff9800;
+  animation: pulse 1.5s infinite;
+}
+
 .status-indicator.processing {
   background: #ff9800;
   animation: pulse 1.5s infinite;
@@ -55,6 +60,11 @@
 
 .status-indicator.speaking {
   background: #4caf50;
+  animation: pulse 1.5s infinite;
+}
+
+.status-indicator.interrupted {
+  background: #9c27b0;
   animation: pulse 1.5s infinite;
 }
 
@@ -274,6 +284,20 @@
   color: white;
 }
 
+.btn-language {
+  background: #e0e0e0;
+  color: #333;
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+}
+
+.btn-language:hover:not(:disabled) {
+  background: #d3d3d3;
+}
+
 .btn-submit {
   background: #2196f3;
   color: white;
@@ -332,6 +356,11 @@
   color: #c62828;
 }
 
+.indicator.transcribing {
+  background: #fff3e0;
+  color: #ef6c00;
+}
+
 .indicator.processing {
   background: #fff3e0;
   color: #ef6c00;
@@ -340,6 +369,11 @@
 .indicator.speaking {
   background: #e8f5e9;
   color: #2e7d32;
+}
+
+.indicator.interrupted {
+  background: #f3e5f5;
+  color: #7b1fa2;
 }
 
 /* Mobile responsive */
@@ -366,5 +400,13 @@
   .text-fallback button {
     width: 100%;
     margin-left: 0;
+  }
+
+  .language-selector {
+    width: 100%;
+  }
+
+  .language-selector select {
+    width: 100%;
   }
 }

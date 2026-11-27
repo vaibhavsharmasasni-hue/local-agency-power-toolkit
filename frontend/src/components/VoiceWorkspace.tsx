@@ -1,15 +1,19 @@
-// Phase 2 — Browser Voice Workspace
+// Phase 2-4 — Browser Voice Workspace
 // Integrated voice conversation workspace with:
 // - Explicit microphone permission
 // - Start/stop conversation controls
 // - Microphone mute
 // - Live transcript
-// - Listening/processing/speaking indicators
+// - Listening/transcribing/processing/speaking indicators
 // - Audio playback controls
 // - Error recovery
 // - Text fallback
 // - Human escalation
 // - Responsive desktop/mobile interface
+// - Language switching
+// - Interruption handling
+// - Duplicate-response prevention
+// - Echo prevention
 // No background microphone activation
 
 import { useState, useCallback } from "react";
@@ -29,6 +33,7 @@ export function VoiceWorkspace({
   const {
     state,
     isSpeaking,
+    isInterrupted,
     error,
     startListening,
     stopListening,
@@ -177,7 +182,11 @@ export function VoiceWorkspace({
             type="button"
             onClick={checkMicPermission}
             className="btn btn-permission"
-            disabled={state === "LISTENING" || state === "SPEAKING"}
+            disabled={
+              state === "LISTENING" ||
+              state === "TRANSCRIBING" ||
+              state === "SPEAKING"
+            }
           >
             Allow Microphone
           </button>
@@ -265,6 +274,11 @@ export function VoiceWorkspace({
             🔴 Listening...
           </div>
         )}
+        {state === "TRANSCRIBING" && (
+          <div className="indicator transcribing">
+            🎧 Transcribing...
+          </div>
+        )}
         {state === "PROCESSING" && (
           <div className="indicator processing">
             🟡 Processing...
@@ -273,6 +287,11 @@ export function VoiceWorkspace({
         {isSpeaking && (
           <div className="indicator speaking">
             🟢 Speaking...
+          </div>
+        )}
+        {isInterrupted && (
+          <div className="indicator interrupted">
+            ⏹ Interrupted
           </div>
         )}
       </div>
