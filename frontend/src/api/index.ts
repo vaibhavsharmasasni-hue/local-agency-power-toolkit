@@ -111,6 +111,11 @@ export {
   getProposal,
   approveProposal,
   processVoiceTranscript,
+  processVoiceAudio,
+  synthesizeVoiceSpeech,
+  getVoiceCapabilities,
+  getVoiceConversationHistory,
+  cancelVoiceSpeech,
   getVoiceGuardrails,
   escalateVoiceConversation,
 } from "./endpoints";

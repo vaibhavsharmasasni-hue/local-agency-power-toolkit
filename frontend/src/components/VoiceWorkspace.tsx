@@ -16,17 +16,34 @@
 // - Echo prevention
 // No background microphone activation
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import { useVoiceConversation } from "../hooks/useVoiceConversation";
 
+export interface VoiceAudioResponse {
+  transcript?: string;
+  response?: string;
+  audio_base64?: string | null;
+  intent?: string;
+  detected_language?: string;
+  confidence?: number;
+  turn_id?: string;
+  guardrails_applied?: string[];
+  clarification_questions?: string[];
+  status?: string;
+}
+
 interface VoiceWorkspaceProps {
-  onTranscriptFinal?: (text: string) => void;
+  onTranscriptFinal?: (text: string, lang?: string) => void | Promise<void>;
+  onAudioCaptured?: (blob: Blob, lang: string, filename?: string) => Promise<VoiceAudioResponse | null>;
+  onCancelAudio?: () => Promise<void>;
   onEscalate?: () => void;
   className?: string;
 }
 
 export function VoiceWorkspace({
   onTranscriptFinal,
+  onAudioCaptured,
+  onCancelAudio,
   onEscalate,
   className,
 }: VoiceWorkspaceProps) {
@@ -34,10 +51,12 @@ export function VoiceWorkspace({
     state,
     isSpeaking,
     isInterrupted,
+    currentLanguage,
     error,
     startListening,
     stopListening,
     stopSpeaking,
+    switchLanguage,
     reset,
     isSupported,
   } = useVoiceConversation();
@@ -48,6 +67,11 @@ export function VoiceWorkspace({
   const [muted, setMuted] = useState(false);
   const [textInput, setTextInput] = useState("");
   const [voiceError, setVoiceError] = useState<string | null>(null);
+  const [audioBusy, setAudioBusy] = useState(false);
+  const [audioPlaying, setAudioPlaying] = useState(false);
+  const [selectedLang, setSelectedLang] = useState<string>("auto");
+  const [playbackLatencyMs, setPlaybackLatencyMs] = useState<number | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const [conversationHistory, setConversationHistory] = useState<{
     speaker: "user" | "agent" | "system";
     text: string;
@@ -103,11 +127,61 @@ export function VoiceWorkspace({
       if (!textInput.trim()) return;
       setVoiceError(null);
       addToHistory("user", textInput);
-      onTranscriptFinal?.(textInput);
+      onTranscriptFinal?.(textInput, selectedLang === "auto" ? currentLanguage : selectedLang);
       setTextInput("");
     },
-    [textInput, addToHistory, onTranscriptFinal]
+    [textInput, addToHistory, onTranscriptFinal, selectedLang, currentLanguage]
   );
+
+  const handleAudioUpload = useCallback(
+    async (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      if (!file || !onAudioCaptured) return;
+      setVoiceError(null);
+      setAudioBusy(true);
+      const t0 = performance.now();
+      try {
+        const res = await onAudioCaptured(file, selectedLang, file.name);
+        if (res?.status === "duplicate_transcript") {
+          addToHistory("system", `Duplicate skipped: ${res.transcript || ""}`);
+          return;
+        }
+        if (res?.transcript) {
+          addToHistory("user", res.transcript);
+        }
+        if (res?.response) {
+          addToHistory("agent", res.response);
+        }
+        if (res?.audio_base64 && audioRef.current) {
+          audioRef.current.src = `data:audio/wav;base64,${res.audio_base64}`;
+          setPlaybackLatencyMs(Math.round(performance.now() - t0));
+          try {
+            setAudioPlaying(true);
+            await audioRef.current.play();
+          } catch {
+            // Autoplay may be blocked in headless mode without gesture; src is still loaded
+            setAudioPlaying(false);
+          }
+        }
+      } catch (err: any) {
+        setVoiceError(err?.message || "Audio processing failed");
+      } finally {
+        setAudioBusy(false);
+        e.target.value = "";
+      }
+    },
+    [onAudioCaptured, selectedLang, addToHistory]
+  );
+
+  const handleStopAudio = useCallback(async () => {
+    stopSpeaking();
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+    }
+    setAudioPlaying(false);
+    await onCancelAudio?.();
+  }, [stopSpeaking, onCancelAudio]);
 
   const handleEscalate = useCallback(() => {
     addToHistory("system", "Human escalation requested");
@@ -224,15 +298,47 @@ export function VoiceWorkspace({
           </button>
         )}
 
-        {/* Stop Speaking */}
-        {isSpeaking && (
+        {/* Stop Speaking / Cancel Audio */}
+        {(isSpeaking || audioPlaying) && (
           <button
             type="button"
-            onClick={stopSpeaking}
+            onClick={handleStopAudio}
             className="btn btn-stop"
           >
             Stop Speaking
           </button>
+        )}
+
+        {/* Language Mode Selector */}
+        <select
+          aria-label="Voice Language"
+          data-testid="voice-language-select"
+          value={selectedLang}
+          onChange={(e) => {
+            setSelectedLang(e.target.value);
+            if (e.target.value !== "auto") switchLanguage(e.target.value);
+          }}
+          className="btn"
+        >
+          <option value="auto">Auto (Hindi/Hinglish/EN)</option>
+          <option value="hi-IN">Hindi (hi-IN)</option>
+          <option value="en-IN">Hinglish / Indian EN (en-IN)</option>
+          <option value="en-US">English (en-US)</option>
+        </select>
+
+        {/* Offline Audio File Input (actual-engine STT -> Sales Expert -> TTS) */}
+        {onAudioCaptured && (
+          <label className="btn btn-secondary" style={{ cursor: "pointer" }}>
+            {audioBusy ? "Processing Audio..." : "Upload Audio (WAV)"}
+            <input
+              type="file"
+              accept="audio/*"
+              data-testid="voice-audio-upload"
+              onChange={handleAudioUpload}
+              disabled={audioBusy}
+              style={{ display: "none" }}
+            />
+          </label>
         )}
 
         {/* Reset */}
@@ -266,6 +372,21 @@ export function VoiceWorkspace({
           </button>
         </form>
       </div>
+
+      {/* Hidden/Accessible Audio Player for Offline Piper TTS Playback */}
+      <audio
+        ref={audioRef}
+        data-testid="voice-audio-player"
+        controls
+        onEnded={() => setAudioPlaying(false)}
+        onPause={() => setAudioPlaying(false)}
+        style={{ width: "100%", marginTop: "0.75rem" }}
+      />
+      {playbackLatencyMs !== null && (
+        <div data-testid="voice-playback-latency" style={{ fontSize: "0.85em", color: "var(--text-muted)" }}>
+          Browser-to-playback latency: {playbackLatencyMs} ms
+        </div>
+      )}
 
       {/* Indicators */}
       <div className="voice-indicators">

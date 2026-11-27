@@ -58,6 +58,7 @@ Thumbs.db
 *.mp3
 *.ogg
 /models/
+voice_engine/stt_models/
 audio_cache/
 *.ogg
 

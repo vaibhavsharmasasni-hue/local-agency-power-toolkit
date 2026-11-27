@@ -33,6 +33,15 @@ from app.services.voice.engine import (
     VoiceEngineManager,
     get_voice_engine,
 )
+from app.services.voice.multilingual import (
+    assess_stt_confidence,
+    detect_intent as _detect_intent,
+    detect_spoken_language,
+    extract_currency as _extract_currency,
+    extract_employee_count,
+    extract_numbers as _extract_numbers,
+    normalize_multilingual_text,
+)
 
 router = APIRouter()
 
@@ -93,142 +102,9 @@ def _get_recent_turns(
 
 
 # ---------------------------------------------------------------------------
-# Helper: reuse existing deal intent detection from voice.py
+# Helper: multilingual intent/number/currency functions imported from
+# app.services.voice.multilingual (_detect_intent, _extract_numbers, _extract_currency)
 # ---------------------------------------------------------------------------
-
-def _detect_intent(text: str) -> str:
-    """Deterministic keyword-based intent detection (no LLM).
-
-    Supports English, Hindi (Devanagari), and Hinglish (Romanized Hindi).
-    """
-    t = text.lower()
-
-    # --- Escalation (highest priority) ---
-    escalation_words = [
-        "escalat", "human", "manager", "supervisor", "speak to person",
-        "मानव", "प्रबंधक", "एस्केलेट", "मानव अधिकारी", "सुपरवाइजर",
-        "human se baat", "मानव से बात", "एस्केलेशन",
-    ]
-    if any(w in t for w in escalation_words):
-        return "escalation"
-
-    # --- Objection ---
-    objection_words = [
-        "objection", "expensive", "cost too", "price too", "concern", "issue with", "problem with",
-        "महंगा", "महंगी", "कीमत ज़्यादा", "दाम ज़्यादा", "बहुत महंगा", "बहुत महंगी",
-        "costly", "बहुत costly", "अफोर्ड नहीं", "बजट से बाहर",
-        "mehnga", "mahenga", "bahut mehnga", "bahut mehengi",
-    ]
-    if any(w in t for w in objection_words):
-        return "objection"
-
-    # --- Negotiation ---
-    negotiation_words = [
-        "discount", "50%", "20%", "10%", "lower price", "better deal", "haggle",
-        "छूट", "सस्ता", "कम दाम", "भाव कम", "off", "कमी",
-        "negotiate", "बातचीत", "सौदेबाजी",
-    ]
-    if any(w in t for w in negotiation_words):
-        return "negotiation"
-
-    # --- Proposal ---
-    proposal_words = [
-        "proposal", "quote", "contract", "agreement", "document", "statement of work",
-        "प्रस्ताव", "कोटेशन", "समझौता", "दस्तावेज",
-        "banaiye", "बनाइए", "तैयार कर", "बनाओ",
-    ]
-    if any(w in t for w in proposal_words):
-        return "proposal"
-
-    # --- Memory ---
-    memory_words = [
-        "memory", "remember", "customer history", "previous interaction", "past conversation",
-        "याद", "स्मृति", "रिकॉर्ड", "सेव कर", "सेव करो", "रख लो",
-        "customer memory", "पिछली बातचीत", "पहले की बात",
-    ]
-    if any(w in t for w in memory_words):
-        return "memory"
-
-    # --- Progression ---
-    progression_words = [
-        "progress", "stage", "advance", "move forward", "next step", "close deal",
-        "स्टेज", "आगे बढ़ाओ", "अगला कदम", "डील बंद कर",
-        "स्टेज बदलो", "प्रगति", "आगे बढ़ना",
-    ]
-    if any(w in t for w in progression_words):
-        return "progression"
-
-    # --- Matching ---
-    matching_words = [
-        "match", "solution", "recommend", "solution matching", "match solution",
-        "मैच", "समाधान", "सुझाव", "बेस्ट सोल्यूशन",
-        "match karo", "मैच करो", "सॉल्यूशन ढूंढो",
-    ]
-    if any(w in t for w in matching_words):
-        return "matching"
-
-    # --- Discovery ---
-    discovery_words = [
-        "discover", "requirement", "need", "problem", "challenge",
-        "business situation", "current process", "discovery",
-        "चाहिए", "ज़रूरत", "समस्या", "चुनौती",
-        "business की स्थिति", "वर्तमान प्रक्रिया",
-        "chahiye", "zarurat", "samasya", "chunauti",
-        "payroll system", "payroll सिस्टम",
-        "cost", "costs", "pricing", "budget",
-    ]
-    if any(w in t for w in discovery_words):
-        return "discovery"
-
-    return "general"
-
-
-def _extract_numbers(text: str) -> List[int]:
-    """Extract all numbers from text, handling Indian and Western formats."""
-    import re
-
-    numbers: List[int] = []
-    pattern = r"\d[\d,]*"
-    for m in __import__("re").finditer(pattern, text):
-        val = m[0].replace(",", "")
-        try:
-            numbers.append(int(val))
-        except ValueError:
-            pass
-    return numbers
-
-
-def _extract_currency(text: str) -> List[int]:
-    """Extract currency amounts from text."""
-    import re
-
-    amounts: List[int] = []
-    seen: set = set()
-
-    # ₹ symbol with commas
-    for m in __import__("re").finditer(r"₹\s*\d[\d,]*(?:\.\d{2})?", text):
-        val = m[0].replace("₹", "").replace(",", "").split(".")[0]
-        try:
-            n = int(val)
-            if n not in seen:
-                amounts.append(n)
-                seen.add(n)
-        except ValueError:
-            pass
-
-    # Rs. with commas
-    for m in __import__("re").finditer(r"rs\.?\s*\d[\d,]*(?:\.\d{2})?", text, re.IGNORECASE):
-        val = __import__("re").sub(r"[rs\.\s]", "", m[0], flags=__import__("re").IGNORECASE).split(".")[0]
-        try:
-            n = int(val)
-            if n not in seen:
-                amounts.append(n)
-                seen.add(n)
-        except ValueError:
-            pass
-
-    return amounts
-
 
 def _generate_response(
     intent: str,
@@ -236,6 +112,8 @@ def _generate_response(
     context: Optional[Dict[str, Any]] = None,
     lang: str = "en-US",
     recent_turns: Optional[List[Dict[str, Any]]] = None,
+    requires_clarification: bool = False,
+    uncertain_phrases: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
     """Generate a deterministic response for the given intent.
 
@@ -265,6 +143,25 @@ def _generate_response(
             "clarification_questions": [],
             "abstention_reason": None,
             "next_step": "HUMAN_ESCALATION",
+        }
+
+    # Confidence-aware clarification & confirmation of uncertain commercial figures
+    if requires_clarification:
+        clarification_q = (
+            "कृपया सटीक व्यावसायिक राशि या प्रतिशत की पुष्टि करें ताकि कोई गलत अनुमान न लगे।"
+            if lang.startswith("hi")
+            else "Could you please confirm the exact commercial amount or percentage before we proceed?"
+        )
+        guardrails_applied.append("commercial_figure_confirmation_required")
+        guardrails_applied.append("no_silent_numeric_substitution")
+        return {
+            "response_text": clarification_q,
+            "response_lang": lang,
+            "suggested_module": "clarification",
+            "guardrails_applied": guardrails_applied,
+            "clarification_questions": [clarification_q],
+            "abstention_reason": f"Uncertain commercial figure: {', '.join(uncertain_phrases or ['low_confidence'])}",
+            "next_step": "CLARIFY_COMMERCIAL_VALUE",
         }
 
     # Check for negation/refusal using word-boundary matching to avoid
@@ -432,14 +329,15 @@ def _generate_response(
 
 @router.post(
     "/process-audio",
-    summary="Process audio upload through STT → Sales Expert → response",
+    summary="Process audio upload through STT → Sales Expert → TTS response",
 )
 def process_audio(
     *,
     db_session = Depends(deps.get_db),
     audio: UploadFile = File(...),
-    language: str = Query("en-US", pattern="^(en-US|en-IN|hi-IN)$"),
+    language: str = Query("auto", pattern="^(auto|en-US|en-IN|hi-IN)$"),
     opportunity_context_id: Optional[str] = Query(None),
+    synthesize_response: bool = Query(True),
     current_client_id: str = Depends(deps.get_current_client_id),
     reviewer: dict = Depends(deps.review_permission),
     _csrf: None = Depends(deps.require_csrf),
@@ -448,35 +346,32 @@ def process_audio(
     """Process an uploaded audio file through the full pipeline:
 
     1. Validate audio (size, format)
-    2. Speech-to-Text (offline, local only)
-    3. Intent detection
-    4. Sales Expert response generation
-    5. Return transcript, intent, response, guardrails
+    2. Speech-to-Text (offline, local only) with VAD and language-aware decoding
+    3. Multilingual normalization, numeric/currency extraction & confidence check
+    4. Sales Expert deterministic response generation
+    5. Optional local TTS synthesis (fail-closed to text-only)
+    6. Persist conversation turns
 
     NO external audio transmission. All processing is local.
     """
-    # Read audio bytes
     audio_bytes = audio.file.read()
 
-    # Validate size
     if len(audio_bytes) > 10 * 1024 * 1024:
         raise HTTPException(
             status_code=413,
             detail="Audio payload exceeds 10 MB limit",
         )
 
-    # STT
     stt_result = None
     stt_error = None
     try:
-        stt_result = engine.stt.transcribe(audio_bytes, language=language)
+        stt_result = engine.transcribe_multilingual(audio_bytes, language=language)
     except AudioProcessingError as e:
         stt_error = str(e)
     except Exception as e:
         stt_error = f"STT engine unavailable: {str(e)}"
 
     if stt_error:
-        # Fail gracefully — return error but don't crash
         return {
             "status": "stt_failed",
             "error": stt_error,
@@ -486,7 +381,7 @@ def process_audio(
         }
 
     transcript = stt_result.get("text", "")
-    detected_lang = stt_result.get("language", language)
+    detected_lang = stt_result.get("language", "en")
 
     if not transcript or not transcript.strip():
         raise HTTPException(
@@ -494,7 +389,6 @@ def process_audio(
             detail="No speech detected in audio",
         )
 
-    # Verify opportunity context if provided
     context = None
     if opportunity_context_id:
         ctx = sales_opportunity_context.get_by_id(
@@ -508,20 +402,38 @@ def process_audio(
             "readiness_state": ctx.readiness_state,
         }
 
-    # Detect intent
+    recent_turns = _get_recent_turns(opportunity_context_id, limit=10) if opportunity_context_id else []
+
+    # Duplicate transcript prevention
+    if recent_turns:
+        last_user = next((t for t in reversed(recent_turns) if t.get("speaker") == "user"), None)
+        if last_user and last_user.get("text") == transcript:
+            return {
+                "status": "duplicate_transcript",
+                "turn_id": last_user["turn_id"],
+                "transcript": transcript,
+                "message": "Duplicate transcript detected — not processed again",
+                "opportunity_context_id": opportunity_context_id,
+                "tenant_id": current_client_id,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            }
+
     intent = _detect_intent(transcript)
+    extracted_numbers = _extract_numbers(transcript)
+    extracted_currency = _extract_currency(transcript)
+    employee_count = extract_employee_count(transcript)
 
-    # Get recent conversation turns for context
-    recent_turns = []
-    if opportunity_context_id:
-        recent_turns = _get_recent_turns(opportunity_context_id, limit=10)
-
-    # Generate deterministic response
+    tts_lang = "hi-IN" if (language == "hi-IN" or detected_lang == "hi") else "en-US"
     result = _generate_response(
-        intent, transcript, context, detected_lang, recent_turns
+        intent,
+        transcript,
+        context,
+        tts_lang,
+        recent_turns,
+        requires_clarification=stt_result.get("requires_clarification", False),
+        uncertain_phrases=stt_result.get("uncertain_phrases", []),
     )
 
-    # Persist turn
     turn = _add_turn(
         opportunity_context_id or "no-context",
         speaker="user",
@@ -531,15 +443,45 @@ def process_audio(
         response_text=result["response_text"],
         guardrails_applied=result.get("guardrails_applied", []),
     )
+    assistant_turn = _add_turn(
+        opportunity_context_id or "no-context",
+        speaker="assistant",
+        text=result["response_text"],
+        intent=intent,
+        language=result["response_lang"],
+        guardrails_applied=result.get("guardrails_applied", []),
+    )
+
+    tts_payload: Dict[str, Any] = {}
+    if synthesize_response:
+        try:
+            tts_res = engine.tts.synthesize(result["response_text"], language=result["response_lang"])
+            tts_payload = {
+                "audio_base64": tts_res.get("audio_base64"),
+                "sample_rate": tts_res.get("sample_rate"),
+                "duration_sec": tts_res.get("duration_sec"),
+                "tts_latency_ms": tts_res.get("tts_latency_ms", 0.0),
+            }
+        except Exception as tts_err:
+            tts_payload = {"audio_base64": None, "tts_fallback": "text_only", "tts_error": str(tts_err)}
 
     return {
         "status": "ok",
         "turn_id": turn["turn_id"],
+        "assistant_turn_id": assistant_turn["turn_id"],
         "transcript": transcript,
         "raw_transcript": stt_result.get("raw_text", transcript),
         "detected_language": detected_lang,
+        "stt_language": stt_result.get("stt_language", detected_lang),
+        "script": stt_result.get("script", "unknown"),
+        "is_mixed": stt_result.get("is_mixed", False),
         "requested_language": language,
+        "confidence": stt_result.get("confidence", 1.0),
+        "requires_clarification": stt_result.get("requires_clarification", False),
         "intent": intent,
+        "extracted_numbers": extracted_numbers,
+        "extracted_currency": extracted_currency,
+        "employee_count": employee_count,
         "response": result["response_text"],
         "response_lang": result["response_lang"],
         "guardrails_applied": result.get("guardrails_applied", []),
@@ -550,6 +492,7 @@ def process_audio(
         "tenant_id": current_client_id,
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "stt_latency_ms": stt_result.get("stt_latency_ms", 0),
+        **tts_payload,
     }
 
 

@@ -979,3 +979,60 @@ export async function escalateVoiceConversation(
   qs.set("reason", reason);
   return api.post<any>(`/voice/escalate?${qs.toString()}`, {}, { headers: csrfHeaders() });
 }
+
+export async function processVoiceAudio(
+  audioBlob: Blob,
+  language: string = "auto",
+  opportunityContextId?: string,
+  synthesizeResponse: boolean = true,
+  filename: string = "recording.wav"
+) {
+  const qs = new URLSearchParams();
+  qs.set("language", language);
+  qs.set("synthesize_response", String(synthesizeResponse));
+  if (opportunityContextId) qs.set("opportunity_context_id", opportunityContextId);
+
+  const form = new FormData();
+  form.append("audio", audioBlob, filename);
+
+  const res = await fetch(`/api/v1/voice/process-audio?${qs.toString()}`, {
+    method: "POST",
+    credentials: "include",
+    headers: csrfHeaders(),
+    body: form,
+  });
+  if (!res.ok) {
+    const text = await res.text().catch(() => res.statusText);
+    throw new Error(text || `Audio processing failed (${res.status})`);
+  }
+  return res.json();
+}
+
+export async function synthesizeVoiceSpeech(
+  text: string,
+  language: string = "en-US"
+) {
+  const qs = new URLSearchParams();
+  qs.set("text", text);
+  qs.set("language", language);
+  return api.post<any>(`/voice/synthesize?${qs.toString()}`, {}, { headers: csrfHeaders() });
+}
+
+export async function getVoiceCapabilities() {
+  return api.get<any>("/voice/capabilities");
+}
+
+export async function getVoiceConversationHistory(
+  opportunityContextId: string,
+  limit: number = 50,
+  offset: number = 0
+) {
+  const qs = new URLSearchParams();
+  qs.set("limit", String(limit));
+  qs.set("offset", String(offset));
+  return api.get<any>(`/voice/conversation/${opportunityContextId}?${qs.toString()}`);
+}
+
+export async function cancelVoiceSpeech() {
+  return api.post<any>("/voice/cancel", {}, { headers: csrfHeaders() });
+}

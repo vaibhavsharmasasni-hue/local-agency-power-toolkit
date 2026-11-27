@@ -5,9 +5,11 @@
 // No third-party AI agent — uses deterministic Sales Expert responses.
 
 import { useState, useCallback, useEffect } from "react";
-import { VoiceWorkspace } from "../components/VoiceWorkspace";
+import { VoiceWorkspace, type VoiceAudioResponse } from "../components/VoiceWorkspace";
 import {
   processVoiceTranscript,
+  processVoiceAudio,
+  cancelVoiceSpeech,
   getVoiceGuardrails,
   escalateVoiceConversation,
   listSalesOpportunities,
@@ -24,6 +26,7 @@ interface VoiceSalesExpertProps {
 
 export default function VoiceSalesExpert({ className }: VoiceSalesExpertProps) {
   const [opportunities, setOpportunities] = useState<any[]>([]);
+  const [selectedCandidateId, setSelectedCandidateId] = useState<string>("");
   const [selectedContext, setSelectedContext] = useState<any>(null);
   const [contextDetail, setContextDetail] = useState<any>(null);
   const [readiness, setReadiness] = useState<SalesReadinessGate | null>(null);
@@ -35,7 +38,7 @@ export default function VoiceSalesExpert({ className }: VoiceSalesExpertProps) {
 
   // Voice conversation handlers
   const handleTranscriptFinal = useCallback(
-    async (text: string) => {
+    async (text: string, lang: string = "en-US") => {
       if (!selectedContext) {
         setError("No opportunity context selected. Please select one first.");
         return;
@@ -45,12 +48,9 @@ export default function VoiceSalesExpert({ className }: VoiceSalesExpertProps) {
       try {
         const result = await processVoiceTranscript(
           text,
-          "en-US",
+          lang,
           selectedContext.id
         );
-        // Speak the response back via the voice workspace
-        // (handled by parent VoiceWorkspace onTranscriptFinal callback)
-        // We store the last AI response for display
         setLastAiResponse(result.response);
       } catch (e: any) {
         setError(e?.message ?? "Failed to process voice transcript");
@@ -60,6 +60,44 @@ export default function VoiceSalesExpert({ className }: VoiceSalesExpertProps) {
     },
     [selectedContext]
   );
+
+  const handleAudioCaptured = useCallback(
+    async (blob: Blob, lang: string, filename?: string): Promise<VoiceAudioResponse | null> => {
+      if (!selectedContext) {
+        setError("No opportunity context selected. Please select one first.");
+        return null;
+      }
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await processVoiceAudio(
+          blob,
+          lang,
+          selectedContext.id,
+          true,
+          filename || "recording.wav"
+        );
+        if (res?.response) {
+          setLastAiResponse(res.response);
+        }
+        return res;
+      } catch (e: any) {
+        setError(e?.message ?? "Failed to process audio");
+        return null;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [selectedContext]
+  );
+
+  const handleCancelAudio = useCallback(async () => {
+    try {
+      await cancelVoiceSpeech();
+    } catch {
+      /* ignore */
+    }
+  }, []);
 
   // Note: lastAiResponse not used directly; VoiceWorkspace handles TTS
   // via its own state. We track it for display purposes.
@@ -79,6 +117,8 @@ export default function VoiceSalesExpert({ className }: VoiceSalesExpertProps) {
   }, []);
 
   const loadContext = useCallback(async (id: string) => {
+    setSelectedCandidateId(id);
+    if (!id) return;
     setLoading(true);
     setError(null);
     setContextDetail(null);
@@ -95,11 +135,12 @@ export default function VoiceSalesExpert({ className }: VoiceSalesExpertProps) {
       setGuardrails(guardrailsData);
 
       // Create a sales session for voice conversation
+      const oppCtx = ctx.sales_opportunity_context || ctx;
       const sess = await createSalesSession({
-        sales_opportunity_context_id: id,
+        sales_opportunity_context_id: oppCtx.id,
       });
       setSession(sess);
-      setSelectedContext(ctx.sales_opportunity_context || ctx);
+      setSelectedContext(oppCtx);
     } catch (e: any) {
       setError(e?.message ?? "Failed to load context");
     } finally {
@@ -162,11 +203,11 @@ export default function VoiceSalesExpert({ className }: VoiceSalesExpertProps) {
           <select
             style={{ marginLeft: "0.5rem", padding: "0.4rem" }}
             onChange={(e) => loadContext(e.target.value)}
-            value={selectedContext?.id || ""}
+            value={selectedCandidateId}
           >
             <option value="">-- Select an opportunity --</option>
             {opportunities.map((o: any) => (
-              <option key={o.id} value={o.id}>
+              <option key={o.id} value={o.candidate_id || o.id}>
                 {o.company_name || o.id} ({o.readiness_state || "unknown"})
               </option>
             ))}
@@ -235,6 +276,8 @@ export default function VoiceSalesExpert({ className }: VoiceSalesExpertProps) {
       {/* Voice Workspace */}
       <VoiceWorkspace
         onTranscriptFinal={handleTranscriptFinal}
+        onAudioCaptured={handleAudioCaptured}
+        onCancelAudio={handleCancelAudio}
         onEscalate={handleEscalate}
       />
 

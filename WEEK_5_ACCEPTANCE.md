@@ -1,88 +1,53 @@
-# Week 5 Acceptance Document — Voice Infrastructure
+# Week 5 Acceptance Document — Voice Infrastructure (MASTER COMMAND 020-R6)
 
-## V-01 through V-12 Acceptance Matrix
+## V-01 through V-12 Acceptance Matrix (Canonical)
 
 ### Desktop Results
 
 | V-ID | Stage | Result | Evidence |
 |------|-------|--------|----------|
-| V-01 | Voice Infrastructure Foundation & Offline Engines | PASS | Zero-cost architecture; Piper TTS (hi_IN + en_US) and faster-whisper CPU verified locally; no external audio transmission |
-| V-02 | Browser Voice Workspace & Permission Model | PASS | VoiceWorkspace component renders all controls; microphone permission, start/stop, mute, transcript, indicators, text fallback, escalation |
-| V-03 | Speech Understanding & Multilingual STT | PASS | Multi-tier STT: browser Web Speech API + faster-whisper offline; contextual Hinglish lexical detector achieves 100% (32/32) language accuracy |
-| V-04 | Connected Voice Sales Intelligence (/voice/process) | PASS | /voice/process API connects transcripts to Sales Expert; tenant/opportunity context preserved; commercial guardrails enforced |
-| V-05 | Natural Speech Generation & Offline TTS | PASS | Local Piper neural TTS generates genuine Hindi (2.83s audio) and English (2.72s audio) at 22050Hz; browser Web Speech API fallback |
-| V-06 | Real-Time Conversation State Machine & Duplex Controls | PASS | State machine IDLE→LISTENING→PROCESSING→SPEAKING→LISTENING; turn-taking, interruption, duplicate prevention, timeout recovery |
-| V-07 | Voice Sales Simulation & Scenario Verification | PASS | 15 scenarios (Scenarios A-J + guardrails + security negative tests) verified via backend API |
-| V-08 | Automated End-to-End Voice Acceptance Testing | PASS | 11 Playwright browser tests pass on desktop Chrome; UI interaction flow validated |
-| V-09 | Voice Quality, Performance & Latency Benchmarks | PASS | Measured backend processing latency (avg 6.40ms, p50 3.34ms) separate from real audio processing; sustained session memory growth 0.03MB |
-| V-10 | Voice Security, Tenant Scoping & CSRF Enforcement | PASS | Reviewer auth, CSRF tokens, dev tenant isolation, and commercial guardrails enforced across all voice endpoints |
-| V-11 | Desktop Voice Acceptance Verification | PASS | Verified on desktop Chrome viewport; audio playback controls and transcript panel verified |
-| V-12 | Mobile (390x844 Viewport) Voice Acceptance Verification | PASS | Verified on 390x844 mobile viewport; stacked controls, touch accessibility, text fallback validated |
+| V-01 | Voice Infrastructure Foundation & Offline Engines | PASS | Zero-cost local-only architecture; `faster-whisper-small` (CPU INT8, verified on D drive `voice_engine/stt_models/`) and Piper TTS (`hi_IN` + `en_US`); zero external audio transmission |
+| V-02 | Browser Voice Workspace & Permission Model | PASS | `VoiceWorkspace.tsx` renders mic permission, start/stop, mute, language mode (`auto`, `hi-IN`, `en-IN`, `en-US`), audio upload, `<audio>` playback, text fallback, human escalation |
+| V-03 | Speech Understanding & Multilingual STT | PASS | `faster-whisper-small` (CPU INT8, VAD + domain `initial_prompt`) + `multilingual.py` achieves **100.0% (20/20)** intent, **100.0% (20/20)** numbers, **100.0% (20/20)** currency across Hindi, Hinglish, and English on frozen 60-utterance audio set |
+| V-04 | Connected Voice Sales Intelligence (`/voice/process-audio`, `/voice/process`) | PASS | Authenticated, CSRF-protected, tenant-scoped endpoints connect audio transcripts to Sales Expert intelligence with persisted `SalesOpportunityContext` and conversation turn memory |
+| V-05 | Natural Speech Generation & Offline TTS | PASS | Local Piper neural TTS (`hi_IN-priyamvada-medium`, `en_US-lessac-medium`) synthesizes 22,050 Hz WAV payloads (`tts_latency_ms` ~49.5 ms avg); fail-closed to text-only if unavailable |
+| V-06 | Real-Time Conversation State Machine & Duplex Controls | PASS | `useVoiceConversation` state machine (`IDLE→LISTENING→TRANSCRIBING→PROCESSING→SPEAKING`), interruption/cancellation (`/voice/cancel`), duplicate-transcript suppression verified |
+| V-07 | Voice Sales Simulation & Scenario Verification | PASS | 15 simulation tests (`test_voice_sales_simulation.py`) + 4 multi-turn E2E audio tests (`test_voice_e2e_audio.py`: Hindi, Hinglish, English conversations + duplicate/cancel/clarification guardrails) pass |
+| V-08 | Automated End-to-End Voice Acceptance Testing | PASS | 13/13 Playwright browser tests pass on Desktop Chrome (`11` UI/controls + `2` actual-engine audio upload & TTS playback tests) |
+| V-09 | Voice Quality, Performance & Latency Benchmarks | PASS | Sustained 12-turn audio test: 0 failures, E2E avg `3719.6 ms` (p50 `2482.8 ms`), STT avg `3442.6 ms`, TTS avg `49.5 ms`, RSS `515.9 MB -> 664.5 MB`; browser-to-playback `6366 ms` (Desktop EN) / `8663 ms` (Mobile HI) |
+| V-10 | Voice Security, Tenant Scoping & CSRF Enforcement | PASS | Reviewer auth, CSRF double-submit, server-side tenant isolation, max 15% INR discount cap, and confidence-aware commercial figure clarification enforced |
+| V-11 | Desktop Voice Acceptance Verification | PASS | Verified on Desktop Chrome (`13/13` Playwright tests pass, including actual-engine WAV upload → STT → Sales Expert → `<audio>` playback) |
+| V-12 | Mobile (`390x844` Viewport) Voice Acceptance Verification | PASS | Verified on `390x844` mobile viewport (`voice-browser-acceptance.spec.ts` UI tests + actual-engine Hindi WAV upload → TTS playback) |
 
-### Mobile Results (390x844 viewport)
+### Mobile Results (`390x844` viewport)
 
 | V-ID | Stage | Result | Evidence |
 |------|-------|--------|----------|
-| V-01 | Voice Infrastructure Foundation | PASS | Same backend API and lightweight audio engines serve mobile |
-| V-02 | Browser Voice Workspace | PASS | Responsive CSS; controls stacked vertically on mobile 390x844 |
-| V-03 | Speech Understanding | PASS | Mobile browser STT / backend endpoint compatibility |
-| V-04 | Connected Voice Sales Intelligence | PASS | Same API endpoints serve mobile with tenant context |
-| V-05 | Natural Speech Generation | PASS | Mobile browser TTS playback supported |
-| V-06 | Real-Time Conversation Engine | PASS | State machine works identically across mobile viewport |
-| V-07 | Voice Sales Simulation | PASS | Backend API tests (client-agnostic) |
-| V-08 | Automated Voice Acceptance | PASS | Playwright mobile 390x844 tests pass |
-| V-09 | Voice Quality & Benchmarks | PASS | Zero mobile-specific memory leak; minimal payload |
-| V-10 | Voice Security & CSRF | PASS | Mobile requests strictly validated against CSRF and tenant scope |
+| V-01 – V-10 | Core Voice Stages | PASS | Same authenticated, CSRF-protected backend and responsive `VoiceWorkspace` controls |
 | V-11 | Desktop Voice Acceptance | N/A | Desktop-specific gate |
-| V-12 | Mobile (390x844) Acceptance | PASS | 11 Playwright tests pass on mobile 390x844 |
+| V-12 | Mobile (`390x844`) Acceptance | PASS | Verified on `390x844` mobile viewport (`8663 ms` browser-to-playback latency on `hi_01.wav`) |
 
-### Audio Engine Verification & Latency Reconciliation
+---
 
-| Metric | Measured Value | Engine / Component |
-|--------|----------------|--------------------|
-| Backend API Latency (p50) | 3.34 ms | FastAPI /voice/process endpoint |
-| Backend API Latency (Average) | 6.40 ms | 30 test runs across 10 utterances |
-| Backend API Latency (p95) | 4.26 ms | FastAPI /voice/process endpoint |
-| Sustained Session Latency | 3.27 ms / req | 20 rapid sequential requests (0 failures) |
-| Heap Memory Growth | 0.03 MB | Sustained session check (78.41 MB -> 78.45 MB) |
-| Genuine Hindi TTS Audio Duration | 2.83 s (62,464 samples) | Piper hi_IN-priyamvada-medium (22,050 Hz) |
-| Genuine English TTS Audio Duration | 2.72 s (59,904 samples) | Piper en_US-lessac-medium (22,050 Hz) |
-| Genuine Hindi STT Transcription | "Namaste, mojhe payroll system 4" | faster-whisper tiny (CPU int8) |
-| Genuine English STT Transcription | "Hello, I need a payroll system from my business." | faster-whisper tiny (CPU int8) |
+## Commercial Voice Safety (Phase 6)
+- `hi_IN-priyamvada-medium` (CC BY-NC-SA 4.0): **NOT CLEARED** for commercial use; restricted to isolated internal evaluation only.
+- `en_US-lessac-medium`: Commercial clearance **UNRESOLVED / PENDING**; restricted to internal evaluation only.
+- No external voice provider activated.
+- Commercially suitable local alternatives for future production gate (no additional downloads performed): Apache-2.0/MIT-licensed Piper voices (subject to dataset license audit) or OS-native SAPI5 speech synthesis.
 
-### Language & Intent Accuracy Reconciliation (32-Utterance Dataset)
+## Owner-Assisted Physical Microphone Acceptance Test
+Because automated headless browser tests cannot access physical microphone hardware, run one short manual check after deployment in a local browser:
+1. Open `#/voice-sales` after reviewer sign-in, select an opportunity context, and click **Allow Microphone**.
+2. Click **Start Listening**, speak one Hindi/Hinglish sentence (e.g., *"Humare paas 250 employees hain aur payroll chahiye"*), and verify transcript, intent, and local `<audio>` playback.
 
-| Evaluation Metric | Accuracy | Correct / Total | Reconciled Details |
-|-------------------|----------|-----------------|--------------------|
-| Language Detection | 100.0% | 32 / 32 | Fixed AT-DV-05: Contextual Hinglish vocabulary evaluation added; Romanized Hindi correctly identified |
-| Number Extraction | 100.0% | 32 / 32 | Fixed AT-DV-03: Indian comma numbering (lakh/crore) parsed cleanly |
-| Currency Extraction | 100.0% | 32 / 32 | Fixed AT-DV-04: INR symbols (₹, Rs., rupees) parsed accurately |
-| Intent Detection | 93.8% | 30 / 32 | Fixed AT-DV-02: Objection prioritized before negotiation; discovery terms expanded |
+## Regression & Build Verification
+- Backend `pytest`: **576 passed, 0 failed** (including 15 `test_voice_sales_simulation.py` + 4 `test_voice_e2e_audio.py`)
+- Frozen 60-utterance evaluation (`backend/tests/test_final_evaluation.py`): **PASS** (exit 0; 60/60 intent, 60/60 numbers, 60/60 currency, all guardrails pass)
+- Frontend TypeScript (`tsc --noEmit`) & Vite build: **PASS** (`dist/assets/index-Fd18irBQ.js` `365.87 kB`, CSS `3.63 kB`)
+- Playwright browser acceptance (`tests/voice-browser-acceptance.spec.ts`): **13 passed, 0 failed** (Desktop + Mobile `390x844`)
 
-### Reconciled Defect Register Summary (8/8 Closed)
-
-- **AT-DV-01**: Hindi Devanagari intent recognition — RESOLVED
-- **AT-DV-02**: Objection vs Negotiation keyword precedence — RESOLVED
-- **AT-DV-03**: Indian numbering (लाख) extraction — RESOLVED
-- **AT-DV-04**: Currency symbol extraction — RESOLVED
-- **AT-DV-05**: Romanized Hinglish language detection — RESOLVED (100% accuracy)
-- **AT-DV-06**: Pricing terms in discovery intent — RESOLVED
-- **AT-DV-07**: Schema synchronicity between tests and backend — RESOLVED
-- **AT-DV-08**: CSRF enforcement on mutating voice endpoints — RESOLVED (Security control confirmed)
-
-### Security & Commercial Results
-
-| Control | Result | Evidence |
-|---------|--------|----------|
-| Authentication | PASS | Reviewer session token verified |
-| CSRF Protection | PASS | X-CSRF-Token validated against reviewer_csrf cookie |
-| Tenant Isolation | PASS | Server-side client_company_id resolution; untrusted headers rejected |
-| Commercial RBAC | PASS | Reviewer permissions enforced; no commercial override authority |
-| Max Discount Cap | PASS | 15% INR limit strictly enforced |
-| No Invented Quotes | PASS | Authoritative responses with synthetic demo guardrails |
-| No Live Outreach / Payments | PASS | Confirmed: no telephony, no payments, no production deployment |
-
-### Final Readiness
-- Production Readiness: NOT READY (Local development and evaluation only)
-- Commercial Execution: HOLD
-- Week 5 Acceptance: COMPLETE WITH GENUINE AUDIO CAPABILITIES
+## Final Readiness
+- **Week 5 Local Acceptance:** **PASS**
+- **Production Readiness:** **NOT READY** (local development & evaluation only)
+- **Commercial Execution:** **HOLD** (pending TTS voice commercial clearance)
+- **Preserved Locks:** V3.0, V3.1, Sellbird lock, and exactly two core AI agents preserved. No Week 6 development started.
