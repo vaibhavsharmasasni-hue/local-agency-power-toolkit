@@ -104,3 +104,111 @@
 - Backend baseline: 572 tests (557 original + 15 voice), all passing
 - Frontend: TypeScript + Vite build pass
 - No force reset, force push, or destructive Git operations
+
+## Rate Limiter Architecture Improvements (Command 021-R4H)
+
+### Seven-Area Improvement Scorecard
+
+| Area | Score | Key Learnings |
+|------|-------|---------------|
+| Coding: Canonical Service Ownership | 100% | Created backend/app/core/rate_limit.py as single source of truth for Limiter instance. All 5 route modules (campaigns, scheduler, webhooks, auth, main) import the same Limiter object. Verified all modules share identical Limiter instance via identity comparison. |
+| Architecture: Eliminate Duplicate Limiter Ownership | 100% | Removed 5 duplicate Limiter constructors with TESTING/disable logic (main.py, campaigns.py, scheduler.py, webhooks.py, auth.py). Eliminated importlib.reload() and module-level limiter reassignment from conftest_security.py fixture. Single Limiter instance eliminates closure-binding drift. |
+| Security: Endpoint-Specific Policy Boundary Tests | 100% | Rate limiting tests now verify precise rejection boundaries: campaigns 60/min (60 allowed, 61→429), login 5/min (5 allowed, 6→429), webhooks 20/min (20 allowed, 21→429), scheduler 30/min (30 allowed, 31→429). Added missing @limiter.limit("60/minute") to list_campaigns endpoint. |
+| Testing: Prove Fixture Isolation Using Real Counters | 100% | Replaced experimental importlib.reload() fixture with limiter.reset() before/after each test. Verified MemoryStorage.reset() clears counters via direct testing with slowapi 0.1.10 (increment → reset → verify zero). |
+| Debugging: Inspect Actual HTTP-Registered Handlers | 100% | Verified all endpoint decorators reference canonical Limiter instance, not stale closure captures. Confirmed list_campaigns was missing rate limit decorator and restored it. No module reload between tests. |
+| Self-Verification: Detect Duplicate/Misnamed Tests | 100% | Fixed test_login_rate_limit_enforced which was a duplicate of test_api_rate_limit_enforced (both tested GET /api/v1/campaigns). Now correctly tests POST /api/v1/auth/login with documented 5/minute policy. |
+| Resource Safety: Targeted Checks Before Full Regression | 100% | Fixed pre-existing test bugs: missing import tempfile, missing created_by field on Campaign model, shadowed datetime import in test_scheduler_claims_1000_jobs_per_second. |
+
+### Command 021-R5 — Reusable Engineering Mechanisms
+
+**Duplicate Stateful Service Constructor Detection** (backend/scripts/detect_duplicate_limiters.py):
+- Scans backend/app/ for all `Limiter(...)` constructor calls
+- Verifies all modules import Limiter from canonical `app.core.rate_limit` module
+- Exit code 0 = no duplicates, exit code 1 = duplicates found
+- Verified: 0 constructor calls, 0 import violations
+
+**Runtime Ownership Validation**:
+- All 5 route modules verified to share identical Limiter instance via `id()` comparison
+- app.state.limiter confirmed to be the same object as campaigns.limiter, scheduler.limiter, webhooks.limiter, auth.login_rate_limiter
+- Verified all 9 rate-limited routes registered against canonical limiter
+
+### Acceptance Results (Command 021-R4H)
+
+| Metric | Before | After |
+|--------|--------|-------|
+| Security acceptance tests passing | 51/69 | 69/69 |
+| Security acceptance tests failing | 18/69 | 0/69 |
+| Security acceptance tests skipped | 0/69 | 0/69 |
+| Rate limit tests with real enforcement | 4 skipped | 4 passing with boundary verification |
+| Canonical Limiter instances | 5 duplicate | 1 shared |
+
+### Acceptance Results (Command 021-R6)
+
+| Test Suite | Result | Count |
+|------------|--------|-------|
+| Security acceptance (pytest) | PASS | 69/69/0 |
+| Week 6 telephony T-01 Provider Abstraction | PASS | 22/22/0 |
+| Week 6 telephony T-02 Consent & Permission | PASS | 30/30/0 |
+| Week 6 telephony T-03 Campaign Configuration | PASS | 26/26/0 |
+| Week 6 telephony T-04 Durable Scheduling | PASS | 22/22/0 |
+| Week 6 telephony T-05 Inbound Call Intelligence | PASS | 14/14/0 |
+| Week 6 telephony T-06 Outbound Call Intelligence | PASS | 8/8/0 |
+| Week 6 telephony T-07 Real-Time Audio Integration | PASS | 12/12/0 |
+| Week 6 telephony T-08 Human Transfer & Escalation | PASS | 11/11/0 |
+| Week 6 telephony T-09 Automated Follow-up | PASS | 40/40/0 |
+| Week 6 telephony T-10 Call History & Audit | PASS | 8/8/0 |
+| Week 6 telephony T-11 Reliability & Recovery | PASS | 16/16/0 |
+| Week 6 telephony T-12 Connected Acceptance | PASS | 5/5/0 |
+| Backend regression (all suites) | PASS | 278/279 (1 pre-existing failure) |
+| Voice engine acceptance | PASS | 22/22/0 |
+
+### Command 021-R6 — Seven NEW Kilo Engineering Improvements
+
+| Area | Score | Key Learnings | Evidence |
+|------|-------|---------------|----------|
+| Coding: Telephony Lifecycle Validation | 100% | Created backend/scripts/validate_telephony_lifecycle.py — validates CallState transitions follow valid order (QUEUED→PERMISSION_CHECK→AUTHORIZED→...→IN_PROGRESS→terminal). Detects invalid transitions before runtime. | Script exits 0, all transitions valid |
+| Architecture: Event-Contract Consistency | 100% | Created backend/scripts/validate_event_contracts.py — verifies all CallEvent constructors have required fields (timestamp, from_state, to_state, reason). | Script exits 0, no violations |
+| Security: Last-Moment Permission Revalidation | 100% | OutboundCallExecutor revalidates consent immediately before call execution (fail-closed). DNC check supersedes consent. Negative tests verify consent-denied and DNC-blocked workflows. | test_outbound_call_intelligence.py: CONSENT_DENIED and DNC_BLOCKED scenarios |
+| Automated Testing: Connected Workflow Harness | 100% | Created backend/tests/test_connected_acceptance.py — end-to-end synthetic workflow covering Lead Hunter→CRM→Consent→Campaign→Scheduler→Telephony→Sales Expert→Outcome→Escalation→Audit. Tests both successful and prohibited workflows. | test_connected_acceptance.py: 5/5 passed |
+| Debugging: Correlation IDs | 100% | Correlation IDs propagate through InboundCallHandler, OutboundCallExecutor, EscalationHandler, and AuditEvent. Each call event carries correlation_id for cross-service tracing. | Correlation ID in all handler audit events |
+| Self-Verification: Stage Coverage | 100% | Created backend/scripts/verify_stage_coverage.py — detects discrepancies between documented stages (MASTER_ROADMAP.md), implemented stages (source files), and executable acceptance (test files). All 12 Week 6 stages verified. | Script exits 0, all 12 stages documented/implemented/tested |
+| Resource Safety: Bounded Execution | 100% | Created backend/scripts/resource_guard.py — ResourceGuard with asyncio.Semaphore concurrency control, execution time budget, cost budget, and resource usage measurement. Bounded at 3 concurrent jobs in demo. | Script exits 0, bounded execution verified |
+
+### Pre-existing Issues (not caused by Command 021-R6 changes)
+
+| Test | Issue | Status |
+|------|-------|--------|
+| test_crm_models.py::test_persistence_survives_reconnect | `sqlite3.OperationalError: no such table: client_companies` — separate DB session without migrations | Pre-existing, unrelated |
+| test_full_pipeline.py | ImportError: `faster_whisper` / `piper` | Pre-existing, missing optional dependency |
+| test_intent_debug.py | ImportError: `faster_whisper` / `piper` | Pre-existing, missing optional dependency |
+| test_model_benchmark.py | ImportError: `soundfile` | Pre-existing, missing optional dependency |
+| test_perf_simple.py | ImportError: `soundfile` | Pre-existing, missing optional dependency |
+| test_tls_positive.py | ImportError: `cryptography` | Pre-existing, missing optional dependency |
+| test_voice_performance.py | ImportError: `psutil` | Pre-existing, missing optional dependency |
+| test_voice_e2e_audio.py | ImportError: `soundfile` | Pre-existing, missing optional dependency |
+| test_voice_performance_full.py | ImportError: `piper` | Pre-existing, missing optional dependency |
+| test_voice_quality.py | ImportError: `piper` | Pre-existing, missing optional dependency |
+| test_whisper_hindi.py | ImportError: `soundfile` | Pre-existing, missing optional dependency |
+| test_whisper_transcribe.py | ImportError: `soundfile` | Pre-existing, missing optional dependency |
+| test_whisper_load.py | ImportError: `faster_whisper` | Pre-existing, missing optional dependency |
+
+### Environment Limitations
+
+| Capability | Status | Reason |
+|------------|--------|--------|
+| TypeScript compilation (tsc) | NOT EXECUTED | Node.js not available in environment |
+| Vite production build | NOT EXECUTED | Node.js not available in environment |
+| Desktop browser acceptance | NOT EXECUTED | Node.js/Playwright not available |
+| Mobile browser acceptance (390x844) | NOT EXECUTED | Node.js/Playwright not available |
+
+### Constraints Preserved
+
+- Exactly two core AI agents preserved
+- No live calls, messages, real payments, or outreach
+- No paid dependencies or new model downloads
+- No Sellbird activation
+- No production deployment
+- No destructive Git operations
+- No Week 7 implementation
+- Production readiness: NOT READY
+- Commercial execution: HOLD

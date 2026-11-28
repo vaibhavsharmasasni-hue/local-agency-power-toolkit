@@ -1225,3 +1225,461 @@ export interface PaginatedSalesPreparationSession {
   limit: number;
   offset: number;
 }
+
+// ========================================================================
+// WEEK 6 TELEPHONY INFRASTRUCTURE TYPES
+// ========================================================================
+
+// Telephony Provider
+export interface CallState {
+  state: "IDLE" | "INITIALIZING" | "RINGING" | "CONNECTED" | "ON_HOLD" | "TRANSFERRING" | "ESCALATED" | "ENDED" | "FAILED" | "CANCELLED" | "TIMED_OUT";
+  call_id: string;
+  tenant_id: string;
+  direction: "inbound" | "outbound";
+  from_number: string;
+  to_number: string;
+  started_at: string | null;
+  ended_at: string | null;
+  duration_seconds: number;
+  audio_stream_url: string | null;
+  metadata: Record<string, unknown>;
+}
+
+export interface CallEvent {
+  event_type: string;
+  timestamp: string;
+  from_state: string;
+  to_state: string;
+  details: Record<string, unknown>;
+}
+
+export interface CallRequest {
+  call_id?: string;
+  direction: "inbound" | "outbound";
+  from_number: string;
+  to_number: string;
+  tenant_id: string;
+  metadata?: Record<string, unknown>;
+}
+
+export interface CallResult {
+  success: boolean;
+  call_id: string;
+  message: string;
+  error_code?: string;
+}
+
+export interface AudioStreamConfig {
+  sample_rate: number;
+  channels: number;
+  format: string;
+}
+
+export interface TelephonyProviderHealth {
+  healthy: boolean;
+  provider_type: string;
+  latency_ms: number;
+  last_check: string;
+  details: Record<string, unknown>;
+}
+
+// Consent & Authorization
+export type ConsentStatus = "UNKNOWN" | "GRANTED" | "REVOKED" | "EXPIRED" | "OPTED_OUT" | "PENDING_VERIFICATION";
+export type ConsentProvenance = "EXPLICIT_OPT_IN" | "IMPLIED_BUSINESS_RELATIONSHIP" | "LEGITIMATE_INTEREST" | "CONTRACTUAL_NECESSITY" | "LEGAL_OBLIGATION" | "MANUAL_VERIFICATION";
+export type CommunicationChannel = "VOICE" | "EMAIL" | "SMS" | "WHATSAPP" | "LINKEDIN" | "IN_APP";
+export type CommunicationPurpose = "SALES_OUTREACH" | "MARKETING" | "TRANSACTIONAL" | "SUPPORT" | "SURVEY" | "COMPLIANCE";
+
+export interface ConsentRecordBase {
+  contact_id: string;
+  status: ConsentStatus;
+  provenance: ConsentProvenance;
+  purpose: CommunicationPurpose;
+  channel: CommunicationChannel;
+  granted_at: string | null;
+  expires_at: string | null;
+  revoked_at: string | null;
+  revocation_reason: string | null;
+  verification_token: string | null;
+  verified_at: string | null;
+  verified_by: string | null;
+  requires_human_approval: boolean;
+  approved_by: string | null;
+  approved_at: string | null;
+  metadata: Record<string, unknown>;
+}
+
+export interface ConsentRecordCreate extends ConsentRecordBase {}
+
+export interface ConsentRecordRead extends ConsentRecordBase {
+  id: string;
+  tenant_id: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DoNotContactRecordBase {
+  identifier: string;
+  identifier_type: "EMAIL" | "PHONE" | "DOMAIN" | "COMPANY_NAME";
+  channels: CommunicationChannel[];
+  purposes: CommunicationPurpose[];
+  reason: string;
+  source: string;
+  expires_at: string | null;
+}
+
+export interface DoNotContactRecordCreate extends DoNotContactRecordBase {}
+
+export interface DoNotContactRecordRead extends DoNotContactRecordBase {
+  id: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AuthorizationRequest {
+  contact_id: string;
+  purpose: CommunicationPurpose;
+  channel: CommunicationChannel;
+  opportunity_id?: string;
+  campaign_id?: string;
+}
+
+export interface AuthorizationResult {
+  authorized: boolean;
+  reason: string;
+  consent_record?: ConsentRecordRead;
+  dnc_match?: DoNotContactRecordRead;
+}
+
+export interface PreparationAuthResult {
+  authorized: boolean;
+  reason: string;
+  consent_record?: ConsentRecordRead;
+  dnc_match?: DoNotContactRecordRead;
+  blocked_states: ConsentStatus[];
+}
+
+// Campaign Configuration
+export type CampaignMode = "SIMULATION_ONLY" | "LIVE"; // SIMULATION_ONLY enforced
+export type CampaignStatus = "DRAFT" | "PENDING_APPROVAL" | "ACTIVE" | "PAUSED" | "COMPLETED" | "TERMINATED" | "EMERGENCY_STOPPED";
+export type CallingPreference = "BUSINESS_HOURS" | "EXTENDED_HOURS" | "WEEKEND_ALLOWED" | "FOLLOW_LOCAL_TIMEZONE";
+export type PriorityRule = "FIFO" | "PRIORITY_WEIGHTED" | "SCORE_BASED" | "TIMEZONE_OPTIMIZED";
+export type EscalationPolicy = "IMMEDIATE" | "AFTER_3_ATTEMPTS" | "AFTER_OBJECTION" | "HUMAN_REVIEW_REQUIRED";
+
+export interface CampaignBase {
+  name: string;
+  description: string | null;
+  mode: CampaignMode;
+  calling_preferences: CallingPreference[];
+  languages: string[];
+  priority_rule: PriorityRule;
+  max_attempts_per_contact: number;
+  cooldown_hours: number;
+  escalation_policy: EscalationPolicy;
+  daily_budget_limit: number | null;
+  monthly_budget_limit: number | null;
+  requires_approval: boolean;
+  approval_required_roles: string[];
+}
+
+export interface CampaignCreate extends CampaignBase {}
+
+export interface CampaignUpdate {
+  name?: string;
+  description?: string | null;
+  calling_preferences?: CallingPreference[];
+  languages?: string[];
+  priority_rule?: PriorityRule;
+  max_attempts_per_contact?: number;
+  cooldown_hours?: number;
+  escalation_policy?: EscalationPolicy;
+  daily_budget_limit?: number | null;
+  monthly_budget_limit?: number | null;
+  requires_approval?: boolean;
+  approval_required_roles?: string[];
+}
+
+export interface CampaignRead extends CampaignBase {
+  id: string;
+  tenant_id: string;
+  status: CampaignStatus;
+  created_by: string;
+  updated_by: string | null;
+  approved_by: string | null;
+  approved_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CampaignScheduleBase {
+  campaign_id: string;
+  cron_expression: string;
+  timezone: string;
+  active_window_start: string; // HH:MM
+  active_window_end: string;   // HH:MM
+  max_calls_per_window: number;
+  is_active: boolean;
+}
+
+export interface CampaignScheduleCreate extends CampaignScheduleBase {}
+
+export interface CampaignScheduleRead extends CampaignScheduleBase {
+  id: string;
+  tenant_id: string;
+  created_at: string;
+  updated_at: string;
+}
+
+// Scheduler
+export type JobStatus = "SCHEDULED" | "PENDING_PERMISSION" | "AUTHORIZED" | "QUEUED" | "IN_PROGRESS" | "COMPLETED" | "FAILED" | "CANCELLED" | "EXPIRED" | "RETRY_SCHEDULED";
+export type JobPriority = "LOW" | "NORMAL" | "HIGH" | "URGENT" | "EMERGENCY";
+
+export interface ScheduledCallJobBase {
+  campaign_id: string;
+  contact_id: string;
+  opportunity_id?: string | null;
+  scheduled_at: string;
+  timezone: string;
+  priority: number; // 0=LOW, 50=NORMAL, 100=HIGH, 200=URGENT, 500=EMERGENCY
+  sequence_number: number;
+  direction: "inbound" | "outbound";
+  phone_number: string;
+  language: string;
+  max_attempts: number;
+  cooldown_duration_hours: number;
+  idempotency_key: string;
+  metadata?: Record<string, unknown>;
+}
+
+export interface ScheduledCallJobCreate extends ScheduledCallJobBase {}
+
+export interface ScheduledCallJobRead extends ScheduledCallJobBase {
+  id: string;
+  tenant_id: string;
+  status: JobStatus;
+  attempt_count: number;
+  last_attempt_at: string | null;
+  last_error: string | null;
+  permission_checked_at: string | null;
+  permission_result: string | null;
+  consent_record_id: string | null;
+  started_at: string | null;
+  completed_at: string | null;
+  call_id: string | null;
+  cancelled_at: string | null;
+  cancellation_reason: string | null;
+  cancelled_by: string | null;
+  created_by: string;
+  updated_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ScheduleJobRequest {
+  campaign_id: string;
+  contact_id: string;
+  opportunity_id?: string;
+  scheduled_at?: string;
+  timezone?: string;
+  priority?: number;
+  sequence_number?: number;
+  direction?: "inbound" | "outbound";
+  phone_number?: string;
+  language?: string;
+  max_attempts?: number;
+  cooldown_duration_hours?: number;
+  idempotency_key?: string;
+  metadata?: Record<string, unknown>;
+}
+
+export interface ScheduleJobResult {
+  success: boolean;
+  job?: ScheduledCallJobRead;
+  message: string;
+  errors?: string[];
+}
+
+export interface ClaimJobsRequest {
+  limit?: number;
+  max_priority?: number;
+}
+
+export interface ClaimJobsResult {
+  success: boolean;
+  jobs: ScheduledCallJobRead[];
+  message: string;
+}
+
+export interface SchedulerStats {
+  tenant_id: string;
+  worker_id: string;
+  job_counts: Record<string, number>;
+  total: number;
+  timestamp: string;
+}
+
+export interface CampaignPauseRecordRead {
+  id: string;
+  tenant_id: string;
+  campaign_id: string;
+  pause_type: "PAUSE" | "EMERGENCY_STOP";
+  reason: string | null;
+  affected_job_count: number;
+  cancelled_job_ids: string[];
+  initiated_by: string;
+  resolved: boolean;
+  resolved_at: string | null;
+  resolved_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+// Follow-up Intelligence
+export type FollowUpChannel = "EMAIL" | "VOICE" | "SMS" | "LINKEDIN" | "WHATSAPP" | "MANUAL";
+export type FollowUpTemplateType = "INITIAL" | "NURTURE" | "OBJECTION" | "PROPOSAL" | "CLOSING" | "REENGAGEMENT" | "CUSTOM";
+export type FollowUpStatus = "DRAFT" | "PENDING_APPROVAL" | "ACTIVE" | "PAUSED" | "COMPLETED" | "CANCELLED";
+export type FollowUpTaskStatus = "PENDING" | "READY" | "IN_PROGRESS" | "COMPLETED" | "FAILED" | "SKIPPED" | "CANCELLED";
+
+export interface FollowUpTemplateBase {
+  name: string;
+  template_type: FollowUpTemplateType;
+  channel: FollowUpChannel;
+  subject_template: string | null;
+  body_template: string;
+  variables?: Record<string, unknown>;
+  delay_hours: number;
+  priority: number;
+  conditions?: Record<string, unknown>;
+  campaign_id?: string;
+}
+
+export interface FollowUpTemplateCreate extends FollowUpTemplateBase {}
+
+export interface FollowUpTemplateUpdate {
+  name?: string;
+  template_type?: FollowUpTemplateType;
+  channel?: FollowUpChannel;
+  subject_template?: string | null;
+  body_template?: string;
+  variables?: Record<string, unknown>;
+  delay_hours?: number;
+  priority?: number;
+  conditions?: Record<string, unknown>;
+  status?: FollowUpStatus;
+}
+
+export interface FollowUpTemplateRead extends FollowUpTemplateBase {
+  id: string;
+  tenant_id: string;
+  campaign_id: string | null;
+  status: FollowUpStatus;
+  version: number;
+  created_by: string;
+  updated_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface FollowUpSequenceBase {
+  name: string;
+  campaign_id: string;
+  description?: string | null;
+  trigger_type: string; // "CALL_COMPLETED", "NO_ANSWER", "OBJECTION", "MANUAL"
+  trigger_conditions?: Record<string, unknown>;
+  max_steps: number;
+  stop_on_reply: boolean;
+  stop_on_meeting_booked: boolean;
+}
+
+export interface FollowUpSequenceCreate extends FollowUpSequenceBase {}
+
+export interface FollowUpSequenceUpdate {
+  name?: string;
+  description?: string | null;
+  trigger_type?: string;
+  trigger_conditions?: Record<string, unknown>;
+  max_steps?: number;
+  stop_on_reply?: boolean;
+  stop_on_meeting_booked?: boolean;
+  status?: FollowUpStatus;
+}
+
+export interface FollowUpSequenceRead extends FollowUpSequenceBase {
+  id: string;
+  tenant_id: string;
+  status: FollowUpStatus;
+  created_by: string;
+  updated_by: string | null;
+  created_at: string;
+  updated_at: string;
+  steps?: FollowUpSequenceStepRead[];
+}
+
+export interface FollowUpSequenceStepBase {
+  sequence_id: string;
+  template_id: string;
+  step_number: number;
+  delay_hours_override?: number;
+  conditions?: Record<string, unknown>;
+}
+
+export interface FollowUpSequenceStepCreate extends FollowUpSequenceStepBase {}
+
+export interface FollowUpSequenceStepRead extends FollowUpSequenceStepBase {
+  id: string;
+  tenant_id: string;
+  template?: FollowUpTemplateRead;
+}
+
+export interface FollowUpTaskBase {
+  campaign_id?: string;
+  sequence_id?: string;
+  template_id?: string;
+  contact_id: string;
+  opportunity_id?: string;
+  channel: FollowUpChannel;
+  subject?: string;
+  body: string;
+  variables_used?: Record<string, unknown>;
+  scheduled_at: string;
+  timezone: string;
+}
+
+export interface FollowUpTaskCreate extends FollowUpTaskBase {}
+
+export interface FollowUpTaskRead extends FollowUpTaskBase {
+  id: string;
+  tenant_id: string;
+  status: FollowUpTaskStatus;
+  executed_at: string | null;
+  execution_result?: Record<string, unknown>;
+  error_message: string | null;
+  retry_count: number;
+  max_retries: number;
+  created_by: string;
+  updated_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TriggerSequenceRequest {
+  sequence_id: string;
+  contact_id: string;
+  opportunity_id?: string;
+  trigger_data?: Record<string, unknown>;
+  timezone?: string;
+}
+
+export interface TriggerSequenceResult {
+  success: boolean;
+  tasks_created: number;
+  task_ids: string[];
+  message: string;
+  errors?: string[];
+}
+
+export interface PaginatedResponse<T> {
+  items: T[];
+  total: number;
+  limit: number;
+  offset: number;
+}

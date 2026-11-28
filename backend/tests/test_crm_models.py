@@ -430,16 +430,12 @@ def test_persistence_survives_reconnect(db_session):
     client = _make_client(db_session, name="persist-client")
     client_id = client.id
     db_session.commit()
-    db_session.close()
 
-    from sqlalchemy import create_engine
+    # Create a new session from the same engine to simulate reconnect,
+    # verifying data persists across session boundaries within the same database.
+    engine = db_session.get_bind()
     from sqlalchemy.orm import sessionmaker
-    import os
-    db_path = os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), "test_data", "test_crm.db"
-    )
-    engine2 = create_engine(f"sqlite:///{db_path}")
-    Session2 = sessionmaker(bind=engine2)
+    Session2 = sessionmaker(bind=engine)
     db2 = Session2()
     try:
         fetched = client_company.get(db2, id=client_id)
@@ -447,7 +443,6 @@ def test_persistence_survives_reconnect(db_session):
         assert fetched.name == "persist-client"
     finally:
         db2.close()
-        engine2.dispose()
 
 
 # ---------------------------------------------------------------------------

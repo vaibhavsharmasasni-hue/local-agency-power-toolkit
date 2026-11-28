@@ -108,14 +108,17 @@ def client(iso_session):
             db.close()
 
     app.dependency_overrides[deps.get_db] = _override_get_db
-    # Reset rate limiter between tests.
+    # Reset rate limiter between tests (both custom and slowapi canonical).
     from app.services.auth_security import login_limiter
+    from app.core.rate_limit import limiter as _rl
 
     login_limiter.reset()
+    _rl.reset()
     with TestClient(app) as c:
         c._iso_session = iso_session  # type: ignore[attr-defined]
         yield c
     login_limiter.reset()
+    _rl.reset()
     settings.dev_mode = original_mode
     settings.reviewer_auth_enabled = original_auth
     settings.reviewer_session_secret = original_secret
