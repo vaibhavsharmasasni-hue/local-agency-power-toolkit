@@ -1,0 +1,6490 @@
+{
+  "unique_test_cases": 847,
+  "total_executions": 944,
+  "duplicates": {
+    "tests.test_security_acceptance.TestAuthenticationTokenValidation::test_valid_jwt_token_accepted": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestAuthenticationTokenValidation::test_expired_jwt_token_rejected": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestAuthenticationTokenValidation::test_invalid_jwt_signature_rejected": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestAuthenticationTokenValidation::test_missing_authorization_header_rejected": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestAuthenticationTokenValidation::test_token_refresh_issues_new_token": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestAuthenticationTokenValidation::test_refresh_token_reuse_detected": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestAuthorizationRBAC::test_admin_access_all_resources": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestAuthorizationRBAC::test_manager_access_own_tenant": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestAuthorizationRBAC::test_agent_read_only_access": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestAuthorizationRBAC::test_cross_tenant_access_denied": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestAuthorizationRBAC::test_resource_owner_permissions": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestInputValidationSanitization::test_sql_injection_prevented_in_campaign_name": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestInputValidationSanitization::test_xss_prevented_in_template_body": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestInputValidationSanitization::test_path_traversal_prevented": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestInputValidationSanitization::test_phone_number_validation": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestInputValidationSanitization::test_email_validation_in_consent": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestInputValidationSanitization::test_json_payload_size_limit": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestRateLimitingDoSProtection::test_api_rate_limit_enforced": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestRateLimitingDoSProtection::test_login_rate_limit_enforced": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestRateLimitingDoSProtection::test_webhook_rate_limit": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestRateLimitingDoSProtection::test_scheduler_job_rate_limit": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestDataProtectionEncryption::test_passwords_hashed_not_stored_plaintext": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestDataProtectionEncryption::test_webhook_secrets_encrypted": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestDataProtectionEncryption::test_consent_data_pii_protected": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestDataProtectionEncryption::test_recording_files_encrypted_at_rest": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestDataProtectionEncryption::test_audit_logs_immutable": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestConsentPermissionEnforcement::test_outbound_call_blocked_without_consent": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestConsentPermissionEnforcement::test_outbound_call_blocked_with_revoked_consent": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestConsentPermissionEnforcement::test_outbound_call_blocked_with_expired_consent": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestConsentPermissionEnforcement::test_outbound_call_blocked_dnc_listed": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestConsentPermissionEnforcement::test_outbound_call_allowed_with_valid_consent": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestConsentPermissionEnforcement::test_consent_revocation_cancels_pending_jobs": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestSchedulerConcurrencyIdempotency::test_for_update_skip_locked_prevents_duplicate_claims": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestSchedulerConcurrencyIdempotency::test_idempotency_key_prevents_duplicate_jobs": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestSchedulerConcurrencyIdempotency::test_priority_queue_orders_correctly": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestFollowUpDraftEnforcement::test_draft_template_cannot_trigger": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestFollowUpDraftEnforcement::test_draft_sequence_cannot_activate_without_approval": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestFollowUpDraftEnforcement::test_active_sequence_generates_tasks": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestFollowUpDraftEnforcement::test_paused_sequence_does_not_generate_tasks": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestFollowUpDraftEnforcement::test_template_variables_rendered_correctly": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestCampaignControl::test_pause_campaign_stops_new_jobs": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestCampaignControl::test_resume_campaign_allows_new_jobs": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestCampaignControl::test_emergency_stop_cancels_all_jobs": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestCampaignControl::test_emergency_stop_prevents_new_jobs": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestTimezoneHandling::test_scheduled_time_converted_to_utc": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestTimezoneHandling::test_dst_transition_spring_forward": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestTimezoneHandling::test_dst_transition_fall_back": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestTimezoneHandling::test_business_hours_respected": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestWebhookSecurityRetry::test_webhook_signature_verified": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestWebhookSecurityRetry::test_webhook_retry_on_failure": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestWebhookSecurityRetry::test_webhook_idempotency_key": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestAuditLogging::test_campaign_create_audited": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestAuditLogging::test_consent_revoke_audited": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestAuditLogging::test_settings_change_audited": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestAuditLogging::test_audit_log_includes_context": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestDataRetentionCleanup::test_audit_logs_retention_enforced": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestDataRetentionCleanup::test_recording_files_retention": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestDataRetentionCleanup::test_completed_jobs_archived": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestCrossTenantIsolation::test_tenant_a_cannot_see_tenant_b_campaigns": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestCrossTenantIsolation::test_tenant_a_cannot_see_tenant_b_consent": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestCrossTenantIsolation::test_tenant_a_cannot_trigger_tenant_b_jobs": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestCrossTenantIsolation::test_tenant_a_cannot_access_tenant_b_webhooks": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestEndToEndWorkflows::test_full_campaign_lifecycle": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestEndToEndWorkflows::test_followup_sequence_trigger_to_completion": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestEndToEndWorkflows::test_scheduler_job_retry_on_failure": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestEndToEndWorkflows::test_consent_revocation_cancels_pending_followups": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestPerformanceBenchmarks::test_api_response_time_under_200ms": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestPerformanceBenchmarks::test_scheduler_claims_1000_jobs_per_second": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_security_acceptance.TestPerformanceBenchmarks::test_concurrent_users_100_no_degradation": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_api::test_api_create_client_company": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_api::test_api_duplicate_client_name_rejected": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_api::test_api_list_client_companies": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_api::test_api_read_client_company": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_api::test_api_read_nonexistent_client": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_api::test_api_create_prospect_company": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_api::test_api_list_prospects_with_filter": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_api::test_api_create_contact_default_eligibility_unknown": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_api::test_api_duplicate_contact_email_rejected": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_api::test_api_create_lead": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_api::test_api_invalid_lead_stage_rejected": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_api::test_api_lead_stage_transition": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_api::test_api_create_deal": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_api::test_api_deal_won_is_terminal": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_api::test_api_create_crm_activity": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_api::test_api_read_audit_events": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_api::test_api_client_isolation": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_api::test_api_tenant_header_spoofing_rejected": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_api::test_api_cross_tenant_deal_rejected": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_api::test_api_bootstrap_disabled_rejects_client_creation": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_api::test_api_health_endpoint_always_accessible": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_api::test_api_bootstrap_mode_creates_tenant": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_api::test_api_dev_tenant_works_without_header": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_api::test_full_crm_data_journey": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_smoke::test_application_imports_successfully": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_smoke::test_health_endpoint_returns_200": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_smoke::test_health_response_contains_service_identity": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ],
+    "tests.test_smoke::test_no_outreach_or_payment_endpoints_exist": [
+      "pytest_core.xml",
+      "pytest_results.xml"
+    ]
+  },
+  "file_stats": {
+    "pytest_core.xml": {
+      "passed": 220,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "pytest_crm_sales.xml": {
+      "passed": 119,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "pytest_discovery.xml": {
+      "passed": 201,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "pytest_kilo.xml": {
+      "passed": 111,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "pytest_neg_corr.xml": {
+      "passed": 9,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "pytest_other.xml": {
+      "passed": 7,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "pytest_perf.xml": {
+      "passed": 16,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "pytest_research.xml": {
+      "passed": 75,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "pytest_results.xml": {
+      "passed": 97,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "pytest_telephony.xml": {
+      "passed": 74,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "pytest_voice_sales.xml": {
+      "passed": 15,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "all_cases": {
+    "tests.test_security_acceptance.TestAuthenticationTokenValidation::test_valid_jwt_token_accepted": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestAuthenticationTokenValidation::test_expired_jwt_token_rejected": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestAuthenticationTokenValidation::test_invalid_jwt_signature_rejected": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestAuthenticationTokenValidation::test_missing_authorization_header_rejected": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestAuthenticationTokenValidation::test_token_refresh_issues_new_token": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestAuthenticationTokenValidation::test_refresh_token_reuse_detected": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestAuthorizationRBAC::test_admin_access_all_resources": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestAuthorizationRBAC::test_manager_access_own_tenant": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestAuthorizationRBAC::test_agent_read_only_access": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestAuthorizationRBAC::test_cross_tenant_access_denied": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestAuthorizationRBAC::test_resource_owner_permissions": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestInputValidationSanitization::test_sql_injection_prevented_in_campaign_name": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestInputValidationSanitization::test_xss_prevented_in_template_body": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestInputValidationSanitization::test_path_traversal_prevented": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestInputValidationSanitization::test_phone_number_validation": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestInputValidationSanitization::test_email_validation_in_consent": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestInputValidationSanitization::test_json_payload_size_limit": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestRateLimitingDoSProtection::test_api_rate_limit_enforced": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestRateLimitingDoSProtection::test_login_rate_limit_enforced": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestRateLimitingDoSProtection::test_webhook_rate_limit": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestRateLimitingDoSProtection::test_scheduler_job_rate_limit": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestDataProtectionEncryption::test_passwords_hashed_not_stored_plaintext": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestDataProtectionEncryption::test_webhook_secrets_encrypted": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestDataProtectionEncryption::test_consent_data_pii_protected": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestDataProtectionEncryption::test_recording_files_encrypted_at_rest": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestDataProtectionEncryption::test_audit_logs_immutable": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestConsentPermissionEnforcement::test_outbound_call_blocked_without_consent": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestConsentPermissionEnforcement::test_outbound_call_blocked_with_revoked_consent": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestConsentPermissionEnforcement::test_outbound_call_blocked_with_expired_consent": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestConsentPermissionEnforcement::test_outbound_call_blocked_dnc_listed": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestConsentPermissionEnforcement::test_outbound_call_allowed_with_valid_consent": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestConsentPermissionEnforcement::test_consent_revocation_cancels_pending_jobs": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestSchedulerConcurrencyIdempotency::test_for_update_skip_locked_prevents_duplicate_claims": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestSchedulerConcurrencyIdempotency::test_idempotency_key_prevents_duplicate_jobs": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestSchedulerConcurrencyIdempotency::test_priority_queue_orders_correctly": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestFollowUpDraftEnforcement::test_draft_template_cannot_trigger": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestFollowUpDraftEnforcement::test_draft_sequence_cannot_activate_without_approval": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestFollowUpDraftEnforcement::test_active_sequence_generates_tasks": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestFollowUpDraftEnforcement::test_paused_sequence_does_not_generate_tasks": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestFollowUpDraftEnforcement::test_template_variables_rendered_correctly": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestCampaignControl::test_pause_campaign_stops_new_jobs": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestCampaignControl::test_resume_campaign_allows_new_jobs": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestCampaignControl::test_emergency_stop_cancels_all_jobs": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestCampaignControl::test_emergency_stop_prevents_new_jobs": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestTimezoneHandling::test_scheduled_time_converted_to_utc": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestTimezoneHandling::test_dst_transition_spring_forward": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestTimezoneHandling::test_dst_transition_fall_back": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestTimezoneHandling::test_business_hours_respected": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestWebhookSecurityRetry::test_webhook_signature_verified": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestWebhookSecurityRetry::test_webhook_retry_on_failure": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestWebhookSecurityRetry::test_webhook_idempotency_key": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestAuditLogging::test_campaign_create_audited": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestAuditLogging::test_consent_revoke_audited": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestAuditLogging::test_settings_change_audited": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestAuditLogging::test_audit_log_includes_context": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestDataRetentionCleanup::test_audit_logs_retention_enforced": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestDataRetentionCleanup::test_recording_files_retention": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestDataRetentionCleanup::test_completed_jobs_archived": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestCrossTenantIsolation::test_tenant_a_cannot_see_tenant_b_campaigns": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestCrossTenantIsolation::test_tenant_a_cannot_see_tenant_b_consent": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestCrossTenantIsolation::test_tenant_a_cannot_trigger_tenant_b_jobs": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestCrossTenantIsolation::test_tenant_a_cannot_access_tenant_b_webhooks": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestEndToEndWorkflows::test_full_campaign_lifecycle": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestEndToEndWorkflows::test_followup_sequence_trigger_to_completion": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestEndToEndWorkflows::test_scheduler_job_retry_on_failure": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestEndToEndWorkflows::test_consent_revocation_cancels_pending_followups": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestPerformanceBenchmarks::test_api_response_time_under_200ms": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestPerformanceBenchmarks::test_scheduler_claims_1000_jobs_per_second": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_security_acceptance.TestPerformanceBenchmarks::test_concurrent_users_100_no_degradation": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_telephony_provider.TestMockTelephonyProvider::test_initialize_call": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_telephony_provider.TestMockTelephonyProvider::test_full_call_lifecycle": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_telephony_provider.TestMockTelephonyProvider::test_call_cancellation": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_telephony_provider.TestMockTelephonyProvider::test_escalation_to_human": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_telephony_provider.TestMockTelephonyProvider::test_invalid_transition_rejected": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_telephony_provider.TestMockTelephonyProvider::test_cannot_cancel_completed_call": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_telephony_provider.TestMockTelephonyProvider::test_get_call_state": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_telephony_provider.TestMockTelephonyProvider::test_get_call_events": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_telephony_provider.TestMockTelephonyProvider::test_health_check": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_telephony_provider.TestMockTelephonyProvider::test_timeout_handling": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_telephony_provider.TestValidTransitions::test_all_states_have_transitions_defined": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_telephony_provider.TestValidTransitions::test_terminal_states_have_no_outgoing": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_telephony_provider.TestValidTransitions::test_escalated_can_complete": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_telephony_provider.TestValidTransitions::test_validate_transition_raises_on_invalid": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_telephony_provider.TestTelephonyProviderFactory::test_create_mock_provider": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_telephony_provider.TestTelephonyProviderFactory::test_get_default_provider": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_telephony_provider.TestTelephonyProviderFactory::test_unknown_provider_raises": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_telephony_provider.TestTelephonyProviderFactory::test_available_providers": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_telephony_provider.TestCallRequest::test_default_call_id_generated": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_telephony_provider.TestCallRequest::test_custom_call_id_preserved": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_consent_authorization.TestConsentRecord::test_is_valid_granted_not_expired": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_consent_authorization.TestConsentRecord::test_is_valid_expired": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_consent_authorization.TestConsentRecord::test_is_valid_revoked": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_consent_authorization.TestConsentRecord::test_is_denied_states": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_consent_authorization.TestConsentRecord::test_granted_not_denied": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_consent_authorization.TestDoNotContactRecord::test_is_active_no_expiry": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_consent_authorization.TestDoNotContactRecord::test_is_active_expired": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_consent_authorization.TestDoNotContactRecord::test_blocks_all_channels_by_default": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_consent_authorization.TestDoNotContactRecord::test_blocks_specific_channels": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_consent_authorization.TestConsentAuthorizationService::test_authorize_unknown_contact": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_consent_authorization.TestConsentAuthorizationService::test_authorize_cross_tenant_denied": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_consent_authorization.TestConsentAuthorizationService::test_authorize_dnc_blocks": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_consent_authorization.TestConsentAuthorizationService::test_authorize_no_consent_record": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_consent_authorization.TestConsentAuthorizationService::test_authorize_granted_consent": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_consent_authorization.TestConsentAuthorizationService::test_authorize_expired_consent": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_consent_authorization.TestConsentAuthorizationService::test_authorize_revoked_consent": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_consent_authorization.TestConsentAuthorizationService::test_authorize_opted_out": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_consent_authorization.TestConsentAuthorizationService::test_authorize_requires_human_approval": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_consent_authorization.TestConsentAuthorizationService::test_authorize_preparation_less_restrictive": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_consent_authorization.TestConsentAuthorizationService::test_authorize_preparation_blocks_revoked": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_campaign_configuration.TestCampaignModel::test_default_simulation_only": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_campaign_configuration.TestCampaignModel::test_draft_status_default": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_campaign_configuration.TestCampaignModel::test_can_activate_draft": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_campaign_configuration.TestCampaignModel::test_cannot_activate_with_approval_required": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_campaign_configuration.TestCampaignModel::test_cannot_activate_non_simulation": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_campaign_configuration.TestCampaignScheduleModel::test_schedule_creation": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_campaign_configuration.TestCampaignConfigurationService::test_create_campaign_simulation_only": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_campaign_configuration.TestCampaignConfigurationService::test_create_campaign_duplicate_name_rejected": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_campaign_configuration.TestCampaignConfigurationService::test_create_campaign_cross_tenant_rejected": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_campaign_configuration.TestCampaignConfigurationService::test_submit_for_approval_validates": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_campaign_configuration.TestCampaignConfigurationService::test_approve_campaign_activates": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_campaign_configuration.TestCampaignConfigurationService::test_approve_non_simulation_rejected": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_campaign_configuration.TestCampaignConfigurationService::test_pause_campaign": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_campaign_configuration.TestCampaignConfigurationService::test_resume_campaign": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_campaign_configuration.TestCampaignConfigurationService::test_terminate_campaign": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_campaign_configuration.TestCampaignConfigurationService::test_emergency_stop": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_campaign_configuration.TestCampaignConfigurationService::test_emergency_stop_idempotent": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_scheduler_queue.TestScheduledCallJobModel::test_default_values": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_scheduler_queue.TestScheduledCallJobModel::test_can_retry": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_scheduler_queue.TestScheduledCallJobModel::test_cannot_retry_max_attempts": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_scheduler_queue.TestScheduledCallJobModel::test_is_terminal_states": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_scheduler_queue.TestScheduledCallJobModel::test_is_ready_for_execution": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_scheduler_queue.TestScheduledCallJobModel::test_not_ready_future_scheduled": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_scheduler_queue.TestSchedulerStateModel::test_defaults": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_scheduler_queue.TestCampaignPauseRecordModel::test_defaults": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_scheduler_queue.TestDurableCallScheduler::test_schedule_job_creates_idempotency_key": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_scheduler_queue.TestDurableCallScheduler::test_schedule_job_duplicate_idempotency_rejected": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_scheduler_queue.TestDurableCallScheduler::test_schedule_job_inactive_campaign_rejected": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_scheduler_queue.TestDurableCallScheduler::test_schedule_job_cross_tenant_rejected": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_scheduler_queue.TestDurableCallScheduler::test_claim_jobs_orders_by_priority": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_scheduler_queue.TestDurableCallScheduler::test_check_permissions_denied_cancels_job": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_scheduler_queue.TestDurableCallScheduler::test_check_permissions_paused_campaign_cancels": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_scheduler_queue.TestDurableCallScheduler::test_mark_job_failed_schedules_retry": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_scheduler_queue.TestDurableCallScheduler::test_mark_job_failed_no_retry_max_attempts": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_scheduler_queue.TestDurableCallScheduler::test_cancel_job": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_scheduler_queue.TestDurableCallScheduler::test_cancel_terminal_job_fails": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_scheduler_queue.TestDurableCallScheduler::test_cancel_jobs_for_campaign": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_scheduler_queue.TestDurableCallScheduler::test_revoke_consent_cancels_jobs": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_scheduler_queue.TestDurableCallScheduler::test_recover_stale_jobs": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_followup_intelligence.TestFollowUpTemplateModel::test_default_values": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_followup_intelligence.TestFollowUpTemplateModel::test_draft_only_enforcement": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_followup_intelligence.TestFollowUpSequenceModel::test_default_values": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_followup_intelligence.TestFollowUpSequenceModel::test_draft_only_enforcement": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_followup_intelligence.TestFollowUpSequenceStepModel::test_creation": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_followup_intelligence.TestFollowUpTaskModel::test_default_values": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_followup_intelligence.TestFollowUpIntelligenceService::test_create_template_draft_only": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_followup_intelligence.TestFollowUpIntelligenceService::test_create_template_duplicate_name_rejected": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_followup_intelligence.TestFollowUpIntelligenceService::test_create_template_cross_tenant_rejected": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_followup_intelligence.TestFollowUpIntelligenceService::test_create_sequence_draft_only": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_followup_intelligence.TestFollowUpIntelligenceService::test_add_step_to_draft_sequence": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_followup_intelligence.TestFollowUpIntelligenceService::test_cannot_add_step_to_active_sequence": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_followup_intelligence.TestFollowUpIntelligenceService::test_activate_sequence_requires_steps": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_followup_intelligence.TestFollowUpIntelligenceService::test_activate_draft_sequence": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_followup_intelligence.TestFollowUpIntelligenceService::test_trigger_sequence_creates_tasks": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_followup_intelligence.TestFollowUpIntelligenceService::test_trigger_inactive_sequence_rejected": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_followup_intelligence.TestFollowUpIntelligenceService::test_trigger_cross_tenant_contact_rejected": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_followup_intelligence.TestFollowUpIntelligenceService::test_mark_task_completed": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_followup_intelligence.TestFollowUpIntelligenceService::test_mark_task_failed_schedules_retry": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_followup_intelligence.TestFollowUpIntelligenceService::test_mark_task_failed_max_retries_exhausted": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_followup_intelligence.TestFollowUpIntelligenceService::test_cancel_task": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_followup_intelligence.TestFollowUpIntelligenceService::test_cannot_cancel_completed_task": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_followup_intelligence.TestFollowUpIntelligenceService::test_template_variable_rendering": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_api::test_api_create_client_company": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_api::test_api_duplicate_client_name_rejected": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_api::test_api_list_client_companies": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_api::test_api_read_client_company": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_api::test_api_read_nonexistent_client": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_api::test_api_create_prospect_company": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_api::test_api_list_prospects_with_filter": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_api::test_api_create_contact_default_eligibility_unknown": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_api::test_api_duplicate_contact_email_rejected": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_api::test_api_create_lead": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_api::test_api_invalid_lead_stage_rejected": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_api::test_api_lead_stage_transition": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_api::test_api_create_deal": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_api::test_api_deal_won_is_terminal": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_api::test_api_create_crm_activity": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_api::test_api_read_audit_events": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_api::test_api_client_isolation": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_api::test_api_tenant_header_spoofing_rejected": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_api::test_api_cross_tenant_deal_rejected": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_api::test_api_bootstrap_disabled_rejects_client_creation": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_api::test_api_health_endpoint_always_accessible": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_api::test_api_bootstrap_mode_creates_tenant": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_api::test_api_dev_tenant_works_without_header": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_api::test_full_crm_data_journey": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_smoke::test_application_imports_successfully": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_smoke::test_health_endpoint_returns_200": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_smoke::test_health_response_contains_service_identity": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_smoke::test_no_outreach_or_payment_endpoints_exist": {
+      "files": [
+        "pytest_core.xml",
+        "pytest_results.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reviewer_auth::test_login_success_returns_csrf": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reviewer_auth::test_wrong_credentials_rejected": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reviewer_auth::test_unknown_user_rejected": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reviewer_auth::test_review_requires_authentication": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reviewer_auth::test_body_reviewer_actor_ignored": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reviewer_auth::test_review_with_auth_and_csrf_persists_identity": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reviewer_auth::test_reviewer_cannot_import": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reviewer_auth::test_import_manager_can_import": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reviewer_auth::test_import_requires_csrf": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reviewer_auth::test_logout_invalidates_session": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reviewer_auth::test_rate_limiting": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reviewer_auth::test_header_tenant_impersonation_ignored": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reviewer_auth::test_auth_disabled_fails_closed": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reviewer_auth::test_logout_revokes_copied_token": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reviewer_auth::test_session_survives_within_ttl": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reviewer_auth::test_forged_session_token_rejected": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reviewer_auth::test_csrf_missing_rejected": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reviewer_auth::test_csrf_cross_session_rejected": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reviewer_auth::test_research_executor_role_permissions": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reviewer_auth::test_research_executor_login": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reviewer_auth::test_research_execution_requires_executor_role": {
+      "files": [
+        "pytest_core.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_single_shared_base": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_all_tables_created": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_foreign_keys_enabled": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_invalid_client_fk_rejected": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_invalid_prospect_fk_rejected": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_valid_related_records_accepted": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_cross_tenant_lead_rejected": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_cross_tenant_contact_rejected": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_cross_tenant_deal_rejected_db_level": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_cross_tenant_read_rejected": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_cross_tenant_update_rejected": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_header_spoofing_cannot_grant_access": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_contact_outreach_default_unknown": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_lead_cannot_regress_from_converted": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_deal_won_is_terminal": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_won_deal_does_not_imply_payment": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_transaction_rollback": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_persistence_survives_reconnect": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_duplicate_client_name_rejected": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_duplicate_contact_email_rejected": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_pagination_limit_offset": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_audit_event_tenant_isolation": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_create_and_read_client_company": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_create_prospect_company": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_create_contact": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_create_lead": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_create_deal": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_create_crm_activity": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_create_audit_event": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_foreign_key_prospect_requires_valid_client": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_foreign_key_lead_requires_valid_prospect": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_orm_cross_tenant_contact_references_bad_prospect": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_orm_cross_tenant_lead_references_bad_prospect": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_orm_cross_tenant_lead_references_bad_contact": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_orm_cross_tenant_activity_references_bad_lead": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_orm_cross_tenant_activity_references_bad_deal": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_audit_events_survive_client_deletion_attempt": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_soft_delete_excludes_deleted_records": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_dev_mode_provides_tenant_context": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_production_mode_fails_closed": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_tenant_id_immutable_on_update": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crm_models::test_audit_retention_survives_client_soft_delete": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_sales_expert::test_case_a_valid_brief_intake": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_sales_expert::test_case_b_evidence_ids_preserved": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_sales_expert::test_case_c_historical_context_preserved": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_sales_expert::test_case_d_hypothesis_remains_hypothesis": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_sales_expert::test_case_e_source_restricted_blocked": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_sales_expert::test_case_f_excluded_blocked": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_sales_expert::test_case_g_identity_conflict_handled": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_sales_expert::test_case_h_missing_info_unknown": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_sales_expert::test_case_i_crm_approval_no_outreach": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_sales_expert::test_case_j_cross_tenant_denied": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_sales_expert::test_case_k_unauthorized_session_denied": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_sales_expert::test_case_l_csrf_enforcement": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_sales_expert::test_case_m_revoked_session_denied": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_sales_expert::test_case_n_duplicate_session_safety": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_sales_expert::test_case_o_no_crm_mutation": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_sales_expert::test_case_p_no_external_network": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_sales_expert::test_case_q_production_fail_closed": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_sales_expert::test_case_r_lead_hunter_regression": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_sales_expert::test_guardrails_default_contract": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_sales_expert::test_readiness_further_research": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_sales_expert::test_readiness_human_review": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_sales_expert::test_session_get_state_missing": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_sales_expert::test_context_with_crm_ref": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_sales_expert_integrated_acceptance::test_connected_sales_journey": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_sales_expert_integrated_acceptance::test_unauthorized_commercial_approval": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_sales_expert_integrated_acceptance::test_unknown_total_blocks_approval": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_sales_expert_integrated_acceptance::test_cross_tenant_denial": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_sales_progression::test_valid_transition": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_sales_progression::test_invalid_transition_denied": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_sales_progression::test_won_requires_evidence": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_sales_progression::test_transition_history_preserved": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_sales_progression::test_cross_tenant_denial": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_conversation_intelligence::test_create_conversation": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_conversation_intelligence::test_add_turn": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_conversation_intelligence::test_generate_response": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_conversation_intelligence::test_refusal_handling": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_conversation_intelligence::test_cross_tenant_denial": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_conversation_intelligence::test_list_turns": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_objection_handling::test_create_price_objection": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_objection_handling::test_create_budget_objection": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_objection_handling::test_existing_vendor_objection": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_objection_handling::test_multiple_objections": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_objection_handling::test_refusal_overrides": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_objection_handling::test_unknown_objection": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_objection_handling::test_resolve_objection": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_objection_handling::test_cross_tenant_denial": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_objection_handling::test_classify_endpoint": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_objection_handling::test_list_objections": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_negotiation_intelligence::test_policy_creation": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_negotiation_intelligence::test_within_policy": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_negotiation_intelligence::test_boundary_discount": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_negotiation_intelligence::test_exceeds_policy": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_negotiation_intelligence::test_approval_required": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_negotiation_intelligence::test_unknown_price": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_negotiation_intelligence::test_cross_tenant_denial": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_negotiation_intelligence::test_approval_endpoint": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_negotiation_intelligence::test_list_negotiations": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_proposal_intelligence::test_create_proposal": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_proposal_intelligence::test_list_proposals": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_proposal_intelligence::test_cross_tenant_denial": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_proposal_intelligence::test_approve_proposal": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_product_service_intelligence::test_a_draft_creation": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_product_service_intelligence::test_b_authorized_approval": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_product_service_intelligence::test_c_unauthorized_approval": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_product_service_intelligence::test_d_cross_tenant_denial": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_product_service_intelligence::test_e_version_history": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_product_service_intelligence::test_f_draft_excluded_from_retrieval": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_product_service_intelligence::test_g_revoked_approval_blocks": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_product_service_intelligence::test_h_approved_pricing": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_product_service_intelligence::test_i_missing_price_unknown": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_product_service_intelligence::test_j_conflicting_evidence": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_product_service_intelligence::test_k_relevant_retrieval": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_product_service_intelligence::test_l_evidence_integrity": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_product_service_intelligence::test_m_no_fabricated_requirements": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_product_service_intelligence::test_n_no_unauthorized_promises": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_product_service_intelligence::test_o_csrf_enforcement": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_product_service_intelligence::test_p_regression": {
+      "files": [
+        "pytest_crm_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_customer_discovery::test_create_discovery": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_customer_discovery::test_generate_questions": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_customer_discovery::test_discovery_readiness": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_customer_discovery::test_cross_tenant_denial": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_customer_discovery::test_unknown_budget_stays_unknown": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_customer_discovery::test_version_history": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_business_profile_icp::test_business_profile_missing_returns_404": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_business_profile_icp::test_create_business_profile": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_business_profile_icp::test_update_business_profile_increments_version": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_business_profile_icp::test_create_icp": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_business_profile_icp::test_icp_update_versions": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_business_profile_icp::test_icp_invalid_business_profile_rejected": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_business_profile_icp::test_cross_tenant_icp_denied": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_business_profile_icp::test_unknown_fields_stay_unknown": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_business_profile_icp::test_exclusion_criteria_persisted": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_icp_match::test_match_engine_industry_match": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_icp_match::test_match_engine_industry_mismatch": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_icp_match::test_match_engine_missing_industry_unknown": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_icp_match::test_match_engine_missing_size_unknown": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_icp_match::test_match_engine_exclusion_marks_mismatch": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_icp_match::test_match_engine_no_snapshot_unknown": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_icp_match::test_required_unknown_blocks_confirmed_match": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_icp_match::test_optional_unknown_does_not_block_match": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_icp_match::test_unverified_exclusion_not_treated_as_cleared": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_icp_match::test_verified_exclusion_is_blocked": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_icp_match::test_no_negative_criteria_exclusion_clear": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_icp_match::test_decision_ready_for_review": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_icp_match::test_decision_needs_research_on_unverified_exclusion": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_icp_match::test_decision_reject_on_mismatch": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_icp_match::test_configurable_required_size_blocks_match": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_icp_match::test_configurable_optional_size_does_not_block": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_icp_match::test_required_mismatch_overrides_optional_match": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_icp_match::test_job_captures_icp_snapshot": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_icp_match::test_icp_edit_does_not_change_old_snapshot": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_icp_match::test_job_without_icp_remains_compatible": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_icp_match::test_cross_tenant_icp_rejected": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_solution_matching::test_create_match": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_solution_matching::test_list_matches": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_solution_matching::test_cross_tenant_denial": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_solution_matching::test_run_matching_no_discovery": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_customer_memory::test_memory_create_and_retrieve": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_customer_memory::test_customer_correction_preserves_history": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_customer_memory::test_refusal_persistence": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_customer_memory::test_cross_tenant_denial": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_customer_memory::test_hypothesis_does_not_overwrite_confirmed": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_prospect_search::test_search_finds_company_by_matching_name": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_prospect_search::test_search_nonmatching_query_returns_nothing": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_prospect_search::test_empty_search_returns_normal_list": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_prospect_search::test_search_works_across_paginated_results": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_prospect_search::test_search_is_tenant_scoped": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_prospect_search::test_search_total_matches_filtered_count": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_qualification::test_match_ready_for_review": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_qualification::test_icp_mismatch": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_qualification::test_unknown_industry_insufficient": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_qualification::test_separate_dimensions": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_qualification::test_no_outreach_from_qualification": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_qualification::test_conflicting_evidence": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_negative_screening::test_no_exclusions_clean": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_negative_screening::test_explicit_client_exclusion": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_negative_screening::test_icp_mismatch_requires_review": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_negative_screening::test_missing_evidence_insufficient": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_negative_screening::test_unknown_is_not_rejection": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_negative_screening::test_deterministic_output": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_negative_screening::test_no_outreach_from_screening": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_multi_source_discovery::test_source_registry_default_deny": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_multi_source_discovery::test_two_source_discovery_normalizes": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_multi_source_discovery::test_strong_identifier_duplicate_confirmed": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_multi_source_discovery::test_distinct_records_counted": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_multi_source_discovery::test_missing_fields_stay_unknown": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_multi_source_discovery::test_insufficient_evidence": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_multi_source_discovery::test_possible_duplicate_by_name": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_multi_source_discovery::test_distinct_by_name_and_id": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_multi_source_discovery::test_unknown_source_rejected": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_multi_source_discovery::test_no_outreach_fields": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_source_trust::test_governance_fixture_allowed": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_source_trust::test_evidence_corroborated_two_sources": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_source_trust::test_evidence_unverified_single_source": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_source_trust::test_evidence_conflicted": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_source_trust::test_freshness_unknown_without_observation": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_source_trust::test_freshness_current_recent": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_source_trust::test_freshness_stale_old": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_source_trust::test_future_dated_requires_review": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_source_trust::test_trust_distinct_from_fit": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_source_trust::test_relationships_duplicate_flag": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_market_mapping::test_empty_state": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_market_mapping::test_unique_counts_and_fit_distribution": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_market_mapping::test_duplicate_excluded_from_unique": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_market_mapping::test_small_sample_insufficient": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_market_mapping::test_tenant_isolation": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_market_mapping::test_industry_filter": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_market_mapping::test_comparison_hypotheses_cautious": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_market_mapping::test_same_job_segments_comparable": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_market_mapping::test_cross_job_segments_incomparable": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_brief::test_case_a_brief_available": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_brief::test_case_b_source_restricted": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_brief::test_case_c_excluded": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_brief::test_case_d_identity_conflict_human_review": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_brief::test_case_e_further_evidence_required": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_brief::test_case_f_evidence_lineage": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_brief::test_case_g_source_claims_separated": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_brief::test_case_h_business_need_hypotheses_tagged": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_brief::test_case_i_role_hypotheses_tagged": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_brief::test_case_j_discovery_questions_aggregated": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_brief::test_case_k_authorization_not_granted": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_brief::test_case_l_disposition_reasoning": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_brief::test_case_m_missing_information": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_brief::test_case_n_blocking_factors": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_brief::test_case_o_suggested_next_action": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_brief::test_case_p_evidence_lineage_traceable": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_brief::test_case_q_cross_tenant_access_denied": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_brief::test_case_r_no_evidence": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_prioritization::test_case_a_high_research_priority": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_prioritization::test_case_b_source_restricted": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_prioritization::test_case_c_excluded_by_explicit_rule": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_prioritization::test_case_d_further_evidence_required": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_prioritization::test_case_e_identity_conflict_human_review": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_prioritization::test_case_f_stale_evidence": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_prioritization::test_case_g_no_duplicate_inflation": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_prioritization::test_case_h_different_namespaces_no_confirmation": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_prioritization::test_case_i_immutable_job_context": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_prioritization::test_case_j_deterministic_ordering": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_prioritization::test_case_k_cross_tenant_access_denied": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_prioritization::test_case_l_truncated_coverage": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_prioritization::test_case_m_verification_metadata_not_buying_signal": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_prioritization::test_case_n_missing_evidence_record_ids": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_prioritization::test_case_o_empty_cohort": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_prioritization::test_mixed_dispositions_ordering_and_distribution": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_review::test_case_a_eligible_pending_review": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_review::test_case_b_excluded_cannot_approve": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_review::test_case_c_source_restricted_cannot_approve": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_review::test_case_d_identity_conflict_requires_review": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_review::test_case_e_insufficient_evidence_cannot_approve": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_review::test_case_f_unauthenticated_reviewer_401": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_review::test_case_g_missing_csrf_403": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_review::test_case_h_revoked_session_401": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_review::test_case_i_approval_expires_after_ttl": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_review::test_case_j_idempotency": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_review::test_case_k_sequential_transitions_atomic": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_review::test_case_l_handoff_guardrail": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_review::test_case_m_isolated_qa_handoff": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_review::test_case_n_no_auto_import": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_review::test_case_o_fail_closed_invalid_decision": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_review::test_case_p_no_outreach_inference": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_review::test_case_q_audit_persistence": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_review::test_case_r_cross_tenant_404": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_review::test_case_s_full_flow": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_review::test_case_t_revoke_then_reapprove": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_review::test_case_u_get_review_state": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_opportunity_review::test_case_v_custom_ttl": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_dna_replay::test_dna_edit_replay_integrity": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_entity_graph::test_same_name_possible_duplicate": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_entity_graph::test_distinct_companies": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_entity_graph::test_graph_counts": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_entity_graph::test_no_fabricated_relationships": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_entity_graph::test_2706_tenant_isolation": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_entity_graph::test_same_namespace_same_reg_confirmed": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_entity_graph::test_different_namespaces_same_value_no_confirm": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_entity_graph::test_same_reg_unknown_namespace_uncertainty": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_entity_graph::test_same_name_conflicting_reg_same_namespace_conflict": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_entity_graph::test_acme_reconciliation_4_obs_3_candidates": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_entity_graph::test_graph_metadata_non_truncated": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_entity_graph::test_graph_metadata_truncated": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_entity_graph::test_graph_metadata_multiple_jobs": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_entity_graph::test_graph_metadata_cross_tenant_isolation": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_signal_watchtower::test_conflicting_locations_unverified": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_signal_watchtower::test_no_events_no_fabrication": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_signal_watchtower::test_deterministic_event_id": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_signal_watchtower::test_no_buying_intent": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_signal_watchtower::test_tenant_isolation": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_signal_watchtower::test_evidence_refs_are_distinct_actual_pks": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_signal_watchtower::test_multiple_observations_multiple_events": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_signal_watchtower::test_evidence_refs_are_actual_pks": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_signal_watchtower::test_job_signals_pagination_filters_by_job_first": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_signal_watchtower::test_cross_tenant_evidence_refs_isolation": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_signal_watchtower::test_dna_replay_deterministic": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_signal_watchtower::test_cross_stage_evidence_id_propagation": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_signal_watchtower::test_missing_evidence_no_events": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_signal_watchtower::test_no_fabricated_buying_intent": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_signal_watchtower::test_observation_timestamps_and_freshness": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_stage16_monitoring::test_case_a_empty_dataset": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_stage16_monitoring::test_case_b_successful_job": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_stage16_monitoring::test_case_c_failed_job": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_stage16_monitoring::test_case_d_duplicates": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_stage16_monitoring::test_case_e_missing_evidence": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_stage16_monitoring::test_case_f_identity_conflicts": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_stage16_monitoring::test_case_g_human_review_rejection": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_stage16_monitoring::test_case_h_further_research": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_stage16_monitoring::test_case_i_repeated_feedback_recommendation": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_stage16_monitoring::test_case_j_insufficient_feedback_no_recommendation": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_stage16_monitoring::test_case_k_historical_context_preserved": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_stage16_monitoring::test_case_l_cross_tenant_isolation": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_stage16_monitoring::test_case_m_unauthorized_feedback_rejected": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_stage16_monitoring::test_case_n_duplicate_feedback_no_inflation": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_stage16_monitoring::test_case_o_zero_denominator": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_stage16_monitoring::test_case_p_synthetic_vs_real_distinct": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_stage16_monitoring::test_case_q_recommendations_review_required": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_stage16_monitoring::test_case_r_source_restrictions": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_stage16_monitoring::test_case_s_no_auto_crm_handoff": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_stage16_monitoring::test_case_t_no_external_communications": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_stage16_monitoring::test_case_u_deterministic_recommendations": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_stage16_monitoring::test_case_v_bounded_cohort": {
+      "files": [
+        "pytest_discovery.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_process_crash::test_real_process_crash_leaves_resumable_job": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_process_crash::test_simultaneous_execution_no_duplicate_candidates": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crash_recovery::test_interrupted_job_can_be_resumed": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crash_recovery::test_completed_job_cannot_be_rerun": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crash_recovery::test_discovery_idempotent_no_duplicate_candidates": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_crash_recovery::test_tenant_isolation_on_resume": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reliability_recovery::test_revoked_session_stays_revoked_after_restart": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reliability_recovery::test_active_session_survives_restart": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reliability_recovery::test_pending_job_survives_reconnect": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reliability_recovery::test_failed_job_can_be_rerun": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reliability_recovery::test_duplicate_run_rejected_after_completion": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_evidence_ids::test_same_url_evidence_remains_distinct": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_evidence_ids::test_evidence_refs_carry_lineage": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_job_discovery_integration::test_job_bound_discovery_persists_candidates": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_job_discovery_integration::test_dedup_confirmed_not_persisted_twice": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_job_discovery_integration::test_both_acme_source_observations_retained": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_job_discovery_integration::test_idempotent_rerun_no_duplicate_evidence": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_job_discovery_integration::test_icp_assessment_persisted": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_job_discovery_integration::test_tenant_isolation_on_job_discovery": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_job_discovery_integration::test_synthetic_provenance_not_real": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_kilo_verification::test_improvement_1_config": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_kilo_verification::test_improvement_2_metrics": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_kilo_verification::test_improvement_3_pipeline": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_kilo_verification::test_improvement_4_resilience": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_kilo_verification::test_improvement_5_audio_preprocessing": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_kilo_verification::test_improvement_6_model_cache": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_kilo_verification::test_improvement_7_commercial_guardrails": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_kilo_verification::test_factory_function": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_company_ingestion::test_happy_path_synthetic": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_company_ingestion::test_missing_cin_rejected": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_company_ingestion::test_missing_company_name_rejected": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_company_ingestion::test_duplicate_cin_idempotent": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_company_ingestion::test_unauthorized_manifest_rejected": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_company_ingestion::test_unapproved_source_id_rejected": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_company_ingestion::test_checksum_mismatch_rejected": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_company_ingestion::test_malformed_csv_rejected_safely": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_company_ingestion::test_zip_bomb_rejected": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_company_ingestion::test_json_dataset": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_company_ingestion::test_no_outreach_permission_on_import": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_business_need::test_supported_hypothesis_match": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_business_need::test_no_client_services_insufficient": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_business_need::test_no_matching_service_not_applicable": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_business_need::test_two_clients_different_relevance": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_business_need::test_no_fabricated_intent": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_business_need::test_deterministic_id": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_buyer_role_mapping::test_payroll_roles": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_buyer_role_mapping::test_staffing_roles": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_buyer_role_mapping::test_no_client_services_insufficient": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_buyer_role_mapping::test_no_match_not_established": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_buyer_role_mapping::test_two_clients_different_roles": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_buyer_role_mapping::test_no_fabricated_person_or_contact": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_buyer_role_mapping::test_deterministic_role_id": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_buyer_role_mapping::test_tenant_isolation": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_escalation::test_escalation_create": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_escalation::test_escalation_invalid_transition": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_escalation::test_escalation_valid_transition": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_escalation::test_cross_tenant_denial": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_http_protocol_framing::test_valid_content_length": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_http_protocol_framing::test_chunked_body_decoded": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_http_protocol_framing::test_truncated_chunk_rejected": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_http_protocol_framing::test_te_and_cl_conflict_rejected": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_http_protocol_framing::test_oversized_headers_rejected": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_http_protocol_framing::test_truncated_content_length_body_rejected": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_http_protocol_framing::test_invalid_status_line_rejected": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_http_protocol_framing::test_http_100_then_200": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_http_protocol_framing::test_unsupported_content_encoding_rejected": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_http_protocol_framing::test_malformed_header_rejected": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_http_protocol_framing::test_unsupported_http_version_rejected": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_http_protocol_framing::test_relative_and_absolute_redirect_revalidated": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_transport_to_candidate::test_transport_to_candidate": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_transport::test_successful_html_retrieval": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_transport::test_http_error_statuses[403]": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_transport::test_http_error_statuses[404]": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_transport::test_http_error_statuses[429]": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_transport::test_http_error_statuses[500]": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_transport::test_multi_hop_redirect": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_transport::test_redirect_to_private_blocked": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_transport::test_excessive_redirects_rejected": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_transport::test_invalid_content_type": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_transport::test_oversized_body_rejected": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_transport::test_truncated_response": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_transport::test_tls_handshake_against_plain_server": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_transport::test_production_loopback_still_rejected": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_transport::test_source_approval_gate_blocks_unapproved": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_security::test_url_validation_rejects_unsafe[ftp://example.com/x]": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_security::test_url_validation_rejects_unsafe[file:///etc/passwd]": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_security::test_url_validation_rejects_unsafe[http://user:pass@example.com/]": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_security::test_url_validation_rejects_unsafe[http://localhost/]": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_security::test_url_validation_rejects_unsafe[http://127.0.0.1/]": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_security::test_url_validation_rejects_unsafe[http://169.254.169.254/latest/meta-data/]": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_security::test_url_validation_rejects_unsafe[http://metadata.google.internal/]": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_security::test_url_validation_rejects_unsafe[http://10.0.0.5/]": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_security::test_url_validation_accepts_public[https://example.com/]": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_security::test_url_validation_accepts_public[http://example.com/path?q=1]": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_security::test_dns_private_rejected": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_security::test_dns_resolution_failure_fail_closed": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_security::test_domain_not_allowlisted_rejected": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_security::test_no_approved_sources_fetches_nothing": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_security::test_http_200_html_success": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_security::test_http_error_statuses_truthful_failure[403]": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_security::test_http_error_statuses_truthful_failure[404]": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_security::test_http_error_statuses_truthful_failure[429]": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_security::test_http_error_statuses_truthful_failure[500]": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_security::test_timeout_failure": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_security::test_tls_error_surfaced": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_security::test_oversized_response_rejected": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_security::test_unsupported_content_type_rejected": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_security::test_excessive_redirects_rejected": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_security::test_public_to_private_redirect_blocked": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_security::test_malformed_html_no_fabrication": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_public_source_security::test_empty_source_document": {
+      "files": [
+        "pytest_kilo.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_negative_workflow_acceptance.TestConnectedNegativeWorkflows::test_outbound_call_without_consent_is_blocked": {
+      "files": [
+        "pytest_neg_corr.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_negative_workflow_acceptance.TestConnectedNegativeWorkflows::test_outbound_call_with_revoked_consent_is_blocked": {
+      "files": [
+        "pytest_neg_corr.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_negative_workflow_acceptance.TestConnectedNegativeWorkflows::test_outbound_call_to_dnc_contact_is_blocked": {
+      "files": [
+        "pytest_neg_corr.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_negative_workflow_acceptance.TestConnectedNegativeWorkflows::test_unknown_caller_requires_human_escalation": {
+      "files": [
+        "pytest_neg_corr.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_negative_workflow_acceptance.TestConnectedNegativeWorkflows::test_cross_tenant_contact_is_not_resolved": {
+      "files": [
+        "pytest_neg_corr.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_correlation_trace.TestCorrelationTrace::test_correlation_id_propagates_through_inbound_handler": {
+      "files": [
+        "pytest_neg_corr.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_correlation_trace.TestCorrelationTrace::test_correlation_id_propagates_through_outbound_executor": {
+      "files": [
+        "pytest_neg_corr.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_correlation_trace.TestCorrelationTrace::test_correlation_id_propagates_through_escalation": {
+      "files": [
+        "pytest_neg_corr.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_correlation_trace.TestCorrelationTrace::test_audit_event_creation_with_correlation": {
+      "files": [
+        "pytest_neg_corr.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_voice_e2e_audio::test_hindi_multiturn_audio_conversation": {
+      "files": [
+        "pytest_other.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_voice_e2e_audio::test_hinglish_multiturn_audio_conversation": {
+      "files": [
+        "pytest_other.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_voice_e2e_audio::test_english_multiturn_audio_conversation": {
+      "files": [
+        "pytest_other.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_voice_e2e_audio::test_duplicate_cancellation_and_uncertain_commercial_guardrail": {
+      "files": [
+        "pytest_other.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_tls_positive::test_positive_tls_trusted_cert": {
+      "files": [
+        "pytest_other.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_tls_positive::test_wrong_hostname_rejected": {
+      "files": [
+        "pytest_other.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_tls_positive::test_untrusted_cert_rejected": {
+      "files": [
+        "pytest_other.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_performance_benchmarks.TestPerformanceBenchmarks::test_enqueue_throughput_10_jobs": {
+      "files": [
+        "pytest_perf.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_performance_benchmarks.TestPerformanceBenchmarks::test_enqueue_throughput_50_jobs": {
+      "files": [
+        "pytest_perf.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_performance_benchmarks.TestPerformanceBenchmarks::test_enqueue_throughput_200_jobs": {
+      "files": [
+        "pytest_perf.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_performance_benchmarks.TestPerformanceBenchmarks::test_claim_throughput_10_jobs": {
+      "files": [
+        "pytest_perf.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_performance_benchmarks.TestPerformanceBenchmarks::test_claim_throughput_50_jobs": {
+      "files": [
+        "pytest_perf.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_performance_benchmarks.TestPerformanceBenchmarks::test_claim_throughput_200_jobs": {
+      "files": [
+        "pytest_perf.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_performance_benchmarks.TestPerformanceBenchmarks::test_resource_metrics_under_load": {
+      "files": [
+        "pytest_perf.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_performance_benchmarks.TestPerformanceBenchmarks::test_cost_accounting_simulated_vs_actual": {
+      "files": [
+        "pytest_perf.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_performance_benchmarks.TestPerformanceBenchmarks::test_duplicate_execution_prevention": {
+      "files": [
+        "pytest_perf.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_performance_benchmarks.TestPerformanceBenchmarks::test_queue_recovery_time": {
+      "files": [
+        "pytest_perf.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_performance_benchmarks.TestPerformanceBenchmarks::test_completed_jobs_throughput": {
+      "files": [
+        "pytest_perf.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_performance_benchmarks.TestPerformanceBenchmarks::test_end_to_end_processing_time": {
+      "files": [
+        "pytest_perf.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_performance_benchmarks.TestPerformanceBenchmarks::test_duplicate_execution_count": {
+      "files": [
+        "pytest_perf.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_performance_benchmarks.TestPerformanceBenchmarks::test_retry_and_failure_counts": {
+      "files": [
+        "pytest_perf.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_performance_benchmarks.TestPerformanceBenchmarks::test_restart_recovery_time": {
+      "files": [
+        "pytest_perf.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_performance_benchmarks.TestPerformanceBenchmarks::test_three_job_concurrency_limit_preserved": {
+      "files": [
+        "pytest_perf.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_ssrf_rejects_internal_and_dangerous_urls[http://127.0.0.1/]": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_ssrf_rejects_internal_and_dangerous_urls[http://localhost/]": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_ssrf_rejects_internal_and_dangerous_urls[http://localhost.localdomain/]": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_ssrf_rejects_internal_and_dangerous_urls[http://10.0.0.1/]": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_ssrf_rejects_internal_and_dangerous_urls[http://172.16.0.1/]": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_ssrf_rejects_internal_and_dangerous_urls[http://192.168.1.1/]": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_ssrf_rejects_internal_and_dangerous_urls[http://169.254.169.254/latest/meta-data/]": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_ssrf_rejects_internal_and_dangerous_urls[http://100.64.0.1/]": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_ssrf_rejects_internal_and_dangerous_urls[http://0.0.0.0/]": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_ssrf_rejects_internal_and_dangerous_urls[http://[::1]/]": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_ssrf_rejects_internal_and_dangerous_urls[http://metadata.google.internal/]": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_ssrf_rejects_internal_and_dangerous_urls[http://metadata.azure.com/]": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_ssrf_rejects_internal_and_dangerous_urls[ftp://example.com/file]": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_ssrf_rejects_internal_and_dangerous_urls[file:///etc/passwd]": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_ssrf_rejects_internal_and_dangerous_urls[gopher://example.com/]": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_ssrf_allows_public_urls[https://example.com/]": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_ssrf_allows_public_urls[http://example.com/about]": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_ssrf_allows_public_urls[https://sub.example.co.uk/path?q=1]": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_ssrf_allows_public_urls[https://8.8.8.8/]": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_dns_resolves_to_public_address_is_safe": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_dns_resolves_to_private_address_is_rejected": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_dns_rebinding_private_after_public_check_rejected": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_dns_resolution_failure_is_fail_closed": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_literal_ip_skips_dns_and_uses_string_check": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_guard_response_rejects_excessive_redirects": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_guard_response_rejects_oversized_body": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_guard_response_rejects_unsupported_content_type": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_guard_response_allows_valid_html": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_live_fetch_is_disabled_by_default": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_prompt_injection_text_is_treated_as_data": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_real_review_endpoint_is_fail_closed": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_real_import_endpoint_is_fail_closed": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_client_supplied_reviewer_actor_grants_nothing": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_trusted_reviewer_override_allows_review_and_import": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_read_only_candidate_inspection_stays_open": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_security::test_cross_tenant_review_is_not_found": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_pipeline::test_research_job_creation_and_persistence": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_pipeline::test_research_job_status_update": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_pipeline::test_research_job_tenant_isolation": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_pipeline::test_candidate_creation_normalizes_name": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_pipeline::test_candidate_tenant_isolation": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_pipeline::test_candidate_tenant_job_fk_enforced": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_pipeline::test_evidence_storage_and_provenance": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_pipeline::test_qualification_score_is_bounded_and_explained": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_pipeline::test_qualification_high_score_requires_evidence": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_pipeline::test_duplicate_detection_by_normalized_name": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_pipeline::test_duplicate_detection_against_existing_crm_prospect": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_pipeline::test_review_state_transitions": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_pipeline::test_pending_candidate_cannot_import": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_pipeline::test_rejected_candidate_cannot_import": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_pipeline::test_approved_candidate_import_sets_no_outreach_permission": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_pipeline::test_repeated_import_is_rejected": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_pipeline::test_existing_crm_records_preserved_after_import": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_dossier::test_dossier_both_names_preserved": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_dossier::test_dossier_source_ids_and_record_ids": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_dossier::test_dossier_field_provenance": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_dossier::test_dossier_name_variants_not_conflict": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_dossier::test_dossier_missing_values_unknown": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_dossier::test_dossier_freshness_unknown_without_observation": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_dossier::test_dossier_idempotent": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_dossier::test_dossier_tenant_isolation": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_api::test_create_job_persists_and_lists": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_api::test_candidate_list_contract_is_array": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_api::test_candidate_detail_and_evidence": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_api::test_missing_candidate_returns_404": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_api::test_review_queue_shows_review_ready": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_api::test_approval_and_import_remain_403": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_api::test_no_outreach_permission_on_forbidden_import": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_api::test_existing_crm_records_unaffected": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_exec_auth::test_execution_denied_by_default": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_exec_auth::test_execution_allowed_with_fixture_mode_and_trusted_executor": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_exec_auth::test_non_allowlisted_fixture_set_rejected": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_exec_auth::test_synthetic_provenance_persisted": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_exec_auth::test_synthetic_candidate_no_import_or_outreach": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_research_exec_auth::test_execution_tenant_isolation": {
+      "files": [
+        "pytest_research.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_inbound_call_intelligence.TestInboundCallInitialization::test_initialize_call_creates_queued_state": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_inbound_call_intelligence.TestInboundCallInitialization::test_call_state_transitions": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_inbound_call_intelligence.TestInboundCallInitialization::test_get_call_events": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_inbound_call_intelligence.TestCallerIdentityResolution::test_known_caller_resolved": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_inbound_call_intelligence.TestCallerIdentityResolution::test_unknown_caller_handling": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_inbound_call_intelligence.TestCallerIdentityResolution::test_cross_tenant_caller_not_resolved": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_inbound_call_intelligence.TestConversationContext::test_active_campaign_loaded": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_inbound_call_intelligence.TestConversationContext::test_no_active_campaign_still_connects": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_inbound_call_intelligence.TestDuplicateEventProtection::test_duplicate_correlation_id_rejected": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_inbound_call_intelligence.TestDuplicateEventProtection::test_different_correlation_ids_allowed": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_inbound_call_intelligence.TestOutcomeClassification::test_known_caller_with_consent_connects": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_inbound_call_intelligence.TestOutcomeClassification::test_known_caller_without_consent_escalates": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_inbound_call_intelligence.TestHumanEscalation::test_escalate_inbound_call": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_inbound_call_intelligence.TestCallEnd::test_end_call_with_outcome": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_outbound_call_intelligence.TestOutboundCallExecution::test_execute_completed_call": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_outbound_call_intelligence.TestOutboundCallExecution::test_consent_denied_blocks_call": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_outbound_call_intelligence.TestOutboundCallExecution::test_dnc_blocks_call": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_outbound_call_intelligence.TestOutboundCallExecution::test_job_not_found": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_outbound_call_intelligence.TestOutboundCallExecution::test_terminal_job_rejected": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_outbound_call_intelligence.TestRetryPolicies::test_retry_scheduled_on_busy": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_outbound_call_intelligence.TestRetryPolicies::test_max_attempts_reached_fails": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_outbound_call_intelligence.TestCampaignBlocking::test_paused_campaign_blocks_call": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_audio_pipeline.TestAudioSessionLifecycle::test_create_session": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_audio_pipeline.TestAudioSessionLifecycle::test_get_session": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_audio_pipeline.TestAudioSessionLifecycle::test_get_nonexistent_session": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_audio_pipeline.TestAudioTurnProcessing::test_process_audio_turn": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_audio_pipeline.TestAudioTurnProcessing::test_silence_handling": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_audio_pipeline.TestAudioTurnProcessing::test_turn_taking_persists_context": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_audio_pipeline.TestInterruption::test_interruption_yields_to_caller": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_audio_pipeline.TestCancellation::test_cancel_session": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_audio_pipeline.TestSilenceTimeout::test_short_silence": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_audio_pipeline.TestSilenceTimeout::test_long_silence_timeout": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_audio_pipeline.TestMetrics::test_latency_metrics_recorded": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_audio_pipeline.TestMetrics::test_fallback_on_tts_failure": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_escalation_handler.TestCustomerRequestedTransfer::test_customer_requested_transfer": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_escalation_handler.TestCustomerRequestedTransfer::test_low_confidence_escalation": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_escalation_handler.TestCustomerRequestedTransfer::test_complex_objection_escalation": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_escalation_handler.TestSensitiveCommercialApproval::test_sensitive_commercial_requires_owner_approval": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_escalation_handler.TestSensitiveCommercialApproval::test_owner_approval_completes_transfer": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_escalation_handler.TestSensitiveCommercialApproval::test_ai_cannot_override_owner_approval": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_escalation_handler.TestFailedTransferRecovery::test_failed_transfer_recovery": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_escalation_handler.TestEscalationQueue::test_escalation_added_to_queue": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_escalation_handler.TestEscalationQueue::test_escalation_queue_filter": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_escalation_handler.TestSupervisorAcknowledgement::test_supervisor_acknowledges_pending_escalation": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_escalation_handler.TestConversationSummary::test_create_conversation_summary": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_call_history.TestCallRecordCreation::test_create_call_record": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_call_history.TestCallRecordCreation::test_inbound_call_record": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_call_history.TestCallRecordFiltering::test_tenant_boundary_protection": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_call_history.TestCallRecordFiltering::test_filter_by_outcome": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_call_history.TestCallRecordFiltering::test_filter_by_direction": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_call_history.TestCallRecordStats::test_call_stats": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_call_history.TestCallRecordSecurity::test_transcript_authorized_flag": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_call_history.TestCallRecordSecurity::test_no_credentials_stored": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reliability.TestCostAccounting::test_record_call_cost": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reliability.TestCostAccounting::test_cost_summary": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reliability.TestCostAccounting::test_cost_distinguishes_simulated_from_actual": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reliability.TestCostAccounting::test_reset": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reliability.TestCircuitBreaker::test_closed_state_allows_calls": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reliability.TestCircuitBreaker::test_opens_after_threshold_failures": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reliability.TestCircuitBreaker::test_blocks_calls_when_open": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reliability.TestCircuitBreaker::test_half_open_after_recovery_timeout": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reliability.TestCircuitBreaker::test_closes_after_success_in_half_open": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reliability.TestCircuitBreaker::test_call_through_circuit_breaker": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reliability.TestCircuitBreaker::test_call_blocks_when_open": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reliability.TestReliabilityMonitor::test_record_job_latency": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reliability.TestReliabilityMonitor::test_resource_metrics": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reliability.TestReliabilityMonitor::test_detect_stuck_sessions": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reliability.TestReliabilityMonitor::test_uptime": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_reliability.TestCircuitBreakerIntegration::test_circuit_breaker_in_metrics": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_connected_acceptance.TestConnectedWorkflowSuccessful::test_successful_workflow": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_connected_acceptance.TestConnectedWorkflowProhibited::test_consent_denied_workflow": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_connected_acceptance.TestConnectedWorkflowProhibited::test_dnc_blocked_workflow": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_connected_acceptance.TestConnectedWorkflowEscalation::test_escalation_in_workflow": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_connected_acceptance.TestWorkflowEvidence::test_audit_trail_captured": {
+      "files": [
+        "pytest_telephony.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_voice_sales_simulation::test_voice_scenario_a_discovery": {
+      "files": [
+        "pytest_voice_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_voice_sales_simulation::test_voice_scenario_b_payroll_requirements": {
+      "files": [
+        "pytest_voice_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_voice_sales_simulation::test_voice_scenario_c_product_recommendation": {
+      "files": [
+        "pytest_voice_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_voice_sales_simulation::test_voice_scenario_d_pricing_clarification": {
+      "files": [
+        "pytest_voice_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_voice_sales_simulation::test_voice_scenario_e_customer_objection": {
+      "files": [
+        "pytest_voice_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_voice_sales_simulation::test_voice_scenario_f_negotiation_within_limits": {
+      "files": [
+        "pytest_voice_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_voice_sales_simulation::test_voice_scenario_g_unauthorized_discount": {
+      "files": [
+        "pytest_voice_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_voice_sales_simulation::test_voice_scenario_h_customer_refusal": {
+      "files": [
+        "pytest_voice_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_voice_sales_simulation::test_voice_scenario_i_human_escalation": {
+      "files": [
+        "pytest_voice_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_voice_sales_simulation::test_voice_scenario_j_multilingual": {
+      "files": [
+        "pytest_voice_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_voice_sales_simulation::test_voice_guardrails": {
+      "files": [
+        "pytest_voice_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_voice_sales_simulation::test_voice_missing_csrf": {
+      "files": [
+        "pytest_voice_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_voice_sales_simulation::test_voice_invalid_language": {
+      "files": [
+        "pytest_voice_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_voice_sales_simulation::test_voice_empty_transcript": {
+      "files": [
+        "pytest_voice_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    },
+    "tests.test_voice_sales_simulation::test_voice_missing_transcript": {
+      "files": [
+        "pytest_voice_sales.xml"
+      ],
+      "passed": true,
+      "skipped": false
+    }
+  }
+}

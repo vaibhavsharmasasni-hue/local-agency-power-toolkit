@@ -1,27 +1,11 @@
 {
   "datasetSize": 32,
-  "intentAccuracy": 0.78125,
+  "intentAccuracy": 0.75,
   "langAccuracy": 1.0,
   "numberAccuracy": 0.875,
   "currencyAccuracy": 0.875,
-  "wer": 0.5211572281884783,
+  "wer": 0.5287217123154623,
   "failures": [
-    {
-      "id": 12,
-      "text": "हमें 100 कर्मचारियों के लिए स्वचालित पेरोल चाहिए",
-      "expectedIntent": "discovery",
-      "detectedIntent": "general",
-      "expectedLang": "hi",
-      "detectedLang": "hi",
-      "expectedNumbers": [
-        100
-      ],
-      "detectedNumbers": [],
-      "expectedCurrency": [],
-      "detectedCurrency": [],
-      "wer": 0.875,
-      "transcript": "अमे इच्सो कर्मचार्यों किलिए, स्वचालित पेरूल चाहीए"
-    },
     {
       "id": 16,
       "text": "Hello, mujhe payroll system chahiye",
@@ -33,14 +17,14 @@
       "detectedNumbers": [],
       "expectedCurrency": [],
       "detectedCurrency": [],
-      "wer": 0.8,
-      "transcript": "Hello Madhav, Peola System Shahita"
+      "wer": 1.0,
+      "transcript": "Hello Motherhood, Be Your System Chahida"
     },
     {
       "id": 17,
       "text": "Humare paas 100 employees hain aur humein automated payroll chahiye",
       "expectedIntent": "discovery",
-      "detectedIntent": "discovery",
+      "detectedIntent": "general",
       "expectedLang": "hi-en",
       "detectedLang": "en",
       "expectedNumbers": [
@@ -49,8 +33,8 @@
       "detectedNumbers": [],
       "expectedCurrency": [],
       "detectedCurrency": [],
-      "wer": 0.8,
-      "transcript": "Hume pass XOR employees HIN or Humeen automated build shahiye"
+      "wer": 1.0,
+      "transcript": "Qme Puzz XO Umbri's Hand-O-Humane-Automated-Pewl-Chahili"
     },
     {
       "id": 18,
@@ -63,8 +47,8 @@
       "detectedNumbers": [],
       "expectedCurrency": [],
       "detectedCurrency": [],
-      "wer": 1.1428571428571428,
-      "transcript": "This means higher you mean this couldn't Shahidaral."
+      "wer": 1.5714285714285714,
+      "transcript": "Ye baat main the hire you mean this kund chahi dal."
     },
     {
       "id": 20,
@@ -80,7 +64,7 @@
       "expectedCurrency": [],
       "detectedCurrency": [],
       "wer": 1.0,
-      "transcript": "Kaurabh B. Spatisha Diskond Dasakth Hain."
+      "transcript": "Kaur abhis patishya diskant desak thehing."
     },
     {
       "id": 22,
@@ -93,8 +77,8 @@
       "detectedNumbers": [],
       "expectedCurrency": [],
       "detectedCurrency": [],
-      "wer": 0.875,
-      "transcript": "You may business key little I best solution much car"
+      "wer": 0.75,
+      "transcript": "You may business key right best solution much carl"
     },
     {
       "id": 23,
@@ -107,8 +91,22 @@
       "detectedNumbers": [],
       "expectedCurrency": [],
       "detectedCurrency": [],
-      "wer": 0.8,
-      "transcript": "Main ye deel nahay ka ahak ye baat kasthri haa"
+      "wer": 0.7,
+      "transcript": "Many deal nahi kar aha ye baat kustani hain."
+    },
+    {
+      "id": 24,
+      "text": "Customer memory mein yeh record save karo",
+      "expectedIntent": "memory",
+      "detectedIntent": "general",
+      "expectedLang": "hi-en",
+      "detectedLang": "en",
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "wer": 1.0,
+      "transcript": "Custom MIMEIN is the code sale car."
     },
     {
       "id": 26,
@@ -140,15 +138,13 @@
       "expectedNumbers": [
         75000
       ],
-      "detectedNumbers": [
-        75000
-      ],
+      "detectedNumbers": [],
       "expectedCurrency": [
         75000
       ],
       "detectedCurrency": [],
-      "wer": 1.0,
-      "transcript": "We have 75,000 Badritha Arqed. Yes."
+      "wer": 1.1666666666666667,
+      "transcript": "Hami Pashtar, Hazaar Badrit Alkeet Kiya. Haat."
     },
     {
       "id": 28,
@@ -168,7 +164,7 @@
       ],
       "detectedCurrency": [],
       "wer": 0.3333333333333333,
-      "transcript": "The quote is RS, 150,000 for the full implementation."
+      "transcript": "The quote is R.S. 150,000 for the full implementation."
     },
     {
       "id": 32,
@@ -181,14 +177,16 @@
         6,
         200000
       ],
-      "detectedNumbers": [],
+      "detectedNumbers": [
+        6
+      ],
       "expectedCurrency": [
         200000
       ],
       "detectedCurrency": [],
-      "wer": 0.6,
-      "transcript": "the implementation will take six months and cost around rupee two zero zero thousand."
+      "wer": 0.5,
+      "transcript": "The implementation will take 6 months and cost around rupee two zero zero thousand."
     }
   ],
-  "timestamp": "2026-11-29 16:56:51"
+  "timestamp": "2026-11-29 22:08:36"
 }

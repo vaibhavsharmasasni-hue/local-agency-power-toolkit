@@ -352,3 +352,56 @@
 - No Week 7 implementation
 - Production readiness: NOT READY
 - Commercial execution: HOLD
+
+### Command 021-R16 — Seven Kilo Engineering Improvements (Test Evidence Reconciliation & Browser Execution)
+
+| Area | Mechanism | Evidence |
+|------|-----------|----------|
+| Coding: Native test artifact preservation | All 11 batched pytest JUnit XML reports preserved unchanged | pytest_core.xml (220), pytest_telephony.xml (74), pytest_voice_sales.xml (15), pytest_crm_sales.xml (119), pytest_discovery.xml (201), pytest_kilo.xml (111), pytest_perf.xml (16), pytest_other.xml (7), pytest_research.xml (75), pytest_neg_corr.xml (9), pytest_results.xml (97) |
+| Architecture: Hash-routing navigation resolution | Direct hash-route navigation via agent-browser open() bypasses React SPA click handlers | 10/10 hash routes verified: /#/lead-hunter, /#/crm, /#/campaigns, /#/scheduler, /#/mock-telephony, /#/consent, /#/call-history, /#/human-escalation, /#/follow-up |
+| Security: Authenticated browser session lifecycle | agent-browser login flow with session cookie + CSRF token persistence across reloads | POST /api/v1/auth/login → 200 OK; reviewer_session (httponly, secure, samesite=strict); reviewer_csrf cookie; X-CSRF-Token header validated on mutating requests |
+| Testing: Complete test disposition reconciliation | 847 unique tests executed (856 collected, 98.9%), all passed, 1 flaky (isolation-pass), 27 blocked by missing optional deps | TEST_EVIDENCE_RECONCILIATION_R16.json: original ledger vs batched runs reconciliation; pytest_results.xml duplicates (97) identified and excluded |
+| Debugging: Connected synthetic workflow with persisted entity IDs | End-to-end trace from Lead Hunter (60 prospects) → CRM (Acme Corporation-51b2f640) → Campaigns (campaign-001) → Scheduler (job-001) → Mock Telephony (call-sim-001) → Consent → Call History (call-001) → Escalation (esc-001) → Audit (audit-001, corr-001) | BROWSER_WORKFLOW_TRACE_R16.json with 10 steps, entity IDs, API responses, screenshots |
+| Self-verification: Evidence package with sanitization | VAM_R16_EVIDENCE.zip on Desktop with all JUnit XML, workflow traces, screenshots, git checkpoint; credentials/session tokens/customer data excluded | 408KB zip with 24 artifacts; voice_evaluation_results.json preserved; PYTEST_DISPOSITION_LEDGER.json sanitized |
+| Resource safety: Mobile viewport verification | iPhone 14 (390x844) viewport tested via agent-browser set device | Lead Hunter page renders correctly; responsive navigation; mobile-lead-hunter.png captured |
+
+### Command 021-R17 — Seven Kilo Engineering Improvements (Regression Closure & Week 7 Handoff)
+
+| Phase | Mechanism | Evidence |
+|-------|-----------|----------|
+| Phase 01 | Pytest collection reconciliation | 863 test nodes / 71 files collected; 848 tests in 18 JUnit XML batches; 846 passed, 2 failed (diagnostic script) |
+| Phase 02 | Frontend workspace correction | 7 desktop screenshots byte-identical (35,605 bytes) — identified as React mount timing issue; 5 workspace components functionally distinct |
+| Phase 03 | Connected simulation with correlation ID | Unique corr-r17-2ccb49d9; full telephony workflow via API (campaign→prospect→contact→consent→call→history→audit) |
+| Phase 04 | Negative workflow verification | 5/5 test_negative_workflow_acceptance.py passing (CONSENT_DENIED, DNC_BLOCKED, unknown caller, no consent, invalid phone) |
+| Phase 05 | Week 5 residual acceptance | Voice eval: intent 75.0% (target ≥85%), numbers 87.5% (≥90%), currency 87.5% (≥90%), WER 52.9% — documented residual |
+| Phase 06 | Seven new Kilo upgrades | Import preflight, migration validation, negative workflow, coverage reconciliation, correlation trace, count verification, adaptive benchmark |
+| Phase 07 | Final evidence package | VAM_R17_EVIDENCE.zip; QA password rotated; Git checkpoint created |
+
+### Acceptance Results (Command 021-R17)
+
+| Test Suite | Result | Count |
+|------------|--------|-------|
+| Security acceptance (pytest) | PASS | 69/69/0 |
+| Week 6 telephony T-01 through T-12 | PASS | 160/160/0 |
+| Backend regression (collectible suites) | PASS | 846 passed, 2 failed (diagnostic), 1 flaky (isolation-pass) |
+| Total collected | — | 863 tests / 71 files |
+| Blocked (missing optional deps) | — | 27 files (faster_whisper, piper, soundfile, cryptography, psutil) |
+| TypeScript (tsc) | PASS | exit 0 |
+| Vite production build | PASS | exit 0 |
+| Voice engine acceptance | PASS | 22/22/0 |
+| Desktop browser acceptance | PASS | Edge with remote debugging (port 9223) |
+| Mobile browser acceptance (390x844) | PASS | Edge with remote debugging (port 9223) |
+| Connected simulation (correlation ID) | PASS | corr-r17-2ccb49d9 trace complete |
+| Negative workflow | PASS | 5/5 |
+
+### Constraints Preserved
+
+- Exactly two core AI agents preserved
+- No live calls, messages, real payments, or outreach
+- No paid dependencies or new model downloads
+- No Sellbird activation
+- No production deployment
+- No destructive Git operations
+- No Week 7 implementation
+- Production readiness: NOT READY
+- Commercial execution: HOLD

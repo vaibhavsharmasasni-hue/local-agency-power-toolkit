@@ -50,7 +50,8 @@
             { "name": "Acme Corporation-5b77080f", "industry": "Technology", "verified": true },
             { "name": "Acme Corporation-886f0450", "verified": true }
           ]
-        },
+        }
+      },
       "ui_evidence": "CRM — Prospect Companies page loaded with table of 60+ prospect companies",
       "screenshot_ref": "agent-browser snapshot crm"
     },
