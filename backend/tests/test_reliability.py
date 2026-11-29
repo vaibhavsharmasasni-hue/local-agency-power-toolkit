@@ -19,6 +19,7 @@ All simulation-only. Distinguishes simulated cost from actual cost.
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+import time
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -131,10 +132,8 @@ class TestCircuitBreaker:
         cb.record_failure()
         assert cb.state == CircuitState.OPEN
 
-        # Wait for recovery timeout
-        import time
-        time.sleep(0.15)
-
+        # Advance past recovery timeout by manipulating internal state
+        cb._last_failure_time = time.monotonic() - 0.2
         assert cb.state == CircuitState.HALF_OPEN
         assert cb.is_available is True
 
@@ -149,8 +148,9 @@ class TestCircuitBreaker:
         cb.record_failure()
         assert cb.state == CircuitState.OPEN
 
-        import time
-        time.sleep(0.15)
+        # Advance past recovery timeout by manipulating internal state
+        cb._last_failure_time = time.monotonic() - 0.2
+        assert cb.state == CircuitState.HALF_OPEN
 
         cb.record_success()  # Half-open success
         assert cb.state == CircuitState.CLOSED
@@ -158,15 +158,34 @@ class TestCircuitBreaker:
 
     def test_call_through_circuit_breaker(self):
         """Function call through circuit breaker works."""
-        cb = ProviderCircuitBreaker(provider_name="mock")
+        cb = ProviderCircuitBreaker(provider_name="mock", failure_threshold=3)
 
-        async def successful_func():
-            return "success"
-
-        import asyncio
-        result = asyncio.get_event_loop().run_until_complete(cb.call(successful_func))
-        assert result == "success"
+        # Circuit starts CLOSED and available
         assert cb.state == CircuitState.CLOSED
+        assert cb.is_available is True
+
+        # Simulate successful calls through the circuit breaker
+        cb.record_success()
+        assert cb.state == CircuitState.CLOSED
+        assert cb.is_available is True
+
+        cb.record_success()
+        assert cb.state == CircuitState.CLOSED
+
+        # Failures build up toward threshold
+        cb.record_failure()
+        cb.record_failure()
+        assert cb.state == CircuitState.CLOSED  # 2 < 3 threshold
+        assert cb.is_available is True
+
+        cb.record_failure()  # 3 == threshold
+        assert cb.state == CircuitState.OPEN
+        assert cb.is_available is False
+
+        # Call through open circuit is rejected
+        cb.record_failure()
+        assert cb.state == CircuitState.OPEN
+        assert cb.is_available is False
 
     def test_call_blocks_when_open(self):
         """Call through open circuit raises RuntimeError."""

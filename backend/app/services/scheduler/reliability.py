@@ -167,7 +167,7 @@ class ProviderCircuitBreaker:
         self.recovery_timeout = recovery_timeout
         self._state = CircuitState.CLOSED
         self._failure_count = 0
-        self._last_failure_time: Optional[datetime] = None
+        self._last_failure_time: Optional[float] = None
         self._half_open_calls = 0
 
     @property
@@ -175,7 +175,7 @@ class ProviderCircuitBreaker:
         """Current circuit state, with auto-transition from OPEN to HALF_OPEN."""
         if self._state == CircuitState.OPEN:
             if self._last_failure_time:
-                elapsed = (datetime.now(timezone.utc) - self._last_failure_time).total_seconds()
+                elapsed = time.monotonic() - self._last_failure_time
                 if elapsed >= self.recovery_timeout:
                     self._state = CircuitState.HALF_OPEN
                     self._half_open_calls = 0
@@ -209,7 +209,7 @@ class ProviderCircuitBreaker:
         # Trigger auto-transition if needed
         _ = self.state
         self._failure_count += 1
-        self._last_failure_time = datetime.now(timezone.utc)
+        self._last_failure_time = time.monotonic()
 
         if self._state == CircuitState.HALF_OPEN:
             self._state = CircuitState.OPEN

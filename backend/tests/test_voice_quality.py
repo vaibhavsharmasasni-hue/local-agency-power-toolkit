@@ -14,18 +14,24 @@ import time
 import json
 import re
 import sys
+import os
 
-sys.path.insert(0, 'D:\\vam ai agency\\backend')
+# Use local paths (sandbox-compatible)
+base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(base_dir, 'backend'))
 
 from app.api.v1.voice import _detect_intent
 
-# Load STT model
-model_dir = r'C:\Users\User\.cache\huggingface\hub\models--Systran--faster-whisper-tiny\snapshots\d90ca5fe260221311c53c58e660288d3deb8d356'
-stt_model = WhisperModel(model_dir, device='cpu', compute_type='int8')
+# Load STT model (Small model - local directory)
+model_dir = os.path.join(base_dir, "voice_engine", "stt_models", "faster-whisper-small")
+model_dir = os.path.abspath(model_dir)
+stt_model = WhisperModel(model_dir, device='cpu', compute_type='int8', local_files_only=True)
 
 # Load TTS models
-en_voice = PiperVoice.load(r'D:\vam ai agency\voice_engine\tts_models\en_US-lessac-medium.onnx')
-hi_voice = PiperVoice.load(r'D:\vam ai agency\voice_engine\tts_models\hi_IN-priyamvada-medium.onnx')
+en_voice_path = os.path.join(base_dir, "voice_engine", "tts_models", "en_US-lessac-medium.onnx")
+hi_voice_path = os.path.join(base_dir, "voice_engine", "tts_models", "hi_IN-priyamvada-medium.onnx")
+en_voice = PiperVoice.load(en_voice_path)
+hi_voice = PiperVoice.load(hi_voice_path)
 
 # Frozen held-out evaluation dataset (32 audio samples)
 TEST_CASES = [
@@ -216,7 +222,8 @@ results = {
     "failures": failures,
     "timestamp": time.strftime("%Y-%m-%d %H:%M:%S")
 }
-with open("D:\\vam ai agency\\backend\\tests\\voice_evaluation_results.json", "w", encoding="utf-8") as f:
+output_path = os.path.join(base_dir, "backend", "tests", "voice_evaluation_results.json")
+with open(output_path, "w", encoding="utf-8") as f:
     json.dump(results, f, indent=2, ensure_ascii=False)
 
 print(f"\nResults saved to voice_evaluation_results.json")
