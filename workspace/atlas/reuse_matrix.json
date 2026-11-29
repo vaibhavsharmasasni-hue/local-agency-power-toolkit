@@ -1,0 +1,28 @@
+{
+  "version": "1.2",
+  "components": [
+    {"name": "atlas_core.record_store", "classification": "REUSE", "reason": "Proven append-only storage with atomic writes"},
+    {"name": "atlas_core.entity_registry", "classification": "REUSE", "reason": "Entity deduplication and identity tracking"},
+    {"name": "atlas_core.keyword_index", "classification": "REUSE", "reason": "Keyword-based retrieval demonstrated"},
+    {"name": "atlas_core.project_index", "classification": "REUSE", "reason": "Project-scoped retrieval working"},
+    {"name": "atlas_core.verification_ranking", "classification": "REUSE", "reason": "Verification-status-aware ranking implemented"},
+    {"name": "atlas_runtime_v2", "classification": "REUSE", "reason": "Production entry point validated via 8-thread test"},
+    {"name": "phase2_memory_layers", "classification": "REUSE", "reason": "All 6 layers seeded and retrieval-demonstrated"},
+    {"name": "phase3_world_model", "classification": "REUSE", "reason": "4-hop traversal and temporal retrieval PASS"},
+    {"name": "phase4_retrieval", "classification": "REUSE", "reason": "Hybrid retrieval demonstrated on 3 tasks"},
+    {"name": "phase5_business_intelligence", "classification": "IMPLEMENT", "reason": "Business intelligence layer needs implementation"},
+    {"name": "phase6_security_controls", "classification": "IMPLEMENT", "reason": "Security, recovery, isolation, resource controls"},
+    {"name": "phase7_runtime_integration", "classification": "IMPLEMENT", "reason": "Runtime and cross-engine integration"},
+    {"name": "graph_database", "classification": "BLOCKED", "reason": "Optional per contract - no new databases"},
+    {"name": "paid_embeddings", "classification": "BLOCKED", "reason": "Optional per contract - no paid embedding services"},
+    {"name": "phase8_ten_demos", "classification": "EXTEND", "reason": "Extend existing retrieval to 10 mandatory demonstrations"},
+    {"name": "phase9_held_out_exams", "classification": "EXTEND", "reason": "Extend to 30 independent held-out acceptance tests"}
+  ],
+  "summary": {
+    "total": 16,
+    "reuse": 9,
+    "implement": 3,
+    "extend": 2,
+    "blocked": 2
+  }
+}

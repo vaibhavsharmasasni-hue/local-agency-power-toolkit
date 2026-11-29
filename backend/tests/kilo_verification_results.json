@@ -1,0 +1,106 @@
+{
+  "improvement_1_config": {
+    "default_stt_model_en": "base",
+    "default_stt_model_hi": "small",
+    "default_max_discount": 15.0,
+    "default_beam_size": 3,
+    "env_override_stt_model_en": "small",
+    "env_override_max_discount": 10.0,
+    "env_override_works": true,
+    "engine_uses_config": true,
+    "passed": true
+  },
+  "improvement_2_metrics": {
+    "latency_tracking": true,
+    "quality_tracking": true,
+    "error_tracking": true,
+    "sample_count": 2,
+    "intent_accuracy": 100.0,
+    "number_accuracy": 50.0,
+    "engine_has_metrics": true,
+    "passed": true
+  },
+  "improvement_3_pipeline": {
+    "PipelineContext_exists": true,
+    "PipelineStage_exists": true,
+    "Pipeline_exists": true,
+    "timed_stage_exists": true,
+    "pipeline_composition_works": true,
+    "pipeline_stages_count": 2,
+    "timed_stage_works": true,
+    "passed": true
+  },
+  "improvement_4_resilience": {
+    "cb_initial_state": "closed",
+    "cb_after_failures": "open",
+    "cb_after_timeout": "half-open",
+    "cb_after_success": "closed",
+    "retry_result": "success",
+    "retry_attempts": 3,
+    "passed": true
+  },
+  "improvement_5_audio_preprocessing": {
+    "AudioPreprocessor_exists": true,
+    "preprocessor_created": true,
+    "engine_has_preprocessor": true,
+    "preprocessor_config": {
+      "target_sr": 16000,
+      "normalize": true,
+      "trim_silence": true
+    },
+    "passed": true
+  },
+  "improvement_6_model_cache": {
+    "ModelCache_exists": true,
+    "cache_created": true,
+    "verification_results": {
+      "tiny": {
+        "status": "verified",
+        "path": "/sessions/friendly-practical-cannon/mnt/vam ai agency/backend/app/services/voice/../../../../voice_engine/stt_models/faster-whisper-tiny",
+        "size_mb": 72.0,
+        "expected_mb": 75
+      },
+      "base": {
+        "status": "verified",
+        "path": "/sessions/friendly-practical-cannon/mnt/vam ai agency/backend/app/services/voice/../../../../voice_engine/stt_models/faster-whisper-base",
+        "size_mb": 138.5,
+        "expected_mb": 148
+      },
+      "small": {
+        "status": "verified",
+        "path": "/sessions/friendly-practical-cannon/mnt/vam ai agency/backend/app/services/voice/../../../../voice_engine/stt_models/faster-whisper-small",
+        "size_mb": 461.1,
+        "expected_mb": 488
+      }
+    },
+    "models_verified": 3,
+    "engine_has_cache": true,
+    "engine_verify_works": true,
+    "passed": true
+  },
+  "improvement_7_commercial_guardrails": {
+    "CommercialGuardrails_exists": true,
+    "guardrails_created": true,
+    "discount_10_allowed": true,
+    "discount_20_rejected": true,
+    "max_discount_guardrail_applied": true,
+    "refusal_respected": true,
+    "escalation_triggered": true,
+    "escalation_guardrail": true,
+    "no_invented_quotes": true,
+    "quotes_guardrail": true,
+    "engine_has_guardrails": true,
+    "passed": true
+  },
+  "factory_function": {
+    "config": true,
+    "metrics": true,
+    "preprocessor": true,
+    "model_cache": true,
+    "guardrails": true,
+    "stt_circuit_breaker": true,
+    "tts_circuit_breaker": true,
+    "passed": true
+  },
+  "overall_passed": true
+}

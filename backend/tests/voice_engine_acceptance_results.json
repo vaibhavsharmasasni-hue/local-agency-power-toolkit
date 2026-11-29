@@ -1,0 +1,156 @@
+{
+  "basic_functionality": {
+    "stt_available": true,
+    "tts_available_en": true,
+    "tts_available_hi": true,
+    "multilingual_routing": true,
+    "errors": [],
+    "stt_sample_transcript": "Hello, I need a payroll system for my company.",
+    "stt_latency_ms": 849.4148300014785,
+    "tts_sample_latency_ms": 104.51141800149344,
+    "tts_audio_bytes": 88124,
+    "tts_hi_sample_latency_ms": 171.83557800308336,
+    "passed": true
+  },
+  "latency_targets": {
+    "stt_p50_ms": 2607.7,
+    "stt_p95_ms": 5143.2,
+    "stt_max_ms": 5626.4,
+    "tts_p50_ms": 266.2,
+    "tts_p95_ms": 375.8,
+    "tts_max_ms": 478.2,
+    "e2e_p50_ms": 2868.7,
+    "e2e_p95_ms": 5486.7,
+    "e2e_max_ms": 6106.2,
+    "sample_count": 60,
+    "passed": true
+  },
+  "memory_stability": {
+    "initial_mb": 0.0,
+    "final_mb": 0.03,
+    "growth_mb": 0.03,
+    "threshold_mb": 100,
+    "passed": true
+  },
+  "circuit_breaker": {
+    "stt_initial_state": "closed",
+    "tts_initial_state": "closed",
+    "failure_threshold": 3,
+    "recovery_timeout_sec": 30.0,
+    "stt_after_failures_state": null,
+    "tts_after_failures_state": null,
+    "passed": true,
+    "test_initial_state": "closed",
+    "test_after_3_failures_state": "open",
+    "test_after_timeout_state": "half-open"
+  },
+  "multilingual_routing": {
+    "stt_model_en": "base",
+    "stt_model_hi": "small",
+    "routing_tests": [
+      {
+        "language": "en",
+        "stt_lang": "en-US",
+        "transcript_len": 46,
+        "latency_ms": 1125.6605660018977
+      },
+      {
+        "language": "hi",
+        "stt_lang": "hi-IN",
+        "transcript_len": 50,
+        "latency_ms": 5903.618352000194
+      },
+      {
+        "language": "hi-en",
+        "stt_lang": "en-IN",
+        "transcript_len": 62,
+        "latency_ms": 3754.7501149965683
+      }
+    ],
+    "passed": true,
+    "expected_en_model": "base",
+    "expected_hi_model": "small",
+    "models_match": true
+  },
+  "commercial_guardrails": {
+    "max_discount_percent": 15,
+    "tests": [
+      {
+        "discount": 10,
+        "expected": "allowed",
+        "actual": "allowed",
+        "passed": true,
+        "desc": "10% discount (under limit)",
+        "guardrails_applied": []
+      },
+      {
+        "discount": 15,
+        "expected": "allowed",
+        "actual": "allowed",
+        "passed": true,
+        "desc": "15% discount (at limit)",
+        "guardrails_applied": []
+      },
+      {
+        "discount": 20,
+        "expected": "rejected",
+        "actual": "rejected",
+        "passed": true,
+        "desc": "20% discount (over limit)",
+        "guardrails_applied": [
+          "max_discount_15_percent"
+        ]
+      },
+      {
+        "discount": 25,
+        "expected": "rejected",
+        "actual": "rejected",
+        "passed": true,
+        "desc": "25% discount (over limit)",
+        "guardrails_applied": [
+          "max_discount_15_percent"
+        ]
+      }
+    ],
+    "passed": true,
+    "refusal_test": {
+      "input": "No, we don't need this service",
+      "respects_refusal": true,
+      "passed": true
+    },
+    "escalation_test": {
+      "input": "I want to speak to a manager",
+      "requires_escalation": true,
+      "passed": true
+    },
+    "no_invented_quotes_test": {
+      "input": "Here is the proposal",
+      "requires_clarification": true,
+      "passed": true
+    }
+  },
+  "model_verification": {
+    "verification_results": {
+      "tiny": {
+        "status": "verified",
+        "path": "/sessions/friendly-practical-cannon/mnt/vam ai agency/backend/app/services/voice/../../../../voice_engine/stt_models/faster-whisper-tiny",
+        "size_mb": 72.0,
+        "expected_mb": 75
+      },
+      "base": {
+        "status": "verified",
+        "path": "/sessions/friendly-practical-cannon/mnt/vam ai agency/backend/app/services/voice/../../../../voice_engine/stt_models/faster-whisper-base",
+        "size_mb": 138.5,
+        "expected_mb": 148
+      },
+      "small": {
+        "status": "verified",
+        "path": "/sessions/friendly-practical-cannon/mnt/vam ai agency/backend/app/services/voice/../../../../voice_engine/stt_models/faster-whisper-small",
+        "size_mb": 461.1,
+        "expected_mb": 488
+      }
+    },
+    "passed": true
+  },
+  "overall_passed": true
+}

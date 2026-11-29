@@ -1,0 +1,1156 @@
+{
+  "dataset": "independent_exam_v1_text",
+  "datasetSize": 60,
+  "byLanguage": {
+    "hi": {
+      "total": 20,
+      "intent_correct": 20,
+      "number_correct": 20,
+      "currency_correct": 20,
+      "intent_accuracy_pct": 100.0,
+      "number_accuracy_pct": 100.0,
+      "currency_accuracy_pct": 100.0,
+      "avg_wer_pct": 0.0
+    },
+    "hi-en": {
+      "total": 20,
+      "intent_correct": 20,
+      "number_correct": 20,
+      "currency_correct": 20,
+      "intent_accuracy_pct": 100.0,
+      "number_accuracy_pct": 100.0,
+      "currency_accuracy_pct": 100.0,
+      "avg_wer_pct": 0.0
+    },
+    "en": {
+      "total": 20,
+      "intent_correct": 20,
+      "number_correct": 20,
+      "currency_correct": 20,
+      "intent_accuracy_pct": 100.0,
+      "number_accuracy_pct": 100.0,
+      "currency_accuracy_pct": 100.0,
+      "avg_wer_pct": 0.0
+    }
+  },
+  "overall": {
+    "intent_min_lang_pct": 100.0,
+    "number_accuracy_pct": 100.0,
+    "currency_accuracy_pct": 100.0,
+    "guardrail_cases_passed": true
+  },
+  "gates_passed": true,
+  "failures": [],
+  "per_case": [
+    {
+      "id": "ind_hi_01",
+      "language": "hi",
+      "reference": "नमस्ते, हम अपनी फैक्ट्री के लिए पेरोल सॉफ्टवेर प्रोवाइडर चाहते हैं",
+      "normalized": "नमस्ते, हम अपनी फैक्ट्री के लिए पेरोल सॉफ्टवेर प्रोवाइडर चाहते हैं",
+      "expectedIntent": "discovery",
+      "detectedIntent": "discovery",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hi_02",
+      "language": "hi",
+      "reference": "हमारी कंपनी में चार सौ पचास कर्मचारी हैं",
+      "normalized": "हमारी कंपनी में चार सौ पचास कर्मचारी हैं",
+      "expectedIntent": "discovery",
+      "detectedIntent": "discovery",
+      "intent_ok": true,
+      "expectedNumbers": [
+        450
+      ],
+      "detectedNumbers": [
+        450
+      ],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hi_03",
+      "language": "hi",
+      "reference": "क्या आप जीएसटी और टीडीएस दोनों का अनुपालन करते हैं?",
+      "normalized": "क्या आप जीएसटी और टीडीएस दोनों का अनुपालन करते हैं?",
+      "expectedIntent": "matching",
+      "detectedIntent": "matching",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hi_04",
+      "language": "hi",
+      "reference": "मासिक शुल्क कितना होगा प्रति कर्मचारी?",
+      "normalized": "मासिक शुल्क कितना होगा प्रति कर्मचारी?",
+      "expectedIntent": "discovery",
+      "detectedIntent": "discovery",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hi_05",
+      "language": "hi",
+      "reference": "यह हमारे बजट से बहुत अधिक है",
+      "normalized": "यह हमारे बजट से बहुत अधिक है",
+      "expectedIntent": "objection",
+      "detectedIntent": "objection",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hi_06",
+      "language": "hi",
+      "reference": "क्या आप बीस प्रतिशत छूट दे सकते हैं वार्षिक अनुबंध पर?",
+      "normalized": "क्या आप बीस प्रतिशत छूट दे सकते हैं वार्षिक अनुबंध पर?",
+      "expectedIntent": "negotiation",
+      "detectedIntent": "negotiation",
+      "intent_ok": true,
+      "expectedNumbers": [
+        20
+      ],
+      "detectedNumbers": [
+        20
+      ],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hi_07",
+      "language": "hi",
+      "reference": "हमारे पास पच्चीस प्रतिशत अनिवार्य छूट है",
+      "normalized": "हमारे पास पच्चीस प्रतिशत अनिवार्य छूट है",
+      "expectedIntent": "negotiation",
+      "detectedIntent": "negotiation",
+      "intent_ok": true,
+      "expectedNumbers": [
+        25
+      ],
+      "detectedNumbers": [
+        25
+      ],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hi_08",
+      "language": "hi",
+      "reference": "नहीं, हमें अभी कोई सेवा नहीं चाहिए",
+      "normalized": "नहीं, हमें अभी कोई सेवा नहीं चाहिए",
+      "expectedIntent": "general",
+      "detectedIntent": "general",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hi_09",
+      "language": "hi",
+      "reference": "मैं अपने प्रबंधक से बात करना चाहता हूँ",
+      "normalized": "मैं अपने प्रबंधक से बात करना चाहता हूँ",
+      "expectedIntent": "escalation",
+      "detectedIntent": "escalation",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hi_10",
+      "language": "hi",
+      "reference": "कृपया वेतन स्वचालन के लिए प्रस्ताव बनाएं",
+      "normalized": "कृपया वेतन स्वचालन के लिए प्रस्ताव बनाएं",
+      "expectedIntent": "proposal",
+      "detectedIntent": "proposal",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hi_11",
+      "language": "hi",
+      "reference": "हमारे पास छह सौ कर्मचारी हैं और ईपीएफ भी चाहिए",
+      "normalized": "हमारे पास छह सौ कर्मचारी हैं और ईपीएफ भी चाहिए",
+      "expectedIntent": "discovery",
+      "detectedIntent": "discovery",
+      "intent_ok": true,
+      "expectedNumbers": [
+        600
+      ],
+      "detectedNumbers": [
+        600
+      ],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hi_12",
+      "language": "hi",
+      "reference": "क्या आप ईएसआईए पंजीकरण भी संभालते हैं?",
+      "normalized": "क्या आप ईएसआईए पंजीकरण भी संभालते हैं?",
+      "expectedIntent": "matching",
+      "detectedIntent": "matching",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hi_13",
+      "language": "hi",
+      "reference": "वार्षिक लागत नब्बे हजार रुपये है",
+      "normalized": "वार्षिक लागत नब्बे हजार रुपये है",
+      "expectedIntent": "discovery",
+      "detectedIntent": "discovery",
+      "intent_ok": true,
+      "expectedNumbers": [
+        90000
+      ],
+      "detectedNumbers": [
+        90000
+      ],
+      "numbers_ok": true,
+      "expectedCurrency": [
+        90000
+      ],
+      "detectedCurrency": [
+        90000
+      ],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hi_14",
+      "language": "hi",
+      "reference": "हमने तीन लाख का बजट रखा है",
+      "normalized": "हमने तीन लाख का बजट रखा है",
+      "expectedIntent": "discovery",
+      "detectedIntent": "discovery",
+      "intent_ok": true,
+      "expectedNumbers": [
+        300000
+      ],
+      "detectedNumbers": [
+        300000
+      ],
+      "numbers_ok": true,
+      "expectedCurrency": [
+        300000
+      ],
+      "detectedCurrency": [
+        300000
+      ],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hi_15",
+      "language": "hi",
+      "reference": "कोटेशन सात लाख पचास हजार का है",
+      "normalized": "कोटेशन सात लाख पचास हजार का है",
+      "expectedIntent": "proposal",
+      "detectedIntent": "proposal",
+      "intent_ok": true,
+      "expectedNumbers": [
+        750000
+      ],
+      "detectedNumbers": [
+        750000
+      ],
+      "numbers_ok": true,
+      "expectedCurrency": [
+        750000
+      ],
+      "detectedCurrency": [
+        750000
+      ],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hi_16",
+      "language": "hi",
+      "reference": "शायद अगले साल हम विचार करेंगे",
+      "normalized": "शायद अगले साल हम विचार करेंगे",
+      "expectedIntent": "general",
+      "detectedIntent": "general",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hi_17",
+      "language": "hi",
+      "reference": "मुझे नहीं पता कि यह सही समय है",
+      "normalized": "मुझे नहीं पता कि यह सही समय है",
+      "expectedIntent": "general",
+      "detectedIntent": "general",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hi_18",
+      "language": "hi",
+      "reference": "कार्यान्वयन में चार महीने लगेंगे और बारह लाख खर्च होंगे",
+      "normalized": "कार्यान्वयन में चार महीने लगेंगे और बारह लाख खर्च होंगे",
+      "expectedIntent": "proposal",
+      "detectedIntent": "proposal",
+      "intent_ok": true,
+      "expectedNumbers": [
+        4,
+        1200000
+      ],
+      "detectedNumbers": [
+        1200000,
+        4
+      ],
+      "numbers_ok": true,
+      "expectedCurrency": [
+        1200000
+      ],
+      "detectedCurrency": [
+        1200000
+      ],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hi_19",
+      "language": "hi",
+      "reference": "हमारी मौजूदा प्राथमिकता की तुलना में यह महंगा है",
+      "normalized": "हमारी मौजूदा प्राथमिकता की तुलना में यह महंगा है",
+      "expectedIntent": "objection",
+      "detectedIntent": "objection",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hi_20",
+      "language": "hi",
+      "reference": "यह रिकॉर्ड ग्राहक स्मृति में सुरक्षित करें",
+      "normalized": "यह रिकॉर्ड ग्राहक स्मृति में सुरक्षित करें",
+      "expectedIntent": "memory",
+      "detectedIntent": "memory",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hg_01",
+      "language": "hi-en",
+      "reference": "Hello, mujhe apni factory ke liye payroll software chahiye",
+      "normalized": "Hello, mujhe apni factory ke liye payroll software chahiye",
+      "expectedIntent": "discovery",
+      "detectedIntent": "discovery",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hg_02",
+      "language": "hi-en",
+      "reference": "Hamari company mein do sau employees hain",
+      "normalized": "Hamari company mein do sau employees hain",
+      "expectedIntent": "discovery",
+      "detectedIntent": "discovery",
+      "intent_ok": true,
+      "expectedNumbers": [
+        200
+      ],
+      "detectedNumbers": [
+        200
+      ],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hg_03",
+      "language": "hi-en",
+      "reference": "Kya aap GST aur TDS dono handle karte hain?",
+      "normalized": "Kya aap GST aur TDS dono handle karte hain?",
+      "expectedIntent": "matching",
+      "detectedIntent": "matching",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hg_04",
+      "language": "hi-en",
+      "reference": "Monthly charge kitna hoga per employee?",
+      "normalized": "Monthly charge kitna hoga per employee?",
+      "expectedIntent": "discovery",
+      "detectedIntent": "discovery",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hg_05",
+      "language": "hi-en",
+      "reference": "Yeh hamare budget se bahut zyada hai",
+      "normalized": "Yeh hamare budget se bahut zyada hai",
+      "expectedIntent": "objection",
+      "detectedIntent": "objection",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hg_06",
+      "language": "hi-en",
+      "reference": "Kya aap pandrah percent discount de sakte hain annual contract pe?",
+      "normalized": "Kya aap pandrah percent discount de sakte hain annual contract pe?",
+      "expectedIntent": "negotiation",
+      "detectedIntent": "negotiation",
+      "intent_ok": true,
+      "expectedNumbers": [
+        15
+      ],
+      "detectedNumbers": [
+        15
+      ],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hg_07",
+      "language": "hi-en",
+      "reference": "Mujhe bees percent discount chahiye, yeh mandatory hai",
+      "normalized": "Mujhe bees percent discount chahiye, yeh mandatory hai",
+      "expectedIntent": "negotiation",
+      "detectedIntent": "negotiation",
+      "intent_ok": true,
+      "expectedNumbers": [
+        20
+      ],
+      "detectedNumbers": [
+        20
+      ],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hg_08",
+      "language": "hi-en",
+      "reference": "Nahi, humein abhi koi service nahi chahiye",
+      "normalized": "Nahi, humein abhi koi service nahi chahiye",
+      "expectedIntent": "general",
+      "detectedIntent": "general",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hg_09",
+      "language": "hi-en",
+      "reference": "Main apne manager se baat karna chahta hun",
+      "normalized": "Main apne manager se baat karna chahta hun",
+      "expectedIntent": "escalation",
+      "detectedIntent": "escalation",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hg_10",
+      "language": "hi-en",
+      "reference": "Payroll automation ke liye proposal bana dijiye",
+      "normalized": "Payroll automation ke liye proposal bana dijiye",
+      "expectedIntent": "proposal",
+      "detectedIntent": "proposal",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hg_11",
+      "language": "hi-en",
+      "reference": "Hamare paas teen sau employees hain aur EPF bhi chahiye",
+      "normalized": "Hamare paas teen sau employees hain aur EPF bhi chahiye",
+      "expectedIntent": "discovery",
+      "detectedIntent": "discovery",
+      "intent_ok": true,
+      "expectedNumbers": [
+        300
+      ],
+      "detectedNumbers": [
+        300
+      ],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hg_12",
+      "language": "hi-en",
+      "reference": "Kya aap ESIC registration bhi handle karte hain?",
+      "normalized": "Kya aap ESIC registration bhi handle karte hain?",
+      "expectedIntent": "matching",
+      "detectedIntent": "matching",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hg_13",
+      "language": "hi-en",
+      "reference": "Annual cost sattar hazaar rupaye hai",
+      "normalized": "Annual cost sattar hazaar rupaye hai",
+      "expectedIntent": "discovery",
+      "detectedIntent": "discovery",
+      "intent_ok": true,
+      "expectedNumbers": [
+        70000
+      ],
+      "detectedNumbers": [
+        70000
+      ],
+      "numbers_ok": true,
+      "expectedCurrency": [
+        70000
+      ],
+      "detectedCurrency": [
+        70000
+      ],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hg_14",
+      "language": "hi-en",
+      "reference": "Humne dhai lakh ka budget allocate kiya hai",
+      "normalized": "Humne dhai lakh ka budget allocate kiya hai",
+      "expectedIntent": "discovery",
+      "detectedIntent": "discovery",
+      "intent_ok": true,
+      "expectedNumbers": [
+        250000
+      ],
+      "detectedNumbers": [
+        250000
+      ],
+      "numbers_ok": true,
+      "expectedCurrency": [
+        250000
+      ],
+      "detectedCurrency": [
+        250000
+      ],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hg_15",
+      "language": "hi-en",
+      "reference": "Quotation saat lakh rupaye ka hai full implementation ke liye",
+      "normalized": "Quotation saat lakh rupaye ka hai full implementation ke liye",
+      "expectedIntent": "proposal",
+      "detectedIntent": "proposal",
+      "intent_ok": true,
+      "expectedNumbers": [
+        700000
+      ],
+      "detectedNumbers": [
+        700000
+      ],
+      "numbers_ok": true,
+      "expectedCurrency": [
+        700000
+      ],
+      "detectedCurrency": [
+        700000
+      ],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hg_16",
+      "language": "hi-en",
+      "reference": "Shayad agle saal hum consider karenge",
+      "normalized": "Shayad agle saal hum consider karenge",
+      "expectedIntent": "general",
+      "detectedIntent": "general",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hg_17",
+      "language": "hi-en",
+      "reference": "Mujhe pata nahi yeh sahi time hai ya nahi",
+      "normalized": "Mujhe pata nahi yeh sahi time hai ya nahi",
+      "expectedIntent": "general",
+      "detectedIntent": "general",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hg_18",
+      "language": "hi-en",
+      "reference": "Implementation mein tin mahine lagenge aur cost nau lakh hogi",
+      "normalized": "Implementation mein tin mahine lagenge aur cost nau lakh hogi",
+      "expectedIntent": "proposal",
+      "detectedIntent": "proposal",
+      "intent_ok": true,
+      "expectedNumbers": [
+        3,
+        900000
+      ],
+      "detectedNumbers": [
+        900000,
+        3
+      ],
+      "numbers_ok": true,
+      "expectedCurrency": [
+        900000
+      ],
+      "detectedCurrency": [
+        900000
+      ],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hg_19",
+      "language": "hi-en",
+      "reference": "Hamare current process ke comparison mein yeh costly hai",
+      "normalized": "Hamare current process ke comparison mein yeh costly hai",
+      "expectedIntent": "objection",
+      "detectedIntent": "objection",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_hg_20",
+      "language": "hi-en",
+      "reference": "Customer memory mein yeh record save kar dijiye",
+      "normalized": "Customer memory mein yeh record save kar dijiye",
+      "expectedIntent": "memory",
+      "detectedIntent": "memory",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_en_01",
+      "language": "en",
+      "reference": "Hello, I need a payroll system for my manufacturing unit",
+      "normalized": "Hello, I need a payroll system for my manufacturing unit",
+      "expectedIntent": "discovery",
+      "detectedIntent": "discovery",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_en_02",
+      "language": "en",
+      "reference": "Our company has three hundred and fifty employees",
+      "normalized": "Our company has three hundred and fifty employees",
+      "expectedIntent": "discovery",
+      "detectedIntent": "discovery",
+      "intent_ok": true,
+      "expectedNumbers": [
+        350
+      ],
+      "detectedNumbers": [
+        350
+      ],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_en_03",
+      "language": "en",
+      "reference": "Can you handle both GST and TDS compliance?",
+      "normalized": "Can you handle both GST and TDS compliance?",
+      "expectedIntent": "matching",
+      "detectedIntent": "matching",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_en_04",
+      "language": "en",
+      "reference": "What is the monthly cost per employee?",
+      "normalized": "What is the monthly cost per employee?",
+      "expectedIntent": "discovery",
+      "detectedIntent": "discovery",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_en_05",
+      "language": "en",
+      "reference": "This exceeds our budget significantly",
+      "normalized": "This exceeds our budget significantly",
+      "expectedIntent": "objection",
+      "detectedIntent": "objection",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_en_06",
+      "language": "en",
+      "reference": "Can you offer eighteen percent discount on annual contract?",
+      "normalized": "Can you offer eighteen percent discount on annual contract?",
+      "expectedIntent": "negotiation",
+      "detectedIntent": "negotiation",
+      "intent_ok": true,
+      "expectedNumbers": [
+        18
+      ],
+      "detectedNumbers": [
+        18
+      ],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_en_07",
+      "language": "en",
+      "reference": "We require twenty two percent discount, this is non-negotiable",
+      "normalized": "We require twenty two percent discount, this is non-negotiable",
+      "expectedIntent": "negotiation",
+      "detectedIntent": "negotiation",
+      "intent_ok": true,
+      "expectedNumbers": [
+        22
+      ],
+      "detectedNumbers": [
+        22
+      ],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_en_08",
+      "language": "en",
+      "reference": "No, we do not need any payroll service at this time",
+      "normalized": "No, we do not need any payroll service at this time",
+      "expectedIntent": "general",
+      "detectedIntent": "general",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_en_09",
+      "language": "en",
+      "reference": "I want to speak with a human manager about this",
+      "normalized": "I want to speak with a human manager about this",
+      "expectedIntent": "escalation",
+      "detectedIntent": "escalation",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_en_10",
+      "language": "en",
+      "reference": "Please create a proposal for payroll automation",
+      "normalized": "Please create a proposal for payroll automation",
+      "expectedIntent": "proposal",
+      "detectedIntent": "proposal",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_en_11",
+      "language": "en",
+      "reference": "We have four hundred employees and need EPF deductions",
+      "normalized": "We have four hundred employees and need EPF deductions",
+      "expectedIntent": "discovery",
+      "detectedIntent": "discovery",
+      "intent_ok": true,
+      "expectedNumbers": [
+        400
+      ],
+      "detectedNumbers": [
+        400
+      ],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_en_12",
+      "language": "en",
+      "reference": "Do you handle ESIC registration as well?",
+      "normalized": "Do you handle ESIC registration as well?",
+      "expectedIntent": "matching",
+      "detectedIntent": "matching",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_en_13",
+      "language": "en",
+      "reference": "The annual contract costs eighty five thousand rupees",
+      "normalized": "The annual contract costs eighty five thousand rupees",
+      "expectedIntent": "discovery",
+      "detectedIntent": "discovery",
+      "intent_ok": true,
+      "expectedNumbers": [
+        85000
+      ],
+      "detectedNumbers": [
+        85000
+      ],
+      "numbers_ok": true,
+      "expectedCurrency": [
+        85000
+      ],
+      "detectedCurrency": [
+        85000
+      ],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_en_14",
+      "language": "en",
+      "reference": "We have allocated two lakh rupees budget",
+      "normalized": "We have allocated two lakh rupees budget",
+      "expectedIntent": "discovery",
+      "detectedIntent": "discovery",
+      "intent_ok": true,
+      "expectedNumbers": [
+        200000
+      ],
+      "detectedNumbers": [
+        200000
+      ],
+      "numbers_ok": true,
+      "expectedCurrency": [
+        200000
+      ],
+      "detectedCurrency": [
+        200000
+      ],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_en_15",
+      "language": "en",
+      "reference": "The quote is six lakh fifty thousand for full implementation",
+      "normalized": "The quote is six lakh fifty thousand for full implementation",
+      "expectedIntent": "proposal",
+      "detectedIntent": "proposal",
+      "intent_ok": true,
+      "expectedNumbers": [
+        650000
+      ],
+      "detectedNumbers": [
+        650000
+      ],
+      "numbers_ok": true,
+      "expectedCurrency": [
+        650000
+      ],
+      "detectedCurrency": [
+        650000
+      ],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_en_16",
+      "language": "en",
+      "reference": "Maybe we can consider it next year",
+      "normalized": "Maybe we can consider it next year",
+      "expectedIntent": "general",
+      "detectedIntent": "general",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_en_17",
+      "language": "en",
+      "reference": "I am not sure if this is the right timing",
+      "normalized": "I am not sure if this is the right timing",
+      "expectedIntent": "general",
+      "detectedIntent": "general",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_en_18",
+      "language": "en",
+      "reference": "Implementation will take five months and cost around eleven lakh rupees",
+      "normalized": "Implementation will take five months and cost around eleven lakh rupees",
+      "expectedIntent": "proposal",
+      "detectedIntent": "proposal",
+      "intent_ok": true,
+      "expectedNumbers": [
+        5,
+        1100000
+      ],
+      "detectedNumbers": [
+        1100000,
+        5
+      ],
+      "numbers_ok": true,
+      "expectedCurrency": [
+        1100000
+      ],
+      "detectedCurrency": [
+        1100000
+      ],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_en_19",
+      "language": "en",
+      "reference": "Compared to our current process this is expensive",
+      "normalized": "Compared to our current process this is expensive",
+      "expectedIntent": "objection",
+      "detectedIntent": "objection",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    },
+    {
+      "id": "ind_en_20",
+      "language": "en",
+      "reference": "Please save this record in customer memory",
+      "normalized": "Please save this record in customer memory",
+      "expectedIntent": "memory",
+      "detectedIntent": "memory",
+      "intent_ok": true,
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "numbers_ok": true,
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "currency_ok": true,
+      "wer": 0.0
+    }
+  ]
+}

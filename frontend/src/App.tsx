@@ -18,6 +18,12 @@ const MODULES: Module[] = [
   { id: "overview", label: "Overview", available: true, route: "#/overview" },
   { id: "lead-hunter", label: "Lead Hunter", available: true, route: "#/lead-hunter" },
   { id: "sales-expert", label: "Sales Expert", available: true, route: "#/sales-expert" },
+  { id: "consent", label: "Consent Management", available: true, route: "#/consent" },
+  { id: "campaigns", label: "Campaign Management", available: true, route: "#/campaigns" },
+  { id: "scheduler", label: "Durable Scheduler", available: true, route: "#/scheduler" },
+  { id: "telephony", label: "Mock Telephony", available: true, route: "#/telephony" },
+  { id: "followup", label: "Follow-Up", available: true, route: "#/followup" },
+  { id: "call-history", label: "Call History & Audit", available: true, route: "#/call-history" },
   { id: "product-intelligence", label: "Product Intelligence", available: true, route: "#/product-intelligence" },
   { id: "customer-discovery", label: "Customer Discovery", available: true, route: "#/customer-discovery" },
   { id: "solution-matching", label: "Solution Matching", available: true, route: "#/solution-matching" },
@@ -41,6 +47,21 @@ const MODULES: Module[] = [
   { id: "settings", label: "Settings & Compliance", available: false },
 ];
 
+import {
+  ConsentManagerWorkspace,
+} from "./components/workspaces/ConsentManagerWorkspace";
+import {
+  CampaignBuilderWorkspace,
+} from "./components/workspaces/CampaignBuilderWorkspace";
+import {
+  SchedulerDashboardWorkspace,
+} from "./components/workspaces/SchedulerDashboardWorkspace";
+import {
+  CallSimulatorWorkspace,
+} from "./components/workspaces/CallSimulatorWorkspace";
+import {
+  FollowUpDesignerWorkspace,
+} from "./components/workspaces/FollowUpDesignerWorkspace";
 import SalesExpert from "./pages/SalesExpert";
 import VoiceSalesExpert from "./pages/VoiceSalesExpert";
 import ProductIntelligence from "./pages/ProductIntelligence";
@@ -54,6 +75,7 @@ import Login from "./pages/Login";
 import CustomerMemory from "./pages/CustomerMemory";
 import SalesProgression from "./pages/SalesProgression";
 import HumanEscalation from "./pages/HumanEscalation";
+import CallHistory from "./pages/CallHistory";
 
 const PAGE_COMPONENTS: Record<string, React.ComponentType> = {
   overview: Dashboard,
@@ -64,6 +86,12 @@ const PAGE_COMPONENTS: Record<string, React.ComponentType> = {
   pipeline: SalesPipeline,
   "lead-hunter": LeadHunter,
   "sales-expert": SalesExpert,
+  "consent": ConsentManagerWorkspace,
+  "campaigns": CampaignBuilderWorkspace,
+  "scheduler": SchedulerDashboardWorkspace,
+  "telephony": CallSimulatorWorkspace,
+  "followup": FollowUpDesignerWorkspace,
+  "call-history": CallHistory,
   "product-intelligence": ProductIntelligence,
   "customer-discovery": CustomerDiscovery,
   "solution-matching": SolutionMatching,

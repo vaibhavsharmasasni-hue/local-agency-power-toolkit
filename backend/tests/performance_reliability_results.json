@@ -1,0 +1,200 @@
+{
+  "timestamp": 1795808771.8519258,
+  "latency_distribution": {
+    "total_files": 60,
+    "errors": 0,
+    "stt": {
+      "count": 60,
+      "p50": 2889.4,
+      "p95": 5068.0,
+      "p99": 5406.7,
+      "mean": 2765.7,
+      "max": 5442.5,
+      "min": 750.4
+    },
+    "tts": {
+      "count": 60,
+      "p50": 251.0,
+      "p95": 380.7,
+      "p99": 452.7,
+      "mean": 263.0,
+      "max": 488.2,
+      "min": 151.8
+    },
+    "e2e": {
+      "count": 60,
+      "p50": 3142.8,
+      "p95": 5395.9,
+      "p99": 5862.5,
+      "mean": 3030.6,
+      "max": 5932.5,
+      "min": 912.1
+    },
+    "by_language": {
+      "hi": {
+        "count": 20,
+        "p50": 4551.3,
+        "p95": 5384.9,
+        "p99": 5431.0,
+        "mean": 4610.6,
+        "max": 5442.5,
+        "min": 3714.3
+      },
+      "hi-en": {
+        "count": 20,
+        "p50": 2889.4,
+        "p95": 3202.0,
+        "p99": 3206.4,
+        "mean": 2889.5,
+        "max": 3207.5,
+        "min": 2677.3
+      },
+      "en": {
+        "count": 20,
+        "p50": 784.0,
+        "p95": 862.1,
+        "p99": 902.8,
+        "mean": 797.0,
+        "max": 913.0,
+        "min": 750.4
+      }
+    }
+  },
+  "memory_stability": {
+    "total_calls": 30,
+    "initial_mb": 0.0,
+    "final_mb": 0.03,
+    "growth_mb": 0.03,
+    "snapshots": [
+      {
+        "call": 0,
+        "memory_mb": 0.0
+      },
+      {
+        "call": 3,
+        "memory_mb": 0.01
+      },
+      {
+        "call": 6,
+        "memory_mb": 0.01
+      },
+      {
+        "call": 9,
+        "memory_mb": 0.02
+      },
+      {
+        "call": 12,
+        "memory_mb": 0.02
+      },
+      {
+        "call": 15,
+        "memory_mb": 0.02
+      },
+      {
+        "call": 18,
+        "memory_mb": 0.02
+      },
+      {
+        "call": 21,
+        "memory_mb": 0.03
+      },
+      {
+        "call": 24,
+        "memory_mb": 0.03
+      },
+      {
+        "call": 27,
+        "memory_mb": 0.03
+      }
+    ],
+    "leak_detected": false
+  },
+  "circuit_breaker": {
+    "stt_circuit_breaker": {
+      "failure_threshold": 3,
+      "recovery_timeout_sec": 30.0,
+      "initial_state": "closed"
+    },
+    "tts_circuit_breaker": {
+      "failure_threshold": 3,
+      "recovery_timeout_sec": 30.0,
+      "initial_state": "closed"
+    },
+    "synthetic_test": {
+      "transitions": [
+        {
+          "state": "closed",
+          "time": 0,
+          "event": "initial"
+        },
+        {
+          "state": "closed",
+          "failure_count": 1,
+          "event": "failure_1"
+        },
+        {
+          "state": "closed",
+          "failure_count": 2,
+          "event": "failure_2"
+        },
+        {
+          "state": "open",
+          "failure_count": 3,
+          "event": "failure_3"
+        },
+        {
+          "state": "open",
+          "failure_count": 3,
+          "event": "failure_4"
+        },
+        {
+          "state": "open",
+          "failure_count": 3,
+          "event": "failure_5"
+        },
+        {
+          "state": "half-open",
+          "time": 0.6,
+          "event": "after_timeout"
+        },
+        {
+          "state": "closed",
+          "event": "success_after_recovery"
+        }
+      ],
+      "final_state": "closed"
+    }
+  },
+  "error_rates": {
+    "total_calls": 13,
+    "error_count": 3,
+    "error_rate_pct": 23.08,
+    "errors": [
+      {
+        "type": "AudioProcessingError",
+        "message": "Audio payload is too small to be a valid audio stream",
+        "file": "empty_audio"
+      },
+      {
+        "type": "AudioProcessingError",
+        "message": "Audio payload is too small to be a valid audio stream",
+        "file": "invalid_audio"
+      },
+      {
+        "type": "AudioProcessingError",
+        "message": "Audio payload exceeds maximum size limit of 10485760 bytes",
+        "file": "oversized_audio"
+      }
+    ],
+    "by_type": {
+      "AudioProcessingError": 3
+    }
+  },
+  "model_load_times": {
+    "cold_init_ms": 0.1,
+    "first_transcribe_ms": 2070.2,
+    "warm_transcribe_avg_ms": 812.8,
+    "warm_transcribe_min_ms": 771.2,
+    "warm_init_ms": 8862.9
+  }
+}

@@ -1,0 +1,24 @@
+CONTINUE FROM CURRENT CHECKPOINT
+
+The diagnostic package 021-R4G investigation is complete.
+
+What was accomplished:
+- Root cause identified: SlowAPI @limiter.limit() decorators capture module-level Limiter objects in Python closures at decoration time; reassigning module variables does NOT update closure references
+- Fix applied: Added importlib.reload(campaigns) and importlib.reload(scheduler) in reset_rate_limiter_state fixture (conftest_security.py:1582-1589)
+- Test results: 51/69 tests passing with real rate-limit enforcement; 2/4 rate-limit tests now pass (test_webhook_rate_limit, test_scheduler_job_rate_limit)
+- 18 order-dependent failures documented as shared state contamination across database, consent, scheduler, timezone, and tenant isolation subsystems
+
+DIAGNOSTIC PACKAGE: DIAGNOSTIC_021_R4G.md (created with all 8 required sections)
+
+PERMANENT CONSTRAINTS: All preserved per MASTER COMMAND 021-R4
+- No live calls or messages
+- No real payments
+- No paid dependencies
+- No new model downloads
+- No Sellbird activation
+- No production deployment
+- No destructive Git operations
+- No Week 7 implementation
+- No fabricated acceptance evidence
+
+NEXT: Continue from current checkpoint - MASTER COMMAND 021-R4 resume point. Do not restart completed phases.

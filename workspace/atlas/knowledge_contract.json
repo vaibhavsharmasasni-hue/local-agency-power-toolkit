@@ -1,0 +1,48 @@
+{
+  "version": "1.2",
+  "record_types": [
+    "entity",
+    "fact",
+    "relation",
+    "event",
+    "decision",
+    "artifact"
+  ],
+  "verification_statuses": [
+    "unverified",
+    "pending",
+    "verified",
+    "superseded",
+    "rejected",
+    "stale",
+    "quarantined"
+  ],
+  "relationship_types": [
+    "IMPLEMENTED_BY",
+    "DEPENDS_ON",
+    "BLOCKS",
+    "TRIGGERS",
+    "PRECEDES",
+    "SUPERSEDES",
+    "CONTRADICTS",
+    "EVIDENCE_FOR",
+    "DERIVES_FROM",
+    "AUTHORIZES",
+    "CONTAINS",
+    "RELATED_TO",
+    "BELONGS_TO"
+  ],
+  "supersession_chain": {
+    "enabled": true,
+    "preserve_superseded": true,
+    "link_field": "superseded_by",
+    "temporal_ordering": true
+  },
+  "constraints": {
+    "id_format": "atlas-{type}-{uuid8}",
+    "timestamp_format": "ISO-8601 UTC",
+    "append_only": true,
+    "atomic_writes": true,
+    "cross_process_safe": true
+  }
+}

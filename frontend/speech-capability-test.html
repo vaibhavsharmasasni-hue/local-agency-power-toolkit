@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Web Speech API Capability Detection</title>
+</head>
+<body>
+<h1>Web Speech API Capability Detection</h1>
+<div id="output"></div>
+<script>
+(function() {
+  const output = document.getElementById('output');
+  const results = [];
+
+  function log(label, value, detail) {
+    results.push({ label, value, detail });
+    const row = document.createElement('div');
+    row.innerHTML = `<strong>${label}:</strong> <span style="color:${value ? 'green' : 'red'}">${value ? 'YES' : 'NO'}</span>${detail ? ' - ' + detail : ''}`;
+    output.appendChild(row);
+  }
+
+  // 1. SpeechRecognition availability
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  log('SpeechRecognition available', !!SpeechRecognition, SpeechRecognition ? 'Constructor found' : 'Not available');
+
+  // 2. SpeechSynthesis availability
+  const SpeechSynthesis = window.speechSynthesis;
+  log('SpeechSynthesis available', !!SpeechSynthesis, SpeechSynthesis ? 'window.speechSynthesis found' : 'Not available');
+
+  if (SpeechRecognition) {
+    // 3. Test recognition creation
+    try {
+      const rec = new SpeechRecognition();
+      log('Recognition instance creation', true, 'new SpeechRecognition() succeeded');
+      
+      // 4. Test language support
+      const testLangs = ['en-US', 'en-IN', 'hi-IN'];
+      testLangs.forEach(lang => {
+        try {
+          rec.lang = lang;
+          const actual = rec.lang;
+          const supported = actual.startsWith(lang.split('-')[0]) || actual === lang;
+          log(`Recognition lang ${lang}`, supported, `set=${lang}, actual=${actual}`);
+        } catch(e) {
+          log(`Recognition lang ${lang}`, false, e.message);
+        }
+      });
+
+      // 5. Check properties
+      log('continuous property', 'continuous' in rec, '');
+      log('interimResults property', 'interimResults' in rec, '');
+      log('maxAlternatives property', 'maxAlternatives' in rec, '');
+      log('lang property', 'lang' in rec, '');
+      log('onresult event', 'onresult' in rec, '');
+      log('onerror event', 'onerror' in rec, '');
+      log('onend event', 'onend' in rec, '');
+      log('onsoundstart event', 'onsoundstart' in rec, '');
+      log('onspeechstart event', 'onspeechstart' in rec, '');
+      log('onspeechend event', 'onspeechend' in rec, '');
+      log('onaudiostart event', 'onaudiostart' in rec, '');
+      log('onaudioend event', 'onaudioend' in rec, '');
+
+      // 6. Check methods
+      log('start method', typeof rec.start === 'function', '');
+      log('stop method', typeof rec.stop === 'function', '');
+      log('abort method', typeof rec.abort === 'function', '');
+
+      rec.abort();
+    } catch(e) {
+      log('Recognition instance creation', false, e.message);
+    }
+  }
+
+  if (SpeechSynthesis) {
+    // 7. Check synthesis voices
+    try {
+      const voices = SpeechSynthesis.getVoices();
+      log('Synthesis voices available', voices.length > 0, `${voices.length} voices found`);
+      
+      voices.forEach((v, i) => {
+        log(`Voice ${i}: ${v.name}`, true, `lang=${v.lang}, localService=${v.localService}, default=${v.default}`);
+      });
+
+      // 8. Check Hindi/English voices specifically
+      const hindiVoices = voices.filter(v => v.lang.startsWith('hi'));
+      const englishVoices = voices.filter(v => v.lang.startsWith('en'));
+      log('Hindi voices found', hindiVoices.length > 0, `${hindiVoices.length} Hindi voices`);
+      log('English voices found', englishVoices.length > 0, `${englishVoices.length} English voices`);
+
+      // 9. Check synthesis properties
+      log('speak method', typeof SpeechSynthesis.speak === 'function', '');
+      log('cancel method', typeof SpeechSynthesis.cancel === 'function', '');
+      log('pause method', typeof SpeechSynthesis.pause === 'function', '');
+      log('resume method', typeof SpeechSynthesis.resume === 'function', '');
+      log('getVoices method', typeof SpeechSynthesis.getVoices === 'function', '');
+      log('onvoiceschanged event', 'onvoiceschanged' in SpeechSynthesis, '');
+
+      // 10. Test utterance creation
+      try {
+        const utt = new SpeechSynthesisUtterance('test');
+        log('Utterance creation', true, 'new SpeechSynthesisUtterance() succeeded');
+        log('Utterance.lang property', 'lang' in utt, '');
+        log('Utterance.text property', 'text' in utt, '');
+        log('Utterance.rate property', 'rate' in utt, '');
+        log('Utterance.pitch property', 'pitch' in utt, '');
+        log('Utterance.volume property', 'volume' in utt, '');
+        log('Utterance.voice property', 'voice' in utt, '');
+        log('Utterance.onstart event', 'onstart' in utt, '');
+        log('Utterance.onend event', 'onend' in utt, '');
+        log('Utterance.onerror event', 'onerror' in utt, '');
+      } catch(e) {
+        log('Utterance creation', false, e.message);
+      }
+
+    } catch(e) {
+      log('Synthesis voices', false, e.message);
+    }
+  }
+
+  // 10. Check processLocally (Chrome 73+)
+  if (SpeechRecognition) {
+    try {
+      const rec = new SpeechRecognition();
+      log('processLocally property', 'processLocally' in rec, 'Chrome 73+ offline recognition');
+      rec.abort();
+    } catch(e) {
+      log('processLocally property', false, e.message);
+    }
+  }
+
+  // 11. Check microphone permission API
+  if (navigator.permissions) {
+    log('Permissions API', true, 'navigator.permissions available');
+    navigator.permissions.query({ name: 'microphone' }).then(result => {
+      log('Microphone permission state', true, `state=${result.state}`);
+    }).catch(e => {
+      log('Microphone permission query', false, e.message);
+    });
+  } else {
+    log('Permissions API', false, 'navigator.permissions not available');
+  }
+
+  // 12. Check mediaDevices
+  if (navigator.mediaDevices) {
+    log('mediaDevices.getUserMedia', true, 'navigator.mediaDevices.getUserMedia available');
+  } else {
+    log('mediaDevices.getUserMedia', false, 'Not available');
+  }
+
+  // Summary
+  const total = results.length;
+  const passed = results.filter(r => r.value === true).length;
+  const failed = results.filter(r => r.value === false).length;
+  
+  const summary = document.createElement('div');
+  summary.style.border = '2px solid #333';
+  summary.style.padding = '10px';
+  summary.style.marginTop = '20px';
+  summary.innerHTML = `<h2>Summary</h2><p>Total checks: ${total}</p><p>Passed: <span style="color:green">${passed}</span></p><p>Failed: <span style="color:red">${failed}</span></p>`;
+  output.appendChild(summary);
+
+  console.log('Web Speech API Capability Results:', results);
+})();
+</script>
+</body>
+</html>
