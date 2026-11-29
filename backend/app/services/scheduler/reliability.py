@@ -27,8 +27,6 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 from enum import Enum
 
-from app.services.voice.kilo_improvements import CircuitBreaker
-
 
 class CircuitState(str, Enum):
     """Circuit breaker states."""
@@ -150,7 +148,7 @@ class CostAccountingService:
         self._cost_records.clear()
 
 
-class ProviderCircuitBreaker:
+class CircuitBreaker:
     """
     Circuit breaker for telephony provider resilience.
     Wraps provider calls to prevent cascading failures.
@@ -238,6 +236,10 @@ class ProviderCircuitBreaker:
         except Exception as e:
             self.record_failure()
             raise
+
+
+# Backward compatibility alias
+ProviderCircuitBreaker = CircuitBreaker
 
 
 import asyncio  # noqa: E402

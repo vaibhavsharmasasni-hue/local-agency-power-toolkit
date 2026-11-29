@@ -57,11 +57,22 @@ def main() -> int:
         if not ok:
             errors.append(msg)
 
-    print("\nLogin page accessible without auth:")
+    print("\nLogin endpoint reachable:")
     try:
-        resp = urllib.request.urlopen(f"{BASE_URL}/api/v1/auth/login", timeout=5)
-        # POST to login without body should return 422 (validation error), not 401
-        print(f"  PASS: Login endpoint reachable (status {resp.status})")
+        import json
+        data = json.dumps({"username": "testuser", "password": "testpass"}).encode()
+        req = urllib.request.Request(
+            f"{BASE_URL}/api/v1/auth/login",
+            data=data,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        resp = urllib.request.urlopen(req, timeout=5)
+        if resp.status == 200:
+            print("  PASS: Login endpoint accessible and returns 200")
+        else:
+            print(f"  FAIL: Login endpoint returned {resp.status}")
+            errors.append(msg)
     except urllib.error.HTTPError as e:
         if e.code == 422:
             print("  PASS: Login endpoint reachable (status 422 - validation expected)")
