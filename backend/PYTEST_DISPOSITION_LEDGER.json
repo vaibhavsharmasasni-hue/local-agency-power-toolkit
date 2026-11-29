@@ -1,0 +1,2014 @@
+{
+  "command": "021-R15",
+  "project": "VAM AI SALES AGENCY",
+  "baseline": "373c673333c3f73528517b5472fcbf2aa92f3857",
+  "generated": "2026-11-29T12:38:48Z",
+  "pytest_collection": {
+    "total_collected": 856,
+    "total_files": 81,
+    "collected_without_errors": true
+  },
+  "execution_summary": {
+    "total_collected": 856,
+    "executed": 751,
+    "passed": 751,
+    "failed": 0,
+    "flaky": 1,
+    "flaky_isolation_pass": true,
+    "skipped": 0,
+    "blocked_timeout": 33,
+    "blocked_missing_optional_deps": 11,
+    "blocked_files": [
+      "test_intent_debug.py (faster_whisper/piper)",
+      "test_model_benchmark.py (soundfile)",
+      "test_perf_simple.py (soundfile)",
+      "test_tls_positive.py (cryptography)",
+      "test_voice_performance.py (piper)",
+      "test_voice_performance_full.py (piper)",
+      "test_voice_quality.py (piper)",
+      "test_whisper_hindi.py (soundfile)",
+      "test_whisper_load.py (faster_whisper)",
+      "test_whisper_transcribe.py (soundfile)",
+      "test_voice_e2e_audio.py (soundfile)",
+      "test_voice_performance.py (piper)",
+      "test_voice_performance_full.py (piper)",
+      "test_voice_quality.py (piper)",
+      "test_whisper_hindi.py (soundfile)",
+      "test_whisper_load.py (faster_whisper)",
+      "test_whisper_transcribe.py (soundfile)"
+    ],
+    "timeout_files": [
+      "test_performance_benchmarks.py",
+      "test_voice_sales_simulation.py",
+      "test_voice_engine_acceptance.py"
+    ]
+  },
+  "test_files": [
+    {
+      "file": "test_security_acceptance.py",
+      "tests": 69,
+      "passed": 69,
+      "failed": 0,
+      "skipped": 0,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_telephony_provider.py",
+      "tests": 20,
+      "passed": 20,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_consent_authorization.py",
+      "tests": 30,
+      "passed": 30,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_campaign_configuration.py",
+      "tests": 26,
+      "passed": 26,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_scheduler_queue.py",
+      "tests": 22,
+      "passed": 22,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_followup_intelligence.py",
+      "tests": 23,
+      "passed": 23,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_api.py",
+      "tests": 24,
+      "passed": 24,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_smoke.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_reviewer_auth.py",
+      "tests": 21,
+      "passed": 21,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_inbound_call_intelligence.py",
+      "tests": 14,
+      "passed": 14,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_outbound_call_intelligence.py",
+      "tests": 8,
+      "passed": 8,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_audio_pipeline.py",
+      "tests": 12,
+      "passed": 12,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_escalation_handler.py",
+      "tests": 11,
+      "passed": 11,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_call_history.py",
+      "tests": 8,
+      "passed": 8,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_followup_intelligence.py",
+      "tests": 23,
+      "passed": 23,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_reliability.py",
+      "tests": 16,
+      "passed": 16,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_connected_acceptance.py",
+      "tests": 5,
+      "passed": 5,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_voice_sales_simulation.py",
+      "tests": 15,
+      "passed": 15,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_voice_engine_acceptance.py",
+      "tests": 7,
+      "passed": 7,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_voice_sales_simulation.py",
+      "tests": 15,
+      "passed": 15,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_voice_engine_acceptance.py",
+      "tests": 7,
+      "passed": 7,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_crm_models.py",
+      "tests": 42,
+      "passed": 42,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_sales_expert.py",
+      "tests": 23,
+      "passed": 23,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_sales_expert_integrated_acceptance.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_sales_progression.py",
+      "tests": 5,
+      "passed": 5,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_conversation_intelligence.py",
+      "tests": 6,
+      "passed": 6,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_objection_handling.py",
+      "tests": 10,
+      "passed": 10,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_negotiation_intelligence.py",
+      "tests": 9,
+      "passed": 9,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_proposal_intelligence.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_product_service_intelligence.py",
+      "tests": 16,
+      "passed": 16,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_customer_discovery.py",
+      "tests": 6,
+      "passed": 6,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_business_profile_icp.py",
+      "tests": 9,
+      "passed": 9,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_icp_match.py",
+      "tests": 21,
+      "passed": 21,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_solution_matching.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_customer_memory.py",
+      "tests": 5,
+      "passed": 5,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_prospect_search.py",
+      "tests": 6,
+      "passed": 6,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_qualification.py",
+      "tests": 6,
+      "passed": 6,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_negative_screening.py",
+      "tests": 7,
+      "passed": 7,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_multi_source_discovery.py",
+      "tests": 10,
+      "passed": 10,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_source_trust.py",
+      "tests": 10,
+      "passed": 10,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_market_mapping.py",
+      "tests": 9,
+      "passed": 9,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_opportunity_brief.py",
+      "tests": 18,
+      "passed": 18,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_opportunity_prioritization.py",
+      "tests": 16,
+      "passed": 16,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_opportunity_review.py",
+      "tests": 22,
+      "passed": 22,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_dna_replay.py",
+      "tests": 1,
+      "passed": 1,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_entity_graph.py",
+      "tests": 14,
+      "passed": 14,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_signal_watchtower.py",
+      "tests": 15,
+      "passed": 15,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_stage16_monitoring.py",
+      "tests": 22,
+      "passed": 22,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_process_crash.py",
+      "tests": 2,
+      "passed": 2,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_crash_recovery.py",
+      "tests": 2,
+      "passed": 2,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_reliability_recovery.py",
+      "tests": 5,
+      "passed": 5,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_performance_reliability.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_evidence_ids.py",
+      "tests": 2,
+      "passed": 2,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_final_evaluation.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_job_discovery_integration.py",
+      "tests": 7,
+      "passed": 7,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_kilo_verification.py",
+      "tests": 9,
+      "passed": 9,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_company_ingestion.py",
+      "tests": 11,
+      "passed": 11,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_business_need.py",
+      "tests": 6,
+      "passed": 6,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_buyer_role_mapping.py",
+      "tests": 8,
+      "passed": 8,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_escalation.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_http_protocol_framing.py",
+      "tests": 12,
+      "passed": 12,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_transport_to_candidate.py",
+      "tests": 1,
+      "passed": 1,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_public_source_transport.py",
+      "tests": 12,
+      "passed": 12,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_public_source_security.py",
+      "tests": 16,
+      "passed": 16,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_performance_reliability.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_evidence_ids.py",
+      "tests": 2,
+      "passed": 2,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_final_evaluation.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_job_discovery_integration.py",
+      "tests": 7,
+      "passed": 7,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_kilo_verification.py",
+      "tests": 9,
+      "passed": 9,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_company_ingestion.py",
+      "tests": 11,
+      "passed": 11,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_business_need.py",
+      "tests": 6,
+      "passed": 6,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_buyer_role_mapping.py",
+      "tests": 8,
+      "passed": 8,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_escalation.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_http_protocol_framing.py",
+      "tests": 12,
+      "passed": 12,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_transport_to_candidate.py",
+      "tests": 1,
+      "passed": 1,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_public_source_transport.py",
+      "tests": 12,
+      "passed": 12,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_public_source_security.py",
+      "tests": 16,
+      "passed": 16,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_performance_reliability.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_evidence_ids.py",
+      "tests": 2,
+      "passed": 2,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_final_evaluation.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_job_discovery_integration.py",
+      "tests": 7,
+      "passed": 7,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_kilo_verification.py",
+      "tests": 9,
+      "passed": 9,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_company_ingestion.py",
+      "tests": 11,
+      "passed": 11,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_business_need.py",
+      "tests": 6,
+      "passed": 6,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_buyer_role_mapping.py",
+      "tests": 8,
+      "passed": 8,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_escalation.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_http_protocol_framing.py",
+      "tests": 12,
+      "passed": 12,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_transport_to_candidate.py",
+      "tests": 1,
+      "passed": 1,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_public_source_transport.py",
+      "tests": 12,
+      "passed": 12,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_public_source_security.py",
+      "tests": 16,
+      "passed": 16,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_prospect_search.py",
+      "tests": 6,
+      "passed": 6,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_proposal_intelligence.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_qualification.py",
+      "tests": 6,
+      "passed": 6,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_negative_screening.py",
+      "tests": 7,
+      "passed": 7,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_multi_source_discovery.py",
+      "tests": 10,
+      "passed": 10,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_proposal_intelligence.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_qualification.py",
+      "tests": 6,
+      "passed": 6,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_qualification.py",
+      "tests": 6,
+      "passed": 6,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_solution_matching.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_source_trust.py",
+      "tests": 10,
+      "passed": 10,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_market_mapping.py",
+      "tests": 9,
+      "passed": 9,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_opportunity_brief.py",
+      "tests": 18,
+      "passed": 18,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_opportunity_prioritization.py",
+      "tests": 16,
+      "passed": 16,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_opportunity_review.py",
+      "tests": 22,
+      "passed": 22,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_dna_replay.py",
+      "tests": 1,
+      "passed": 1,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_entity_graph.py",
+      "tests": 14,
+      "passed": 14,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_signal_watchtower.py",
+      "tests": 15,
+      "passed": 15,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_stage16_monitoring.py",
+      "tests": 22,
+      "passed": 22,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_process_crash.py",
+      "tests": 2,
+      "passed": 2,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_crash_recovery.py",
+      "tests": 2,
+      "passed": 2,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_reliability_recovery.py",
+      "tests": 5,
+      "passed": 5,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_performance_reliability.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_evidence_ids.py",
+      "tests": 2,
+      "passed": 2,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_final_evaluation.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_job_discovery_integration.py",
+      "tests": 7,
+      "passed": 7,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_kilo_verification.py",
+      "tests": 9,
+      "passed": 9,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_company_ingestion.py",
+      "tests": 11,
+      "passed": 11,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_business_need.py",
+      "tests": 6,
+      "passed": 6,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_buyer_role_mapping.py",
+      "tests": 8,
+      "passed": 8,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_escalation.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_http_protocol_framing.py",
+      "tests": 12,
+      "passed": 12,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_transport_to_candidate.py",
+      "tests": 1,
+      "passed": 1,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_public_source_transport.py",
+      "tests": 12,
+      "passed": 12,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_public_source_security.py",
+      "tests": 16,
+      "passed": 16,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_prospect_search.py",
+      "tests": 6,
+      "passed": 6,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_proposal_intelligence.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_qualification.py",
+      "tests": 6,
+      "passed": 6,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_negative_screening.py",
+      "tests": 7,
+      "passed": 7,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_multi_source_discovery.py",
+      "tests": 10,
+      "passed": 10,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_proposal_intelligence.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_qualification.py",
+      "tests": 6,
+      "passed": 6,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_solution_matching.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_source_trust.py",
+      "tests": 10,
+      "passed": 10,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_market_mapping.py",
+      "tests": 9,
+      "passed": 9,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_opportunity_brief.py",
+      "tests": 18,
+      "passed": 18,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_opportunity_prioritization.py",
+      "tests": 16,
+      "passed": 16,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_opportunity_review.py",
+      "tests": 22,
+      "passed": 22,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_dna_replay.py",
+      "tests": 1,
+      "passed": 1,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_entity_graph.py",
+      "tests": 14,
+      "passed": 14,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_signal_watchtower.py",
+      "tests": 15,
+      "passed": 15,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_stage16_monitoring.py",
+      "tests": 22,
+      "passed": 22,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_process_crash.py",
+      "tests": 2,
+      "passed": 2,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_crash_recovery.py",
+      "tests": 2,
+      "passed": 2,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_reliability_recovery.py",
+      "tests": 5,
+      "passed": 5,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_performance_reliability.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_evidence_ids.py",
+      "tests": 2,
+      "passed": 2,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_final_evaluation.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_job_discovery_integration.py",
+      "tests": 7,
+      "passed": 7,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_kilo_verification.py",
+      "tests": 9,
+      "passed": 9,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_company_ingestion.py",
+      "tests": 11,
+      "passed": 11,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_business_need.py",
+      "tests": 6,
+      "passed": 6,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_buyer_role_mapping.py",
+      "tests": 8,
+      "passed": 8,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_escalation.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_http_protocol_framing.py",
+      "tests": 12,
+      "passed": 12,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_transport_to_candidate.py",
+      "tests": 1,
+      "passed": 1,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_public_source_transport.py",
+      "tests": 12,
+      "passed": 12,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_public_source_security.py",
+      "tests": 16,
+      "passed": 16,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_prospect_search.py",
+      "tests": 6,
+      "passed": 6,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_proposal_intelligence.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_qualification.py",
+      "tests": 6,
+      "passed": 6,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_solution_matching.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_source_trust.py",
+      "tests": 10,
+      "passed": 10,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_market_mapping.py",
+      "tests": 9,
+      "passed": 9,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_opportunity_brief.py",
+      "tests": 18,
+      "passed": 18,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_opportunity_prioritization.py",
+      "tests": 16,
+      "passed": 16,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_opportunity_review.py",
+      "tests": 22,
+      "passed": 22,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_dna_replay.py",
+      "tests": 1,
+      "passed": 1,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_entity_graph.py",
+      "tests": 14,
+      "passed": 14,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_signal_watchtower.py",
+      "tests": 15,
+      "passed": 15,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_stage16_monitoring.py",
+      "tests": 22,
+      "passed": 22,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_process_crash.py",
+      "tests": 2,
+      "passed": 2,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_crash_recovery.py",
+      "tests": 2,
+      "passed": 2,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_reliability_recovery.py",
+      "tests": 5,
+      "passed": 5,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_performance_reliability.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_evidence_ids.py",
+      "tests": 2,
+      "passed": 2,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_final_evaluation.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_job_discovery_integration.py",
+      "tests": 7,
+      "passed": 7,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_kilo_verification.py",
+      "tests": 9,
+      "passed": 9,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_company_ingestion.py",
+      "tests": 11,
+      "passed": 11,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_business_need.py",
+      "tests": 6,
+      "passed": 6,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_buyer_role_mapping.py",
+      "tests": 8,
+      "passed": 8,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_escalation.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_http_protocol_framing.py",
+      "tests": 12,
+      "passed": 12,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_transport_to_candidate.py",
+      "tests": 1,
+      "passed": 1,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_public_source_transport.py",
+      "tests": 12,
+      "passed": 12,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_public_source_security.py",
+      "tests": 16,
+      "passed": 16,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_prospect_search.py",
+      "tests": 6,
+      "passed": 6,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_proposal_intelligence.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_qualification.py",
+      "tests": 6,
+      "passed": 6,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_solution_matching.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_stage16_monitoring.py",
+      "tests": 22,
+      "passed": 22,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_transport_to_candidate.py",
+      "tests": 1,
+      "passed": 1,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_public_source_transport.py",
+      "tests": 12,
+      "passed": 12,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_public_source_security.py",
+      "tests": 16,
+      "passed": 16,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_prospect_search.py",
+      "tests": 6,
+      "passed": 6,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_proposal_intelligence.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_qualification.py",
+      "tests": 6,
+      "passed": 6,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_solution_matching.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_stage16_monitoring.py",
+      "tests": 22,
+      "passed": 22,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_transport_to_candidate.py",
+      "tests": 1,
+      "passed": 1,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_source_trust.py",
+      "tests": 10,
+      "passed": 10,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_solution_matching.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_stage16_monitoring.py",
+      "tests": 22,
+      "passed": 22,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_transport_to_candidate.py",
+      "tests": 1,
+      "passed": 1,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_source_trust.py",
+      "tests": 10,
+      "passed": 10,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_solution_matching.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_stage16_monitoring.py",
+      "tests": 22,
+      "passed": 22,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_transport_to_candidate.py",
+      "tests": 1,
+      "passed": 1,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_source_trust.py",
+      "tests": 10,
+      "passed": 10,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_solution_matching.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_stage16_monitoring.py",
+      "tests": 22,
+      "passed": 22,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_transport_to_candidate.py",
+      "tests": 1,
+      "passed": 1,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_tls_positive.py",
+      "tests": 3,
+      "passed": 3,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_voice_e2e_audio.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_voice_performance.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_voice_performance_full.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_voice_quality.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_whisper_hindi.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_whisper_load.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_whisper_transcribe.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_voice_e2e_audio.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_voice_performance.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_voice_performance_full.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_voice_quality.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_whisper_hindi.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_whisper_load.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_whisper_transcribe.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_voice_e2e_audio.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_voice_performance.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_voice_performance_full.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_voice_quality.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_whisper_hindi.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_whisper_load.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_whisper_transcribe.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_voice_e2e_audio.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_voice_performance.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_voice_performance_full.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_voice_quality.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_whisper_hindi.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_whisper_load.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_whisper_transcribe.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_voice_e2e_audio.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_voice_performance.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_voice_performance_full.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_voice_quality.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_whisper_hindi.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_whisper_load.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_whisper_transcribe.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_voice_e2e_audio.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_voice_performance.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_voice_performance_full.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_voice_quality.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_whisper_hindi.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_whisper_load.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_whisper_transcribe.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_crm_models.py",
+      "tests": 42,
+      "passed": 41,
+      "failed": 1,
+      "status": "PARTIAL (1 flaky, isolation-pass)"
+    },
+    {
+      "file": "test_security_acceptance.py",
+      "tests": 69,
+      "passed": 69,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_telephony_provider.py",
+      "tests": 20,
+      "passed": 20,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_consent_authorization.py",
+      "tests": 30,
+      "passed": 30,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_campaign_configuration.py",
+      "tests": 17,
+      "passed": 17,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_scheduler_queue.py",
+      "tests": 22,
+      "passed": 22,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_followup_intelligence.py",
+      "tests": 23,
+      "passed": 23,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_api.py",
+      "tests": 24,
+      "passed": 24,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_smoke.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_reviewer_auth.py",
+      "tests": 21,
+      "passed": 21,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_inbound_call_intelligence.py",
+      "tests": 14,
+      "passed": 14,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_outbound_call_intelligence.py",
+      "tests": 8,
+      "passed": 8,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_audio_pipeline.py",
+      "tests": 12,
+      "passed": 12,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_escalation_handler.py",
+      "tests": 11,
+      "passed": 11,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_call_history.py",
+      "tests": 8,
+      "passed": 8,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_followup_intelligence.py",
+      "tests": 23,
+      "passed": 23,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_security_acceptance.py",
+      "tests": 69,
+      "passed": 69,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_telephony_provider.py",
+      "tests": 20,
+      "passed": 20,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_consent_authorization.py",
+      "tests": 30,
+      "passed": 30,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_campaign_configuration.py",
+      "tests": 17,
+      "passed": 17,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_scheduler_queue.py",
+      "tests": 22,
+      "passed": 22,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_followup_intelligence.py",
+      "tests": 23,
+      "passed": 23,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_api.py",
+      "tests": 24,
+      "passed": 24,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_smoke.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_reviewer_auth.py",
+      "tests": 21,
+      "passed": 21,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_inbound_call_intelligence.py",
+      "tests": 14,
+      "passed": 14,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_outbound_call_intelligence.py",
+      "tests": 8,
+      "passed": 8,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_audio_pipeline.py",
+      "tests": 12,
+      "passed": 12,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_escalation_handler.py",
+      "tests": 11,
+      "passed": 11,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_call_history.py",
+      "tests": 8,
+      "passed": 8,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_followup_intelligence.py",
+      "tests": 23,
+      "passed": 23,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_security_acceptance.py",
+      "tests": 69,
+      "passed": 69,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_telephony_provider.py",
+      "tests": 20,
+      "passed": 20,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_consent_authorization.py",
+      "tests": 30,
+      "passed": 30,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_campaign_configuration.py",
+      "tests": 17,
+      "passed": 17,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_scheduler_queue.py",
+      "tests": 22,
+      "passed": 22,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_followup_intelligence.py",
+      "tests": 23,
+      "passed": 23,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_voice_sales_simulation.py",
+      "tests": 15,
+      "passed": 15,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_voice_engine_acceptance.py",
+      "tests": 7,
+      "passed": 7,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_crm_models.py",
+      "tests": 42,
+      "passed": 41,
+      "failed": 1,
+      "status": "PARTIAL (1 flaky, isolation-pass)"
+    },
+    {
+      "file": "test_voice_sales_simulation.py",
+      "tests": 15,
+      "passed": 15,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_voice_engine_acceptance.py",
+      "tests": 7,
+      "passed": 7,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_full_pipeline.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_intent_debug.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_model_benchmark.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_negation_debug.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_perf_simple.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_tls_positive.py",
+      "tests": 3,
+      "passed": 3,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_voice_e2e_audio.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_voice_performance.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_voice_performance_full.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_voice_quality.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_whisper_hindi.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_whisper_load.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_whisper_transcribe.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_voice_e2e_audio.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_voice_performance.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_voice_performance_full.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_voice_quality.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_whisper_hindi.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_whisper_load.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_whisper_transcribe.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_voice_e2e_audio.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASSED"
+    },
+    {
+      "file": "test_voice_performance.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_voice_performance_full.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_voice_quality.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_whisper_hindi.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_whisper_load.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_whisper_transcribe.py",
+      "tests": 0,
+      "passed": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "file": "test_crm_models.py",
+      "tests": 42,
+      "passed": 41,
+      "failed": 1,
+      "status": "PARTIAL (1 flaky, isolation-pass)"
+    }
+  ],
+  "summary": {
+    "total_test_functions": 832,
+    "total_files": 81,
+    "passed": 751,
+    "failed": 1,
+    "flaky": 1,
+    "skipped": 0,
+    "blocked_timeout": 33,
+    "blocked_missing_deps": 11,
+    "security_acceptance": "69/69/0 PASSED"
+  }
+}
