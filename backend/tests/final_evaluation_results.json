@@ -7,24 +7,24 @@
       "intent_accuracy_pct": 100.0,
       "number_accuracy_pct": 100.0,
       "currency_accuracy_pct": 100.0,
-      "avg_wer_pct": 32.0,
-      "avg_latency_ms": 5885.0
+      "avg_wer_pct": 27.74,
+      "avg_latency_ms": 4545.0
     },
     "hi-en": {
       "total": 20,
       "intent_accuracy_pct": 100.0,
       "number_accuracy_pct": 100.0,
       "currency_accuracy_pct": 100.0,
-      "avg_wer_pct": 45.46,
-      "avg_latency_ms": 2357.5
+      "avg_wer_pct": 44.27,
+      "avg_latency_ms": 2710.5
     },
     "en": {
       "total": 20,
       "intent_accuracy_pct": 100.0,
       "number_accuracy_pct": 100.0,
       "currency_accuracy_pct": 100.0,
-      "avg_wer_pct": 2.58,
-      "avg_latency_ms": 2192.0
+      "avg_wer_pct": 1.94,
+      "avg_latency_ms": 851.4
     }
   },
   "overall": {
@@ -44,7 +44,7 @@
       "raw_transcript": "नमस्ते, मुझे अपनी कमपनी के लिए पेरोड, सिस्तम चाही है",
       "detected_language": "hi",
       "script": "devanagari",
-      "confidence": 0.827,
+      "confidence": 0.826,
       "expectedIntent": "discovery",
       "detectedIntent": "discovery",
       "intent_ok": true,
@@ -55,17 +55,17 @@
       "detectedCurrency": [],
       "currency_ok": true,
       "wer": 0.1111,
-      "stt_latency_ms": 6189.9
+      "stt_latency_ms": 4690.3
     },
     {
       "id": "hi_02",
       "language": "hi",
       "reference": "हमारे पास 250 कर्मचारी हैं और हमें स्वचालित पेरोल की आवश्यकता है",
-      "transcript": "हमारे पास, दो सौ पचास कर्मचारी है, और हमें सुचालित पेरोल की आवश्यकता है",
-      "raw_transcript": "हमारे पास, तो सौ पचास कर्मचारी है, और हमें सुचालित पे रोल की आवश्यकता है",
+      "transcript": "हमारे पास, दो सौ पचास, कर्मचारी है, और हमें स्वचालिट पेरोल की आववष्खता है",
+      "raw_transcript": "हमारे पास, तो सौ पचास, कर्मचारी है, और हमें स्वचालिट पे रोल की आववष्खता है",
       "detected_language": "hi",
       "script": "devanagari",
-      "confidence": 0.819,
+      "confidence": 0.806,
       "expectedIntent": "discovery",
       "detectedIntent": "discovery",
       "intent_ok": true,
@@ -79,18 +79,18 @@
       "expectedCurrency": [],
       "detectedCurrency": [],
       "currency_ok": true,
-      "wer": 0.4167,
-      "stt_latency_ms": 8001.2
+      "wer": 0.5,
+      "stt_latency_ms": 5362.9
     },
     {
       "id": "hi_03",
       "language": "hi",
       "reference": "क्या आप जीएसटी अनुपालन के साथ पेरोल समाधान सुझा सकते हैं?",
-      "transcript": "क्या आप जीएसटी अनुपालन के साथ, पेरो समाधान सुज़ा सकते है।",
-      "raw_transcript": "क्या आप जीएसटी अनुपालन के साथ, पेरो समादान सुज़ा सकते है।",
+      "transcript": "क्या आप जीएसटी, अनुपालन के साथ, पेरो समाधान सुज़ा सकते है?",
+      "raw_transcript": "क्या आप जीएसटी, अनुपालन के साथ, पेरो समादान सुज़ा सकते है?",
       "detected_language": "hi",
       "script": "devanagari",
-      "confidence": 0.863,
+      "confidence": 0.854,
       "expectedIntent": "matching",
       "detectedIntent": "matching",
       "intent_ok": true,
@@ -101,17 +101,17 @@
       "detectedCurrency": [],
       "currency_ok": true,
       "wer": 0.2727,
-      "stt_latency_ms": 7325.0
+      "stt_latency_ms": 4574.5
     },
     {
       "id": "hi_04",
       "language": "hi",
       "reference": "पेरोल सेवा का मासिक मूल्य क्या है?",
-      "transcript": "पेरोल, सेवा का मासिक मूल्य क्या है",
-      "raw_transcript": "प्रूल, सेवा का मासिक मुलिक्या है",
+      "transcript": "प्रोल, सेवा का मासिक मूल्य क्या है",
+      "raw_transcript": "प्रोल, सेवा का मासिक मुलिक्या है",
       "detected_language": "hi",
       "script": "devanagari",
-      "confidence": 0.798,
+      "confidence": 0.811,
       "expectedIntent": "discovery",
       "detectedIntent": "discovery",
       "intent_ok": true,
@@ -121,18 +121,18 @@
       "expectedCurrency": [],
       "detectedCurrency": [],
       "currency_ok": true,
-      "wer": 0.0,
-      "stt_latency_ms": 4632.2
+      "wer": 0.1429,
+      "stt_latency_ms": 3642.1
     },
     {
       "id": "hi_05",
       "language": "hi",
       "reference": "यह बहुत महंगा है, हमारा बजट इससे कम है",
-      "transcript": "यह है बहुत महंगा है, हमारा बजट इस से कम है",
-      "raw_transcript": "यह है बहुत महिंगा है, हमारा बजट इस से कम है",
+      "transcript": "यह बहुत महंगा है, हमारा बजट इस से कम है",
+      "raw_transcript": "यह बहुत महिंगा है, हमारा बजट इस से कम है",
       "detected_language": "hi",
       "script": "devanagari",
-      "confidence": 0.807,
+      "confidence": 0.805,
       "expectedIntent": "objection",
       "detectedIntent": "objection",
       "intent_ok": true,
@@ -142,18 +142,18 @@
       "expectedCurrency": [],
       "detectedCurrency": [],
       "currency_ok": true,
-      "wer": 0.3333,
-      "stt_latency_ms": 5238.7
+      "wer": 0.2222,
+      "stt_latency_ms": 3886.0
     },
     {
       "id": "hi_06",
       "language": "hi",
       "reference": "क्या आप वार्षिक अनुबंध पर 15 प्रतिशत छूट दे सकते हैं?",
-      "transcript": "क्या आप भाशिक अनुबन्द पर पंद्रह प्रतिशत शुप दे सत्ते है?",
-      "raw_transcript": "क्या आप भाशिक अनुबन्द पर पन्दह प्रतिषत शुप दे सत्ते है?",
+      "transcript": "क्या आप वार्षिक अनुबंध पर, पंद्रह प्रतिशत छूट दे सतते हैं?",
+      "raw_transcript": "क्या आप भाशिक अनुबन्द पर, पंदह प्रतिषत शुप दे सतते हैं?",
       "detected_language": "hi",
       "script": "devanagari",
-      "confidence": 0.795,
+      "confidence": 0.792,
       "expectedIntent": "negotiation",
       "detectedIntent": "negotiation",
       "intent_ok": true,
@@ -167,18 +167,18 @@
       "expectedCurrency": [],
       "detectedCurrency": [],
       "currency_ok": true,
-      "wer": 0.5455,
-      "stt_latency_ms": 6878.3
+      "wer": 0.1818,
+      "stt_latency_ms": 5541.9
     },
     {
       "id": "hi_07",
       "language": "hi",
       "reference": "मुझे 25 प्रतिशत छूट चाहिए, यह हमारे लिए अनिवार्य है",
-      "transcript": "मुझे पच्चीस प्रतिशत छूट जाहीए, यहे हमारी लिजे अनिवादे है",
-      "raw_transcript": "मुझे पच्चीस प्रतिषत छूट जाहीए, यहे हमारी लिजे अनिवादे है",
+      "transcript": "मुझे पच्चीस प्रतिशत जूट जाहीए, यहे हमारी लिजे अनिवादे है",
+      "raw_transcript": "मुझे पच्छीस प्रतिषत जूट जाहीए, यहे हमारी लिजे अनिवादे है",
       "detected_language": "hi",
       "script": "devanagari",
-      "confidence": 0.829,
+      "confidence": 0.824,
       "expectedIntent": "negotiation",
       "detectedIntent": "negotiation",
       "intent_ok": true,
@@ -192,8 +192,8 @@
       "expectedCurrency": [],
       "detectedCurrency": [],
       "currency_ok": true,
-      "wer": 0.6,
-      "stt_latency_ms": 6591.3
+      "wer": 0.7,
+      "stt_latency_ms": 5170.5
     },
     {
       "id": "hi_08",
@@ -203,7 +203,7 @@
       "raw_transcript": "नहीं, हमें अभी किसी पेरोल सेरा में रुची नहीं है।",
       "detected_language": "hi",
       "script": "devanagari",
-      "confidence": 0.851,
+      "confidence": 0.856,
       "expectedIntent": "general",
       "detectedIntent": "general",
       "intent_ok": true,
@@ -214,7 +214,7 @@
       "detectedCurrency": [],
       "currency_ok": true,
       "wer": 0.3,
-      "stt_latency_ms": 5585.7
+      "stt_latency_ms": 4124.5
     },
     {
       "id": "hi_09",
@@ -235,17 +235,17 @@
       "detectedCurrency": [],
       "currency_ok": true,
       "wer": 0.0,
-      "stt_latency_ms": 5552.4
+      "stt_latency_ms": 4730.9
     },
     {
       "id": "hi_10",
       "language": "hi",
       "reference": "कृपया पेरोल ऑटोमेशन परियोजना के लिए एक प्रस्ताव बनाएं",
-      "transcript": "प्रिप्या पेरोल, अटूमेशन पर्युजना के लिए एक प्रस्ताव बनाई",
-      "raw_transcript": "प्रिप्या पेरोल, अटूमेशन पर्युजना के लिए एक प्रस्ताव बनाई",
+      "transcript": "प्रप्या पेरोल, अटूमेशन पर्युजना के लिए एक प्रस्ताव बनाई",
+      "raw_transcript": "प्रप्या पेरोल, अटूमेशन पर्युजना के लिए एक प्रस्ताव बनाई",
       "detected_language": "hi",
       "script": "devanagari",
-      "confidence": 0.828,
+      "confidence": 0.825,
       "expectedIntent": "proposal",
       "detectedIntent": "proposal",
       "intent_ok": true,
@@ -256,17 +256,17 @@
       "detectedCurrency": [],
       "currency_ok": true,
       "wer": 0.4444,
-      "stt_latency_ms": 7628.6
+      "stt_latency_ms": 4765.9
     },
     {
       "id": "hi_11",
       "language": "hi",
       "reference": "हमारी कंपनी में 500 कर्मचारी हैं और हमें टीडीएस कटौती भी चाहिए",
-      "transcript": "हमारी कमपनी में, पांच सौ कर्मचारी है, और हमें, टीडीएस कतोती भी चाहिए।",
-      "raw_transcript": "हमारी कमपनी में, पाज्सो कर मचारी है, और हमें, तीटीएस कतोती भी चाही है।",
+      "transcript": "हमारी कमपनी में पांच सौ कर्मचारी है, और हमें टीडीएस कतोती भी चाहिए।",
+      "raw_transcript": "हमारी कमपनी में पाज्सो कर मचारी है, और हमें तीटीएस कतोती भी चाही है।",
       "detected_language": "hi",
       "script": "devanagari",
-      "confidence": 0.818,
+      "confidence": 0.815,
       "expectedIntent": "discovery",
       "detectedIntent": "discovery",
       "intent_ok": true,
@@ -281,17 +281,17 @@
       "detectedCurrency": [],
       "currency_ok": true,
       "wer": 0.5,
-      "stt_latency_ms": 6449.1
+      "stt_latency_ms": 5021.9
     },
     {
       "id": "hi_12",
       "language": "hi",
       "reference": "क्या आप ईपीएफ और ईएसआईसी अनुपालन भी संभालते हैं?",
-      "transcript": "क्या आपीपीएफ और ईएसआईसी अनुपालन भी संबहाते है?",
-      "raw_transcript": "क्या आपीपीएफ और ईएसआईसी अनुपालन भी संबहाते है?",
+      "transcript": "क्या आपीएपीएफ और ईएसआईसी अनुपालन भी संभालते है?",
+      "raw_transcript": "क्या आपीएपीएफ और ईएसआईसी अनुपालन भी संभालते है?",
       "detected_language": "hi",
       "script": "devanagari",
-      "confidence": 0.814,
+      "confidence": 0.806,
       "expectedIntent": "matching",
       "detectedIntent": "matching",
       "intent_ok": true,
@@ -301,18 +301,18 @@
       "expectedCurrency": [],
       "detectedCurrency": [],
       "currency_ok": true,
-      "wer": 0.4444,
-      "stt_latency_ms": 5195.4
+      "wer": 0.3333,
+      "stt_latency_ms": 4896.7
     },
     {
       "id": "hi_13",
       "language": "hi",
       "reference": "वार्षिक अनुबंध की लागत पचहत्तर हजार रुपये है",
-      "transcript": "वार्शिक अनुबन्द की लागत पचहत्तर हजार रुपये है",
-      "raw_transcript": "वार्शिक अनुबन्द की लागत पच्टर हजार रुपय है",
+      "transcript": "वार्षिक अनुबंध की लागत पचहत्तर हजार रुपये है",
+      "raw_transcript": "वार्शिक अनुबन्द की लागत पच्ठतर हजार रुपय है",
       "detected_language": "hi",
       "script": "devanagari",
-      "confidence": 0.811,
+      "confidence": 0.804,
       "expectedIntent": "discovery",
       "detectedIntent": "discovery",
       "intent_ok": true,
@@ -330,18 +330,18 @@
         75000
       ],
       "currency_ok": true,
-      "wer": 0.25,
-      "stt_latency_ms": 5410.5
+      "wer": 0.0,
+      "stt_latency_ms": 4169.9
     },
     {
       "id": "hi_14",
       "language": "hi",
       "reference": "हमने दो लाख रुपये का बजट आवंटित किया है",
-      "transcript": "हमने दो लाख रुपये का बजट आबंतित किया है",
-      "raw_transcript": "हमने दो लाख रुपय का बजट आबंतित किया है",
+      "transcript": "हमने दो लाख रुपये का, बजट आबंतित किया है।",
+      "raw_transcript": "हमने दो लाख रुपय का, बजट आबंतित किया है।",
       "detected_language": "hi",
       "script": "devanagari",
-      "confidence": 0.805,
+      "confidence": 0.788,
       "expectedIntent": "discovery",
       "detectedIntent": "discovery",
       "intent_ok": true,
@@ -359,8 +359,8 @@
         200000
       ],
       "currency_ok": true,
-      "wer": 0.1111,
-      "stt_latency_ms": 5580.2
+      "wer": 0.2222,
+      "stt_latency_ms": 4198.7
     },
     {
       "id": "hi_15",
@@ -370,7 +370,7 @@
       "raw_transcript": "कोटेशन पाच लाख रुपय का है, पुन कार्यामबेन के लिए",
       "detected_language": "hi",
       "script": "devanagari",
-      "confidence": 0.846,
+      "confidence": 0.844,
       "expectedIntent": "proposal",
       "detectedIntent": "proposal",
       "intent_ok": true,
@@ -389,17 +389,17 @@
       ],
       "currency_ok": true,
       "wer": 0.3,
-      "stt_latency_ms": 5857.9
+      "stt_latency_ms": 4288.0
     },
     {
       "id": "hi_16",
       "language": "hi",
       "reference": "शायद हम अगली तिमाही में इस पर विचार कर सकते हैं",
-      "transcript": "शाएद हम अगली तमाही में इस पर विचार कर सकती है।",
-      "raw_transcript": "शाएद हम अगली तमाही में इस पर विचार कर सकती है।",
+      "transcript": "शाएद हम अगली तिमाही में इस पर विचार कर सकते हैं",
+      "raw_transcript": "शाएद हम अगली तिमाही में इस पर विचार कर सकते हैं",
       "detected_language": "hi",
       "script": "devanagari",
-      "confidence": 0.809,
+      "confidence": 0.811,
       "expectedIntent": "general",
       "detectedIntent": "general",
       "intent_ok": true,
@@ -409,8 +409,8 @@
       "expectedCurrency": [],
       "detectedCurrency": [],
       "currency_ok": true,
-      "wer": 0.3636,
-      "stt_latency_ms": 4704.4
+      "wer": 0.0909,
+      "stt_latency_ms": 4103.1
     },
     {
       "id": "hi_17",
@@ -420,7 +420,7 @@
       "raw_transcript": "मुझे यकीन नहीं है, कि यह सही समये है।",
       "detected_language": "hi",
       "script": "devanagari",
-      "confidence": 0.813,
+      "confidence": 0.812,
       "expectedIntent": "general",
       "detectedIntent": "general",
       "intent_ok": true,
@@ -431,17 +431,17 @@
       "detectedCurrency": [],
       "currency_ok": true,
       "wer": 0.2222,
-      "stt_latency_ms": 4105.9
+      "stt_latency_ms": 3713.3
     },
     {
       "id": "hi_18",
       "language": "hi",
       "reference": "कार्यान्वयन में तीन महीने लगेंगे और लागत लगभग दस लाख रुपये होगी",
-      "transcript": "कार्यावयन में, तीन महीने लगेंगे, और लागत लगभवग, दस लाख रुपये होगी।",
-      "raw_transcript": "कार्यावयन में, तीन महीने लगेंगे, और लागत लगभवग, दस लाख रुपय होगी।",
+      "transcript": "कार्यावयन में, तीन महीने लगेंगे, और लागत लगभगग दस लाख रुपये होगी।",
+      "raw_transcript": "कार्यावयन में, तीन महीने लगेंगे, और लागत लगभवग दस लाख रुपय होगी।",
       "detected_language": "hi",
       "script": "devanagari",
-      "confidence": 0.827,
+      "confidence": 0.825,
       "expectedIntent": "proposal",
       "detectedIntent": "proposal",
       "intent_ok": true,
@@ -462,17 +462,17 @@
       ],
       "currency_ok": true,
       "wer": 0.25,
-      "stt_latency_ms": 6388.5
+      "stt_latency_ms": 5148.2
     },
     {
       "id": "hi_19",
       "language": "hi",
       "reference": "हमारे वर्तमान मैनुअल प्रक्रिया की तुलना में यह बहुत महंगा है",
-      "transcript": "हमारी वर्तमान मैनूल प्रक्रिया की तुल्ना में, यहे बहुत महंगा है",
-      "raw_transcript": "हमारी वर्तमान मैनूल प्रक्रिया की तुल्ना में, यहे बहुत महिंगा है",
+      "transcript": "हमारी वर्तमान मैनुअल प्रक्रिया की तुलना में, यहे बहुत महंगा है",
+      "raw_transcript": "हमारी वर्तमान मैनूल प्रक्रिया की तुल्नामी, यहे बहुत महिंगा है",
       "detected_language": "hi",
       "script": "devanagari",
-      "confidence": 0.834,
+      "confidence": 0.832,
       "expectedIntent": "objection",
       "detectedIntent": "objection",
       "intent_ok": true,
@@ -482,15 +482,15 @@
       "expectedCurrency": [],
       "detectedCurrency": [],
       "currency_ok": true,
-      "wer": 0.3636,
-      "stt_latency_ms": 5703.3
+      "wer": 0.1818,
+      "stt_latency_ms": 4782.6
     },
     {
       "id": "hi_20",
       "language": "hi",
       "reference": "ग्राहक स्मृति में यह रिकॉर्ड सुरक्षित करें",
-      "transcript": "राहक स्मृति में, यहे रेकोर सुरक्षित करे।",
-      "raw_transcript": "राहक स्मृति में, यहे रेकोर सुरक्षित करे।",
+      "transcript": "राहक स्मृति में यहे रेकोर सुरक्षित करे।",
+      "raw_transcript": "राहक स्मृति में यहे रेकोर सुरक्षित करे।",
       "detected_language": "hi",
       "script": "devanagari",
       "confidence": 0.805,
@@ -504,17 +504,17 @@
       "detectedCurrency": [],
       "currency_ok": true,
       "wer": 0.5714,
-      "stt_latency_ms": 4682.3
+      "stt_latency_ms": 4088.7
     },
     {
       "id": "hing_01",
       "language": "hi-en",
       "reference": "Hello, mujhe apni company ke liye payroll system chahiye",
-      "transcript": "Hello, much happening company ki liye payroll system chahai.",
-      "raw_transcript": "Hello, much happening company ki liye payroll system chahai.",
+      "transcript": "Hello, much happening company ki li eye payroll system chahai.",
+      "raw_transcript": "Hello, much happening company ki li eye payroll system chahai.",
       "detected_language": "en",
       "script": "latin",
-      "confidence": 0.631,
+      "confidence": 0.615,
       "expectedIntent": "discovery",
       "detectedIntent": "discovery",
       "intent_ok": true,
@@ -524,18 +524,18 @@
       "expectedCurrency": [],
       "detectedCurrency": [],
       "currency_ok": true,
-      "wer": 0.4444,
-      "stt_latency_ms": 2329.5
+      "wer": 0.6667,
+      "stt_latency_ms": 2667.4
     },
     {
       "id": "hing_02",
       "language": "hi-en",
       "reference": "Humare paas 150 employees hain aur humein automated payroll chahiye",
-      "transcript": "Humrpa's 150 employees hain or humane automated payroll chahiye.",
-      "raw_transcript": "Humrpa's 150 employees hain or humane automated payroll chehiye.",
+      "transcript": "Humair Paz 150 employees hain or humane automated payroll chahiye.",
+      "raw_transcript": "Humair Paz 150 employees hain or humane automated payroll chehiye.",
       "detected_language": "hi-en",
       "script": "latin",
-      "confidence": 0.691,
+      "confidence": 0.68,
       "expectedIntent": "discovery",
       "detectedIntent": "discovery",
       "intent_ok": true,
@@ -550,7 +550,7 @@
       "detectedCurrency": [],
       "currency_ok": true,
       "wer": 0.4,
-      "stt_latency_ms": 2395.4
+      "stt_latency_ms": 2696.2
     },
     {
       "id": "hing_03",
@@ -560,7 +560,7 @@
       "raw_transcript": "Kaya op GST compliance key south parole solution recommend Karsaktane.",
       "detected_language": "en",
       "script": "latin",
-      "confidence": 0.635,
+      "confidence": 0.634,
       "expectedIntent": "matching",
       "detectedIntent": "matching",
       "intent_ok": true,
@@ -571,7 +571,7 @@
       "detectedCurrency": [],
       "currency_ok": true,
       "wer": 0.6667,
-      "stt_latency_ms": 2296.5
+      "stt_latency_ms": 2712.5
     },
     {
       "id": "hing_04",
@@ -581,7 +581,7 @@
       "raw_transcript": "Payroll service come monthly pricing kaya hai?",
       "detected_language": "en",
       "script": "latin",
-      "confidence": 0.738,
+      "confidence": 0.731,
       "expectedIntent": "discovery",
       "detectedIntent": "discovery",
       "intent_ok": true,
@@ -592,7 +592,7 @@
       "detectedCurrency": [],
       "currency_ok": true,
       "wer": 0.2857,
-      "stt_latency_ms": 2139.4
+      "stt_latency_ms": 2576.0
     },
     {
       "id": "hing_05",
@@ -602,7 +602,7 @@
       "raw_transcript": "Yeh bahat mingah hai, humara budget is kam hai.",
       "detected_language": "hi-en",
       "script": "latin",
-      "confidence": 0.68,
+      "confidence": 0.694,
       "expectedIntent": "objection",
       "detectedIntent": "objection",
       "intent_ok": true,
@@ -613,7 +613,7 @@
       "detectedCurrency": [],
       "currency_ok": true,
       "wer": 0.2222,
-      "stt_latency_ms": 2398.1
+      "stt_latency_ms": 2762.5
     },
     {
       "id": "hing_06",
@@ -623,7 +623,7 @@
       "raw_transcript": "Kaya op annual contract, part 10 percent, discount to SAC, Tain.",
       "detected_language": "en",
       "script": "latin",
-      "confidence": 0.665,
+      "confidence": 0.674,
       "expectedIntent": "negotiation",
       "detectedIntent": "negotiation",
       "intent_ok": true,
@@ -638,14 +638,14 @@
       "detectedCurrency": [],
       "currency_ok": true,
       "wer": 0.5455,
-      "stt_latency_ms": 2240.3
+      "stt_latency_ms": 2783.0
     },
     {
       "id": "hing_07",
       "language": "hi-en",
       "reference": "Mujhe 20 percent discount chahiye, yeh hamare liye mandatory hai",
-      "transcript": "Much 20% discount chatty eye, a hummer liye mandatory high.",
-      "raw_transcript": "Much 20% discount chatty eye, a hummer liye mandatory high.",
+      "transcript": "Much 20 percent discount chatty eye, a hummer liye mandatory high.",
+      "raw_transcript": "Much 20 percent discount chatty eye, a hummer liye mandatory high.",
       "detected_language": "en",
       "script": "latin",
       "confidence": 0.682,
@@ -662,8 +662,8 @@
       "expectedCurrency": [],
       "detectedCurrency": [],
       "currency_ok": true,
-      "wer": 0.7,
-      "stt_latency_ms": 2227.1
+      "wer": 0.6,
+      "stt_latency_ms": 2700.6
     },
     {
       "id": "hing_08",
@@ -673,7 +673,7 @@
       "raw_transcript": "nahi, humina pay, kissy payroll, service main interest nahi-hai.",
       "detected_language": "hi-en",
       "script": "latin",
-      "confidence": 0.665,
+      "confidence": 0.673,
       "expectedIntent": "general",
       "detectedIntent": "general",
       "intent_ok": true,
@@ -684,7 +684,7 @@
       "detectedCurrency": [],
       "currency_ok": true,
       "wer": 0.4,
-      "stt_latency_ms": 2325.5
+      "stt_latency_ms": 2773.1
     },
     {
       "id": "hing_09",
@@ -694,7 +694,7 @@
       "raw_transcript": "Much human manager see Bhat Karni Hai.",
       "detected_language": "hi-en",
       "script": "latin",
-      "confidence": 0.737,
+      "confidence": 0.744,
       "expectedIntent": "escalation",
       "detectedIntent": "escalation",
       "intent_ok": true,
@@ -705,17 +705,17 @@
       "detectedCurrency": [],
       "currency_ok": true,
       "wer": 0.4286,
-      "stt_latency_ms": 2144.1
+      "stt_latency_ms": 2548.8
     },
     {
       "id": "hing_10",
       "language": "hi-en",
       "reference": "Payroll automation ke liye proposal banaiye please",
-      "transcript": "Payroll automation key livi proposal banii please.",
-      "raw_transcript": "Payroll automation key livi proposal banii please.",
+      "transcript": "Payroll automation key livi proposal baniye please.",
+      "raw_transcript": "Payroll automation key livi proposal baniye please.",
       "detected_language": "en",
       "script": "latin",
-      "confidence": 0.671,
+      "confidence": 0.672,
       "expectedIntent": "proposal",
       "detectedIntent": "proposal",
       "intent_ok": true,
@@ -726,7 +726,7 @@
       "detectedCurrency": [],
       "currency_ok": true,
       "wer": 0.4286,
-      "stt_latency_ms": 2190.9
+      "stt_latency_ms": 2576.5
     },
     {
       "id": "hing_11",
@@ -736,7 +736,7 @@
       "raw_transcript": "Hummery Company, Maine 300 employees, Hain or TDS deduction by Chahai.",
       "detected_language": "en",
       "script": "latin",
-      "confidence": 0.759,
+      "confidence": 0.754,
       "expectedIntent": "discovery",
       "detectedIntent": "discovery",
       "intent_ok": true,
@@ -751,7 +751,7 @@
       "detectedCurrency": [],
       "currency_ok": true,
       "wer": 0.4545,
-      "stt_latency_ms": 2684.0
+      "stt_latency_ms": 2932.0
     },
     {
       "id": "hing_12",
@@ -761,7 +761,7 @@
       "raw_transcript": "Kaya up EPF or ESIC compliance by handle cartoon.",
       "detected_language": "en",
       "script": "latin",
-      "confidence": 0.721,
+      "confidence": 0.72,
       "expectedIntent": "matching",
       "detectedIntent": "matching",
       "intent_ok": true,
@@ -772,7 +772,7 @@
       "detectedCurrency": [],
       "currency_ok": true,
       "wer": 0.6,
-      "stt_latency_ms": 2553.8
+      "stt_latency_ms": 2817.5
     },
     {
       "id": "hing_13",
@@ -782,7 +782,7 @@
       "raw_transcript": "Annual contract Kai cost pachhas hazaar rupees high.",
       "detected_language": "en",
       "script": "latin",
-      "confidence": 0.722,
+      "confidence": 0.723,
       "expectedIntent": "discovery",
       "detectedIntent": "discovery",
       "intent_ok": true,
@@ -801,17 +801,17 @@
       ],
       "currency_ok": true,
       "wer": 0.25,
-      "stt_latency_ms": 2481.7
+      "stt_latency_ms": 2652.3
     },
     {
       "id": "hing_14",
       "language": "hi-en",
       "reference": "Humne ek lakh rupaye ka budget allocate kiya hai",
-      "transcript": "humniak lakh rupaye budget, elikit, kyahai.",
-      "raw_transcript": "humniak lakh rupika budget, elikit, kyahai.",
+      "transcript": "humniak lakh rupaye budget, allocate, kyahai.",
+      "raw_transcript": "humniak lakh rupika budget, allocate, kyahai.",
       "detected_language": "hi-en",
       "script": "latin",
-      "confidence": 0.623,
+      "confidence": 0.627,
       "expectedIntent": "discovery",
       "detectedIntent": "discovery",
       "intent_ok": true,
@@ -829,8 +829,8 @@
         100000
       ],
       "currency_ok": true,
-      "wer": 0.6667,
-      "stt_latency_ms": 2283.0
+      "wer": 0.5556,
+      "stt_latency_ms": 2678.8
     },
     {
       "id": "hing_15",
@@ -840,7 +840,7 @@
       "raw_transcript": "Quotation, teen lakh rupaye ka hai, full implementation, ki linai.",
       "detected_language": "hi-en",
       "script": "latin",
-      "confidence": 0.714,
+      "confidence": 0.721,
       "expectedIntent": "proposal",
       "detectedIntent": "proposal",
       "intent_ok": true,
@@ -859,17 +859,17 @@
       ],
       "currency_ok": true,
       "wer": 0.2,
-      "stt_latency_ms": 2510.0
+      "stt_latency_ms": 2729.5
     },
     {
       "id": "hing_16",
       "language": "hi-en",
       "reference": "Shayad hum next quarter mein ispe consider kar sakte hain",
-      "transcript": "Cheyedhum next quarter, main ISP, consider car sect, hain.",
-      "raw_transcript": "Cheyedhum next quarter, main ISP, consider car sect, hain.",
+      "transcript": "Jayadhum next quarter, main ISP, consider car sect, hain.",
+      "raw_transcript": "Jayadhum next quarter, main ISP, consider car sect, hain.",
       "detected_language": "en",
       "script": "latin",
-      "confidence": 0.662,
+      "confidence": 0.659,
       "expectedIntent": "general",
       "detectedIntent": "general",
       "intent_ok": true,
@@ -880,7 +880,7 @@
       "detectedCurrency": [],
       "currency_ok": true,
       "wer": 0.6,
-      "stt_latency_ms": 2376.0
+      "stt_latency_ms": 2707.1
     },
     {
       "id": "hing_17",
@@ -890,7 +890,7 @@
       "raw_transcript": "Much pada nahai, yeh sahai time hai ya nahai.",
       "detected_language": "hi-en",
       "script": "latin",
-      "confidence": 0.611,
+      "confidence": 0.608,
       "expectedIntent": "general",
       "detectedIntent": "general",
       "intent_ok": true,
@@ -901,17 +901,17 @@
       "detectedCurrency": [],
       "currency_ok": true,
       "wer": 0.3333,
-      "stt_latency_ms": 2140.9
+      "stt_latency_ms": 2645.8
     },
     {
       "id": "hing_18",
       "language": "hi-en",
       "reference": "Implementation mein do mahine lagenge aur cost lagbhag pach lakh rupaye hogi",
-      "transcript": "Implementation, main do mahine legions or cost lag beg paanch lakh rupaye hoge.",
-      "raw_transcript": "Implementation, main doomahain legions or cost lag beg pach lakh rupaye hoge.",
+      "transcript": "Implementation, main do mahine lagenge or cost lagbhag paanch lakh rupaye hoge.",
+      "raw_transcript": "Implementation, main doomahine legions or cost lag beg pach lakh rupaye hoge.",
       "detected_language": "hi-en",
       "script": "latin",
-      "confidence": 0.659,
+      "confidence": 0.662,
       "expectedIntent": "proposal",
       "detectedIntent": "proposal",
       "intent_ok": true,
@@ -931,8 +931,8 @@
         500000
       ],
       "currency_ok": true,
-      "wer": 0.5833,
-      "stt_latency_ms": 2680.4
+      "wer": 0.3333,
+      "stt_latency_ms": 2897.3
     },
     {
       "id": "hing_19",
@@ -942,7 +942,7 @@
       "raw_transcript": "Hummer Current Manual Process Key Comparison, Vainyeh Bahaat Kostli Hai",
       "detected_language": "en",
       "script": "latin",
-      "confidence": 0.733,
+      "confidence": 0.724,
       "expectedIntent": "objection",
       "detectedIntent": "objection",
       "intent_ok": true,
@@ -953,17 +953,17 @@
       "detectedCurrency": [],
       "currency_ok": true,
       "wer": 0.4545,
-      "stt_latency_ms": 2562.6
+      "stt_latency_ms": 2783.4
     },
     {
       "id": "hing_20",
       "language": "hi-en",
       "reference": "Customer memory mein yeh record save karo",
-      "transcript": "Customer memory, mingye, record, save, carol.",
-      "raw_transcript": "Customer memory, mingye, record, save, carol.",
+      "transcript": "Customer memory, mangyay record, save carol.",
+      "raw_transcript": "Customer memory, mangyay record, save carol.",
       "detected_language": "en",
       "script": "latin",
-      "confidence": 0.692,
+      "confidence": 0.659,
       "expectedIntent": "memory",
       "detectedIntent": "memory",
       "intent_ok": true,
@@ -974,7 +974,7 @@
       "detectedCurrency": [],
       "currency_ok": true,
       "wer": 0.4286,
-      "stt_latency_ms": 2191.7
+      "stt_latency_ms": 2568.8
     },
     {
       "id": "en_01",
@@ -984,7 +984,7 @@
       "raw_transcript": "Hello, I need a payroll system for my company.",
       "detected_language": "en",
       "script": "latin",
-      "confidence": 0.867,
+      "confidence": 0.816,
       "expectedIntent": "discovery",
       "detectedIntent": "discovery",
       "intent_ok": true,
@@ -995,17 +995,17 @@
       "detectedCurrency": [],
       "currency_ok": true,
       "wer": 0.0,
-      "stt_latency_ms": 2217.4
+      "stt_latency_ms": 911.7
     },
     {
       "id": "en_02",
       "language": "en",
       "reference": "We have 200 employees and need automated payroll with tax calculation",
-      "transcript": "We have two hundred employees and need automated payroll with tax calculation.",
-      "raw_transcript": "We have two hundred employees and need automated payroll with tax calculation.",
+      "transcript": "We have 200 employees and need automated payroll with tax calculation.",
+      "raw_transcript": "We have 200 employees and need automated payroll with tax calculation.",
       "detected_language": "en",
       "script": "latin",
-      "confidence": 0.876,
+      "confidence": 0.85,
       "expectedIntent": "discovery",
       "detectedIntent": "discovery",
       "intent_ok": true,
@@ -1019,8 +1019,8 @@
       "expectedCurrency": [],
       "detectedCurrency": [],
       "currency_ok": true,
-      "wer": 0.1818,
-      "stt_latency_ms": 2207.3
+      "wer": 0.0,
+      "stt_latency_ms": 844.0
     },
     {
       "id": "en_03",
@@ -1030,7 +1030,7 @@
       "raw_transcript": "Can you recommend a payroll solution with GST compliance?",
       "detected_language": "en",
       "script": "latin",
-      "confidence": 0.869,
+      "confidence": 0.809,
       "expectedIntent": "matching",
       "detectedIntent": "matching",
       "intent_ok": true,
@@ -1041,7 +1041,7 @@
       "detectedCurrency": [],
       "currency_ok": true,
       "wer": 0.0,
-      "stt_latency_ms": 2241.7
+      "stt_latency_ms": 875.8
     },
     {
       "id": "en_04",
@@ -1051,7 +1051,7 @@
       "raw_transcript": "What is the monthly pricing for the payroll service?",
       "detected_language": "en",
       "script": "latin",
-      "confidence": 0.87,
+      "confidence": 0.776,
       "expectedIntent": "discovery",
       "detectedIntent": "discovery",
       "intent_ok": true,
@@ -1062,7 +1062,7 @@
       "detectedCurrency": [],
       "currency_ok": true,
       "wer": 0.0,
-      "stt_latency_ms": 2538.3
+      "stt_latency_ms": 848.6
     },
     {
       "id": "en_05",
@@ -1072,7 +1072,7 @@
       "raw_transcript": "This is too expensive compared to our current process.",
       "detected_language": "en",
       "script": "latin",
-      "confidence": 0.895,
+      "confidence": 0.785,
       "expectedIntent": "objection",
       "detectedIntent": "objection",
       "intent_ok": true,
@@ -1083,17 +1083,17 @@
       "detectedCurrency": [],
       "currency_ok": true,
       "wer": 0.0,
-      "stt_latency_ms": 2323.2
+      "stt_latency_ms": 831.1
     },
     {
       "id": "en_06",
       "language": "en",
       "reference": "Can you give us a 12 percent discount on the annual contract?",
-      "transcript": "Can you give us a twelve percent discount on the annual contract?",
-      "raw_transcript": "Can you give us a twelve percent discount on the annual contract?",
+      "transcript": "Can you give us a 12% discount on the annual contract?",
+      "raw_transcript": "Can you give us a 12% discount on the annual contract?",
       "detected_language": "en",
       "script": "latin",
-      "confidence": 0.839,
+      "confidence": 0.849,
       "expectedIntent": "negotiation",
       "detectedIntent": "negotiation",
       "intent_ok": true,
@@ -1108,17 +1108,17 @@
       "detectedCurrency": [],
       "currency_ok": true,
       "wer": 0.0833,
-      "stt_latency_ms": 2132.0
+      "stt_latency_ms": 1003.9
     },
     {
       "id": "en_07",
       "language": "en",
       "reference": "I need a 20 percent discount, this is mandatory for our budget",
-      "transcript": "I need a twenty percent discount, this is mandatory for our budget.",
-      "raw_transcript": "I need a twenty percent discount, this is mandatory for our budget.",
+      "transcript": "I need a 20% discount, this is mandatory for our budget.",
+      "raw_transcript": "I need a 20% discount, this is mandatory for our budget.",
       "detected_language": "en",
       "script": "latin",
-      "confidence": 0.863,
+      "confidence": 0.85,
       "expectedIntent": "negotiation",
       "detectedIntent": "negotiation",
       "intent_ok": true,
@@ -1133,7 +1133,7 @@
       "detectedCurrency": [],
       "currency_ok": true,
       "wer": 0.0833,
-      "stt_latency_ms": 2331.6
+      "stt_latency_ms": 843.7
     },
     {
       "id": "en_08",
@@ -1143,7 +1143,7 @@
       "raw_transcript": "No, we are not interested in any payroll service at this time.",
       "detected_language": "en",
       "script": "latin",
-      "confidence": 0.883,
+      "confidence": 0.814,
       "expectedIntent": "general",
       "detectedIntent": "general",
       "intent_ok": true,
@@ -1154,7 +1154,7 @@
       "detectedCurrency": [],
       "currency_ok": true,
       "wer": 0.0,
-      "stt_latency_ms": 2252.1
+      "stt_latency_ms": 858.2
     },
     {
       "id": "en_09",
@@ -1164,7 +1164,7 @@
       "raw_transcript": "I want to speak to a human manager about this.",
       "detected_language": "en",
       "script": "latin",
-      "confidence": 0.882,
+      "confidence": 0.81,
       "expectedIntent": "escalation",
       "detectedIntent": "escalation",
       "intent_ok": true,
@@ -1175,7 +1175,7 @@
       "detectedCurrency": [],
       "currency_ok": true,
       "wer": 0.0,
-      "stt_latency_ms": 2191.1
+      "stt_latency_ms": 822.9
     },
     {
       "id": "en_10",
@@ -1185,7 +1185,7 @@
       "raw_transcript": "Please create a proposal for the Payroll Automation Project.",
       "detected_language": "en",
       "script": "latin",
-      "confidence": 0.83,
+      "confidence": 0.791,
       "expectedIntent": "proposal",
       "detectedIntent": "proposal",
       "intent_ok": true,
@@ -1196,17 +1196,17 @@
       "detectedCurrency": [],
       "currency_ok": true,
       "wer": 0.0,
-      "stt_latency_ms": 2277.5
+      "stt_latency_ms": 862.3
     },
     {
       "id": "en_11",
       "language": "en",
       "reference": "Our company has 400 employees and we need TDS deduction as well",
-      "transcript": "Our company has four hundred employees and we need TDS deduction as well.",
-      "raw_transcript": "Our company has four hundred employees and we need TDS deduction as well.",
+      "transcript": "Our company has 400 employees and we need TDS deduction as well.",
+      "raw_transcript": "Our company has 400 employees and we need TDS deduction as well.",
       "detected_language": "en",
       "script": "latin",
-      "confidence": 0.902,
+      "confidence": 0.841,
       "expectedIntent": "discovery",
       "detectedIntent": "discovery",
       "intent_ok": true,
@@ -1220,18 +1220,18 @@
       "expectedCurrency": [],
       "detectedCurrency": [],
       "currency_ok": true,
-      "wer": 0.1667,
-      "stt_latency_ms": 2236.6
+      "wer": 0.0,
+      "stt_latency_ms": 868.0
     },
     {
       "id": "en_12",
       "language": "en",
       "reference": "Do you handle EPF and ESIC compliance as well?",
-      "transcript": "Do you handle EPF and ESIC compliance as well?",
-      "raw_transcript": "Do you handle EPF and ESIC compliance as well?",
+      "transcript": "Do you handle EPF and as a compliance as well?",
+      "raw_transcript": "Do you handle EPF and as a compliance as well?",
       "detected_language": "en",
       "script": "latin",
-      "confidence": 0.83,
+      "confidence": 0.954,
       "expectedIntent": "matching",
       "detectedIntent": "matching",
       "intent_ok": true,
@@ -1241,8 +1241,8 @@
       "expectedCurrency": [],
       "detectedCurrency": [],
       "currency_ok": true,
-      "wer": 0.0,
-      "stt_latency_ms": 2078.4
+      "wer": 0.2222,
+      "stt_latency_ms": 821.0
     },
     {
       "id": "en_13",
@@ -1252,7 +1252,7 @@
       "raw_transcript": "The annual contract costs sixty thousand rupees per year.",
       "detected_language": "en",
       "script": "latin",
-      "confidence": 0.844,
+      "confidence": 0.773,
       "expectedIntent": "discovery",
       "detectedIntent": "discovery",
       "intent_ok": true,
@@ -1271,7 +1271,7 @@
       ],
       "currency_ok": true,
       "wer": 0.0,
-      "stt_latency_ms": 2157.1
+      "stt_latency_ms": 832.1
     },
     {
       "id": "en_14",
@@ -1281,7 +1281,7 @@
       "raw_transcript": "We have allocated one lakh fifty thousand rupees budget.",
       "detected_language": "en",
       "script": "latin",
-      "confidence": 0.866,
+      "confidence": 0.751,
       "expectedIntent": "discovery",
       "detectedIntent": "discovery",
       "intent_ok": true,
@@ -1300,7 +1300,7 @@
       ],
       "currency_ok": true,
       "wer": 0.0,
-      "stt_latency_ms": 2127.8
+      "stt_latency_ms": 852.1
     },
     {
       "id": "en_15",
@@ -1310,7 +1310,7 @@
       "raw_transcript": "The quote is four lakh rupees for the full implementation.",
       "detected_language": "en",
       "script": "latin",
-      "confidence": 0.873,
+      "confidence": 0.897,
       "expectedIntent": "proposal",
       "detectedIntent": "proposal",
       "intent_ok": true,
@@ -1329,7 +1329,7 @@
       ],
       "currency_ok": true,
       "wer": 0.0,
-      "stt_latency_ms": 2117.8
+      "stt_latency_ms": 815.4
     },
     {
       "id": "en_16",
@@ -1339,7 +1339,7 @@
       "raw_transcript": "Maybe we can consider it next quarter.",
       "detected_language": "en",
       "script": "latin",
-      "confidence": 0.868,
+      "confidence": 0.76,
       "expectedIntent": "general",
       "detectedIntent": "general",
       "intent_ok": true,
@@ -1350,7 +1350,7 @@
       "detectedCurrency": [],
       "currency_ok": true,
       "wer": 0.0,
-      "stt_latency_ms": 1992.0
+      "stt_latency_ms": 828.3
     },
     {
       "id": "en_17",
@@ -1360,7 +1360,7 @@
       "raw_transcript": "I'm not sure if this is the right time for implementation.",
       "detected_language": "en",
       "script": "latin",
-      "confidence": 0.898,
+      "confidence": 0.843,
       "expectedIntent": "general",
       "detectedIntent": "general",
       "intent_ok": true,
@@ -1371,7 +1371,7 @@
       "detectedCurrency": [],
       "currency_ok": true,
       "wer": 0.0,
-      "stt_latency_ms": 2182.6
+      "stt_latency_ms": 848.2
     },
     {
       "id": "en_18",
@@ -1381,7 +1381,7 @@
       "raw_transcript": "The implementation will take four months and cost around eight lakh rupees.",
       "detected_language": "en",
       "script": "latin",
-      "confidence": 0.888,
+      "confidence": 0.834,
       "expectedIntent": "proposal",
       "detectedIntent": "proposal",
       "intent_ok": true,
@@ -1402,17 +1402,17 @@
       ],
       "currency_ok": true,
       "wer": 0.0,
-      "stt_latency_ms": 2218.2
+      "stt_latency_ms": 836.2
     },
     {
       "id": "en_19",
       "language": "en",
       "reference": "Compared to our manual process this is very costly",
-      "transcript": "Compared to our manual process, this is very costly.",
-      "raw_transcript": "Compared to our manual process, this is very costly.",
+      "transcript": "Compared to our manual process this is very costly.",
+      "raw_transcript": "Compared to our manual process this is very costly.",
       "detected_language": "en",
       "script": "latin",
-      "confidence": 0.847,
+      "confidence": 0.78,
       "expectedIntent": "objection",
       "detectedIntent": "objection",
       "intent_ok": true,
@@ -1423,7 +1423,7 @@
       "detectedCurrency": [],
       "currency_ok": true,
       "wer": 0.0,
-      "stt_latency_ms": 2150.0
+      "stt_latency_ms": 821.1
     },
     {
       "id": "en_20",
@@ -1433,7 +1433,7 @@
       "raw_transcript": "Please save this record in customer memory.",
       "detected_language": "en",
       "script": "latin",
-      "confidence": 0.868,
+      "confidence": 0.752,
       "expectedIntent": "memory",
       "detectedIntent": "memory",
       "intent_ok": true,
@@ -1444,7 +1444,7 @@
       "detectedCurrency": [],
       "currency_ok": true,
       "wer": 0.0,
-      "stt_latency_ms": 1866.6
+      "stt_latency_ms": 804.1
     }
   ]
 }

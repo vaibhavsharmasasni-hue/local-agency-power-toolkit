@@ -9,6 +9,7 @@ not SQLAlchemy create_all().
 
 import os
 import sys
+import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -37,29 +38,47 @@ TEST_DB_PATH = os.path.join(
 @pytest.fixture(scope="function")
 def db_session():
     """Provide an isolated SQLite session for each test."""
-    os.makedirs(os.path.dirname(TEST_DB_PATH), exist_ok=True)
-    # Remove any leftover test db
-    if os.path.exists(TEST_DB_PATH):
-        os.remove(TEST_DB_PATH)
+    # Use a temporary file to avoid permission issues
+    with tempfile.NamedTemporaryFile(suffix='.db', delete=False) as tmp:
+        temp_db_path = tmp.name
 
-    test_engine = create_engine(
-        f"sqlite:///{TEST_DB_PATH}",
-        connect_args={"check_same_thread": False},
-    )
-
-    @event.listens_for(test_engine, "connect")
-    def _set_sqlite_pragma(dbapi_connection, connection_record) -> None:
-        cursor = dbapi_connection.cursor()
-        cursor.execute("PRAGMA foreign_keys=ON")
-        cursor.close()
-
-    run_migrations(test_engine)
-    TestSessionLocal = sessionmaker(bind=test_engine)
-    db = TestSessionLocal()
     try:
-        yield db
-    finally:
-        db.close()
-        test_engine.dispose()
-        if os.path.exists(TEST_DB_PATH):
-            os.remove(TEST_DB_PATH)
+        os.makedirs(os.path.dirname(temp_db_path), exist_ok=True)
+        # Remove any leftover test db
+        if os.path.exists(temp_db_path):
+            try:
+                os.remove(temp_db_path)
+            except PermissionError:
+                pass  # Ignore permission errors
+
+        test_engine = create_engine(
+            f"sqlite:///{temp_db_path}",
+            connect_args={"check_same_thread": False},
+        )
+
+        @event.listens_for(test_engine, "connect")
+        def _set_sqlite_pragma(dbapi_connection, connection_record) -> None:
+            cursor = dbapi_connection.cursor()
+            cursor.execute("PRAGMA foreign_keys=ON")
+            cursor.close()
+
+        run_migrations(test_engine)
+        TestSessionLocal = sessionmaker(bind=test_engine)
+        db = TestSessionLocal()
+        try:
+            yield db
+        finally:
+            db.close()
+            test_engine.dispose()
+            if os.path.exists(temp_db_path):
+                try:
+                    os.remove(temp_db_path)
+                except PermissionError:
+                    pass
+    except Exception:
+        if os.path.exists(temp_db_path):
+            try:
+                os.remove(temp_db_path)
+            except PermissionError:
+                pass
+        raise

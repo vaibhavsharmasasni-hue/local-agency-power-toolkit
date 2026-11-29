@@ -137,7 +137,7 @@ def compute_wer(reference: str, hypothesis: str) -> float:
 
 def run_frozen_evaluation() -> Dict[str, Any]:
     eval_audio_dir = os.path.join(REPO_ROOT, "voice_engine", "eval_audio")
-    engine = VoiceEngineManager(stt_model="small", stt_model_hi="small", device="cpu", compute_type="int8")
+    engine = VoiceEngineManager(stt_model="base", stt_model_hi="small", device="cpu", compute_type="int8", beam_size=3)
 
     by_lang: Dict[str, Dict[str, Any]] = {
         "hi": {"total": 0, "intent_correct": 0, "number_correct": 0, "currency_correct": 0, "wer_scores": [], "latencies_ms": []},
