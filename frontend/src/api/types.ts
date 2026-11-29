@@ -382,6 +382,272 @@ export interface PaginatedResponse<T> {
   offset: number;
 }
 
+// Settings types
+export interface SystemSettingsRead {
+  site_name: string;
+  site_description: string | null;
+  maintenance_mode: boolean;
+  registration_enabled: boolean;
+  default_timezone: string;
+  max_concurrent_calls: number;
+  default_call_timeout: number;
+  recording_enabled: boolean;
+  recording_storage_path: string;
+  consent_required: boolean;
+  default_consent_expiry_days: number;
+  dnc_check_enabled: boolean;
+  scheduler_worker_count: number;
+  scheduler_poll_interval: number;
+  followup_max_retries: number;
+  followup_retry_backoff: number;
+  webhook_timeout: number;
+  webhook_max_retries: number;
+  audit_retention_days: number;
+}
+
+export interface SystemSettingsUpdate {
+  site_name?: string;
+  site_description?: string | null;
+  maintenance_mode?: boolean;
+  registration_enabled?: boolean;
+  default_timezone?: string;
+  max_concurrent_calls?: number;
+  default_call_timeout?: number;
+  recording_enabled?: boolean;
+  recording_storage_path?: string;
+  consent_required?: boolean;
+  default_consent_expiry_days?: number;
+  dnc_check_enabled?: boolean;
+  scheduler_worker_count?: number;
+  scheduler_poll_interval?: number;
+  followup_max_retries?: number;
+  followup_retry_backoff?: number;
+  webhook_timeout?: number;
+  webhook_max_retries?: number;
+  audit_retention_days?: number;
+}
+
+export interface TenantSettingsRead {
+  tenant_id: string;
+  timezone: string;
+  currency: string;
+  language: string;
+  name: string;
+  business_hours_start: string;
+  business_hours_end: string;
+  business_days: string[];
+  default_from_number: string;
+  caller_id_name: string;
+  max_daily_calls: number;
+  max_concurrent_calls: number;
+  consent_mode: string;
+  require_explicit_consent: boolean;
+  allowed_channels: string[];
+  blocked_countries: string[];
+  webhook_url: string;
+  webhook_secret: string;
+}
+
+export interface TenantSettingsUpdate {
+  timezone?: string;
+  currency?: string;
+  language?: string;
+  name?: string;
+  business_hours_start?: string;
+  business_hours_end?: string;
+  business_days?: string[];
+  default_from_number?: string;
+  caller_id_name?: string;
+  max_daily_calls?: number;
+  max_concurrent_calls?: number;
+  consent_mode?: string;
+  require_explicit_consent?: boolean;
+  allowed_channels?: string[];
+  blocked_countries?: string[];
+  webhook_url?: string;
+  webhook_secret?: string;
+}
+
+export interface WebhookEndpointCreate {
+  name: string;
+  url: string;
+  events: string[];
+  secret: string;
+  active: boolean;
+  retry_policy?: { max_attempts: number; backoff_seconds: number };
+}
+
+export interface WebhookEndpointRead {
+  id: string;
+  tenant_id: string;
+  name: string;
+  url: string;
+  events: string[];
+  secret_encrypted: string;
+  active: boolean;
+  retry_policy?: Record<string, unknown>;
+  created_by: string;
+  created_at: string;
+  updated_at: string | null;
+}
+
+export interface WebhookEndpointUpdate {
+  name?: string;
+  url?: string;
+  events?: string[];
+  secret?: string;
+  active?: boolean;
+  retry_policy?: Record<string, unknown>;
+}
+
+export interface AuditLogRead {
+  id: string;
+  user_id: string;
+  action: string;
+  resource_type: string;
+  resource_id: string;
+  changes: string | null;
+  ip_address: string | null;
+  timestamp: string;
+}
+
+// Week 6 Telephony — Analytics types
+export interface CampaignAnalyticsRead {
+  campaign_id: string;
+  total_calls: number;
+  completed_calls: number;
+  failed_calls: number;
+  average_duration_seconds: number;
+  total_cost_inr: number;
+  campaigns_by_status?: Record<string, number>;
+  top_campaigns_by_conversion?: Array<{ campaign_id: string; conversion_rate: number }>;
+}
+
+export interface ConsentAnalyticsRead {
+  total_contacts: number;
+  consent_granted: number;
+  consent_revoked: number;
+  consent_unknown: number;
+  dnc_listed: number;
+  by_channel?: Record<string, number>;
+  by_type?: Record<string, number>;
+}
+
+export interface SchedulerAnalyticsRead {
+  total_jobs: number;
+  completed_jobs: number;
+  failed_jobs: number;
+  pending_jobs: number;
+  average_claim_time_seconds: number;
+  by_type?: Record<string, number>;
+  by_priority?: Record<string, number>;
+}
+
+export interface FollowUpAnalyticsRead {
+  total_tasks: number;
+  completed_tasks: number;
+  failed_tasks: number;
+  pending_tasks: number;
+  by_channel?: Record<string, number>;
+  by_type?: Record<string, number>;
+}
+
+export interface CallSimulationAnalyticsRead {
+  total_simulations: number;
+  completed_simulations: number;
+  failed_simulations: number;
+  average_duration_seconds: number;
+  by_direction?: Record<string, number>;
+  by_final_state?: Record<string, number>;
+}
+
+// Week 6 Telephony — Simulation call types
+export interface SimulationCallCreate {
+  campaign_id: string;
+  contact_id: string;
+  phone_number: string;
+  from_number?: string;
+  to_number?: string;
+  direction: "inbound" | "outbound" | "INBOUND" | "OUTBOUND";
+  language?: string;
+  simulate_duration_seconds?: number;
+  simulate_events?: boolean;
+  initial_state?: SimulationState;
+}
+
+export interface SimulationCallRead {
+  id: string;
+  campaign_id: string;
+  contact_id: string;
+  phone_number: string;
+  direction: string;
+  status: SimulationState;
+  current_state?: SimulationState;
+  from_number?: string;
+  to_number?: string;
+  duration_seconds?: number;
+  total_events?: number;
+  started_at?: string;
+  simulated_events_count?: number;
+  ended_at?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SimulationEventCreate {
+  call_id: string;
+  event_type: SimulationEventType;
+  timestamp_ms?: number;
+  data?: Record<string, unknown>;
+  details?: Record<string, unknown>;
+}
+
+export interface SimulationEventRead {
+  id: string;
+  call_id: string;
+  event_type: string;
+  details: Record<string, unknown>;
+  timestamp: string;
+  timestamp_ms?: number;
+  data?: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface SimulationRecordingRead {
+  id: string;
+  call_id: string;
+  format: string;
+  duration_seconds: number;
+  size_bytes: number;
+  storage_path: string;
+  created_at: string;
+}
+
+export type SimulationState =
+  | "INITIATED"
+  | "RINGING"
+  | "ANSWERED"
+  | "IN_PROGRESS"
+  | "HOLD"
+  | "TRANSFERRING"
+  | "ENDED"
+  | "FAILED"
+  | "BUSY"
+  | "NO_ANSWER";
+
+export type SimulationEventType =
+  | "AUDIO_START"
+  | "AUDIO_STOP"
+  | "DTMF_RECEIVED"
+  | "SPEECH_RECOGNIZED"
+  | "CALL_STATE_CHANGE"
+  | "TRANSFER_INITIATED"
+  | "TRANSFER_COMPLETED"
+  | "RECORDING_STARTED"
+  | "RECORDING_STOPPED"
+  | "ERROR_OCCURRED"
+  | "CUSTOM";
+
 // ---------- Error ----------
 export interface ApiError {
   detail: string;
@@ -1295,17 +1561,17 @@ export interface ConsentRecordBase {
   provenance: ConsentProvenance;
   purpose: CommunicationPurpose;
   channel: CommunicationChannel;
-  granted_at: string | null;
-  expires_at: string | null;
-  revoked_at: string | null;
-  revocation_reason: string | null;
-  verification_token: string | null;
-  verified_at: string | null;
-  verified_by: string | null;
+  granted_at?: string | null;
+  expires_at?: string | null;
+  revoked_at?: string | null;
+  revocation_reason?: string | null;
+  verification_token?: string | null;
+  verified_at?: string | null;
+  verified_by?: string | null;
   requires_human_approval: boolean;
-  approved_by: string | null;
-  approved_at: string | null;
-  metadata: Record<string, unknown>;
+  approved_by?: string | null;
+  approved_at?: string | null;
+  metadata?: Record<string, unknown>;
 }
 
 export interface ConsentRecordCreate extends ConsentRecordBase {}
@@ -1570,7 +1836,7 @@ export interface FollowUpTemplateUpdate {
 export interface FollowUpTemplateRead extends FollowUpTemplateBase {
   id: string;
   tenant_id: string;
-  campaign_id: string | null;
+  campaign_id: string | undefined;
   status: FollowUpStatus;
   version: number;
   created_by: string;

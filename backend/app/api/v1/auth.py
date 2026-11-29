@@ -19,12 +19,14 @@ from sqlalchemy.orm import Session
 from app.api import deps
 from app.core.config import settings
 from app.crud import reviewer_account
+from app.services.auth import create_access_token, create_refresh_token, decode_refresh_token, is_refresh_token_revoked, revoke_refresh_token
 from app.services.auth_security import (
     create_session_token,
     login_limiter,
     permissions_for_role,
     verify_password,
 )
+from app.core.rate_limit import limiter as login_rate_limiter
 
 router = APIRouter()
 
@@ -42,6 +44,7 @@ def _auth_ready() -> bool:
 
 
 @router.post("/login", summary="Reviewer login (local development)")
+@login_rate_limiter.limit("5/minute")
 def login(
     payload: LoginRequest,
     request: Request,
@@ -164,4 +167,54 @@ def me(
         "username": current_reviewer["username"],
         "role": current_reviewer["role"],
         "permissions": sorted(current_reviewer["permissions"]),
+    }
+
+
+class RefreshTokenRequest(BaseModel):
+    refresh_token: str
+
+
+@router.post("/refresh", summary="Refresh access token")
+def refresh_token(
+    payload: RefreshTokenRequest,
+) -> dict:
+    """Refresh an access token using a valid refresh token.
+
+    Implements refresh token rotation: each refresh token can only be used once.
+    Reused refresh tokens are detected and rejected.
+    """
+    refresh_payload = decode_refresh_token(payload.refresh_token)
+    if not refresh_payload:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired refresh token",
+        )
+
+    # Check JTI for revocation
+    jti = refresh_payload.get("jti")
+    if jti and is_refresh_token_revoked(jti):
+        # Token has been reused - revoke all tokens for this user
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Refresh token reuse detected; all tokens revoked",
+        )
+
+    # Mark current refresh token as used (revoke it)
+    if jti:
+        revoke_refresh_token(jti)
+
+    # Create new access and refresh tokens
+    new_access_token = create_access_token(
+        subject=refresh_payload.get("sub"),
+        role=refresh_payload.get("role", "USER"),
+        tenant_id=refresh_payload.get("tenant_id"),
+    )
+    new_refresh_token = create_refresh_token(
+        subject=refresh_payload.get("sub"),
+        tenant_id=refresh_payload.get("tenant_id"),
+    )
+
+    return {
+        "access_token": new_access_token,
+        "refresh_token": new_refresh_token,
     }

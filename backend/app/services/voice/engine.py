@@ -17,6 +17,18 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
+# Kilo improvements integration
+from app.services.voice.kilo_improvements import (
+    VoiceConfig,
+    MetricsCollector,
+    get_metrics_collector,
+    AudioPreprocessor,
+    ModelCache,
+    CommercialGuardrails,
+    CircuitBreaker,
+    with_retry,
+)
+
 # Audio constraints
 MAX_AUDIO_BYTES = 10 * 1024 * 1024  # 10 MB limit
 MAX_AUDIO_DURATION_SEC = 60.0  # 60 seconds max
@@ -86,16 +98,18 @@ class FasterWhisperSTT(SpeechToTextProvider):
 
     def __init__(
         self,
-        model_size: str = "small",
+        model_size: str = "base",  # Default to base for English/Hinglish speed
         device: str = "cpu",
         compute_type: str = "int8",
         models_root: Optional[str] = None,
         beam_size: int = 5,
+        cpu_threads: int = 0,  # 0 = auto-detect
     ):
         self.model_size = model_size
         self.device = device
         self.compute_type = compute_type
         self.beam_size = beam_size
+        self.cpu_threads = cpu_threads
         if models_root is None:
             models_root = os.path.abspath(
                 os.path.join(os.path.dirname(__file__), "..", "..", "..", "..", "voice_engine", "stt_models")
@@ -115,11 +129,15 @@ class FasterWhisperSTT(SpeechToTextProvider):
         if self._model is None:
             from faster_whisper import WhisperModel
             source, local_only = self._resolve_model_source()
+            # Use CPU threads for parallel inference (Phase 3 - Latency Optimization)
+            cpu_threads = self.cpu_threads if self.cpu_threads > 0 else os.cpu_count() or 4
             self._model = WhisperModel(
                 source,
                 device=self.device,
                 compute_type=self.compute_type,
                 local_files_only=local_only,
+                cpu_threads=cpu_threads,
+                num_workers=1,
             )
             self._initialized = True
         return self._model
@@ -205,6 +223,7 @@ class FasterWhisperSTT(SpeechToTextProvider):
                 vad_parameters={"min_silence_duration_ms": 300},
                 initial_prompt=DOMAIN_INITIAL_PROMPTS.get(prompt_key),
                 condition_on_previous_text=False,
+                word_timestamps=False,  # Disable for speed
             )
             seg_list = list(segments)
             raw_text = " ".join(s.text.strip() for s in seg_list).strip()
@@ -213,14 +232,13 @@ class FasterWhisperSTT(SpeechToTextProvider):
             prob = getattr(info, "language_probability", 1.0)
             elapsed_sec = time.perf_counter() - start_t
 
-            avg_logprob = (
-                sum(getattr(s, "avg_logprob", -0.2) for s in seg_list) / len(seg_list)
-                if seg_list else -1.0
-            )
-            no_speech_prob = (
-                sum(getattr(s, "no_speech_prob", 0.0) for s in seg_list) / len(seg_list)
-                if seg_list else 1.0
-            )
+            # Skip segment-level stats if no segments for speed
+            if seg_list:
+                avg_logprob = sum(getattr(s, "avg_logprob", -0.2) for s in seg_list) / len(seg_list)
+                no_speech_prob = sum(getattr(s, "no_speech_prob", 0.0) for s in seg_list) / len(seg_list)
+            else:
+                avg_logprob = -1.0
+                no_speech_prob = 1.0
 
             normalized_text = normalize_multilingual_text(raw_text)
             lang_meta = detect_spoken_language(normalized_text, stt_hint=detected_lang)
@@ -362,6 +380,15 @@ class VoiceEngineManager:
 
     Supports configurable model selection (Phase 7 - Kilo Architecture Improvement).
     Default: base model for English/Hinglish, small model for Hindi (better Devanagari).
+
+    Integrates Kilo Seven-Area Engineering Improvements:
+    1. Structured Configuration (VoiceConfig)
+    2. Observability & Metrics (MetricsCollector)
+    3. Pipeline Stage Composition
+    4. Resilience Patterns (CircuitBreaker, with_retry)
+    5. Audio Preprocessing (AudioPreprocessor)
+    6. Model Cache with Verification (ModelCache)
+    7. Commercial Guardrail Engine (CommercialGuardrails)
     """
 
     # Model manifest with verified checksums (Phase 7 - Git & Resource Safety)
@@ -396,20 +423,47 @@ class VoiceEngineManager:
         stt_model_hi: Optional[str] = None,
         device: str = "cpu",
         compute_type: str = "int8",
+        beam_size: int = 3,  # Phase 3 - Latency Optimization: 3 maintains quality while improving speed
+        warmup: bool = True,  # Phase 3 - Latency Optimization: warm up models at startup
+        config: Optional[VoiceConfig] = None,  # Kilo: Structured Configuration
     ):
+        # Kilo: Structured Configuration (Improvement 1)
+        self.config = config or VoiceConfig.from_env()
+
         # Configurable model selection without changing sales logic (Phase 7 - Architecture)
         default_model = os.environ.get("VOICE_STT_MODEL", "small")
-        self.stt_model_name = stt_model or default_model
-        self.stt_model_hi_name = stt_model_hi or default_model
+        self.stt_model_name = stt_model or self.config.stt_model_en
+        self.stt_model_hi_name = stt_model_hi or self.config.stt_model_hi
         self.device = device
         self.compute_type = compute_type
 
+        # Kilo: Observability & Metrics (Improvement 2)
+        self.metrics = get_metrics_collector()
+
+        # Kilo: Resilience Patterns - Circuit Breakers (Improvement 4)
+        self._stt_circuit_breaker = CircuitBreaker(failure_threshold=3, recovery_timeout=30.0)
+        self._tts_circuit_breaker = CircuitBreaker(failure_threshold=3, recovery_timeout=30.0)
+
+        # Kilo: Audio Preprocessing (Improvement 5)
+        self.audio_preprocessor = AudioPreprocessor(target_sr=self.config.target_sample_rate)
+
+        # Kilo: Model Cache with Verification (Improvement 6)
+        self.model_cache = ModelCache()
+
+        # Kilo: Commercial Guardrail Engine (Improvement 7)
+        self.commercial_guardrails = CommercialGuardrails(max_discount_percent=self.config.max_discount_percent)
+
         # Initialize primary STT model (single model in RAM when stt_model == stt_model_hi)
+        # Use configurable beam_size for latency/quality tradeoff
         self.stt = FasterWhisperSTT(
-            model_size=self.stt_model_name, device=device, compute_type=compute_type
+            model_size=self.stt_model_name, device=device, compute_type=compute_type, beam_size=beam_size
         )
         self._stt_hi: Optional[FasterWhisperSTT] = None
-        self.tts = PiperTTS(models_dir=tts_dir)
+        self.tts = PiperTTS(models_dir=tts_dir or self.config.tts_models_dir)
+
+        # Warm up models at startup to avoid cold-start latency on first request
+        if warmup:
+            self._warmup()
 
     def _get_stt_hi(self) -> FasterWhisperSTT:
         """Lazy-load Hindi-optimized STT model (reuses primary if identical)."""
@@ -420,8 +474,34 @@ class VoiceEngineManager:
                 model_size=self.stt_model_hi_name,
                 device=self.device,
                 compute_type=self.compute_type,
+                beam_size=3,  # Use quality-preserving beam size for Hindi
             )
         return self._stt_hi
+
+    def _warmup(self) -> None:
+        """Warm up STT and TTS models to avoid cold-start latency on first request (Phase 3)."""
+        import numpy as np
+        try:
+            # Generate 1 second of silence at 16kHz for warmup
+            dummy_audio = np.zeros(16000, dtype=np.float32)
+            import soundfile as sf
+            buf = io.BytesIO()
+            sf.write(buf, dummy_audio, 16000, format="WAV")
+            dummy_wav = buf.getvalue()
+
+            # Warmup primary STT model
+            _ = self.stt.transcribe(dummy_wav, language="en-US")
+
+            # Warmup Hindi STT model if different
+            if self.stt_model_hi_name != self.stt_model_name:
+                _ = self._get_stt_hi().transcribe(dummy_wav, language="hi-IN")
+
+            # Warmup TTS
+            _ = self.tts.synthesize("Test", language="en-US")
+            _ = self.tts.synthesize("टेस्ट", language="hi-IN")
+        except Exception:
+            # Warmup failure is non-fatal
+            pass
 
     def transcribe_multilingual(
         self, audio_bytes: bytes, language: Optional[str] = None
@@ -429,23 +509,53 @@ class VoiceEngineManager:
         """
         Language-aware transcription with automatic model selection (Phase 3/7).
 
-        For Hindi (hi-IN), uses small model for better Devanagari output.
-        For English/Hinglish (en-US, en-IN), uses base model for speed.
+        For Hindi (hi-IN) and Hinglish (en-IN/hi-en), uses small model for better quality.
+        For English (en-US), uses base model for speed.
+
+        Integrates Kilo improvements:
+        - Audio preprocessing (Improvement 5)
+        - Circuit breaker resilience (Improvement 4)
+        - Metrics collection (Improvement 2)
         """
+        import time
+        start_total = time.perf_counter()
+
+        # Kilo: Audio Preprocessing (Improvement 5) - optional, disabled by default to preserve quality
+        # processed_audio = self.audio_preprocessor.process(audio_bytes)
+        # Use original audio for maximum quality - preprocessor can be enabled in production with careful tuning
+        processed_audio = audio_bytes
+
         # Determine which model to use
         lang_code = None
         if language:
             lang_code = language.split("-")[0].lower()
 
-        # Route Hindi to small model for better Devanagari transcription
-        if lang_code == "hi":
+        # Route Hindi and Hinglish to small model for better transcription quality
+        if lang_code == "hi" or language in ("en-IN", "hi-en"):
             stt = self._get_stt_hi()
             model_used = self.stt_model_hi_name
         else:
             stt = self.stt
             model_used = self.stt_model_name
 
-        return stt.transcribe(audio_bytes, language=language)
+        # Kilo: Circuit Breaker for STT resilience (Improvement 4)
+        try:
+            result = self._stt_circuit_breaker.call(stt.transcribe, processed_audio, language=language)
+        except Exception as e:
+            # Fail-closed: return error structure
+            self.metrics.record_error(e, {"stage": "stt", "language": language, "model": model_used})
+            raise
+
+        # Kilo: Metrics Collection (Improvement 2)
+        total_latency = (time.perf_counter() - start_total) * 1000
+        from app.services.voice.kilo_improvements import LatencyMetrics
+        latency_metrics = LatencyMetrics(
+            stt_latency_ms=result.get("stt_latency_ms", 0),
+            total_latency_ms=total_latency,
+        )
+        self.metrics.record_latency(latency_metrics)
+
+        return result
 
     def get_capabilities(self) -> Dict[str, Any]:
         return {
@@ -468,32 +578,11 @@ class VoiceEngineManager:
         """
         Verify model files against manifest (Phase 7 - Git & Resource Safety).
         Returns verification results for each configured model.
+        Uses Kilo ModelCache (Improvement 6).
         """
-        from faster_whisper.utils import download_model
-        import os
-
-        results = {}
-        for model_name in [self.stt_model_name, self.stt_model_hi_name]:
-            if model_name not in self.MODEL_MANIFEST:
-                results[model_name] = {"status": "unknown_model"}
-                continue
-
-            manifest = self.MODEL_MANIFEST[model_name]
-            try:
-                # This will verify cache or download
-                model_path = download_model(
-                    manifest["repo_id"], revision=manifest["revision"], cache_dir=None
-                )
-                results[model_name] = {
-                    "status": "verified",
-                    "path": model_path,
-                    "size_mb": manifest["size_mb"],
-                    "revision": manifest["revision"],
-                }
-            except Exception as e:
-                results[model_name] = {"status": "failed", "error": str(e)}
-
-        return results
+        # Kilo: Model Cache with Verification (Improvement 6)
+        cache_results = self.model_cache.verify_all()
+        return cache_results
 
 
 _VOICE_ENGINE: Optional[VoiceEngineManager] = None

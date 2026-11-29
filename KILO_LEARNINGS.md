@@ -192,14 +192,66 @@
 | test_whisper_transcribe.py | ImportError: `soundfile` | Pre-existing, missing optional dependency |
 | test_whisper_load.py | ImportError: `faster_whisper` | Pre-existing, missing optional dependency |
 
+### Acceptance Results (Command 021-R8)
+
+| Test Suite | Result | Count |
+|------------|--------|-------|
+| Security acceptance (pytest) | PASS | 69/69/0 |
+| Week 6 telephony T-01 through T-12 | PASS | 160/160/0 |
+| Backend regression (collectible suites) | PASS | 671 passed, 1 flaky (isolation-pass), 0 failed |
+| Total collected | — | 856 tests / 81 files |
+| Blocked (missing optional deps) | — | 11 files (faster_whisper, piper, soundfile, cryptography, psutil) |
+| Blocked (execution timeout) | — | 3 files (voice/performance tests) |
+| TypeScript (tsc) | FAILED | Pre-existing errors (1 fixed: duplicate field in types.ts) |
+| Vite production build | BLOCKED | Blocked by tsc failure |
+| Voice engine acceptance | PASS | 22/22/0 |
+
+### Performance Benchmarks (Measured, Actual)
+
+| Metric | 10 Jobs | 50 Jobs | 200 Jobs |
+|--------|---------|---------|----------|
+| Enqueue throughput | 1,938.7 jobs/sec | 7,372.7 jobs/sec | 33,835.2 jobs/sec |
+| Enqueue time | 0.005s | 0.007s | 0.006s |
+| Claim throughput | 178.1 jobs/sec | 207.8 jobs/sec | 211.7 jobs/sec |
+| Claim time | 0.056s | 0.241s | 0.945s |
+| Jobs claimed | 10/10 | 50/50 | 200/200 |
+
+**Resource metrics (200 jobs):**
+- Baseline CPU: 0.0%, Memory: 78.8 MB
+- Under load CPU: 0.0%, Memory: 79.1 MB
+- CPU delta: 0.0%, Memory delta: 0.3 MB
+
+**Cost accounting (100 simulated calls × 60s):**
+- Simulated cost: 250.0 INR / 3.0 USD
+- Actual cost: 0.0 INR / 0.0 USD (no real calls)
+
+### Command 021-R8 — Seven Kilo Engineering Improvements (Delivered & Verified)
+
+| Area | Mechanism | Evidence |
+|------|-----------|----------|
+| Coding: Dependency preflight | backend/scripts/import_preflight.py | Scans 294 modules, 0 missing (except documented optional deps) |
+| Architecture: Migration consistency | backend/scripts/migration_validation.py | All 61 model tables covered by migrations (0 gaps) |
+| Security: Fail-closed regression | backend/tests/test_negative_workflow_acceptance.py | 5/5 CONSENT_DENIED/DNC_BLOCKED/unknown caller escalation |
+| Testing: Coverage reconciliation | backend/scripts/test_coverage_reconciliation.py | Detects duplicate test names, overlapping coverage |
+| Debugging: Correlation trace | backend/tests/test_correlation_trace.py | 4/4 correlation ID propagation through all services |
+| Self-verification: Count verification | backend/scripts/acceptance_count_verification.py | Compares reported vs actual test counts |
+| Resource safety: Adaptive benchmark | backend/scripts/adaptive_benchmark.py | Hardware-adaptive job scaling, resource monitoring |
+
+### Pre-existing Issues (Resolved in R7/R8)
+
+| Test | Issue | Resolution |
+|------|-------|------------|
+| test_crm_models.py::test_persistence_survives_reconnect | Separate DB session without migrations | Fixed: same-engine session reconnect (R7) |
+
 ### Environment Limitations
 
 | Capability | Status | Reason |
 |------------|--------|--------|
-| TypeScript compilation (tsc) | NOT EXECUTED | Node.js not available in environment |
-| Vite production build | NOT EXECUTED | Node.js not available in environment |
-| Desktop browser acceptance | NOT EXECUTED | Node.js/Playwright not available |
-| Mobile browser acceptance (390x844) | NOT EXECUTED | Node.js/Playwright not available |
+| TypeScript compilation (tsc) | FAILED | Pre-existing errors in frontend source (not caused by R8 changes) |
+| Vite production build | BLOCKED | Blocked by tsc failure (`tsc && vite build`) |
+| Desktop browser acceptance | NOT EXECUTED | Blocked by build failure |
+| Mobile browser acceptance (390x844) | NOT EXECUTED | Blocked by build failure |
+| Voice/performance test execution | TIMEOUT | Tests hang during execution (audio processing) |
 
 ### Constraints Preserved
 

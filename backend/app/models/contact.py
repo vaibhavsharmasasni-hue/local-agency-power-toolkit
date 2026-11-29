@@ -4,12 +4,15 @@ Contacts are people associated with prospect companies. Each contact
 has an explicit outreach eligibility state that defaults to UNKNOWN.
 """
 
-from typing import Optional
+from typing import Optional, TYPE_CHECKING
 from datetime import datetime, timezone
 from sqlalchemy import String, Text, ForeignKey, Boolean, UniqueConstraint, ForeignKeyConstraint, DateTime
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, UUIDPk, CreatedUtc, UpdatedUtc
+
+if TYPE_CHECKING:
+    from app.models.consent import ConsentRecord
 
 
 class Contact(Base):
@@ -55,6 +58,11 @@ class Contact(Base):
 
     created_at: Mapped[CreatedUtc]
     updated_at: Mapped[UpdatedUtc]
+
+    # Relationships
+    consent_records: Mapped[list["ConsentRecord"]] = relationship(
+        "ConsentRecord", back_populates="contact", lazy="dynamic"
+    )
 
     def __repr__(self) -> str:  # pragma: no cover - debugging aid
         return f"<Contact id={self.id} name={self.name!r}>"

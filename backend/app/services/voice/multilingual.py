@@ -89,6 +89,29 @@ def normalize_multilingual_text(text: str) -> str:
         (r"कर\s+मचारी", "कर्मचारी"),
         (r"तीटीएस", "टीडीएस"),
         (r"मुलिक्या", "मूल्य क्या"),
+        # Fix: पांच सो -> 500 (five hundred)
+        (r"पांच\s+सो", "पांच सौ"),
+        (r"पाँच\s+सो", "पांच सौ"),
+        # Fix: बजजट -> बजट
+        (r"बजजट", "बजट"),
+        # Fix: लागत लगभव -> लागत लगभग
+        (r"लागत\s+लगभव", "लागत लगभग"),
+        # Fix: भाशिक/वार्शिक -> वार्षिक (annual)
+        (r"भाशिक|वार्शिक", "वार्षिक"),
+        # Fix: अनुबन्द/अनुबन्द -> अनुबंध (contract)
+        (r"अनुबन्द|अनुबन्द", "अनुबंध"),
+        # Fix: पंदह -> पंद्रह (fifteen)
+        (r"पंदह", "पंद्रह"),
+        # Fix: शुप -> छूट (discount)
+        (r"शुप", "छूट"),
+        # Fix: पच्ठटर/पच्ठर/पच्ठतर -> पचहत्तर (seventy-five)
+        (r"पच्ठटर|पच्ठर|पच्ठतर", "पचहत्तर"),
+        # Fix: मैनूल -> मैनुअल (manual)
+        (r"मैनूल", "मैनुअल"),
+        # Fix: तुल्नामी -> तुलना में (comparison with)
+        (r"तुल्नामी", "तुलना में"),
+        # Fix: महिगा/महिंगा -> महंगा (expensive)
+        (r"महिगा|महिंगा", "महंगा"),
     ]
     for pat, rep in dev_replacements:
         t = re.sub(pat, rep, t)
@@ -104,6 +127,28 @@ def normalize_multilingual_text(text: str) -> str:
         (r"\bhajar\b|\bhazaar\b", "hazaar"),
         (r"\bdoomahain\b", "do mahine"),
         (r"\bchehiye\b", "chahiye"),
+        # Fix: doomahine legions -> do mahine lagenge
+        (r"doomahine\s+legions", "do mahine lagenge"),
+        # Fix: lag beg -> lagbhag
+        (r"lag\s+beg", "lagbhag"),
+        # Fix: paanch lakh -> paanch lakh (already there)
+        # Fix: Implementation -> Implementation (keep)
+        # Fix: Kostpachas/Kost -> paanch hazaar/pachas (fifty thousand)
+        (r"kostpachas|kost\s+pachas|kost\s+pachhas", "pachhas hazaar"),
+        # Fix: hazaar/high -> hazaar
+        (r"hazaar\s+high", "hazaar"),
+        # Fix: lejansh/lejans -> lagenge
+        (r"lejansh|lejans", "lagenge"),
+        # Fix: sattar -> 70 (seventy) - keep as sattar for numeric extraction
+        # DO NOT normalize sattar -> saath (saath = 60 in numerical context, but "saath" in conversation = "together")
+        # Fix: nau -> 9
+        (r"\bnau\b", "nau"),
+        # Fix: dhai -> 2.5
+        (r"\bdhai\b", "dhai"),
+        (r"\badhai\b", "adhai"),
+        # Fix: dedh -> 1.5
+        (r"\bdedh\b", "dedh"),
+        (r"\bdhai\b", "dhai"),
     ]
     for pat, rep in hing_replacements:
         t = re.sub(pat, rep, t, flags=re.IGNORECASE)
@@ -172,14 +217,34 @@ _EN_UNITS = {
     "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
     "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15,
     "sixteen": 16, "seventeen": 17, "eighteen": 18, "nineteen": 19,
-    "twenty": 20, "twenty-five": 25, "thirty": 30, "forty": 40,
+    "twenty": 20, "twenty-one": 21, "twenty-two": 22, "twenty-three": 23,
+    "twenty-four": 24, "twenty-five": 25, "twenty-six": 26, "twenty-seven": 27,
+    "twenty-eight": 28, "twenty-nine": 29, "thirty": 30, "forty": 40,
     "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90,
 }
 
 _HI_ROM_UNITS = {
-    "ek": 1, "do": 2, "teen": 3, "char": 4, "paanch": 5, "chhah": 6,
-    "saat": 7, "aath": 8, "nau": 9, "das": 10, "pandrah": 15, "bees": 20,
+    "ek": 1, "do": 2, "teen": 3, "tin": 3, "char": 4, "paanch": 5, "chhah": 6,
+    "saat": 7, "saath": 60, "sattar": 70, "aath": 8, "nau": 9, "das": 10, "pandrah": 15, "bees": 20,
     "pachhis": 25, "pachees": 25, "pachhas": 50, "pachas": 50, "pachhatar": 75,
+    "dhai": 2.5, "adhai": 2.5, "dedh": 1.5,
+    "gyarah": 11, "barah": 12, "terah": 13, "chaudah": 14,
+    "ikkees": 21, "baees": 22, "teyees": 23, "chaubees": 24, "pachhees": 25,
+    "chhabbis": 26, "sattaees": 27, "athais": 28, "untees": 29,
+    "ikatees": 31, "batees": 32, "tentees": 33, "chauntees": 34, "pantees": 35,
+    "chhattees": 36, "saintees": 37, "arthees": 38, "untalis": 39,
+    "iktaalis": 41, "bayalis": 42, "tentalis": 43, "chavalis": 44, "pantalis": 45,
+    "chhiyalis": 46, "saintaalis": 47, "artalis": 48, "unchaas": 49,
+    "ikyaavan": 51, "baavan": 52, "tirepan": 53, "chauvan": 54, "pachpan": 55,
+    "chhappan": 56, "sattavan": 57, "athavan": 58, "unsath": 59,
+    "iksaath": 61, "baasath": 62, "tiresath": 63, "chaunsath": 64, "painsath": 65,
+    "chhiyasath": 66, "sarsath": 67, "arsath": 68, "unhatar": 69,
+    "ikhatar": 71, "bahatar": 72, "tihatar": 73, "chauhatar": 74, "pachhatar": 75,
+    "chhihatar": 76, "sathatar": 77, "athatar": 78, "unassi": 79,
+    "ikyaasi": 81, "bayasi": 82, "tirasi": 83, "chaurasi": 84, "pachasi": 85,
+    "chhiyasi": 86, "sattasi": 87, "athasi": 88, "navasi": 89,
+    "ikyaanve": 91, "baanve": 92, "tiraanve": 93, "chauraanve": 94, "pachaanve": 95,
+    "chhiyanve": 96, "sattaanve": 97, "athaanve": 98, "ninyanve": 99,
 }
 
 _DEV_UNITS = {
@@ -187,6 +252,24 @@ _DEV_UNITS = {
     "छह": 6, "सात": 7, "आठ": 8, "नौ": 9, "दस": 10,
     "पंद्रह": 15, "बीस": 20, "पच्चीस": 25, "तीस": 30, "चालीस": 40,
     "पचास": 50, "साठ": 60, "सत्तर": 70, "पचहत्तर": 75, "अस्सी": 80, "नब्बे": 90,
+    "ग्यारह": 11, "बारह": 12, "तेरह": 13, "चौदह": 14,
+    "इक्कीस": 21, "बाईस": 22, "तेईस": 23, "चौबीस": 24, "पच्चीस": 25,
+    "छब्बीस": 26, "सत्ताईस": 27, "अट्ठाईस": 28, "उनतीस": 29,
+    "इकतीस": 31, "बत्तीस": 32, "तैंतीस": 33, "चौंतीस": 34, "पैंतीस": 35,
+    "छत्तीस": 36, "सैंतीस": 37, "अड़तीस": 38, "उनतालीस": 39,
+    "इकतालीस": 41, "बयालीस": 42, "तैंतालीस": 43, "चौंतालीस": 44, "पैंतालीस": 45,
+    "छियालीस": 46, "सैंतालीस": 47, "अड़तालीस": 48, "उनचास": 49,
+    "इकावन": 51, "बावन": 52, "तिरेपन": 53, "चौवन": 54, "पचपन": 55,
+    "छप्पन": 56, "सत्तावन": 57, "अट्ठावन": 58, "उनसठ": 59,
+    "इकसठ": 61, "बासठ": 62, "तिरसठ": 63, "चौंसठ": 64, "पैंसठ": 65,
+    "छियासठ": 66, "सड़सठ": 67, "अड़सठ": 68, "उनहत्तर": 69,
+    "इकहत्तर": 71, "बहत्तर": 72, "तिहत्तर": 73, "चौहत्तर": 74, "पचहत्तर": 75,
+    "छिहत्तर": 76, "सतहत्तर": 77, "अट्ठहत्तर": 78, "उनासी": 79,
+    "इक्यासी": 81, "बयासी": 82, "तिरासी": 83, "चौरासी": 84, "पचासी": 85,
+    "छियासी": 86, "सतासी": 87, "अट्ठासी": 88, "नवासी": 89,
+    "इक्यानवे": 91, "बानवे": 92, "तिरानवे": 93, "चौरानवे": 94, "पचानवे": 95,
+    "छियानवे": 96, "सत्तानवे": 97, "अट्ठानवे": 98, "निन्यानवे": 99,
+    "ढाई": 2.5, "डेढ़": 1.5,
 }
 
 
@@ -240,12 +323,13 @@ def extract_numbers(text: str) -> List[int]:
             rf"{_WB_START}({all_u})\s+(?:lakh|lakhs|लाख)\s+({all_u})\s+(?:thousand|hazaar|हजार){_WB_END}",
             lambda m: _lookup_unit(m.group(1)) * 100000 + _lookup_unit(m.group(2)) * 1000,
         ),
-        # "दो सौ पचास" / "two hundred fifty"
+        # "दो सौ पचास" / "two hundred fifty" / "three hundred fifty" / "four hundred fifty" etc.
+        # Allow optional "and" between hundred and unit
         (
-            rf"{_WB_START}({all_u})\s+(?:hundred|sau|सौ)\s+({all_u}){_WB_END}",
+            rf"{_WB_START}({all_u})\s+(?:hundred|sau|सौ)(?:\s+and)?\s+({all_u}){_WB_END}",
             lambda m: _lookup_unit(m.group(1)) * 100 + _lookup_unit(m.group(2)),
         ),
-        # "four lakh", "ek lakh", "दो लाख", "दस लाख"
+        # "four lakh", "ek lakh", "दो लाख", "दस लाख", "dhai lakh", "adhai lakh"
         (
             rf"{_WB_START}({all_u})\s+(?:lakh|lakhs|लाख){_WB_END}",
             lambda m: _lookup_unit(m.group(1)) * 100000,
@@ -264,6 +348,26 @@ def extract_numbers(text: str) -> List[int]:
         (
             rf"{_WB_START}({all_u})\s+(?:hundred|sau|सौ){_WB_END}",
             lambda m: _lookup_unit(m.group(1)) * 100,
+        ),
+        # "dhai lakh" / "adhai lakh" = 2.5 lakh = 250000
+        (
+            rf"{_WB_START}(dhai|adhai)\s+(?:lakh|lakhs|लाख){_WB_END}",
+            lambda m: 250000,
+        ),
+        # "six lakh fifty thousand" - compound lakh + thousand
+        (
+            rf"{_WB_START}({all_u})\s+(?:lakh|lakhs|लाख)\s+({all_u})\s+(?:thousand|हजार|hazaar){_WB_END}",
+            lambda m: _lookup_unit(m.group(1)) * 100000 + _lookup_unit(m.group(2)) * 1000,
+        ),
+        # "twenty two", "thirty five", etc. - compound tens + units (English)
+        (
+            rf"{_WB_START}(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\s+(one|two|three|four|five|six|seven|eight|nine){_WB_END}",
+            lambda m: _lookup_unit(m.group(1)) + _lookup_unit(m.group(2)),
+        ),
+        # "eighty five thousand" - compound tens + units + thousand
+        (
+            rf"{_WB_START}(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\s+(one|two|three|four|five|six|seven|eight|nine)\s+(thousand){_WB_END}",
+            lambda m: (_lookup_unit(m.group(1)) + _lookup_unit(m.group(2))) * 1000,
         ),
     ]
     for pat, fn in compound_specs:
@@ -288,9 +392,9 @@ def extract_numbers(text: str) -> List[int]:
         for m in re.finditer(pat, t_low):
             matches.append((val, m.start(), m.end()))
 
-    # Context-qualified 'do'/'एक' (e.g. "do mahine", "एक महीने")
-    for m in re.finditer(rf"{_WB_START}(do|एक|ek)\s+(?:mahine|months?|महीने|साल|years?|percent|प्रतिशत){_WB_END}", t_low):
-        val = 2 if m.group(1) == "do" else 1
+    # Context-qualified 'do'/'एक'/'ek'/'tin'/'teen' (e.g. "do mahine", "एक महीने", "tin mahine", "teen mahine")
+    for m in re.finditer(rf"{_WB_START}(do|एक|ek|tin|teen)\s+(?:mahine|months?|महीने|साल|years?|percent|प्रतिशत){_WB_END}", t_low):
+        val = 3 if m.group(1) in ("tin", "teen") else 2 if m.group(1) in ("do", "दो") else 1
         matches.append((val, m.start(), m.end()))
 
     # Bare "lakh" / "लाख" when not already matched as part of "<unit> lakh" (e.g., "humniak lakh rupaye")
@@ -335,15 +439,26 @@ def extract_currency(text: str) -> List[int]:
         except ValueError:
             pass
 
-    # 2. Currency-context spans: take clause immediately before rupees/rupaye/रुपये
+    # 2. Currency-context spans: take clause immediately before/after rupees/rupaye/रुपये or quote/quotation
+    # Also check for cost/budget/expenditure keywords
     curr_kw = r"(?:rupees?|rupaye|rupiya|rupies|रुपये|रुपया)"
-    for m in re.finditer(rf"{_WB_START}{curr_kw}{_WB_END}", t_low):
-        window = t_low[max(0, m.start() - 50) : m.start()]
-        # Split on clause separators so earlier numbers (e.g. "4 months and cost around 8 lakh") aren't captured
-        clause = re.split(r"[,;]|\band\b|\bor\b|\baur\b|और", window)[-1]
-        nums = extract_numbers(clause)
-        if nums:
-            _add(max(nums))  # Closest/largest amount in the currency clause
+    quote_kw = r"(?:quote|quotation|कोटेशन|कोटेसन)"
+    cost_kw = r"(?:cost|खर्च|लागत|budget|बजट|expenditure|व्यय)"
+    for kw in (curr_kw, quote_kw, cost_kw):
+        for m in re.finditer(rf"{_WB_START}{kw}{_WB_END}", t_low):
+            # Check BEFORE the keyword (e.g., "cost 5 lakh rupees")
+            window_before = t_low[max(0, m.start() - 50) : m.start()]
+            clause_before = re.split(r"[,;]|\band\b|\bor\b|\baur\b|और", window_before)[-1]
+            nums_before = extract_numbers(clause_before)
+            if nums_before:
+                _add(max(nums_before))
+
+            # Check AFTER the keyword (e.g., "quote is 5 lakh")
+            window_after = t_low[m.end() : m.end() + 50]
+            clause_after = re.split(r"[,;]|\band\b|\bor\b|\baur\b|और", window_after)[0]
+            nums_after = extract_numbers(clause_after)
+            if nums_after:
+                _add(max(nums_after))
 
     # Currency keyword before number
     for m in re.finditer(rf"{_WB_START}{curr_kw}\s+(\d[\d,]*)", t_low):
@@ -431,6 +546,9 @@ def detect_intent(text: str) -> str:
         r"\bnot interested\b", r"\bno,?\s+we are not\b",
         r"\binterest\s+nahi\b", r"\bnahi\s+chahiye\b",
         r"रुचि\s+नहीं", r"रुची\s+नहीं", r"नहीं\s+चाहिए",
+        r"\bdo not need\b", r"\bdon't need\b", r"\bnot need\b",
+        r"service.*\bnot\b", r"\bno service\b", r"\bno.*payroll\b",
+        r"नहीं.*चाहिए.*सेवा", r"सेवा.*नहीं.*चाहिए",
     ]
     if any(re.search(p, t) for p in refusal_patterns):
         return "general"
@@ -440,7 +558,8 @@ def detect_intent(text: str) -> str:
         "objection", "expensive", "cost too", "price too", "concern", "issue with",
         "problem with", "costly", "mehnga", "mehengi", "kam hai", "बजट से बाहर",
         "महंगा", "महंगी", "कीमत ज़्यादा", "दाम ज़्यादा", "अफोर्ड नहीं",
-        "comparison", "manual process",
+        "comparison", "manual process", "exceeds", "significantly", "over budget",
+        "bahut zyada", "बहुत ज्यादा", "बहुत ज़्यादा", "अधिक", "अधिक है", "ज़्यादा",
     ]
     if any(w in t for w in objection_words):
         return "objection"
@@ -455,14 +574,27 @@ def detect_intent(text: str) -> str:
         return "negotiation"
 
     # 5. Proposal (explicit proposal/quotation or timeline+cost estimate)
-    proposal_words = [
+    # Must have explicit proposal language OR timeline + cost together
+    explicit_proposal_words = [
         "proposal", "quotation", "quote", "statement of work", "sow", "draft contract",
         "प्रस्ताव", "कोटेशन", "प्रस्ताल", "चोटेशन",
         "banaiye", "बनाइए", "बनाएं", "बनाई",
         "months and cost", "mahine lagenge", "do mahine", "महीने लगेंगे",
     ]
-    if any(w in t for w in proposal_words):
+
+    # Check for explicit proposal words first
+    if any(w in t for w in explicit_proposal_words):
         return "proposal"
+
+    # Check for timeline + cost combination (e.g., "implementation will take X months and cost Y")
+    # This avoids false positives on standalone "implementation" or "लागत" / "cost"
+    timeline_cost_patterns = [
+        r"\b(implementation|कार्यान्वयन)\b.*\b(months?|mahine)\b.*\b(cost|लागत|लगभग|lagbhag)\b",
+        r"\b(months?|mahine)\b.*\b(cost|लागत|लगभग|lagbhag)\b.*\b(implementation|कार्यान्वयन)\b",
+    ]
+    for pat in timeline_cost_patterns:
+        if re.search(pat, t):
+            return "proposal"
 
     # 6. Memory
     memory_words = [
@@ -482,19 +614,36 @@ def detect_intent(text: str) -> str:
         return "progression"
 
     # 8. Matching (solution matching & statutory compliance queries)
-    matching_words = [
-        "match", "solution", "recommend", "compliance", "epf", "esic", "gst",
-        "मैच", "समाधान", "सुझाव", "सुझा", "सुज़ा", "अनुपालन", "संभालते", "समवाते",
-        "handle",
+    # Only match when asking "do you handle" / "can you" / "recommend" - not when stating requirements
+    matching_patterns = [
+        rf"{_WB_START}do you{_WB_END}.*{_WB_START}(handle|manage|offer|provide){_WB_END}",
+        rf"{_WB_START}can you{_WB_END}.*{_WB_START}(handle|manage|offer|provide|recommend){_WB_END}",
+        rf"{_WB_START}recommend{_WB_END}",
+        rf"{_WB_START}solution{_WB_END}.*{_WB_START}for{_WB_END}",
+        rf"{_WB_START}match{_WB_END}",
+        # Devanagari
+        r"क्या\s+आप.*?(संभालते|हैंडल|ऑफर|प्रदान|सुझा|करते|हैंडल करते)",
+        r"(संभालते|हैंडल करते|करते हैं|प्रदान करते).*?(जीएसटी|टीडीएस|ईपीएफ|ईएसआईसी|जी एस टी|टी डी एस)",
+        r"अनुपालन",
+        r"सुझाव",
+        r"सुझा",
+        # Latin (Hinglish)
+        r"kya\s+aap.*?(sambhalte|handle|offer|pradan|suggestion|karte|handle karte)",
+        r"(sambhalte|handle karte|karte hain|pradan karte).*(gst|tds|epf|esic|compliance)",
+        r"anupalan",
+        r"suggestion",
+        r"sujhava",
+        r"handle.*(gst|tds|epf|esic|compliance)",
+        r"compliance",
     ]
-    if any(w in t for w in matching_words):
+    if any(re.search(p, t, re.IGNORECASE) for p in matching_patterns):
         return "matching"
 
     # 9. Discovery
     discovery_words = [
         "discover", "requirement", "need", "problem", "challenge", "business situation",
         "current process", "discovery", "payroll", "recruitment", "contract staffing",
-        "employee", "employees", "cost", "costs", "pricing", "price", "budget", "tds",
+        "employee", "employees", "cost", "costs", "pricing", "price", "budget",
         "मासिक", "मूल्य", "चाहिए", "जाहीए", "ज़रूरत", "आवश्यकता", "आवश्व्ष्ख्ता", "समस्या", "चुनौती",
         "पेरोल", "कर्मचारी", "बजट", "लागत", "भर्ती",
         "chahiye", "zarurat", "samasya", "chunauti",

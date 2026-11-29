@@ -8,6 +8,7 @@ from app.models.deal import Deal  # noqa: F401
 from app.models.crm_activity import CrmActivity  # noqa: F401
 from app.models.audit_event import AuditEvent  # noqa: F401
 from app.models.reviewer_account import ReviewerAccount  # noqa: F401
+from app.models.user import User, UserRole  # noqa: F401
 from app.models.business_profile import BusinessProfile  # noqa: F401
 from app.models.ideal_customer_profile import IdealCustomerProfile  # noqa: F401
 from app.models.research_feedback import ResearchFeedback  # noqa: F401
@@ -23,3 +24,52 @@ from app.models.proposal_intelligence import Proposal
 from app.models.customer_memory import CustomerMemory
 from app.models.sales_progression import SalesProgression
 from app.models.escalation import EscalationRecord  # noqa: F401
+from app.models.consent import (  # noqa: F401
+    ConsentRecord,
+    DoNotContactRecord,
+    ConsentStatus,
+    ConsentProvenance,
+    CommunicationChannel,
+    CommunicationPurpose,
+)
+from app.models.campaign import (  # noqa: F401
+    Campaign,
+    CampaignSchedule,
+    CampaignStatus,
+    CampaignMode,
+    CallingPreference,
+    PriorityRule,
+    EscalationPolicy,
+)
+from app.models.scheduler import (  # noqa: F401
+    ScheduledCallJob,
+    SchedulerState,
+    CampaignPauseRecord,
+    JobStatus,
+    JobPriority,
+)
+from app.models.followup import (  # noqa: F401
+    FollowUpTemplate,
+    FollowUpSequence,
+    FollowUpSequenceStep,
+    FollowUpTask,
+    FollowUpChannel,
+    FollowUpTemplateType,
+    FollowUpStatus,
+    FollowUpTaskStatus,
+)
+from app.models.webhook import (  # noqa: F401
+    WebhookEndpoint,
+    WebhookDelivery,
+)
+from app.models.audit import (  # noqa: F401
+    AuditLog,
+)
+from app.models.call import (  # noqa: F401
+    CallRecording,
+)
+from app.models.call_history import (  # noqa: F401
+    CallRecord,
+    CallDirection,
+    CallOutcome,
+)

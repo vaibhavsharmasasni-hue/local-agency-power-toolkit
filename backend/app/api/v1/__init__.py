@@ -5,6 +5,7 @@ from fastapi import APIRouter
 from app.api.v1 import (
     auth,
     business_profile,
+    call_history,
     client_companies,
     contacts,
     crm_activities,
@@ -17,6 +18,7 @@ from app.api.v1 import (
     research_import,
     research_jobs,
     research_reviews,
+    telephony,
     audit_events,
     research_monitoring,
     sales_expert,
@@ -31,6 +33,13 @@ from app.api.v1 import (
     customer_memory,
     sales_progression,
     escalation,
+    campaigns,
+    consent,
+    scheduler,
+    followup,
+    simulation,
+    settings,
+    webhooks,
 )
 
 api_router = APIRouter()
@@ -146,4 +155,39 @@ api_router.include_router(
 )
 api_router.include_router(
     voice.router, prefix="/voice", tags=["voice"]
+)
+api_router.include_router(
+    campaigns.router, tags=["campaigns"]
+)
+
+api_router.include_router(
+    consent.router, tags=["consent"]
+)
+
+api_router.include_router(
+    scheduler.router, tags=["scheduler"]
+)
+
+api_router.include_router(
+    followup.router, tags=["followup"]
+)
+
+api_router.include_router(
+    simulation.router, tags=["simulation"]
+)
+
+api_router.include_router(
+    settings.router, tags=["settings"]
+)
+
+api_router.include_router(
+    webhooks.router, tags=["webhooks"]
+)
+
+api_router.include_router(
+    telephony.router, prefix="/telephony", tags=["telephony"]
+)
+
+api_router.include_router(
+    call_history.router, tags=["call-history"]
 )

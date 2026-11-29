@@ -21,11 +21,13 @@ Tests may override get_current_client_id via FastAPI dependency overrides
 to simulate different authenticated tenants for cross-tenant isolation testing.
 """
 
-from fastapi import Depends, HTTPException, Request, status
+from fastapi import Depends, HTTPException, Request, status, Header
+from typing import Optional
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.database import SessionLocal, get_db as _get_db
+from app.services.auth import decode_access_token
 
 
 def get_db() -> Session:
@@ -51,6 +53,51 @@ def get_current_client_id() -> str:
         status_code=status.HTTP_501_NOT_IMPLEMENTED,
         detail="Tenant authentication not implemented for production",
     )
+
+
+def get_current_user(
+    authorization: Optional[str] = Header(None),
+    client_id: str = Depends(get_current_client_id),
+) -> dict:
+    """Extract and validate current user from JWT token.
+
+    Returns dict with user_id, role, tenant_id.
+    Raises 401 if token is missing, invalid, or expired.
+    """
+    if not authorization:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authorization header required",
+        )
+
+    if not authorization.startswith("Bearer "):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid authorization header format",
+        )
+
+    token = authorization[7:]  # Remove "Bearer "
+    payload = decode_access_token(token)
+
+    if not payload:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired token",
+        )
+
+    # Verify token belongs to the current tenant
+    token_tenant = payload.get("tenant_id")
+    if token_tenant != client_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Token not valid for this tenant",
+        )
+
+    return {
+        "user_id": payload.get("sub"),
+        "role": payload.get("role", "USER"),
+        "tenant_id": token_tenant,
+    }
 
 
 def get_research_reviewer() -> str:

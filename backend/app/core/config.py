@@ -12,10 +12,11 @@ class Settings(BaseSettings):
     app_name: str = "ai-sales-agency-backend"
     app_env: str = "development"
     debug: bool = True
+    testing: bool = False
 
     # Database. Defaults to SQLite stored inside the project directory.
     # Override with DATABASE_URL for PostgreSQL in production.
-    database_url: str = "sqlite+aiosqlite:///./crm_dev.db"
+    database_url: str = "sqlite:////sessions/friendly-practical-cannon/mnt/vam ai agency/crm_dev.db"
 
     # Development tenant configuration.
     # In development mode, the backend resolves tenant identity from this
