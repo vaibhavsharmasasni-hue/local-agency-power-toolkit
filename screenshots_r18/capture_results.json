@@ -1,0 +1,150 @@
+{
+  "timestamp": "2026-11-29T23:45:50.440302",
+  "results": {
+    "desktop": {
+      "lead-hunter": {
+        "route": "#/lead-hunter",
+        "viewport": "desktop",
+        "screenshot_path": "D:\\vam ai agency\\screenshots_r18\\lead-hunter-desktop.png",
+        "file_size_bytes": 57264,
+        "sha256_prefix": "222f9c4cca496fab",
+        "workspace_ready": true
+      },
+      "crm": {
+        "route": "#/crm",
+        "viewport": "desktop",
+        "screenshot_path": "D:\\vam ai agency\\screenshots_r18\\crm-desktop.png",
+        "file_size_bytes": 50407,
+        "sha256_prefix": "cf1db4f2d8d1ad41",
+        "workspace_ready": true
+      },
+      "campaigns": {
+        "route": "#/campaigns",
+        "viewport": "desktop",
+        "screenshot_path": "D:\\vam ai agency\\screenshots_r18\\campaigns-desktop.png",
+        "file_size_bytes": 50383,
+        "sha256_prefix": "39bfbfba88389c02",
+        "workspace_ready": false
+      },
+      "scheduler": {
+        "route": "#/scheduler",
+        "viewport": "desktop",
+        "screenshot_path": "D:\\vam ai agency\\screenshots_r18\\scheduler-desktop.png",
+        "file_size_bytes": 51290,
+        "sha256_prefix": "82f04a590facd840",
+        "workspace_ready": false
+      },
+      "consent": {
+        "route": "#/consent",
+        "viewport": "desktop",
+        "screenshot_path": "D:\\vam ai agency\\screenshots_r18\\consent-desktop.png",
+        "file_size_bytes": 55091,
+        "sha256_prefix": "edfd0d7de1822652",
+        "workspace_ready": false
+      },
+      "telephony": {
+        "route": "#/telephony",
+        "viewport": "desktop",
+        "screenshot_path": "D:\\vam ai agency\\screenshots_r18\\telephony-desktop.png",
+        "file_size_bytes": 48647,
+        "sha256_prefix": "2e5761936fb8a6ba",
+        "workspace_ready": false
+      },
+      "call-history": {
+        "route": "#/call-history",
+        "viewport": "desktop",
+        "screenshot_path": "D:\\vam ai agency\\screenshots_r18\\call-history-desktop.png",
+        "file_size_bytes": 46161,
+        "sha256_prefix": "525d494ff722e8a5",
+        "workspace_ready": false
+      },
+      "human-escalation": {
+        "route": "#/human-escalation",
+        "viewport": "desktop",
+        "screenshot_path": "D:\\vam ai agency\\screenshots_r18\\human-escalation-desktop.png",
+        "file_size_bytes": 44869,
+        "sha256_prefix": "6c7ab451ee6a10d9",
+        "workspace_ready": true
+      }
+    },
+    "mobile": {
+      "lead-hunter": {
+        "route": "#/lead-hunter",
+        "viewport": "mobile",
+        "screenshot_path": "D:\\vam ai agency\\screenshots_r18\\lead-hunter-mobile.png",
+        "file_size_bytes": 33604,
+        "sha256_prefix": "b9404bcc3994008a",
+        "workspace_ready": true
+      },
+      "crm": {
+        "route": "#/crm",
+        "viewport": "mobile",
+        "screenshot_path": "D:\\vam ai agency\\screenshots_r18\\crm-mobile.png",
+        "file_size_bytes": 33604,
+        "sha256_prefix": "b9404bcc3994008a",
+        "workspace_ready": true
+      },
+      "campaigns": {
+        "route": "#/campaigns",
+        "viewport": "mobile",
+        "screenshot_path": "D:\\vam ai agency\\screenshots_r18\\campaigns-mobile.png",
+        "file_size_bytes": 33604,
+        "sha256_prefix": "b9404bcc3994008a",
+        "workspace_ready": false
+      },
+      "scheduler": {
+        "route": "#/scheduler",
+        "viewport": "mobile",
+        "screenshot_path": "D:\\vam ai agency\\screenshots_r18\\scheduler-mobile.png",
+        "file_size_bytes": 33604,
+        "sha256_prefix": "b9404bcc3994008a",
+        "workspace_ready": false
+      },
+      "consent": {
+        "route": "#/consent",
+        "viewport": "mobile",
+        "screenshot_path": "D:\\vam ai agency\\screenshots_r18\\consent-mobile.png",
+        "file_size_bytes": 33604,
+        "sha256_prefix": "b9404bcc3994008a",
+        "workspace_ready": false
+      },
+      "telephony": {
+        "route": "#/telephony",
+        "viewport": "mobile",
+        "screenshot_path": "D:\\vam ai agency\\screenshots_r18\\telephony-mobile.png",
+        "file_size_bytes": 33604,
+        "sha256_prefix": "b9404bcc3994008a",
+        "workspace_ready": false
+      },
+      "call-history": {
+        "route": "#/call-history",
+        "viewport": "mobile",
+        "screenshot_path": "D:\\vam ai agency\\screenshots_r18\\call-history-mobile.png",
+        "file_size_bytes": 33604,
+        "sha256_prefix": "b9404bcc3994008a",
+        "workspace_ready": false
+      },
+      "human-escalation": {
+        "route": "#/human-escalation",
+        "viewport": "mobile",
+        "screenshot_path": "D:\\vam ai agency\\screenshots_r18\\human-escalation-mobile.png",
+        "file_size_bytes": 33604,
+        "sha256_prefix": "b9404bcc3994008a",
+        "workspace_ready": true
+      }
+    }
+  },
+  "total_screenshots": 9,
+  "desktop_unique": 8,
+  "mobile_unique": 1,
+  "desktop_duplicates": [],
+  "mobile_duplicates": [
+    "crm-mobile (hash: b9404bcc3994008a)",
+    "campaigns-mobile (hash: b9404bcc3994008a)",
+    "scheduler-mobile (hash: b9404bcc3994008a)",
+    "consent-mobile (hash: b9404bcc3994008a)",
+    "telephony-mobile (hash: b9404bcc3994008a)",
+    "call-history-mobile (hash: b9404bcc3994008a)",
+    "human-escalation-mobile (hash: b9404bcc3994008a)"
+  ]
+}

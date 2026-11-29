@@ -1,0 +1,120 @@
+{
+  "total_collected": 861,
+  "total_junit_results": 863,
+  "matched": 270,
+  "unmatched_nodes": 591,
+  "unmatched_junit": 593,
+  "status_counts": {
+    "passed": 270,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0,
+    "blocked": 591
+  },
+  "details": {
+    "unmatched_nodes_sample": [
+      "tests/test_api.py::test_api_create_client_company",
+      "tests/test_api.py::test_api_duplicate_client_name_rejected",
+      "tests/test_api.py::test_api_list_client_companies",
+      "tests/test_api.py::test_api_read_client_company",
+      "tests/test_api.py::test_api_read_nonexistent_client",
+      "tests/test_api.py::test_api_create_prospect_company",
+      "tests/test_api.py::test_api_list_prospects_with_filter",
+      "tests/test_api.py::test_api_create_contact_default_eligibility_unknown",
+      "tests/test_api.py::test_api_duplicate_contact_email_rejected",
+      "tests/test_api.py::test_api_create_lead",
+      "tests/test_api.py::test_api_invalid_lead_stage_rejected",
+      "tests/test_api.py::test_api_lead_stage_transition",
+      "tests/test_api.py::test_api_create_deal",
+      "tests/test_api.py::test_api_deal_won_is_terminal",
+      "tests/test_api.py::test_api_create_crm_activity",
+      "tests/test_api.py::test_api_read_audit_events",
+      "tests/test_api.py::test_api_client_isolation",
+      "tests/test_api.py::test_api_tenant_header_spoofing_rejected",
+      "tests/test_api.py::test_api_cross_tenant_deal_rejected",
+      "tests/test_api.py::test_api_bootstrap_disabled_rejects_client_creation"
+    ],
+    "unmatched_junit_sample": [
+      {
+        "id": "scripts.diagnose_flaky_test::test_isolation",
+        "status": "failed"
+      },
+      {
+        "id": "scripts.diagnose_flaky_test::test_with_prior_state",
+        "status": "failed"
+      },
+      {
+        "id": "tests.test_negative_screening::test_no_exclusions_clean",
+        "status": "passed"
+      },
+      {
+        "id": "tests.test_negative_screening::test_explicit_client_exclusion",
+        "status": "passed"
+      },
+      {
+        "id": "tests.test_negative_screening::test_icp_mismatch_requires_review",
+        "status": "passed"
+      },
+      {
+        "id": "tests.test_negative_screening::test_missing_evidence_insufficient",
+        "status": "passed"
+      },
+      {
+        "id": "tests.test_negative_screening::test_unknown_is_not_rejection",
+        "status": "passed"
+      },
+      {
+        "id": "tests.test_negative_screening::test_deterministic_output",
+        "status": "passed"
+      },
+      {
+        "id": "tests.test_negative_screening::test_no_outreach_from_screening",
+        "status": "passed"
+      },
+      {
+        "id": "tests.test_escalation::test_escalation_create",
+        "status": "passed"
+      },
+      {
+        "id": "tests.test_escalation::test_escalation_invalid_transition",
+        "status": "passed"
+      },
+      {
+        "id": "tests.test_escalation::test_escalation_valid_transition",
+        "status": "passed"
+      },
+      {
+        "id": "tests.test_escalation::test_cross_tenant_denial",
+        "status": "passed"
+      },
+      {
+        "id": "tests.test_research_pipeline::test_research_job_creation_and_persistence",
+        "status": "passed"
+      },
+      {
+        "id": "tests.test_research_pipeline::test_research_job_status_update",
+        "status": "passed"
+      },
+      {
+        "id": "tests.test_research_pipeline::test_research_job_tenant_isolation",
+        "status": "passed"
+      },
+      {
+        "id": "tests.test_research_pipeline::test_candidate_creation_normalizes_name",
+        "status": "passed"
+      },
+      {
+        "id": "tests.test_research_pipeline::test_candidate_tenant_isolation",
+        "status": "passed"
+      },
+      {
+        "id": "tests.test_research_pipeline::test_candidate_tenant_job_fk_enforced",
+        "status": "passed"
+      },
+      {
+        "id": "tests.test_research_pipeline::test_evidence_storage_and_provenance",
+        "status": "passed"
+      }
+    ]
+  }
+}

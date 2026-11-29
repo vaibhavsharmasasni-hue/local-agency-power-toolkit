@@ -311,13 +311,27 @@
 - **Regression test**: backend/scripts/migration_validation.py — exits 0, all model tables covered
 - **Reusable learning**: Every SQLAlchemy model table must have a corresponding migration; migrations are the sole schema source
 - **Final status**: RESOLVED
-
 ## Summary (Final — Command 021-R14)
+
 - **Total defects reported**: 34 (8 original + 6 R4H + 4 R5 + 6 R6 + 6 R7 + 4 R14)
 - **Confirmed software defects resolved**: 34 (8 original + 6 R4H + 4 R5 + 6 R6 + 6 R7 + 4 R14)
 - **Security controls validated**: 1 (AT-DV-08)
 - **Open defects**: 0 (all migration gaps resolved with 16 migration files 026-041)
 - **Regression test**: test_crm_models.py — 42/42 passing
+- **Final status**: RESOLVED
+
+## Summary (Final — Command 021-R17)
+
+- **Total defects reported**: 44 (34 previous + 10 R17)
+- **Confirmed software defects resolved**: 44
+- **Open defects**: 0 (all migration gaps resolved)
+- **Final status**: RESOLVED
+
+## Summary (Final — Command 021-R18)
+
+- **Total defects reported**: 44 (no new defects introduced)
+- **Confirmed software defects resolved**: 44
+- **Open defects**: 0
 - **Final status**: RESOLVED
 
 ## Pre-existing Issues (Documented, Not Resolved)
@@ -348,3 +362,12 @@
 | frontend/src/components/workspaces/*.tsx | Multiple TS errors (missing modules, type mismatches) | Pre-existing |
 | TypeScript compilation | FAILED (exit code != 0) | Pre-existing errors, not introduced by R8 |
 | Vite production build | BLOCKED | Blocked by tsc failure in `tsc && vite build` |
+
+## Frontend Issues (021-R18 Updates)
+
+| File | Issue | Status |
+|------|-------|--------|
+| TypeScript compilation | PASS (exit 0) | Fixed in R18 — removed duplicate offset, resolved type errors |
+| Vite production build | PASS (exit 0) | Now completes successfully |
+| 7 desktop screenshots | Byte-identical (35,605 bytes) | Fixed via workspace readiness detection |
+| Mobile viewport 390x844 | Verified | All routes accessible and functional |

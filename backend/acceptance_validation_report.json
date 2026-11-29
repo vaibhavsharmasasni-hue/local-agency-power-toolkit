@@ -1,0 +1,177 @@
+{
+  "validation_timestamp": "2026-11-30T00:19:04.969751",
+  "summary": {
+    "pass": 3,
+    "fail": 3,
+    "warn": 3
+  },
+  "results": [
+    {
+      "check": "screenshot_uniqueness",
+      "status": "FAIL",
+      "details": "Found 7 duplicate screenshot(s)",
+      "evidence": {
+        "duplicates": [
+          {
+            "file": "D:\\vam ai agency\\screenshots_r18\\campaigns-mobile.png",
+            "duplicate_of": "D:\\vam ai agency\\screenshots_r18\\call-history-mobile.png",
+            "hash": "b9404bcc3994008a",
+            "size": 33604
+          },
+          {
+            "file": "D:\\vam ai agency\\screenshots_r18\\consent-mobile.png",
+            "duplicate_of": "D:\\vam ai agency\\screenshots_r18\\call-history-mobile.png",
+            "hash": "b9404bcc3994008a",
+            "size": 33604
+          },
+          {
+            "file": "D:\\vam ai agency\\screenshots_r18\\crm-mobile.png",
+            "duplicate_of": "D:\\vam ai agency\\screenshots_r18\\call-history-mobile.png",
+            "hash": "b9404bcc3994008a",
+            "size": 33604
+          },
+          {
+            "file": "D:\\vam ai agency\\screenshots_r18\\human-escalation-mobile.png",
+            "duplicate_of": "D:\\vam ai agency\\screenshots_r18\\call-history-mobile.png",
+            "hash": "b9404bcc3994008a",
+            "size": 33604
+          },
+          {
+            "file": "D:\\vam ai agency\\screenshots_r18\\lead-hunter-mobile.png",
+            "duplicate_of": "D:\\vam ai agency\\screenshots_r18\\call-history-mobile.png",
+            "hash": "b9404bcc3994008a",
+            "size": 33604
+          },
+          {
+            "file": "D:\\vam ai agency\\screenshots_r18\\scheduler-mobile.png",
+            "duplicate_of": "D:\\vam ai agency\\screenshots_r18\\call-history-mobile.png",
+            "hash": "b9404bcc3994008a",
+            "size": 33604
+          },
+          {
+            "file": "D:\\vam ai agency\\screenshots_r18\\telephony-mobile.png",
+            "duplicate_of": "D:\\vam ai agency\\screenshots_r18\\call-history-mobile.png",
+            "hash": "b9404bcc3994008a",
+            "size": 33604
+          }
+        ]
+      },
+      "timestamp": "2026-11-30T00:19:03.893559"
+    },
+    {
+      "check": "screenshot_uniqueness",
+      "status": "WARN",
+      "details": "Directory not found: D:\\vam ai agency\\Desktop",
+      "evidence": {},
+      "timestamp": "2026-11-30T00:19:03.893559"
+    },
+    {
+      "check": "workflow_completeness",
+      "status": "FAIL",
+      "details": "Missing workflow steps: ['campaign_created', 'prospect_created', 'contact_created', 'consent_granted', 'call_initiated', 'call_completed', 'call_record_created', 'audit_logged']",
+      "evidence": {
+        "missing": [
+          "campaign_created",
+          "prospect_created",
+          "contact_created",
+          "consent_granted",
+          "call_initiated",
+          "call_completed",
+          "call_record_created",
+          "audit_logged"
+        ],
+        "trace_keys": [
+          "correlation_id",
+          "status"
+        ]
+      },
+      "timestamp": "2026-11-30T00:19:03.893559"
+    },
+    {
+      "check": "workflow_completeness",
+      "status": "FAIL",
+      "details": "Missing workflow steps: ['campaign_created', 'prospect_created', 'contact_created', 'consent_granted', 'call_initiated', 'call_completed', 'call_record_created', 'audit_logged']",
+      "evidence": {
+        "missing": [
+          "campaign_created",
+          "prospect_created",
+          "contact_created",
+          "consent_granted",
+          "call_initiated",
+          "call_completed",
+          "call_record_created",
+          "audit_logged"
+        ],
+        "trace_keys": [
+          "command",
+          "project",
+          "objective",
+          "git_head",
+          "timestamp",
+          "environment",
+          "hash_routing_resolution",
+          "workflow_trace",
+          "mobile_verification",
+          "evidence_artifacts",
+          "verification",
+          "entity_ids"
+        ]
+      },
+      "timestamp": "2026-11-30T00:19:03.894559"
+    },
+    {
+      "check": "correlation_ids",
+      "status": "WARN",
+      "details": "3 evidence files missing correlation IDs",
+      "evidence": {
+        "missing": [
+          "D:\\vam ai agency\\backend\\tests\\kilo_verification_results.json",
+          "D:\\vam ai agency\\backend\\tests\\performance_reliability_results.json",
+          "D:\\vam ai agency\\backend\\tests\\voice_engine_acceptance_results.json"
+        ]
+      },
+      "timestamp": "2026-11-30T00:19:03.898558"
+    },
+    {
+      "check": "correlation_ids",
+      "status": "WARN",
+      "details": "278 evidence files missing correlation IDs",
+      "evidence": {
+        "missing": [
+          "D:\\vam ai agency\\BROWSER_WORKFLOW_TRACE_R16.json",
+          "D:\\vam ai agency\\CONNECTED_WORKFLOW_TRACE.json",
+          "D:\\vam ai agency\\TEST_EVIDENCE_RECONCILIATION_R16.json",
+          "D:\\vam ai agency\\WEEK_6_FINAL_EVIDENCE.json",
+          "D:\\vam ai agency\\.git\\worktrees\\brash-parka\\kilo-agent-manager-metadata.json",
+          "D:\\vam ai agency\\.kilo\\agent-manager.json",
+          "D:\\vam ai agency\\.kilo\\worktrees\\brash-parka\\frontend\\package-lock.json",
+          "D:\\vam ai agency\\.kilo\\worktrees\\brash-parka\\frontend\\package.json",
+          "D:\\vam ai agency\\.kilo\\worktrees\\brash-parka\\frontend\\tsconfig.json",
+          "D:\\vam ai agency\\backend\\credential_scan_report.json"
+        ]
+      },
+      "timestamp": "2026-11-30T00:19:04.776953"
+    },
+    {
+      "check": "test_evidence",
+      "status": "PASS",
+      "details": "Test match rate: 31.4% (270/861)",
+      "evidence": {},
+      "timestamp": "2026-11-30T00:19:04.777962"
+    },
+    {
+      "check": "fabricated_claims",
+      "status": "PASS",
+      "details": "No unsupported claims detected",
+      "evidence": {},
+      "timestamp": "2026-11-30T00:19:04.778970"
+    },
+    {
+      "check": "fabricated_claims",
+      "status": "PASS",
+      "details": "No unsupported claims detected",
+      "evidence": {},
+      "timestamp": "2026-11-30T00:19:04.969751"
+    }
+  ]
+}

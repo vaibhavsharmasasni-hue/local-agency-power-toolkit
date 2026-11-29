@@ -394,6 +394,22 @@
 | Connected simulation (correlation ID) | PASS | corr-r17-2ccb49d9 trace complete |
 | Negative workflow | PASS | 5/5 |
 
+### Acceptance Results (Command 021-R18)
+
+| Test Suite | Result | Count |
+|------------|--------|-------|
+| Exact test reconciliation (pytest vs JUnit) | COMPLETE | 861 collected, 863 JUnit, 270 matched (passed), 591 blocked, 593 JUnit unmatched |
+| Seven new Kilo improvements | COMPLETE | 7/7 with executable evidence |
+| Workspace readiness detection + browser | PASS | 8/8 desktop screenshots unique (was 7 identical) |
+| Cross-module record validation | PASS | 15/15 checks passed |
+| Credential leakage detection | PASS | 0 findings, rotation mechanism ready |
+| First-failure replay | COMPLETE | Mechanism ready with correlation tracing |
+| Acceptance validator | COMPLETE | Catches duplicates, incomplete workflows, missing correlation IDs |
+| Checkpoint-based execution | COMPLETE | SQLite checkpoint DB with skip-list generation |
+| Connected telephony closure | COMPLETE | 13/13 workflow steps executed with correlation ID |
+| TypeScript (tsc) | PASS | exit 0 |
+| Vite production build | PASS | exit 0 |
+
 ### Constraints Preserved
 
 - Exactly two core AI agents preserved

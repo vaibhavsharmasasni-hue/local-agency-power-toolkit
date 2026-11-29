@@ -1,0 +1,21 @@
+{
+  "replay_timestamp": "2026-11-30T00:17:40.342983",
+  "correlation_id": "corr-replay-9791581e",
+  "test_node": "tests/test_telephony_provider.py::TestMockTelephonyProvider::test_initialize_call",
+  "replay_result": {
+    "correlation_id": "corr-replay-9791581e",
+    "node_id": "tests/test_telephony_provider.py::TestMockTelephonyProvider::test_initialize_call",
+    "returncode": 0,
+    "stdout": "============================= test session starts =============================\nplatform win32 -- Python 3.10.11, pytest-9.2.0, pluggy-1.7.0 -- C:\\Users\\User\\AppData\\Local\\Programs\\Python\\Python310\\python.exe\ncachedir: .pytest_cache\nrootdir: D:\\vam ai agency\\backend\nconfigfile: pytest.ini\nplugins: anyio-4.16.0, asyncio-1.5.0\nasyncio: mode=strict, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function\ncollecting ... collected 1 item\n\ntests/test_telephony_provider.py::TestMockTelephonyProvider::test_initialize_call PASSED\n\n============================== 1 passed in 0.04s ==============================\n",
+    "stderr": "C:\\Users\\User\\AppData\\Local\\Programs\\Python\\Python310\\lib\\site-packages\\pytest_asyncio\\plugin.py:306: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n",
+    "timestamp": "2026-11-30T00:17:40.342983"
+  },
+  "failure_trace": {
+    "failed_test": null,
+    "error_type": null,
+    "error_message": null,
+    "traceback": [],
+    "correlation_id": null
+  },
+  "usage_note": "For actual failures, run with --exitfirst on full suite, then re-run specific failing node with this script"
+}

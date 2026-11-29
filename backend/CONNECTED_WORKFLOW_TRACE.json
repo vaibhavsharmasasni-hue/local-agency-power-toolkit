@@ -1,4 +1,229 @@
 {
-  "correlation_id": "corr-r17-2ccb49d9",
-  "status": "completed"
+  "correlation_id": "corr-r18-closure-b62f8184",
+  "started_at": "2026-11-29T19:03:55.659966+00:00",
+  "steps": [
+    {
+      "step": "campaign_created",
+      "status": "completed",
+      "timestamp": "2026-11-29T19:03:55.712582+00:00",
+      "details": {
+        "campaign_id": "0acfe19c-4376-4362-af78-617f12bc73d9"
+      }
+    },
+    {
+      "step": "prospect_created",
+      "status": "completed",
+      "timestamp": "2026-11-29T19:03:55.714084+00:00",
+      "details": {
+        "prospect_id": "9bbdf161-ef16-4bdb-a794-86115ce63551"
+      }
+    },
+    {
+      "step": "contact_created",
+      "status": "completed",
+      "timestamp": "2026-11-29T19:03:55.715087+00:00",
+      "details": {
+        "contact_id": "eb9ff275-0b22-4493-bfaf-7d838464c369"
+      }
+    },
+    {
+      "step": "consent_granted",
+      "status": "completed",
+      "timestamp": "2026-11-29T19:03:55.719596+00:00",
+      "details": {
+        "consent_id": "ba3e3c99-c06f-4156-ba93-d8a17f81ec87"
+      }
+    },
+    {
+      "step": "scheduler_job_created",
+      "status": "completed",
+      "timestamp": "2026-11-29T19:03:55.723105+00:00",
+      "details": {
+        "job_id": "5622b838-d006-4143-9e73-3565316e56c3"
+      }
+    },
+    {
+      "step": "scheduler_job_claimed",
+      "status": "completed",
+      "timestamp": "2026-11-29T19:03:55.724106+00:00",
+      "details": {
+        "job_id": "5622b838-d006-4143-9e73-3565316e56c3",
+        "new_status": "QUEUED"
+      }
+    },
+    {
+      "step": "mock_call_executed",
+      "status": "completed",
+      "timestamp": "2026-11-29T19:03:55.724106+00:00",
+      "details": {
+        "call_id": "f562b901-8365-41f6-a5d0-a3494a89e219",
+        "result": {
+          "success": true,
+          "job_id": "5622b838-d006-4143-9e73-3565316e56c3",
+          "call_id": "f562b901-8365-41f6-a5d0-a3494a89e219",
+          "outcome": "COMPLETED",
+          "state": "ENDED",
+          "message": "Mock call executed successfully in connected workflow",
+          "consent_revalidated": true,
+          "consent_authorized": true,
+          "dnc_blocked": false,
+          "business_hours_blocked": false
+        }
+      }
+    },
+    {
+      "step": "audio_pipeline_conversation",
+      "status": "completed",
+      "timestamp": "2026-11-29T19:03:55.724106+00:00",
+      "details": {
+        "result": {
+          "session_id": "f778b0ef-2c0a-41ca-a53f-66106aee43cd",
+          "state": "ACTIVE"
+        }
+      }
+    },
+    {
+      "step": "call_outcome_persisted",
+      "status": "completed",
+      "timestamp": "2026-11-29T19:03:55.726159+00:00",
+      "details": {
+        "call_record_id": "0ed529a9-1fdd-4a40-8715-ab56978bed51"
+      }
+    },
+    {
+      "step": "followup_created",
+      "status": "completed",
+      "timestamp": "2026-11-29T19:03:55.731783+00:00",
+      "details": {
+        "template_id": "aa26bc1f-52c3-4224-a5b5-21946064b4db",
+        "task_id": "bb54e52a-b531-4e43-b39f-9f980aa71840"
+      }
+    },
+    {
+      "step": "human_escalation_created",
+      "status": "completed",
+      "timestamp": "2026-11-29T19:03:55.733289+00:00",
+      "details": {
+        "escalation_id": "e4f17a80-7d5a-4234-aecb-e2ee14878b83"
+      }
+    },
+    {
+      "step": "audit_logs_verified",
+      "status": "completed",
+      "timestamp": "2026-11-29T19:03:55.737287+00:00",
+      "details": {
+        "audit_event_count": 0,
+        "correlation_id": "corr-r18-closure-b62f8184"
+      }
+    },
+    {
+      "step": "restart_recovery_verified",
+      "status": "completed",
+      "timestamp": "2026-11-29T19:03:55.771164+00:00",
+      "details": {
+        "stale_jobs_found": 2
+      }
+    }
+  ],
+  "entities": {
+    "campaign": {
+      "id": "0acfe19c-4376-4362-af78-617f12bc73d9",
+      "data": {
+        "name": "Connected Telephony Campaign 113eea4b",
+        "status": "ACTIVE"
+      },
+      "created_at": "2026-11-29T19:03:55.712582+00:00"
+    },
+    "prospect_company": {
+      "id": "9bbdf161-ef16-4bdb-a794-86115ce63551",
+      "data": {
+        "name": "Prospect Corp d54758fe"
+      },
+      "created_at": "2026-11-29T19:03:55.714084+00:00"
+    },
+    "contact": {
+      "id": "eb9ff275-0b22-4493-bfaf-7d838464c369",
+      "data": {
+        "name": "Decision Maker",
+        "phone": "+15550001111"
+      },
+      "created_at": "2026-11-29T19:03:55.715087+00:00"
+    },
+    "consent_record": {
+      "id": "ba3e3c99-c06f-4156-ba93-d8a17f81ec87",
+      "data": {
+        "status": "GRANTED",
+        "channel": "VOICE"
+      },
+      "created_at": "2026-11-29T19:03:55.719596+00:00"
+    },
+    "scheduler_job": {
+      "id": "5622b838-d006-4143-9e73-3565316e56c3",
+      "data": {
+        "status": "SCHEDULED",
+        "priority": 50
+      },
+      "created_at": "2026-11-29T19:03:55.722602+00:00"
+    },
+    "simulated_call": {
+      "id": "f562b901-8365-41f6-a5d0-a3494a89e219",
+      "data": {
+        "result": {
+          "success": true,
+          "job_id": "5622b838-d006-4143-9e73-3565316e56c3",
+          "call_id": "f562b901-8365-41f6-a5d0-a3494a89e219",
+          "outcome": "COMPLETED",
+          "state": "ENDED",
+          "message": "Mock call executed successfully in connected workflow",
+          "consent_revalidated": true,
+          "consent_authorized": true,
+          "dnc_blocked": false,
+          "business_hours_blocked": false
+        }
+      },
+      "created_at": "2026-11-29T19:03:55.724106+00:00"
+    },
+    "audio_pipeline_conversation": {
+      "id": "f778b0ef-2c0a-41ca-a53f-66106aee43cd",
+      "data": {
+        "result": {
+          "session_id": "f778b0ef-2c0a-41ca-a53f-66106aee43cd",
+          "state": "ACTIVE"
+        }
+      },
+      "created_at": "2026-11-29T19:03:55.724106+00:00"
+    },
+    "call_record": {
+      "id": "0ed529a9-1fdd-4a40-8715-ab56978bed51",
+      "data": {
+        "outcome": "COMPLETED",
+        "duration": 120
+      },
+      "created_at": "2026-11-29T19:03:55.726159+00:00"
+    },
+    "followup_template": {
+      "id": "aa26bc1f-52c3-4224-a5b5-21946064b4db",
+      "data": {
+        "name": "Post-call follow-up 2bab52be"
+      },
+      "created_at": "2026-11-29T19:03:55.731783+00:00"
+    },
+    "followup_task": {
+      "id": "bb54e52a-b531-4e43-b39f-9f980aa71840",
+      "data": {
+        "status": "PENDING"
+      },
+      "created_at": "2026-11-29T19:03:55.731783+00:00"
+    },
+    "escalation": {
+      "id": "e4f17a80-7d5a-4234-aecb-e2ee14878b83",
+      "data": {
+        "category": "CUSTOMER_REQUEST",
+        "status": "PENDING_OWNER_APPROVAL"
+      },
+      "created_at": "2026-11-29T19:03:55.733289+00:00"
+    }
+  },
+  "status": "completed",
+  "completed_at": "2026-11-29T19:03:55.771164+00:00"
 }
