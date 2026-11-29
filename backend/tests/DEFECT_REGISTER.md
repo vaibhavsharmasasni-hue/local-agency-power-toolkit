@@ -264,7 +264,7 @@
 - **Reusable learning**: State properties that represent time-dependent states must auto-transition on access, not only on mutation
 - **Final status**: RESOLVED
 
-## Summary (Final — Command 021-R8)
+## Summary (Final — Command 021-R9)
 - **Total defects reported**: 30 (8 original + 6 R4H + 4 R5 + 6 R6 + 6 R7)
 - **Confirmed software defects resolved**: 30 (8 original + 6 R4H + 4 R5 + 6 R6 + 6 R7)
 - **Security controls validated**: 1 (AT-DV-08)
