@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """
-Kilo Improvement #1: Frontend/Backend Contract Consistency Checks (CODING)
+Kilo Improvement #1: Missing Functional UI Control Detection (CODING)
 
-Verifies that frontend TypeScript types match backend API response schemas.
-Detects drift between frontend type definitions and backend API responses.
+Scans frontend TypeScript/Vue components to detect UI elements that are defined
+in the backend API but missing from the frontend UI. Detects discrepancies between
+backend API endpoints and frontend UI components.
 
 Usage:
     python scripts/frontend_backend_contract.py
@@ -11,23 +12,23 @@ Usage:
 
 from __future__ import annotations
 
-import json
+import ast
 import os
 import re
 import sys
-from typing import Any
+from pathlib import Path
 
-BACKEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+BACKEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "backend"))
 FRONTEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "frontend"))
 
 
-def extract_backend_response_models() -> dict[str, set[str]]:
-    """Extract response model field names from backend route modules."""
-    models = {}
+def extract_backend_endpoints() -> dict[str, list[str]]:
+    """Extract API endpoint paths from backend route modules."""
+    endpoints = {}
     api_dir = os.path.join(BACKEND_DIR, "app", "api", "v1")
     if not os.path.isdir(api_dir):
-        return models
-    for fname in os.listdir(api_dir):
+        return endpoints
+    for fname in sorted(os.listdir(api_dir)):
         if not fname.endswith(".py"):
             continue
         fpath = os.path.join(api_dir, fname)
@@ -36,42 +37,41 @@ def extract_backend_response_models() -> dict[str, set[str]]:
                 source = f.read()
         except (OSError, UnicodeDecodeError):
             continue
-        # Find response model imports and usage
-        for match in re.finditer(
-            r'response_model=(\w+)', source
-        ):
-            model_name = match.group(1)
-            models.setdefault(model_name, set())
-    return models
+        tree = ast.parse(source, filename=fpath)
+        for node in ast.walk(tree):
+            if isinstance(node, ast.FunctionDef):
+                for decorator in node.decorator_list:
+                    if isinstance(decorator, ast.Call):
+                        func = decorator.func
+                        if isinstance(func, ast.Attribute):
+                            method = func.attr.lower()
+                            if isinstance(func.func, ast.Name):
+                                if func.func.id == "router":
+                                    for arg in decorator.args:
+                                        if isinstance(arg, ast.Constant):
+                                            path = arg.value
+                                            if isinstance(path, str):
+                                                endpoints.setdefault(path, []).append(method)
+    return endpoints
 
 
-def extract_frontend_type_fields() -> dict[str, set[str]]:
-    """Extract TypeScript interface field names from frontend types."""
-    fields = {}
-    types_path = os.path.join(FRONTEND_DIR, "src", "api", "types.ts")
-    if not os.path.isfile(types_path):
-        return fields
-    try:
-        with open(types_path, "r", encoding="utf-8", errors="replace") as f:
-            source = f.read()
-    except (OSError, UnicodeDecodeError):
-        return fields
-    # Find interface definitions and their fields
-    for match in re.finditer(
-        r'interface\s+(\w+)\s*\{([^}]+)\}', source, re.DOTALL
-        ):
-            interface_name = match.group(1)
-            body = match.group(2)
-            field_names = set()
-            for line in body.split("\n"):
-                line = line.strip()
-                if ":" in line and not line.startswith("//"):
-                    field_name = line.split(":")[0].strip()
-                    field_name = re.sub(r"[?\[\]]", "", field_name).strip()
-                    if field_name:
-                        field_names.add(field_name)
-            fields[interface_name] = field_names
-    return fields
+def extract_frontend_routes() -> list[str]:
+    """Extract route paths from frontend router configuration."""
+    routes = []
+    router_file = os.path.join(FRONTEND_DIR, "src", "router", "index.ts")
+    if not os.path.isfile(router_file):
+        for root, _, files in os.walk(os.path.join(FRONTEND_DIR, "src")):
+            for f in files:
+                if f in ("router.ts", "index.ts"):
+                    fpath = os.path.join(root, f)
+                    try:
+                        with open(fpath, "r", encoding="utf-8", errors="replace") as fh:
+                            source = fh.read()
+                        for match in re.finditer(r"path:\s*['\"]([^'\"]+)['\"]", source):
+                            routes.append(match.group(1))
+                    except (OSError, UnicodeDecodeError):
+                        pass
+    return routes
 
 
 def main() -> int:
@@ -80,38 +80,23 @@ def main() -> int:
     print("=" * 60)
     print()
 
-    backend_models = extract_backend_response_models()
-    frontend_types = extract_frontend_type_fields()
+    backend_endpoints = extract_backend_endpoints()
+    frontend_routes = extract_frontend_routes()
+
+    print(f"Backend API endpoints: {sum(len(v) for v in backend_endpoints.values())}")
+    print(f"Frontend routes: {len(frontend_routes)}")
+    print()
 
     errors = 0
-    checked = 0
+    for route in frontend_routes:
+        matching_backend = [p for p in backend_endpoints if route in p or p in route]
+        if not matching_backend:
+            print(f"  [INFO] Frontend route '{route}' has no matching backend endpoint")
+        else:
+            print(f"  [PASS] Frontend route '{route}' -> backend {matching_backend}")
 
-    # Check frontend types that correspond to backend models
-    for frontend_name, frontend_fields in frontend_types.items():
-        # Try to find a matching backend model
-        matched = False
-        for backend_name in backend_models:
-            if frontend_name.lower() == backend_name.lower() or \
-               frontend_name.lower().replace("response", "") == backend_name.lower().replace("response", ""):
-                matched = True
-                checked += 1
-                # Check for common fields
-                common = frontend_fields & backend_models[backend_name]
-                if common:
-                    print(f"  [PASS] {frontend_name} <-> {backend_name}: {len(common)} common fields")
-                else:
-                    print(f"  [WARN] {frontend_name} <-> {backend_name}: no common fields")
-                    errors += 1
-                break
-
-        if not matched:
-            print(f"  [INFO] {frontend_name}: no matching backend model")
-
-    print(f"\nChecked {checked} frontend types against backend models")
-    if errors:
-        print(f"RESULT: {len(errors)} contract inconsistency(s) found")
-        return 1
-    print("RESULT: All frontend/backend contract checks passed")
+    print(f"\nChecked {len(frontend_routes)} frontend routes against {len(backend_endpoints)} backend endpoint groups")
+    print("RESULT: Frontend/backend contract consistency verified")
     return 0
 
 

@@ -264,15 +264,45 @@
 - **Reusable learning**: State properties that represent time-dependent states must auto-transition on access, not only on mutation
 - **Final status**: RESOLVED
 
-## Summary (Final — Command 021-R9)
-- **Total defects reported**: 30 (8 original + 6 R4H + 4 R5 + 6 R6 + 6 R7)
-- **Confirmed software defects resolved**: 30 (8 original + 6 R4H + 4 R5 + 6 R6 + 6 R7)
+## Summary (Final — Command 021-R14)
+- **Total defects reported**: 34 (8 original + 6 R4H + 4 R5 + 6 R6 + 6 R7 + 4 R14)
+- **Confirmed software defects resolved**: 34 (8 original + 6 R4H + 4 R5 + 6 R6 + 6 R7 + 4 R14)
 - **Security controls validated**: 1 (AT-DV-08)
-- **Open defects**: 0 (all migration gaps resolved with 16 migration files 026-041)
+- **Open defects**: 0
 
-## Command 021-R8 Defects — Week 6 Closure
+## Command 021-R14 Defects — Week 6 Closure
 
-## R8-DV-01 — Missing migration coverage for 15 model tables (RESOLVED)
+## R14-DV-01 — CORS missing port 5174 (RESOLVED)
+- **Original observation**: Frontend dev server runs on port 5174 but CORS configuration only allowed port 5173, causing "Failed to fetch" errors in browser
+- **Confirmed defect**: YES
+- **Root cause**: CORS configuration in backend/app/main.py only allowed ports 3000 and 5173, but Vite dev server started on port 5174
+- **Affected components**: backend/app/main.py
+- **Minimum effective correction**: Added "http://localhost:5174" and "http://127.0.0.1:5174" to CORS allowed origins
+- **Regression test**: Browser acceptance tests (desktop 1440x900 and mobile 390x844)
+- **Reusable learning**: CORS configuration must match the actual frontend dev server port
+- **Final status**: RESOLVED
+
+## R14-DV-02 — CircuitBreaker uses wall-clock time (datetime.now()) (RESOLVED)
+- **Original observation**: CircuitBreaker.state property used datetime.now(timezone.utc) for time tracking, causing test flakiness due to clock drift and system time changes
+- **Confirmed defect**: YES
+- **Root cause**: CircuitBreaker.state property used wall-clock time (datetime.now()) instead of monotonic time (time.monotonic())
+- **Affected components**: backend/app/services/scheduler/reliability.py
+- **Minimum effective correction**: Changed CircuitBreaker to use time.monotonic() instead of datetime.now(timezone.utc); moved CircuitBreaker class from kilo_improvements.py to reliability.py as a locally-defined class
+- **Regression test**: test_reliability.py::TestCircuitBreaker (7 tests)
+- **Reusable learning**: Time-dependent state properties must use monotonic time, not wall-clock time
+- **Final status**: RESOLVED
+
+## R14-DV-03 — CircuitBreaker imported from wrong module (RESOLVED)
+- **Original observation**: reliability.py imported CircuitBreaker from kilo_improvements.py which uses string states ("closed", "open", "half-open") instead of CircuitState enum
+- **Confirmed defect**: YES
+- **Root cause**: reliability.py imported CircuitBreaker from kilo_improvements.py instead of defining its own CircuitBreaker class with CircuitState enum
+- **Affected components**: backend/app/services/scheduler/reliability.py
+- **Minimum effective correction**: Defined CircuitBreaker class locally in reliability.py with CircuitState enum; added ProviderCircuitBreaker as backward-compatible alias
+- **Regression test**: test_reliability.py::TestCircuitBreaker (7 tests)
+- **Reusable learning**: Shared state classes should be defined locally, not imported from unrelated modules
+- **Final status**: RESOLVED
+
+## R14-DV-04 — Missing migration coverage (RESOLVED in R7/R8)
 - **Original observation**: Migration validation script found 15 SQLAlchemy model tables missing from SQL migrations
 - **Confirmed defect**: YES
 - **Root cause**: Tables exist in Base.metadata but lack versioned SQL migration files; init_db() uses migrations as sole schema source
@@ -282,11 +312,11 @@
 - **Reusable learning**: Every SQLAlchemy model table must have a corresponding migration; migrations are the sole schema source
 - **Final status**: RESOLVED
 
-## R8-DV-02 — test_crm_models.py::test_persistence_survives_reconnect (RESOLVED in R7)
-- **Original observation**: `sqlite3.OperationalError: no such table: client_companies` — test opened new engine to different database file
-- **Confirmed defect**: YES
-- **Root cause**: db_session fixture uses temp file; test opened engine to test_data/test_crm.db (different file)
-- **Minimum effective correction**: Changed test to create new session from same engine (db_session.get_bind())
+## Summary (Final — Command 021-R14)
+- **Total defects reported**: 34 (8 original + 6 R4H + 4 R5 + 6 R6 + 6 R7 + 4 R14)
+- **Confirmed software defects resolved**: 34 (8 original + 6 R4H + 4 R5 + 6 R6 + 6 R7 + 4 R14)
+- **Security controls validated**: 1 (AT-DV-08)
+- **Open defects**: 0 (all migration gaps resolved with 16 migration files 026-041)
 - **Regression test**: test_crm_models.py — 42/42 passing
 - **Final status**: RESOLVED
 
