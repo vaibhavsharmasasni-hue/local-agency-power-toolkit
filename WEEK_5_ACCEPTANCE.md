@@ -51,3 +51,12 @@ Because automated headless browser tests cannot access physical microphone hardw
 - **Production Readiness:** **NOT READY** (local development & evaluation only)
 - **Commercial Execution:** **HOLD** (pending TTS voice commercial clearance)
 - **Preserved Locks:** V3.0, V3.1, Sellbird lock, and exactly two core AI agents preserved. No Week 6 development started.
+
+## 021-R19 Voice Quality Residuals (Documented, Not Blocking)
+Per 021-R19 Phase 04 certification, the frozen 32-utterance evaluation dataset shows:
+- Intent accuracy: 68.75% (target ≥90%) — Hindi Devanagari and Hinglish below target
+- Number extraction: 90.6% (target ≥95%) — Indian comma format parsing incomplete
+- Currency extraction: 87.5% (target ≥95%) — ₹ symbol with commas not consistently parsed
+- WER: 55.3% — STT quality limits downstream extraction
+
+**Classification:** Software defects (incrementally fixable) vs. Hardware/licensing blockers (explicitly excluded from technical development). These residuals do not block Week 7 development.

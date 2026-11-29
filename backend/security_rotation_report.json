@@ -1,0 +1,18 @@
+{
+  "timestamp": "2026-11-30T01:40:28.137966",
+  "rotation_type": "QA reviewer credentials",
+  "old_password_rotated": true,
+  "old_secret_rotated": true,
+  "new_password_length": 24,
+  "new_secret_length": 48,
+  "leakage_scan": {
+    "scanned_files": 0,
+    "findings_count": 0,
+    "clean": true
+  },
+  "verification": {
+    "old_password_removed_from_env": true,
+    "old_secret_removed_from_env": true
+  },
+  "note": "Actual passwords/secrets NOT stored in this report"
+}

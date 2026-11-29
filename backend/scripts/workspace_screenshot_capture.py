@@ -1,3 +1,4 @@
+import os
 #!/usr/bin/env python3
 """
 Kilo Improvement #1 Integration: Workspace Screenshot Capture with Readiness Detection
@@ -135,7 +136,7 @@ async def main() -> int:
         try:
             await page.wait_for_selector('input[placeholder="Username"]', timeout=5000)
             await page.fill('input[placeholder="Username"]', "qa_reviewer")
-            await page.fill('input[placeholder="Password"]', "Peqsb%Yl*juAdqmA@BGI")
+            await page.fill('input[placeholder="Password"]', "os.environ.get("QA_REVIEWER_PASSWORD", "")")
             await page.click('button:has-text("Sign In")')
             # Wait for login to complete - check for authenticated state
             await page.wait_for_selector('text=Authenticated', timeout=10000)

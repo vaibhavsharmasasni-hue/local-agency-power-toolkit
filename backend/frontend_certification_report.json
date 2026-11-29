@@ -1,0 +1,334 @@
+{
+  "desktop": {
+    "lead-hunter": {
+      "workspace": "lead-hunter",
+      "viewport": "desktop",
+      "route": "#/lead-hunter",
+      "checks": {
+        "route_correct": true,
+        "component_mounted": true,
+        "data_access": true,
+        "controls_functional": true,
+        "no_auth_errors": true,
+        "navigation_accessible": true
+      },
+      "details": {
+        "current_url": "http://127.0.0.1:5174/#/lead-hunter",
+        "mounted_heading": "Lead Hunter \u2014 Research Workspace",
+        "data_selector": ".card",
+        "control_selector": "section.module button:not(.nav-link)"
+      },
+      "overall": true
+    },
+    "crm": {
+      "workspace": "crm",
+      "viewport": "desktop",
+      "route": "#/crm",
+      "checks": {
+        "route_correct": true,
+        "component_mounted": true,
+        "data_access": true,
+        "controls_functional": true,
+        "no_auth_errors": true,
+        "navigation_accessible": true
+      },
+      "details": {
+        "current_url": "http://127.0.0.1:5174/#/crm",
+        "mounted_heading": "CRM \u2014 Prospect Companies",
+        "data_selector": "table tbody tr",
+        "control_selector": "section.module button:not(.nav-link)"
+      },
+      "overall": true
+    },
+    "campaigns": {
+      "workspace": "campaigns",
+      "viewport": "desktop",
+      "route": "#/campaigns",
+      "checks": {
+        "route_correct": true,
+        "component_mounted": true,
+        "data_access": true,
+        "controls_functional": true,
+        "no_auth_errors": true,
+        "navigation_accessible": true
+      },
+      "details": {
+        "current_url": "http://127.0.0.1:5174/#/campaigns",
+        "mounted_heading": "campaigns",
+        "data_selector": ".data-table",
+        "control_selector": "section.module button:not(.nav-link)"
+      },
+      "overall": true
+    },
+    "scheduler": {
+      "workspace": "scheduler",
+      "viewport": "desktop",
+      "route": "#/scheduler",
+      "checks": {
+        "route_correct": true,
+        "component_mounted": true,
+        "data_access": true,
+        "controls_functional": true,
+        "no_auth_errors": true,
+        "navigation_accessible": true
+      },
+      "details": {
+        "current_url": "http://127.0.0.1:5174/#/scheduler",
+        "mounted_heading": "scheduler",
+        "data_selector": ".form-panel",
+        "control_selector": "section.module button:not(.nav-link)"
+      },
+      "overall": true
+    },
+    "consent": {
+      "workspace": "consent",
+      "viewport": "desktop",
+      "route": "#/consent",
+      "checks": {
+        "route_correct": true,
+        "component_mounted": true,
+        "data_access": true,
+        "controls_functional": true,
+        "no_auth_errors": true,
+        "navigation_accessible": true
+      },
+      "details": {
+        "current_url": "http://127.0.0.1:5174/#/consent",
+        "mounted_heading": "consent",
+        "data_selector": ".form-panel",
+        "control_selector": "section.module button:not(.nav-link)"
+      },
+      "overall": true
+    },
+    "telephony": {
+      "workspace": "telephony",
+      "viewport": "desktop",
+      "route": "#/telephony",
+      "checks": {
+        "route_correct": true,
+        "component_mounted": true,
+        "data_access": true,
+        "controls_functional": true,
+        "no_auth_errors": true,
+        "navigation_accessible": true
+      },
+      "details": {
+        "current_url": "http://127.0.0.1:5174/#/telephony",
+        "mounted_heading": "telephony",
+        "data_selector": ".form-panel",
+        "control_selector": "section.module button:not(.nav-link)"
+      },
+      "overall": true
+    },
+    "call-history": {
+      "workspace": "call-history",
+      "viewport": "desktop",
+      "route": "#/call-history",
+      "checks": {
+        "route_correct": true,
+        "component_mounted": true,
+        "data_access": true,
+        "controls_functional": true,
+        "no_auth_errors": true,
+        "navigation_accessible": true
+      },
+      "details": {
+        "current_url": "http://127.0.0.1:5174/#/call-history",
+        "mounted_heading": "call-history",
+        "data_selector": "section.module > div",
+        "control_selector": "button:has-text(\"Schedule\")"
+      },
+      "overall": true
+    },
+    "human-escalation": {
+      "workspace": "human-escalation",
+      "viewport": "desktop",
+      "route": "#/human-escalation",
+      "checks": {
+        "route_correct": true,
+        "component_mounted": true,
+        "data_access": true,
+        "controls_functional": true,
+        "no_auth_errors": true,
+        "navigation_accessible": true
+      },
+      "details": {
+        "current_url": "http://127.0.0.1:5174/#/human-escalation",
+        "mounted_heading": "human-escalation",
+        "data_selector": "section.module > div",
+        "control_selector": "button:has-text(\"Schedule\")"
+      },
+      "overall": true
+    }
+  },
+  "mobile": {
+    "lead-hunter": {
+      "workspace": "lead-hunter",
+      "viewport": "mobile",
+      "route": "#/lead-hunter",
+      "checks": {
+        "route_correct": true,
+        "component_mounted": true,
+        "data_access": true,
+        "controls_functional": true,
+        "no_auth_errors": true,
+        "navigation_accessible": true
+      },
+      "details": {
+        "current_url": "http://127.0.0.1:5174/#/lead-hunter",
+        "mounted_heading": "Lead Hunter \u2014 Research Workspace",
+        "data_selector": ".card",
+        "control_selector": "section.module button:not(.nav-link)"
+      },
+      "overall": true
+    },
+    "crm": {
+      "workspace": "crm",
+      "viewport": "mobile",
+      "route": "#/crm",
+      "checks": {
+        "route_correct": true,
+        "component_mounted": true,
+        "data_access": true,
+        "controls_functional": true,
+        "no_auth_errors": true,
+        "navigation_accessible": true
+      },
+      "details": {
+        "current_url": "http://127.0.0.1:5174/#/crm",
+        "mounted_heading": "CRM \u2014 Prospect Companies",
+        "data_selector": "table tbody tr",
+        "control_selector": "section.module button:not(.nav-link)"
+      },
+      "overall": true
+    },
+    "campaigns": {
+      "workspace": "campaigns",
+      "viewport": "mobile",
+      "route": "#/campaigns",
+      "checks": {
+        "route_correct": true,
+        "component_mounted": true,
+        "data_access": true,
+        "controls_functional": true,
+        "no_auth_errors": true,
+        "navigation_accessible": true
+      },
+      "details": {
+        "current_url": "http://127.0.0.1:5174/#/campaigns",
+        "mounted_heading": "campaigns",
+        "data_selector": ".data-table",
+        "control_selector": "section.module button:not(.nav-link)"
+      },
+      "overall": true
+    },
+    "scheduler": {
+      "workspace": "scheduler",
+      "viewport": "mobile",
+      "route": "#/scheduler",
+      "checks": {
+        "route_correct": true,
+        "component_mounted": true,
+        "data_access": true,
+        "controls_functional": true,
+        "no_auth_errors": true,
+        "navigation_accessible": true
+      },
+      "details": {
+        "current_url": "http://127.0.0.1:5174/#/scheduler",
+        "mounted_heading": "scheduler",
+        "data_selector": ".form-panel",
+        "control_selector": "section.module button:not(.nav-link)"
+      },
+      "overall": true
+    },
+    "consent": {
+      "workspace": "consent",
+      "viewport": "mobile",
+      "route": "#/consent",
+      "checks": {
+        "route_correct": true,
+        "component_mounted": true,
+        "data_access": true,
+        "controls_functional": true,
+        "no_auth_errors": true,
+        "navigation_accessible": true
+      },
+      "details": {
+        "current_url": "http://127.0.0.1:5174/#/consent",
+        "mounted_heading": "consent",
+        "data_selector": ".form-panel",
+        "control_selector": "section.module button:not(.nav-link)"
+      },
+      "overall": true
+    },
+    "telephony": {
+      "workspace": "telephony",
+      "viewport": "mobile",
+      "route": "#/telephony",
+      "checks": {
+        "route_correct": true,
+        "component_mounted": true,
+        "data_access": true,
+        "controls_functional": true,
+        "no_auth_errors": true,
+        "navigation_accessible": true
+      },
+      "details": {
+        "current_url": "http://127.0.0.1:5174/#/telephony",
+        "mounted_heading": "telephony",
+        "data_selector": ".form-panel",
+        "control_selector": "section.module button:not(.nav-link)"
+      },
+      "overall": true
+    },
+    "call-history": {
+      "workspace": "call-history",
+      "viewport": "mobile",
+      "route": "#/call-history",
+      "checks": {
+        "route_correct": true,
+        "component_mounted": true,
+        "data_access": true,
+        "controls_functional": true,
+        "no_auth_errors": true,
+        "navigation_accessible": true
+      },
+      "details": {
+        "current_url": "http://127.0.0.1:5174/#/call-history",
+        "mounted_heading": "call-history",
+        "data_selector": "section.module > div",
+        "control_selector": "button:has-text(\"Schedule\")"
+      },
+      "overall": true
+    },
+    "human-escalation": {
+      "workspace": "human-escalation",
+      "viewport": "mobile",
+      "route": "#/human-escalation",
+      "checks": {
+        "route_correct": true,
+        "component_mounted": true,
+        "data_access": true,
+        "controls_functional": true,
+        "no_auth_errors": true,
+        "navigation_accessible": true
+      },
+      "details": {
+        "current_url": "http://127.0.0.1:5174/#/human-escalation",
+        "mounted_heading": "human-escalation",
+        "data_selector": "section.module > div",
+        "control_selector": "button:has-text(\"Schedule\")"
+      },
+      "overall": true
+    }
+  },
+  "summary": {
+    "desktop_passed": 8,
+    "desktop_total": 8,
+    "mobile_passed": 8,
+    "mobile_total": 8,
+    "overall_passed": 16,
+    "overall_total": 16
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "timestamp": "2026-11-30T01:42:10.478800",
+  "action": "QA reviewer password rotation",
+  "database_updated": true,
+  "old_password_rejected": true,
+  "new_password_verified": true,
+  "test_scripts_updated": 7,
+  "note": "New password stored in QA_CREDENTIALS_NEW.txt for reference only"
+}

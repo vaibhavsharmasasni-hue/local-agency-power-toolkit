@@ -1,0 +1,84 @@
+{
+  "correlation_id": "corr-r18-closure-b62f8184",
+  "steps": {
+    "1_campaign_created": true,
+    "2_prospect_created": true,
+    "3_contact_created": true,
+    "4_consent_granted": true,
+    "5_scheduler_job_created": true,
+    "6_scheduler_job_claimed": true,
+    "7_mock_call_executed": true,
+    "8_audio_pipeline_conversation": true,
+    "9_call_outcome_classified": true,
+    "10_followup_persisted": true,
+    "11_human_escalation": true,
+    "12_audit_record_linkage": true,
+    "13_restart_recovery": true
+  },
+  "entities": {
+    "campaign": {
+      "id": "0acfe19c-4376-4362-af78-617f12bc73d9",
+      "name": "Connected Telephony Campaign 113eea4b",
+      "status": "ACTIVE"
+    },
+    "prospect": {
+      "id": "9bbdf161-ef16-4bdb-a794-86115ce63551",
+      "name": "Prospect Corp d54758fe"
+    },
+    "contact": {
+      "id": "eb9ff275-0b22-4493-bfaf-7d838464c369",
+      "name": "Decision Maker",
+      "phone": "+15550001111"
+    },
+    "consent": {
+      "id": "ba3e3c99-c06f-4156-ba93-d8a17f81ec87",
+      "status": "GRANTED",
+      "channel": "VOICE",
+      "contact_id": "eb9ff275-0b22-4493-bfaf-7d838464c369"
+    },
+    "scheduler_job": {
+      "id": "5622b838-d006-4143-9e73-3565316e56c3",
+      "status": "QUEUED",
+      "campaign_id": "0acfe19c-4376-4362-af78-617f12bc73d9"
+    },
+    "call_record": {
+      "id": "0ed529a9-1fdd-4a40-8715-ab56978bed51",
+      "call_id": "f562b901-8365-41f6-a5d0-a3494a89e219",
+      "outcome": "COMPLETED",
+      "duration": 120
+    },
+    "followup_template": {
+      "id": "aa26bc1f-52c3-4224-a5b5-21946064b4db",
+      "name": "Post-call follow-up 2bab52be"
+    },
+    "followup_task": {
+      "id": "bb54e52a-b531-4e43-b39f-9f980aa71840",
+      "status": "PENDING"
+    },
+    "escalation": {
+      "id": "e4f17a80-7d5a-4234-aecb-e2ee14878b83",
+      "category": "CUSTOMER_REQUEST",
+      "status": "PENDING_OWNER_APPROVAL"
+    },
+    "audit_logs": {
+      "job_has_correlation_id": true,
+      "escalation_has_workflow": true,
+      "correlation_id": "corr-r18-closure-b62f8184"
+    },
+    "stale_jobs": {
+      "count": 0
+    }
+  },
+  "linkage": {
+    "campaign_to_job": true,
+    "job_to_contact": true,
+    "job_correlation_id": true,
+    "followup_to_campaign": true,
+    "followup_to_contact": true,
+    "escalation_to_contact": true,
+    "escalation_mentions_call": true,
+    "contact_to_consent": true,
+    "prospect_to_contact": true
+  },
+  "overall": "passed"
+}
