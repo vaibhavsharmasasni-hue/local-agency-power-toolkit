@@ -3,9 +3,10 @@
 import enum
 from datetime import datetime
 
-from sqlalchemy import Boolean, ForeignKey, String, UniqueConstraint
+from sqlalchemy import Boolean, ForeignKey, String, UniqueConstraint, select
 from sqlalchemy import Enum as SQLEnum
-from sqlalchemy.orm import Mapped, mapped_column, Session
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, CreatedUtc, UUIDPk
 from app.services.auth_security import verify_password
@@ -59,9 +60,12 @@ class User(Base):
         self.client_company_id = value
 
     @classmethod
-    def authenticate(cls, db: Session, email: str, password: str) -> "User | None":
+    async def authenticate(cls, db: AsyncSession, email: str, password: str) -> "User | None":
         """Authenticate a user by email and password."""
-        user = db.query(cls).filter(cls.email == email).first()
+        result = await db.execute(
+            select(cls).where(cls.email == email)
+        )
+        user = result.scalar_one_or_none()
         if not user:
             return None
         if not verify_password(password, user.hashed_password):

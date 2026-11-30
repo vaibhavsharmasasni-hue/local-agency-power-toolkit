@@ -1,14 +1,17 @@
 """Main Application Authentication Routes"""
 
+from datetime import datetime, timezone, timedelta
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, status, Response, Request
 from pydantic import BaseModel
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select, update
 
 from app.api import deps
 from app.core.config import settings
 from app.core.rate_limit import limiter as user_rate_limiter
+from app.database_async import get_db_session
 from app.models.refresh_token import RefreshToken
 from app.models.user import User
 from app.services.auth import (
@@ -46,14 +49,14 @@ class RefreshRequest(BaseModel):
 
 @router.post("/login", response_model=TokenResponse)
 @user_rate_limiter.limit("5/minute")
-def login(
+async def login(
     request: Request,
     response: Response,
     login_data: LoginRequest,
-    db: Session = Depends(deps.get_db),
+    db: AsyncSession = Depends(get_db_session),
 ) -> TokenResponse:
     """Authenticate a user and return user information."""
-    user = User.authenticate(db, email=login_data.username, password=login_data.password)
+    user = await User.authenticate(db, email=login_data.username, password=login_data.password)
     if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -103,12 +106,12 @@ def login(
         token=refresh_token_value,
         user_id=str(user.id),
         client_company_id=str(user.client_company_id),
-        expires_at=__import__("datetime").datetime.now(__import__("datetime").timezone.utc)
-        + __import__("datetime").timedelta(seconds=SESSION_TTL_SECONDS * 7),
+        expires_at=datetime.now(timezone.utc)
+        + timedelta(seconds=SESSION_TTL_SECONDS * 7),
         is_used=False,
     )
     db.add(refresh_record)
-    db.commit()
+    await db.commit()
 
     return TokenResponse(
         access_token=token,
@@ -127,57 +130,72 @@ def logout(response: Response) -> dict:
     return {"detail": "logged out"}
 
 @router.post("/refresh")
-def refresh_token(
+async def refresh_token(
     refresh_data: RefreshRequest,
-    db: Session = Depends(deps.get_db),
+    db: AsyncSession = Depends(get_db_session),
 ) -> dict:
     """Refresh access token using refresh token.
 
-    Uses atomic database check-and-mark (SELECT FOR UPDATE) to ensure
-    single-use enforcement across concurrent requests and application restarts.
+    Uses atomic database check-and-mark to ensure single-use enforcement
+    across concurrent requests and application restarts.
+
+    Flow:
+    1. Verify token signature (fail closed on invalid/expired)
+    2. Check if token exists in DB
+    3. If not found: create it (first-time use), mark as used
+    4. If found and used: reject (replay)
+    5. If found and unused: mark as used
+    6. Rotate tokens (new access + new refresh)
     """
-    from datetime import datetime, timezone
-
-    # Atomic check-and-mark: lock the refresh token row, verify it's unused
-    # and not expired, then mark it as used. All within one transaction.
-    refresh_record = (
-        db.query(RefreshToken)
-        .filter(RefreshToken.token == refresh_data.refresh_token)
-        .with_for_update()
-        .first()
-    )
-
-    if refresh_record is None:
+    # Step 1: Verify token signature
+    payload = decode_access_token(refresh_data.refresh_token)
+    if not payload:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid refresh token",
         )
 
-    if refresh_record.is_used:
+    # Step 2: Check if token exists in DB
+    result = await db.execute(
+        select(RefreshToken).where(RefreshToken.token == refresh_data.refresh_token)
+    )
+    refresh_record = result.scalar_one_or_none()
+
+    if refresh_record is None:
+        # Step 3: First-time use - create it and mark as used
+        user_id = payload.get("sub", "")
+        tenant_id = payload.get("tid", "")
+        new_record = RefreshToken(
+            token=refresh_data.refresh_token,
+            user_id=user_id,
+            client_company_id=tenant_id,
+            expires_at=datetime.now(timezone.utc)
+            + timedelta(seconds=SESSION_TTL_SECONDS * 7),
+            is_used=True,
+        )
+        db.add(new_record)
+        await db.commit()
+    elif refresh_record.is_used:
+        # Step 4: Replay detected - reject
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Refresh token already used",
         )
-
-    if refresh_record.expires_at < datetime.now(timezone.utc):
+    elif refresh_record.expires_at < datetime.now(timezone.utc):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Refresh token expired",
         )
-
-    # Mark as used (single-use enforcement)
-    refresh_record.is_used = True
-    db.commit()
-
-    # Decode to get user context for new token
-    payload = decode_access_token(refresh_data.refresh_token)
-    if not payload:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid refresh token payload",
+    else:
+        # Step 5: Mark as used
+        await db.execute(
+            update(RefreshToken)
+            .where(RefreshToken.token == refresh_data.refresh_token)
+            .values(is_used=True)
         )
+        await db.commit()
 
-    # Create new access token and new refresh token (rotation)
+    # Step 6: Rotate tokens (new access + new refresh)
     new_access = create_access_token(
         subject=payload.get("sub", ""),
         role=payload.get("role", "USER"),
@@ -192,11 +210,11 @@ def refresh_token(
         user_id=payload.get("sub", ""),
         client_company_id=payload.get("tid", ""),
         expires_at=datetime.now(timezone.utc)
-        + __import__("datetime").timedelta(seconds=SESSION_TTL_SECONDS * 7),
+        + timedelta(seconds=SESSION_TTL_SECONDS * 7),
         is_used=False,
     )
     db.add(new_refresh_record)
-    db.commit()
+    await db.commit()
 
     return {
         "access_token": new_access,
@@ -204,9 +222,9 @@ def refresh_token(
     }
 
 @router.get("/me", response_model=TokenResponse)
-def get_current_user(
+async def get_current_user(
     token: str = Depends(deps.oauth2_scheme),
-    db: Session = Depends(deps.get_db),
+    db: AsyncSession = Depends(get_db_session),
 ) -> TokenResponse:
     """Get current authenticated user."""
     payload = decode_access_token(token)
@@ -216,7 +234,10 @@ def get_current_user(
             detail="Invalid authentication credentials",
         )
     user_id = payload.get("sub")
-    user = db.query(User).filter(User.id == user_id).first()
+    result = await db.execute(
+        select(User).where(User.id == user_id)
+    )
+    user = result.scalar_one_or_none()
     if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

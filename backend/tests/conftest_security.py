@@ -16,6 +16,7 @@ from unittest.mock import AsyncMock, MagicMock
 from httpx import AsyncClient, ASGITransport
 from sqlalchemy import create_engine, event
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
+from sqlalchemy.orm import sessionmaker
 from fastapi import Header, HTTPException, status
 
 # CRITICAL: Set testing environment variables BEFORE importing app
@@ -116,13 +117,11 @@ async def async_client(async_db_session) -> AsyncGenerator[AsyncClient, None]:
 
     # Override the sync database dependency for login endpoint
     def override_get_sync_db():
-        # Create a sync session using the same database file
-        import sqlite3
-        from sqlalchemy import create_engine
+        # Sync session override retained for backward compatibility.
+        # Auth routes now use async sessions (get_db_session), so this
+        # override is not invoked during authentication flows.
         from sqlalchemy.orm import Session
-        # Get the database URL from the async session
-        db_url = str(async_db_session.bind.url).replace("+aiosqlite", "")
-        sync_engine = create_engine(db_url)
+        sync_engine = async_db_session.bind.sync_engine
         SessionLocal = sessionmaker(bind=sync_engine, class_=Session, autoflush=False, expire_on_commit=False)
         db = SessionLocal()
         try:

@@ -10,6 +10,7 @@ import json
 import base64
 import hmac
 import hashlib
+import uuid
 from datetime import timedelta
 
 from app.core.config import settings
@@ -207,6 +208,7 @@ def create_refresh_token(subject: str, tenant_id: str = "") -> str:
         "sub": subject,
         "tid": tenant_id,
         "type": "refresh",
+        "jti": str(uuid.uuid4()),  # Unique JWT ID prevents collisions
         "iat": int(time.time()),
         "exp": int(time.time()) + SESSION_TTL_SECONDS * 7,
     }, separators=(",", ":")).encode("utf-8"))
