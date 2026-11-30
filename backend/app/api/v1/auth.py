@@ -1,6 +1,6 @@
 """Main Application Authentication Routes"""
 
-from typing import List, Set
+from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, status, Response, Request
 from pydantic import BaseModel
@@ -9,6 +9,8 @@ from sqlalchemy.orm import Session
 from app.api import deps
 from app.core.config import settings
 from app.core.rate_limit import limiter as user_rate_limiter
+from app.models.refresh_token import RefreshToken
+from app.models.user import User
 from app.services.auth import (
     create_access_token,
     create_refresh_token,
@@ -16,12 +18,8 @@ from app.services.auth import (
     SESSION_SECRET,
     SESSION_TTL_SECONDS,
 )
-from app.models.user import User
 
 router = APIRouter()
-
-# Track used refresh tokens for replay protection (single-use)
-_used_refresh_tokens: Set[str] = set()
 
 # ---------------------------------------------------------------------------
 # Pydantic Models
@@ -96,12 +94,25 @@ def login(
         max_age=SESSION_TTL_SECONDS,
     )
 
+    # Persist refresh token for single-use replay protection
+    refresh_token_value = create_refresh_token(
+        subject=str(user.id),
+        tenant_id=str(user.client_company_id),
+    )
+    refresh_record = RefreshToken(
+        token=refresh_token_value,
+        user_id=str(user.id),
+        client_company_id=str(user.client_company_id),
+        expires_at=__import__("datetime").datetime.now(__import__("datetime").timezone.utc)
+        + __import__("datetime").timedelta(seconds=SESSION_TTL_SECONDS * 7),
+        is_used=False,
+    )
+    db.add(refresh_record)
+    db.commit()
+
     return TokenResponse(
         access_token=token,
-        refresh_token=create_refresh_token(
-            subject=str(user.id),
-            tenant_id=str(user.client_company_id),
-        ),
+        refresh_token=refresh_token_value,
         username=user.email,
         role=user.role.value,
         permissions=list(getattr(user, 'permissions', [])),
@@ -118,34 +129,78 @@ def logout(response: Response) -> dict:
 @router.post("/refresh")
 def refresh_token(
     refresh_data: RefreshRequest,
+    db: Session = Depends(deps.get_db),
 ) -> dict:
-    """Refresh access token using refresh token."""
-    # Replay protection: reject already-used refresh tokens
-    if refresh_data.refresh_token in _used_refresh_tokens:
+    """Refresh access token using refresh token.
+
+    Uses atomic database check-and-mark (SELECT FOR UPDATE) to ensure
+    single-use enforcement across concurrent requests and application restarts.
+    """
+    from datetime import datetime, timezone
+
+    # Atomic check-and-mark: lock the refresh token row, verify it's unused
+    # and not expired, then mark it as used. All within one transaction.
+    refresh_record = (
+        db.query(RefreshToken)
+        .filter(RefreshToken.token == refresh_data.refresh_token)
+        .with_for_update()
+        .first()
+    )
+
+    if refresh_record is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid refresh token",
+        )
+
+    if refresh_record.is_used:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Refresh token already used",
         )
 
+    if refresh_record.expires_at < datetime.now(timezone.utc):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Refresh token expired",
+        )
+
+    # Mark as used (single-use enforcement)
+    refresh_record.is_used = True
+    db.commit()
+
+    # Decode to get user context for new token
     payload = decode_access_token(refresh_data.refresh_token)
     if not payload:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or expired refresh token",
+            detail="Invalid refresh token payload",
         )
-    # Mark refresh token as used (single-use)
-    _used_refresh_tokens.add(refresh_data.refresh_token)
+
+    # Create new access token and new refresh token (rotation)
     new_access = create_access_token(
         subject=payload.get("sub", ""),
         role=payload.get("role", "USER"),
         tenant_id=payload.get("tid", ""),
     )
+    new_refresh_value = create_refresh_token(
+        subject=payload.get("sub", ""),
+        tenant_id=payload.get("tid", ""),
+    )
+    new_refresh_record = RefreshToken(
+        token=new_refresh_value,
+        user_id=payload.get("sub", ""),
+        client_company_id=payload.get("tid", ""),
+        expires_at=datetime.now(timezone.utc)
+        + __import__("datetime").timedelta(seconds=SESSION_TTL_SECONDS * 7),
+        is_used=False,
+    )
+    db.add(new_refresh_record)
+    db.commit()
+
     return {
         "access_token": new_access,
-        "refresh_token": create_refresh_token(
-            subject=payload.get("sub", ""),
-            tenant_id=payload.get("tid", ""),
-        ),
+        "refresh_token": new_refresh_value,
     }
 
 @router.get("/me", response_model=TokenResponse)

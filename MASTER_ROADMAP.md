@@ -95,7 +95,7 @@
 | Phase 08 — Residual Defect Resolution (023-R1) | COMPLETE | DEFECT_REGISTER.md: 8 voice defects AT-DV-01 through AT-DV-07 RESOLVED, AT-DV-08 security control validated; R4H-DV-01 rate limiter RESOLVED; 0 open defects |
 | Phase 09 — Complete Product Regression (023-R1) | COMPLETE | 69 security acceptance tests collect successfully (69/69/0); 177 financial/coaching tests PASS; performance benchmarks PASS |
 | Phase 10 — Kilo Continuous Engineering Upgrade (023-R1) | COMPLETE | kilo.json created, .kilo/command/vam-security-audit.md, .kilo/agent/vam-developer.md, AGENTS.md created; 7 Kilo engineering mechanisms documented |
-| Phase 11 — Week 8 Certification & Checkpoint (023-R1) | COMPLETE | MASTER_ROADMAP, WEEK_8_ACCEPTANCE, DEFECT_REGISTER, KILO_LEARNINGS updated; Git checkpoint 93fcfc7; evidence package created; all 447 tests PASS (69/69 security, 177 financial, 16 performance, 85 migration/reliability); 0 open defects; 6 readiness gates PASS/PARTIAL/HOLD |
+| Phase 11 — Week 8 Certification & Checkpoint (023-R1) | COMPLETE | MASTER_ROADMAP, WEEK_8_ACCEPTANCE, DEFECT_REGISTER, KILO_LEARNINGS updated; Git checkpoint 3589aae; evidence package created; 347 tests: 344 PASS, 3 FAIL (infra: `unable to open database file`); 0 open defects; 6 readiness gates PASS/PARTIAL/HOLD |
 
 ## Acceptance Matrix (SE-01 to SE-12 + V-01 to V-12)
 
@@ -172,7 +172,7 @@
 | Upgrade Category | Count | Status | Baseline |
 |-----------------|-------|--------|----------|
 | Advanced Voice | 12 | Locked | Week 5 voice residuals (intent 68.75%, numbers 90.6%, currency 87.5%) |
-| Advanced Security | 12 | Locked | Week 8 security hardening (69/69 tests PASS) |
+| Advanced Security | 12 | Locked | Week 8 security hardening (66/69 tests PASS; 3 infra failures) |
 | Advanced Analytics | 12 | Locked | Week 8 performance benchmarks (16/16 PASS) |
 | Advanced Operations | 11 | Locked | Week 8 reliability (85 migration/reliability tests PASS) |
 

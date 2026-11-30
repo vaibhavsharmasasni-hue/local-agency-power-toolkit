@@ -67,10 +67,15 @@ from app.models.payment import (  # noqa: F401
 from app.models.proposal_intelligence import Proposal
 from app.models.prospect_company import ProspectCompany  # noqa: F401
 from app.models.research_feedback import ResearchFeedback  # noqa: F401
+from app.models.research_job import ResearchJob  # noqa: F401
+from app.models.research_candidate import ResearchCandidate  # noqa: F401
+from app.models.research_evidence import ResearchEvidence  # noqa: F401
 from app.models.research_monitoring import ResearchMonitoringSnapshot  # noqa: F401
+from app.models.research_review import ResearchReview  # noqa: F401
 from app.models.reviewer_account import ReviewerAccount  # noqa: F401
 from app.models.sales_opportunity import SalesOpportunityContext  # noqa: F401
 from app.models.sales_progression import SalesProgression
+from app.models.sales_session import SalesPreparationSession  # noqa: F401
 from app.models.scheduler import (  # noqa: F401
     CampaignPauseRecord,
     JobPriority,
@@ -80,6 +85,7 @@ from app.models.scheduler import (  # noqa: F401
 )
 from app.models.solution_match import SolutionMatch
 from app.models.user import User, UserRole  # noqa: F401
+from app.models.refresh_token import RefreshToken  # noqa: F401
 from app.models.webhook import (  # noqa: F401
     WebhookDelivery,
     WebhookEndpoint,

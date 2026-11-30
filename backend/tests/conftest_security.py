@@ -37,6 +37,7 @@ from app.models.followup import FollowUpTemplate, FollowUpSequence, FollowUpTask
 from app.models.webhook import WebhookEndpoint
 from app.models.audit import AuditLog
 from app.models.client_company import ClientCompany
+from app.models.refresh_token import RefreshToken  # noqa: F401 - register table for create_all
 from app.models.base import Base
 from app.services.auth import create_access_token, create_refresh_token, hash_password
 from app.services.cleanup import cleanup_audit_logs, cleanup_recordings, archive_completed_jobs

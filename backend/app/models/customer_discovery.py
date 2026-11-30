@@ -15,7 +15,7 @@ class CustomerDiscovery(Base):
         String(36), ForeignKey("sales_opportunity_context.id", ondelete="SET NULL"), nullable=True, index=True
     )
     sales_preparation_session_id: Mapped[str | None] = mapped_column(
-        String(36), ForeignKey("sales_preparation_session.id", ondelete="SET NULL"), nullable=True, index=True
+        String(36), nullable=True, index=True
     )
     research_candidate_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     business_situation: Mapped[str] = mapped_column(Text, nullable=False, default="{}")
