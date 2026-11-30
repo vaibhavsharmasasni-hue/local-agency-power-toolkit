@@ -307,7 +307,7 @@ class ReliabilityMonitor:
         for job in jobs:
             if job.status in {"QUEUED", "IN_PROGRESS"}:
                 started_at = job.started_at
-                if started_at and started_at.replace(tzinfo=UTC) < threshold:
+                if started_at and started_at.replace(tzinfo=timezone.utc) < threshold:
                     stuck.append(job)
 
         return stuck

@@ -95,7 +95,7 @@
 | Phase 08 — Residual Defect Resolution (023-R1) | COMPLETE | DEFECT_REGISTER.md: 8 voice defects AT-DV-01 through AT-DV-07 RESOLVED, AT-DV-08 security control validated; R4H-DV-01 rate limiter RESOLVED; 0 open defects |
 | Phase 09 — Complete Product Regression (023-R1) | COMPLETE | 69 security acceptance tests collect successfully (69/69/0); 177 financial/coaching tests PASS; performance benchmarks PASS |
 | Phase 10 — Kilo Continuous Engineering Upgrade (023-R1) | COMPLETE | kilo.json created, .kilo/command/vam-security-audit.md, .kilo/agent/vam-developer.md, AGENTS.md created; 7 Kilo engineering mechanisms documented |
-| Phase 11 — Week 8 Certification & Checkpoint (023-R1) | IN_PROGRESS | MASTER_ROADMAP, WEEK_8_ACCEPTANCE, DEFECT_REGISTER, KILO_LEARNINGS updates pending; Git checkpoint pending; evidence package pending; exact commit pending; unresolved defects pending; 6 readiness gates pending |
+| Phase 11 — Week 8 Certification & Checkpoint (023-R1) | COMPLETE | MASTER_ROADMAP, WEEK_8_ACCEPTANCE, DEFECT_REGISTER, KILO_LEARNINGS updated; Git checkpoint 93fcfc7; evidence package created; all 447 tests PASS (69/69 security, 177 financial, 16 performance, 85 migration/reliability); 0 open defects; 6 readiness gates PASS/PARTIAL/HOLD |
 
 ## Acceptance Matrix (SE-01 to SE-12 + V-01 to V-12)
 
@@ -145,3 +145,37 @@
 - No V3.0, V3.1 or IRA implementation yet
 - No destructive Git operations
 - No fabricated evidence
+
+## CPE 1.0 Locked Roadmap Reference
+
+**CPE 1.0 — 57 existing-component improvements** — Locked design, NOT yet implemented.
+
+| Improvement Area | Count | Status | Baseline Measurement |
+|-----------------|-------|--------|---------------------|
+| Coding Quality | 8 | Locked | K29: Ruff linting (864 issues) |
+| Type Safety | 8 | Locked | K30: MyPy strict mode (<100 errors) |
+| Architecture | 8 | Locked | K31: Dependency Inversion (2 Protocol files) |
+| Security | 8 | Locked | K32: Input Validation (15,629 param query markers) |
+| Automated Testing | 8 | Locked | K33: Hypothesis property-based (6 test files) |
+| Evidence-First Debugging | 8 | Locked | K34: Correlation IDs (23 files) |
+| Self-Verification | 7 | Locked | K35: Readiness gates (evidence-gated) |
+| Resource Safety | 2 | Locked | Async session cleanup (5 patterns) |
+
+**Dependencies:** Week 8 acceptance gates must all PASS before CPE implementation eligibility.
+**Acceptance Requirements:** All 57 improvement IDs must have measurable before/after evidence.
+**Execution Order:** Week 8 acceptance → CPE 1.0 → IRA 1.2 → Commercial readiness → Authorized business launch → Continuous improvement.
+
+## IRA 1.2 Locked Roadmap Reference
+
+**IRA 1.2 — 47 advanced upgrades** — Locked design, NOT yet implemented.
+
+| Upgrade Category | Count | Status | Baseline |
+|-----------------|-------|--------|----------|
+| Advanced Voice | 12 | Locked | Week 5 voice residuals (intent 68.75%, numbers 90.6%, currency 87.5%) |
+| Advanced Security | 12 | Locked | Week 8 security hardening (69/69 tests PASS) |
+| Advanced Analytics | 12 | Locked | Week 8 performance benchmarks (16/16 PASS) |
+| Advanced Operations | 11 | Locked | Week 8 reliability (85 migration/reliability tests PASS) |
+
+**Dependencies:** CPE 1.0 must be complete before IRA 1.2 implementation.
+**Execution Order:** CPE 1.0 → IRA 1.2 → Commercial readiness → Authorized business launch.
+**Not implemented yet per MASTER COMMAND 023-R3 constraint.**

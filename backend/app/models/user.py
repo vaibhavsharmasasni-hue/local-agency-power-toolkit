@@ -5,9 +5,10 @@ from datetime import datetime
 
 from sqlalchemy import Boolean, ForeignKey, String, UniqueConstraint
 from sqlalchemy import Enum as SQLEnum
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, Session
 
 from app.models.base import Base, CreatedUtc, UUIDPk
+from app.services.auth_security import verify_password
 
 
 class UserRole(str, enum.Enum):
@@ -56,6 +57,16 @@ class User(Base):
     @tenant_id.setter
     def tenant_id(self, value: str) -> None:
         self.client_company_id = value
+
+    @classmethod
+    def authenticate(cls, db: Session, email: str, password: str) -> "User | None":
+        """Authenticate a user by email and password."""
+        user = db.query(cls).filter(cls.email == email).first()
+        if not user:
+            return None
+        if not verify_password(password, user.hashed_password):
+            return None
+        return user
 
     def __repr__(self) -> str:
         return f"<User id={self.id} email={self.email!r} role={self.role!r}>"

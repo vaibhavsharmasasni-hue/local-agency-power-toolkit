@@ -10,6 +10,7 @@ import json
 import base64
 import hmac
 import hashlib
+from datetime import timedelta
 
 from app.core.config import settings
 from app.services.auth_security import verify_session_token, hash_password
@@ -181,14 +182,20 @@ def decode_access_token(token: str) -> Optional[dict]:
     return verify_session_token(token, SESSION_SECRET)
 
 
-def create_access_token(subject: str, role: str = "USER", tenant_id: str = "") -> str:
+def create_access_token(subject: str, role: str = "USER", tenant_id: str = "", expires_delta: Optional[timedelta] = None) -> str:
     """Create an HMAC-signed access token."""
+    now = int(time.time())
+    if expires_delta is not None:
+        exp = now + int(expires_delta.total_seconds())
+    else:
+        exp = now + SESSION_TTL_SECONDS
     payload_b64 = _b64e(json.dumps({
         "sub": subject,
         "role": role,
         "tid": tenant_id,
-        "iat": int(time.time()),
-        "exp": int(time.time()) + SESSION_TTL_SECONDS,
+        "tenant_id": tenant_id,  # Compatibility with conftest override_get_current_user
+        "iat": now,
+        "exp": exp,
     }, separators=(",", ":")).encode("utf-8"))
     sig = _sign(payload_b64, SESSION_SECRET)
     return f"{payload_b64}.{sig}"
