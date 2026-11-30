@@ -1,0 +1,1607 @@
+{
+  "timestamp": "2026-11-30T15:39:09.348022",
+  "databases_analyzed": 5,
+  "recommendation_count": 200,
+  "recommendations": [
+    {
+      "database": "qa_integration.db",
+      "table": "client_companies",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'client_companies' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "client_companies",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'client_companies' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "client_companies",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "status",
+      "message": "Common query column 'status' in 'client_companies' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "prospect_companies",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'prospect_companies' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "prospect_companies",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'prospect_companies' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "contacts",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'contacts' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "contacts",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'contacts' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "leads",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'leads' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "leads",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'leads' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "deals",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'deals' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "deals",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'deals' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "crm_activities",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'crm_activities' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "crm_activities",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'crm_activities' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "audit_events",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'audit_events' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "research_jobs",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'research_jobs' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "research_jobs",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'research_jobs' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "research_candidates",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'research_candidates' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "research_candidates",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'research_candidates' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "research_evidence",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'research_evidence' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "research_evidence",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'research_evidence' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "reviewer_accounts",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'reviewer_accounts' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "reviewer_accounts",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'reviewer_accounts' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "reviewer_sessions",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'reviewer_sessions' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "business_profiles",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'business_profiles' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "business_profiles",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'business_profiles' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "ideal_customer_profiles",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'ideal_customer_profiles' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "ideal_customer_profiles",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'ideal_customer_profiles' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "sales_opportunity_context",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'sales_opportunity_context' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "sales_preparation_session",
+      "type": "MISSING_FK_INDEX",
+      "column": "sales_opportunity_context_id",
+      "message": "Foreign key column 'sales_opportunity_context_id' in 'sales_preparation_session' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "sales_preparation_session",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'sales_preparation_session' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "client_product_service_catalog",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'client_product_service_catalog' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "customer_discovery",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'customer_discovery' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "solution_match",
+      "type": "MISSING_FK_INDEX",
+      "column": "product_service_catalog_id",
+      "message": "Foreign key column 'product_service_catalog_id' in 'solution_match' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "solution_match",
+      "type": "MISSING_FK_INDEX",
+      "column": "sales_preparation_session_id",
+      "message": "Foreign key column 'sales_preparation_session_id' in 'solution_match' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "solution_match",
+      "type": "MISSING_FK_INDEX",
+      "column": "sales_opportunity_context_id",
+      "message": "Foreign key column 'sales_opportunity_context_id' in 'solution_match' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "solution_match",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'solution_match' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "conversation_session",
+      "type": "MISSING_FK_INDEX",
+      "column": "customer_discovery_id",
+      "message": "Foreign key column 'customer_discovery_id' in 'conversation_session' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "conversation_session",
+      "type": "MISSING_FK_INDEX",
+      "column": "sales_preparation_session_id",
+      "message": "Foreign key column 'sales_preparation_session_id' in 'conversation_session' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "conversation_session",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'conversation_session' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "conversation_session",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'conversation_session' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "conversation_turn",
+      "type": "MISSING_FK_INDEX",
+      "column": "client_company_id",
+      "message": "Foreign key column 'client_company_id' in 'conversation_turn' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "conversation_turn",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'conversation_turn' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "objection_record",
+      "type": "MISSING_FK_INDEX",
+      "column": "conversation_turn_id",
+      "message": "Foreign key column 'conversation_turn_id' in 'objection_record' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "objection_record",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'objection_record' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "negotiation_policy",
+      "type": "MISSING_FK_INDEX",
+      "column": "product_service_catalog_id",
+      "message": "Foreign key column 'product_service_catalog_id' in 'negotiation_policy' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "negotiation_policy",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'negotiation_policy' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "negotiation_policy",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'negotiation_policy' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "negotiation_record",
+      "type": "MISSING_FK_INDEX",
+      "column": "objection_record_id",
+      "message": "Foreign key column 'objection_record_id' in 'negotiation_record' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "negotiation_record",
+      "type": "MISSING_FK_INDEX",
+      "column": "conversation_turn_id",
+      "message": "Foreign key column 'conversation_turn_id' in 'negotiation_record' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "negotiation_record",
+      "type": "MISSING_FK_INDEX",
+      "column": "conversation_session_id",
+      "message": "Foreign key column 'conversation_session_id' in 'negotiation_record' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "negotiation_record",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'negotiation_record' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "proposal",
+      "type": "MISSING_FK_INDEX",
+      "column": "negotiation_record_id",
+      "message": "Foreign key column 'negotiation_record_id' in 'proposal' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "proposal",
+      "type": "MISSING_FK_INDEX",
+      "column": "customer_discovery_id",
+      "message": "Foreign key column 'customer_discovery_id' in 'proposal' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "proposal",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'proposal' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "customer_memory",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'customer_memory' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "sales_progression",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'sales_progression' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "escalation_record",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'escalation_record' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "users",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'users' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "users",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'users' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "call_records",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'call_records' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "campaigns",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'campaigns' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "campaigns",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'campaigns' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "consent_records",
+      "type": "MISSING_FK_INDEX",
+      "column": "client_id",
+      "message": "Foreign key column 'client_id' in 'consent_records' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "consent_records",
+      "type": "MISSING_FK_INDEX",
+      "column": "prospect_id",
+      "message": "Foreign key column 'prospect_id' in 'consent_records' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "consent_records",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'consent_records' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "consent_records",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'consent_records' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "do_not_contact_records",
+      "type": "MISSING_FK_INDEX",
+      "column": "tenant_id",
+      "message": "Foreign key column 'tenant_id' in 'do_not_contact_records' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "do_not_contact_records",
+      "type": "MISSING_FK_INDEX",
+      "column": "contact_id",
+      "message": "Foreign key column 'contact_id' in 'do_not_contact_records' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "do_not_contact_records",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'do_not_contact_records' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "do_not_contact_records",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'do_not_contact_records' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "do_not_contact_records",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "tenant_id",
+      "message": "Common query column 'tenant_id' in 'do_not_contact_records' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "webhook_endpoints",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'webhook_endpoints' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "webhook_endpoints",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'webhook_endpoints' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "webhook_deliveries",
+      "type": "MISSING_FK_INDEX",
+      "column": "tenant_id",
+      "message": "Foreign key column 'tenant_id' in 'webhook_deliveries' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "webhook_deliveries",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'webhook_deliveries' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "webhook_deliveries",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'webhook_deliveries' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "webhook_deliveries",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "tenant_id",
+      "message": "Common query column 'tenant_id' in 'webhook_deliveries' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "scheduled_call_jobs",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'scheduled_call_jobs' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "scheduled_call_jobs",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'scheduled_call_jobs' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "scheduler_state",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'scheduler_state' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "scheduler_state",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'scheduler_state' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "campaign_pause_records",
+      "type": "MISSING_FK_INDEX",
+      "column": "tenant_id",
+      "message": "Foreign key column 'tenant_id' in 'campaign_pause_records' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "campaign_pause_records",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'campaign_pause_records' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "campaign_pause_records",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'campaign_pause_records' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "campaign_pause_records",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "tenant_id",
+      "message": "Common query column 'tenant_id' in 'campaign_pause_records' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "campaign_schedules",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'campaign_schedules' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "campaign_schedules",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'campaign_schedules' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "followup_templates",
+      "type": "MISSING_FK_INDEX",
+      "column": "campaign_id",
+      "message": "Foreign key column 'campaign_id' in 'followup_templates' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "followup_templates",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'followup_templates' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "followup_templates",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'followup_templates' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "followup_sequences",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'followup_sequences' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "followup_sequences",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'followup_sequences' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "followup_sequence_steps",
+      "type": "MISSING_FK_INDEX",
+      "column": "template_id",
+      "message": "Foreign key column 'template_id' in 'followup_sequence_steps' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "followup_sequence_steps",
+      "type": "MISSING_FK_INDEX",
+      "column": "tenant_id",
+      "message": "Foreign key column 'tenant_id' in 'followup_sequence_steps' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "followup_sequence_steps",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'followup_sequence_steps' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "followup_sequence_steps",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'followup_sequence_steps' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "followup_sequence_steps",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "tenant_id",
+      "message": "Common query column 'tenant_id' in 'followup_sequence_steps' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "followup_tasks",
+      "type": "MISSING_FK_INDEX",
+      "column": "template_id",
+      "message": "Foreign key column 'template_id' in 'followup_tasks' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "followup_tasks",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'followup_tasks' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "followup_tasks",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'followup_tasks' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "revenue_ledger_snapshots",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'revenue_ledger_snapshots' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "subscription_plans",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'subscription_plans' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "customer_subscriptions",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'customer_subscriptions' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "customer_subscriptions",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'customer_subscriptions' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "invoices",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'invoices' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "commission_rules",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'commission_rules' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "commission_rules",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'commission_rules' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "commission_calculations",
+      "type": "MISSING_FK_INDEX",
+      "column": "approved_by",
+      "message": "Foreign key column 'approved_by' in 'commission_calculations' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "refund_requests",
+      "type": "MISSING_FK_INDEX",
+      "column": "processed_by",
+      "message": "Foreign key column 'processed_by' in 'refund_requests' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "refund_requests",
+      "type": "MISSING_FK_INDEX",
+      "column": "approved_by",
+      "message": "Foreign key column 'approved_by' in 'refund_requests' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "refund_requests",
+      "type": "MISSING_FK_INDEX",
+      "column": "reviewed_by",
+      "message": "Foreign key column 'reviewed_by' in 'refund_requests' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "refund_requests",
+      "type": "MISSING_FK_INDEX",
+      "column": "requested_by",
+      "message": "Foreign key column 'requested_by' in 'refund_requests' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "refund_audit_logs",
+      "type": "MISSING_FK_INDEX",
+      "column": "actor_id",
+      "message": "Foreign key column 'actor_id' in 'refund_audit_logs' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_integration.db",
+      "table": "reconciliation_exceptions",
+      "type": "MISSING_FK_INDEX",
+      "column": "resolved_by",
+      "message": "Foreign key column 'resolved_by' in 'reconciliation_exceptions' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "client_companies",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'client_companies' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "client_companies",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'client_companies' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "client_companies",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "status",
+      "message": "Common query column 'status' in 'client_companies' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "prospect_companies",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'prospect_companies' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "prospect_companies",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'prospect_companies' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "contacts",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'contacts' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "contacts",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'contacts' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "leads",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'leads' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "leads",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'leads' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "deals",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'deals' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "deals",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'deals' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "crm_activities",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'crm_activities' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "crm_activities",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'crm_activities' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "audit_events",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'audit_events' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "research_jobs",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'research_jobs' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "research_jobs",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'research_jobs' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "research_candidates",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'research_candidates' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "research_candidates",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'research_candidates' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "research_evidence",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'research_evidence' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "research_evidence",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'research_evidence' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "reviewer_accounts",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'reviewer_accounts' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "reviewer_accounts",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'reviewer_accounts' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "reviewer_sessions",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'reviewer_sessions' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "business_profiles",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'business_profiles' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "business_profiles",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'business_profiles' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "ideal_customer_profiles",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'ideal_customer_profiles' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "ideal_customer_profiles",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'ideal_customer_profiles' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "sales_opportunity_context",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'sales_opportunity_context' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "sales_preparation_session",
+      "type": "MISSING_FK_INDEX",
+      "column": "sales_opportunity_context_id",
+      "message": "Foreign key column 'sales_opportunity_context_id' in 'sales_preparation_session' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "sales_preparation_session",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'sales_preparation_session' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "client_product_service_catalog",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'client_product_service_catalog' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "customer_discovery",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'customer_discovery' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "solution_match",
+      "type": "MISSING_FK_INDEX",
+      "column": "product_service_catalog_id",
+      "message": "Foreign key column 'product_service_catalog_id' in 'solution_match' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "solution_match",
+      "type": "MISSING_FK_INDEX",
+      "column": "sales_preparation_session_id",
+      "message": "Foreign key column 'sales_preparation_session_id' in 'solution_match' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "solution_match",
+      "type": "MISSING_FK_INDEX",
+      "column": "sales_opportunity_context_id",
+      "message": "Foreign key column 'sales_opportunity_context_id' in 'solution_match' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "solution_match",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'solution_match' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "conversation_session",
+      "type": "MISSING_FK_INDEX",
+      "column": "customer_discovery_id",
+      "message": "Foreign key column 'customer_discovery_id' in 'conversation_session' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "conversation_session",
+      "type": "MISSING_FK_INDEX",
+      "column": "sales_preparation_session_id",
+      "message": "Foreign key column 'sales_preparation_session_id' in 'conversation_session' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "conversation_session",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'conversation_session' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "conversation_session",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'conversation_session' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "conversation_turn",
+      "type": "MISSING_FK_INDEX",
+      "column": "client_company_id",
+      "message": "Foreign key column 'client_company_id' in 'conversation_turn' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "conversation_turn",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'conversation_turn' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "objection_record",
+      "type": "MISSING_FK_INDEX",
+      "column": "conversation_turn_id",
+      "message": "Foreign key column 'conversation_turn_id' in 'objection_record' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "objection_record",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'objection_record' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "negotiation_policy",
+      "type": "MISSING_FK_INDEX",
+      "column": "product_service_catalog_id",
+      "message": "Foreign key column 'product_service_catalog_id' in 'negotiation_policy' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "negotiation_policy",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'negotiation_policy' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "negotiation_policy",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'negotiation_policy' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "negotiation_record",
+      "type": "MISSING_FK_INDEX",
+      "column": "objection_record_id",
+      "message": "Foreign key column 'objection_record_id' in 'negotiation_record' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "negotiation_record",
+      "type": "MISSING_FK_INDEX",
+      "column": "conversation_turn_id",
+      "message": "Foreign key column 'conversation_turn_id' in 'negotiation_record' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "negotiation_record",
+      "type": "MISSING_FK_INDEX",
+      "column": "conversation_session_id",
+      "message": "Foreign key column 'conversation_session_id' in 'negotiation_record' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "negotiation_record",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'negotiation_record' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "proposal",
+      "type": "MISSING_FK_INDEX",
+      "column": "negotiation_record_id",
+      "message": "Foreign key column 'negotiation_record_id' in 'proposal' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "proposal",
+      "type": "MISSING_FK_INDEX",
+      "column": "customer_discovery_id",
+      "message": "Foreign key column 'customer_discovery_id' in 'proposal' lacks index",
+      "estimated_impact": "HIGH"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "proposal",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'proposal' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "customer_memory",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'customer_memory' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "sales_progression",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'sales_progression' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "qa_review.db",
+      "table": "escalation_record",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'escalation_record' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "crm_dev.db",
+      "table": "client_companies",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'client_companies' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "crm_dev.db",
+      "table": "client_companies",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'client_companies' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "crm_dev.db",
+      "table": "client_companies",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "status",
+      "message": "Common query column 'status' in 'client_companies' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "crm_dev.db",
+      "table": "prospect_companies",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'prospect_companies' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "crm_dev.db",
+      "table": "prospect_companies",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'prospect_companies' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "crm_dev.db",
+      "table": "audit_events",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'audit_events' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "crm_dev.db",
+      "table": "contacts",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'contacts' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "crm_dev.db",
+      "table": "contacts",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'contacts' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "crm_dev.db",
+      "table": "leads",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'leads' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "crm_dev.db",
+      "table": "leads",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'leads' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "crm_dev.db",
+      "table": "deals",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'deals' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "crm_dev.db",
+      "table": "deals",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'deals' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "crm_dev.db",
+      "table": "crm_activities",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'crm_activities' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "crm_dev.db",
+      "table": "crm_activities",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'crm_activities' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "crm_dev.db",
+      "table": "research_jobs",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'research_jobs' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "crm_dev.db",
+      "table": "research_jobs",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'research_jobs' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "crm_dev.db",
+      "table": "research_candidates",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'research_candidates' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "crm_dev.db",
+      "table": "research_candidates",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'research_candidates' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "crm_dev.db",
+      "table": "research_evidence",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'research_evidence' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "crm_dev.db",
+      "table": "research_evidence",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'research_evidence' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "crm_dev.db",
+      "table": "reviewer_accounts",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'reviewer_accounts' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "crm_dev.db",
+      "table": "reviewer_accounts",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'reviewer_accounts' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "crm_dev.db",
+      "table": "reviewer_sessions",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'reviewer_sessions' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "crm_dev.db",
+      "table": "business_profiles",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'business_profiles' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "crm_dev.db",
+      "table": "business_profiles",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'business_profiles' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "crm_dev.db",
+      "table": "ideal_customer_profiles",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "created_at",
+      "message": "Common query column 'created_at' in 'ideal_customer_profiles' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": "crm_dev.db",
+      "table": "ideal_customer_profiles",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "updated_at",
+      "message": "Common query column 'updated_at' in 'ideal_customer_profiles' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": ".kilo_checkpoints.db",
+      "table": "test_checkpoints",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "status",
+      "message": "Common query column 'status' in 'test_checkpoints' lacks index",
+      "estimated_impact": "MEDIUM"
+    },
+    {
+      "database": ".kilo_checkpoints.db",
+      "table": "workflow_checkpoints",
+      "type": "MISSING_COMMON_QUERY_INDEX",
+      "column": "status",
+      "message": "Common query column 'status' in 'workflow_checkpoints' lacks index",
+      "estimated_impact": "MEDIUM"
+    }
+  ]
+}

@@ -1,0 +1,241 @@
+{
+  "timestamp": "2026-11-30T15:39:09.115045",
+  "total_paths": 207,
+  "violation_count": 39,
+  "violations": [
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/auth/logout",
+      "method": "POST",
+      "message": "POST /api/v1/auth/logout missing requestBody schema"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/leads/{lead_id}/stage",
+      "method": "PUT",
+      "message": "PUT /api/v1/leads/{lead_id}/stage missing requestBody schema"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/deals/{deal_id}/stage",
+      "method": "PUT",
+      "message": "PUT /api/v1/deals/{deal_id}/stage missing requestBody schema"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/research-jobs/{job_id}/run",
+      "method": "POST",
+      "message": "POST /api/v1/research-jobs/{job_id}/run missing requestBody schema"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/research-candidates/{candidate_id}/expire-approval",
+      "method": "POST",
+      "message": "POST /api/v1/research-candidates/{candidate_id}/expire-approval missing requestBody schema"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/research-candidates/{candidate_id}/import/",
+      "method": "POST",
+      "message": "POST /api/v1/research-candidates/{candidate_id}/import/ missing requestBody schema"
+    },
+    {
+      "type": "MISSING_SUCCESS_RESPONSE",
+      "path": "/api/v1/icp/{icp_id}",
+      "method": "DELETE",
+      "message": "DELETE /api/v1/icp/{icp_id} missing 200/201 response definition"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/sales-expert/sessions/{session_id}/revoke",
+      "method": "POST",
+      "message": "POST /api/v1/sales-expert/sessions/{session_id}/revoke missing requestBody schema"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/product-service/products/{record_id}/approve",
+      "method": "POST",
+      "message": "POST /api/v1/product-service/products/{record_id}/approve missing requestBody schema"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/product-service/products/{record_id}/revoke",
+      "method": "POST",
+      "message": "POST /api/v1/product-service/products/{record_id}/revoke missing requestBody schema"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/customer-discovery/discoveries/{record_id}/questions",
+      "method": "POST",
+      "message": "POST /api/v1/customer-discovery/discoveries/{record_id}/questions missing requestBody schema"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/customer-discovery/discoveries/{record_id}/readiness",
+      "method": "POST",
+      "message": "POST /api/v1/customer-discovery/discoveries/{record_id}/readiness missing requestBody schema"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/solution-matching/matches/run",
+      "method": "POST",
+      "message": "POST /api/v1/solution-matching/matches/run missing requestBody schema"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/conversation-intelligence/conversations/{session_id}/respond",
+      "method": "POST",
+      "message": "POST /api/v1/conversation-intelligence/conversations/{session_id}/respond missing requestBody schema"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/objection-handling/objections/{record_id}/resolve",
+      "method": "POST",
+      "message": "POST /api/v1/objection-handling/objections/{record_id}/resolve missing requestBody schema"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/objection-handling/objections/{record_id}/classify",
+      "method": "POST",
+      "message": "POST /api/v1/objection-handling/objections/{record_id}/classify missing requestBody schema"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/negotiation-intelligence/negotiations/evaluate",
+      "method": "POST",
+      "message": "POST /api/v1/negotiation-intelligence/negotiations/evaluate missing requestBody schema"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/negotiation-intelligence/negotiations/{record_id}/approve",
+      "method": "POST",
+      "message": "POST /api/v1/negotiation-intelligence/negotiations/{record_id}/approve missing requestBody schema"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/proposal-intelligence/proposals/{record_id}/approve",
+      "method": "POST",
+      "message": "POST /api/v1/proposal-intelligence/proposals/{record_id}/approve missing requestBody schema"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/escalations/{record_id}/transition",
+      "method": "POST",
+      "message": "POST /api/v1/escalations/{record_id}/transition missing requestBody schema"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/voice/synthesize",
+      "method": "POST",
+      "message": "POST /api/v1/voice/synthesize missing requestBody schema"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/voice/conversation",
+      "method": "POST",
+      "message": "POST /api/v1/voice/conversation missing requestBody schema"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/voice/cancel",
+      "method": "POST",
+      "message": "POST /api/v1/voice/cancel missing requestBody schema"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/voice/process",
+      "method": "POST",
+      "message": "POST /api/v1/voice/process missing requestBody schema"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/voice/escalate",
+      "method": "POST",
+      "message": "POST /api/v1/voice/escalate missing requestBody schema"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/campaigns/{campaign_id}/submit",
+      "method": "POST",
+      "message": "POST /api/v1/campaigns/{campaign_id}/submit missing requestBody schema"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/campaigns/{campaign_id}/approve",
+      "method": "POST",
+      "message": "POST /api/v1/campaigns/{campaign_id}/approve missing requestBody schema"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/campaigns/{campaign_id}/resume",
+      "method": "POST",
+      "message": "POST /api/v1/campaigns/{campaign_id}/resume missing requestBody schema"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/campaigns/{campaign_id}/emergency-stop",
+      "method": "POST",
+      "message": "POST /api/v1/campaigns/{campaign_id}/emergency-stop missing requestBody schema"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/consent/records/{record_id}/revoke",
+      "method": "POST",
+      "message": "POST /api/v1/consent/records/{record_id}/revoke missing requestBody schema"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/simulation/calls/{call_id}/end",
+      "method": "POST",
+      "message": "POST /api/v1/simulation/calls/{call_id}/end missing requestBody schema"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/webhooks/{webhook_id}/test",
+      "method": "POST",
+      "message": "POST /api/v1/webhooks/{webhook_id}/test missing requestBody schema"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/payments/webhook",
+      "method": "POST",
+      "message": "POST /api/v1/payments/webhook missing requestBody schema"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/revenue/entries",
+      "method": "POST",
+      "message": "POST /api/v1/revenue/entries missing requestBody schema"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/revenue/snapshots",
+      "method": "POST",
+      "message": "POST /api/v1/revenue/snapshots missing requestBody schema"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/commissions/{calculation_id}/pay",
+      "method": "POST",
+      "message": "POST /api/v1/commissions/{calculation_id}/pay missing requestBody schema"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/commissions/{calculation_id}/clawback",
+      "method": "POST",
+      "message": "POST /api/v1/commissions/{calculation_id}/clawback missing requestBody schema"
+    },
+    {
+      "type": "MISSING_SUCCESS_RESPONSE",
+      "path": "/api/v1/analytics/analytics/dashboard-configs/{config_id}",
+      "method": "DELETE",
+      "message": "DELETE /api/v1/analytics/analytics/dashboard-configs/{config_id} missing 200/201 response definition"
+    },
+    {
+      "type": "MISSING_REQUEST_BODY",
+      "path": "/api/v1/analytics/analytics/verify/{analytics_id}",
+      "method": "POST",
+      "message": "POST /api/v1/analytics/analytics/verify/{analytics_id} missing requestBody schema"
+    }
+  ]
+}

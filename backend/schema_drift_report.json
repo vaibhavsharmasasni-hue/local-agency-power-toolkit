@@ -1,0 +1,141 @@
+{
+  "timestamp": "2026-11-30T15:39:00.566234",
+  "total_pydantic_models": 156,
+  "total_sqlalchemy_models": 64,
+  "total_drifts": 10,
+  "drifts": [
+    {
+      "pydantic_model": "CallAnalysisRead",
+      "sqlalchemy_model": "CallAnalysis",
+      "only_in_pydantic": [],
+      "only_in_sqlalchemy": [
+        "recommendations"
+      ],
+      "drift_severity": "MEDIUM"
+    },
+    {
+      "pydantic_model": "CoachingRecommendationRead",
+      "sqlalchemy_model": "CoachingRecommendation",
+      "only_in_pydantic": [],
+      "only_in_sqlalchemy": [
+        "call_analysis"
+      ],
+      "drift_severity": "MEDIUM"
+    },
+    {
+      "pydantic_model": "PaymentResponse",
+      "sqlalchemy_model": "PaymentTransaction",
+      "only_in_pydantic": [
+        "metadata"
+      ],
+      "only_in_sqlalchemy": [
+        "call_record",
+        "commission_calculations",
+        "ledger_entries",
+        "payment_metadata",
+        "refund_requests",
+        "subscription_invoices",
+        "webhook_events"
+      ],
+      "drift_severity": "HIGH"
+    },
+    {
+      "pydantic_model": "LedgerEntryResponse",
+      "sqlalchemy_model": "RevenueLedgerEntry",
+      "only_in_pydantic": [],
+      "only_in_sqlalchemy": [
+        "transaction"
+      ],
+      "drift_severity": "MEDIUM"
+    },
+    {
+      "pydantic_model": "CustomerSubscriptionRead",
+      "sqlalchemy_model": "CustomerSubscription",
+      "only_in_pydantic": [],
+      "only_in_sqlalchemy": [
+        "invoices",
+        "plan"
+      ],
+      "drift_severity": "MEDIUM"
+    },
+    {
+      "pydantic_model": "InvoiceRead",
+      "sqlalchemy_model": "Invoice",
+      "only_in_pydantic": [],
+      "only_in_sqlalchemy": [
+        "payment_transaction",
+        "refund_requests",
+        "subscription",
+        "tenant_id"
+      ],
+      "drift_severity": "MEDIUM"
+    },
+    {
+      "pydantic_model": "CommissionCalculationRead",
+      "sqlalchemy_model": "CommissionCalculation",
+      "only_in_pydantic": [],
+      "only_in_sqlalchemy": [
+        "call_record",
+        "payment_metadata",
+        "payment_transaction",
+        "refund_requests",
+        "rule"
+      ],
+      "drift_severity": "MEDIUM"
+    },
+    {
+      "pydantic_model": "RefundRequestRead",
+      "sqlalchemy_model": "RefundRequest",
+      "only_in_pydantic": [],
+      "only_in_sqlalchemy": [
+        "audit_logs",
+        "commission_calculation",
+        "invoice",
+        "payment_transaction"
+      ],
+      "drift_severity": "MEDIUM"
+    },
+    {
+      "pydantic_model": "RefundAuditLogRead",
+      "sqlalchemy_model": "RefundAuditLog",
+      "only_in_pydantic": [],
+      "only_in_sqlalchemy": [
+        "refund_request"
+      ],
+      "drift_severity": "MEDIUM"
+    },
+    {
+      "pydantic_model": "DashboardSummary",
+      "sqlalchemy_model": "DashboardConfig",
+      "only_in_pydantic": [
+        "contact_outreach_blocked",
+        "contact_outreach_eligible",
+        "contact_outreach_suppressed",
+        "contact_outreach_unknown",
+        "contact_total",
+        "deal_pipeline_by_currency",
+        "deal_stages",
+        "deal_total",
+        "last_updated",
+        "lead_stages",
+        "lead_total",
+        "prospect_total",
+        "prospect_unverified",
+        "prospect_verified"
+      ],
+      "only_in_sqlalchemy": [
+        "chart_type",
+        "config_name",
+        "currency",
+        "custom_period_end",
+        "custom_period_start",
+        "default_period",
+        "is_default",
+        "tenant_id",
+        "user_id",
+        "widgets"
+      ],
+      "drift_severity": "HIGH"
+    }
+  ]
+}

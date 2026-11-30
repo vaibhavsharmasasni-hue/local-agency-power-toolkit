@@ -44,6 +44,9 @@ from app.api.v1 import (
     revenue,
     subscriptions,
     commissions,
+    refunds,
+    analytics,
+    coaching,
 )
 
 api_router = APIRouter()
@@ -202,6 +205,18 @@ api_router.include_router(
 
 api_router.include_router(
     commissions.router, tags=["commissions"]
+)
+
+api_router.include_router(
+    refunds.router, prefix="/refunds", tags=["refunds"]
+)
+
+api_router.include_router(
+    analytics.router, prefix="/analytics", tags=["analytics"]
+)
+
+api_router.include_router(
+    coaching.router, prefix="/coaching", tags=["coaching"]
 )
 
 api_router.include_router(

@@ -1,0 +1,288 @@
+{
+  "timestamp": "2026-11-30T15:42:28.810373",
+  "test_files_analyzed": 10,
+  "flaky_test_count": 0,
+  "flaky_tests": [],
+  "all_results": [
+    {
+      "test_file": "tests\\test_api.py",
+      "runs": [
+        {
+          "run": 1,
+          "passed": true,
+          "returncode": 0,
+          "stdout_tail": "te-packages\\fastapi\\applications.py:4723: DeprecationWarning: \n          on_event is deprecated, use lifespan event handlers instead.\n  \n          Read more about it in the\n          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).\n          \n    return self.router.on_event(event_type)  # ty: ignore[deprecated]\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================= 24 passed, 33 warnings in 2.53s =======================\n",
+          "stderr_tail": "t loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n"
+        },
+        {
+          "run": 2,
+          "passed": true,
+          "returncode": 0,
+          "stdout_tail": "te-packages\\fastapi\\applications.py:4723: DeprecationWarning: \n          on_event is deprecated, use lifespan event handlers instead.\n  \n          Read more about it in the\n          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).\n          \n    return self.router.on_event(event_type)  # ty: ignore[deprecated]\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================= 24 passed, 33 warnings in 2.45s =======================\n",
+          "stderr_tail": "t loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n"
+        },
+        {
+          "run": 3,
+          "passed": true,
+          "returncode": 0,
+          "stdout_tail": "te-packages\\fastapi\\applications.py:4723: DeprecationWarning: \n          on_event is deprecated, use lifespan event handlers instead.\n  \n          Read more about it in the\n          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).\n          \n    return self.router.on_event(event_type)  # ty: ignore[deprecated]\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================= 24 passed, 33 warnings in 2.24s =======================\n",
+          "stderr_tail": "t loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n"
+        }
+      ],
+      "consistent": true,
+      "flaky": false
+    },
+    {
+      "test_file": "tests\\test_audio_pipeline.py",
+      "runs": [
+        {
+          "run": 1,
+          "passed": true,
+          "returncode": 0,
+          "stdout_tail": "t session starts =============================\nplatform win32 -- Python 3.10.11, pytest-9.2.0, pluggy-1.7.0\nrootdir: D:\\vam ai agency\\backend\nconfigfile: pytest.ini\nplugins: anyio-4.16.0, asyncio-1.5.0\nasyncio: mode=strict, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function\ncollected 12 items\n\ntests\\test_audio_pipeline.py ............                                [100%]\n\n============================= 12 passed in 0.72s ==============================\n",
+          "stderr_tail": "t loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n"
+        },
+        {
+          "run": 2,
+          "passed": true,
+          "returncode": 0,
+          "stdout_tail": "t session starts =============================\nplatform win32 -- Python 3.10.11, pytest-9.2.0, pluggy-1.7.0\nrootdir: D:\\vam ai agency\\backend\nconfigfile: pytest.ini\nplugins: anyio-4.16.0, asyncio-1.5.0\nasyncio: mode=strict, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function\ncollected 12 items\n\ntests\\test_audio_pipeline.py ............                                [100%]\n\n============================= 12 passed in 0.70s ==============================\n",
+          "stderr_tail": "t loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n"
+        },
+        {
+          "run": 3,
+          "passed": true,
+          "returncode": 0,
+          "stdout_tail": "t session starts =============================\nplatform win32 -- Python 3.10.11, pytest-9.2.0, pluggy-1.7.0\nrootdir: D:\\vam ai agency\\backend\nconfigfile: pytest.ini\nplugins: anyio-4.16.0, asyncio-1.5.0\nasyncio: mode=strict, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function\ncollected 12 items\n\ntests\\test_audio_pipeline.py ............                                [100%]\n\n============================= 12 passed in 0.70s ==============================\n",
+          "stderr_tail": "t loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n"
+        }
+      ],
+      "consistent": true,
+      "flaky": false
+    },
+    {
+      "test_file": "tests\\test_business_need.py",
+      "runs": [
+        {
+          "run": 1,
+          "passed": true,
+          "returncode": 0,
+          "stdout_tail": "pothesis_match\n  D:\\vam ai agency\\backend\\app\\schemas\\research_review.py:27: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/\n    class ResearchReviewRead(BaseModel):\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================= 6 passed, 21 warnings in 6.71s ========================\n",
+          "stderr_tail": "t loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n"
+        },
+        {
+          "run": 2,
+          "passed": true,
+          "returncode": 0,
+          "stdout_tail": "pothesis_match\n  D:\\vam ai agency\\backend\\app\\schemas\\research_review.py:27: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/\n    class ResearchReviewRead(BaseModel):\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================= 6 passed, 21 warnings in 5.81s ========================\n",
+          "stderr_tail": "t loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n"
+        },
+        {
+          "run": 3,
+          "passed": true,
+          "returncode": 0,
+          "stdout_tail": "pothesis_match\n  D:\\vam ai agency\\backend\\app\\schemas\\research_review.py:27: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/\n    class ResearchReviewRead(BaseModel):\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================= 6 passed, 21 warnings in 4.96s ========================\n",
+          "stderr_tail": "t loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n"
+        }
+      ],
+      "consistent": true,
+      "flaky": false
+    },
+    {
+      "test_file": "tests\\test_business_profile_icp.py",
+      "runs": [
+        {
+          "run": 1,
+          "passed": true,
+          "returncode": 0,
+          "stdout_tail": "te-packages\\fastapi\\applications.py:4723: DeprecationWarning: \n          on_event is deprecated, use lifespan event handlers instead.\n  \n          Read more about it in the\n          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).\n          \n    return self.router.on_event(event_type)  # ty: ignore[deprecated]\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================= 9 passed, 45 warnings in 9.77s ========================\n",
+          "stderr_tail": "t loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n"
+        },
+        {
+          "run": 2,
+          "passed": true,
+          "returncode": 0,
+          "stdout_tail": "te-packages\\fastapi\\applications.py:4723: DeprecationWarning: \n          on_event is deprecated, use lifespan event handlers instead.\n  \n          Read more about it in the\n          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).\n          \n    return self.router.on_event(event_type)  # ty: ignore[deprecated]\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================= 9 passed, 45 warnings in 10.08s =======================\n",
+          "stderr_tail": "t loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n"
+        },
+        {
+          "run": 3,
+          "passed": true,
+          "returncode": 0,
+          "stdout_tail": "te-packages\\fastapi\\applications.py:4723: DeprecationWarning: \n          on_event is deprecated, use lifespan event handlers instead.\n  \n          Read more about it in the\n          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).\n          \n    return self.router.on_event(event_type)  # ty: ignore[deprecated]\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================= 9 passed, 45 warnings in 10.07s =======================\n",
+          "stderr_tail": "t loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n"
+        }
+      ],
+      "consistent": true,
+      "flaky": false
+    },
+    {
+      "test_file": "tests\\test_buyer_role_mapping.py",
+      "runs": [
+        {
+          "run": 1,
+          "passed": true,
+          "returncode": 0,
+          "stdout_tail": "_payroll_roles\n  D:\\vam ai agency\\backend\\app\\schemas\\research_review.py:27: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/\n    class ResearchReviewRead(BaseModel):\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================= 8 passed, 21 warnings in 6.46s ========================\n",
+          "stderr_tail": "t loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n"
+        },
+        {
+          "run": 2,
+          "passed": true,
+          "returncode": 0,
+          "stdout_tail": "_payroll_roles\n  D:\\vam ai agency\\backend\\app\\schemas\\research_review.py:27: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/\n    class ResearchReviewRead(BaseModel):\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================= 8 passed, 21 warnings in 6.74s ========================\n",
+          "stderr_tail": "t loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n"
+        },
+        {
+          "run": 3,
+          "passed": true,
+          "returncode": 0,
+          "stdout_tail": "_payroll_roles\n  D:\\vam ai agency\\backend\\app\\schemas\\research_review.py:27: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/\n    class ResearchReviewRead(BaseModel):\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================= 8 passed, 21 warnings in 7.01s ========================\n",
+          "stderr_tail": "t loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n"
+        }
+      ],
+      "consistent": true,
+      "flaky": false
+    },
+    {
+      "test_file": "tests\\test_call_history.py",
+      "runs": [
+        {
+          "run": 1,
+          "passed": true,
+          "returncode": 0,
+          "stdout_tail": "t_create_call_record\n  D:\\vam ai agency\\backend\\app\\schemas\\coaching.py:95: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/\n    class CoachingSessionRead(BaseModel):\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================= 8 passed, 25 warnings in 0.97s ========================\n",
+          "stderr_tail": "t loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n"
+        },
+        {
+          "run": 2,
+          "passed": true,
+          "returncode": 0,
+          "stdout_tail": "t_create_call_record\n  D:\\vam ai agency\\backend\\app\\schemas\\coaching.py:95: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/\n    class CoachingSessionRead(BaseModel):\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================= 8 passed, 25 warnings in 1.25s ========================\n",
+          "stderr_tail": "t loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n"
+        },
+        {
+          "run": 3,
+          "passed": true,
+          "returncode": 0,
+          "stdout_tail": "t_create_call_record\n  D:\\vam ai agency\\backend\\app\\schemas\\coaching.py:95: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/\n    class CoachingSessionRead(BaseModel):\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================= 8 passed, 25 warnings in 0.96s ========================\n",
+          "stderr_tail": "t loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n"
+        }
+      ],
+      "consistent": true,
+      "flaky": false
+    },
+    {
+      "test_file": "tests\\test_campaign_configuration.py",
+      "runs": [
+        {
+          "run": 1,
+          "passed": true,
+          "returncode": 0,
+          "stdout_tail": "\\vam ai agency\\backend\\app\\services\\scheduler\\queue.py:367: RuntimeWarning: coroutine 'AsyncMockMixin._execute_mock_call' was never awaited\n    self.session.add(pause_record)\n  Enable tracemalloc to get traceback where the object was allocated.\n  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================== 17 passed, 1 warning in 0.17s ========================\n",
+          "stderr_tail": "t loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n"
+        },
+        {
+          "run": 2,
+          "passed": true,
+          "returncode": 0,
+          "stdout_tail": "\\vam ai agency\\backend\\app\\services\\scheduler\\queue.py:367: RuntimeWarning: coroutine 'AsyncMockMixin._execute_mock_call' was never awaited\n    self.session.add(pause_record)\n  Enable tracemalloc to get traceback where the object was allocated.\n  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================== 17 passed, 1 warning in 0.17s ========================\n",
+          "stderr_tail": "t loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n"
+        },
+        {
+          "run": 3,
+          "passed": true,
+          "returncode": 0,
+          "stdout_tail": "\\vam ai agency\\backend\\app\\services\\scheduler\\queue.py:367: RuntimeWarning: coroutine 'AsyncMockMixin._execute_mock_call' was never awaited\n    self.session.add(pause_record)\n  Enable tracemalloc to get traceback where the object was allocated.\n  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================== 17 passed, 1 warning in 0.18s ========================\n",
+          "stderr_tail": "t loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n"
+        }
+      ],
+      "consistent": true,
+      "flaky": false
+    },
+    {
+      "test_file": "tests\\test_company_ingestion.py",
+      "runs": [
+        {
+          "run": 1,
+          "passed": true,
+          "returncode": 0,
+          "stdout_tail": "path_synthetic\n  D:\\vam ai agency\\backend\\app\\schemas\\research_review.py:27: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/\n    class ResearchReviewRead(BaseModel):\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n====================== 11 passed, 21 warnings in 10.29s =======================\n",
+          "stderr_tail": "t loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n"
+        },
+        {
+          "run": 2,
+          "passed": true,
+          "returncode": 0,
+          "stdout_tail": "path_synthetic\n  D:\\vam ai agency\\backend\\app\\schemas\\research_review.py:27: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/\n    class ResearchReviewRead(BaseModel):\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================= 11 passed, 21 warnings in 9.47s =======================\n",
+          "stderr_tail": "t loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n"
+        },
+        {
+          "run": 3,
+          "passed": true,
+          "returncode": 0,
+          "stdout_tail": "path_synthetic\n  D:\\vam ai agency\\backend\\app\\schemas\\research_review.py:27: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/\n    class ResearchReviewRead(BaseModel):\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================= 11 passed, 21 warnings in 9.24s =======================\n",
+          "stderr_tail": "t loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n"
+        }
+      ],
+      "consistent": true,
+      "flaky": false
+    },
+    {
+      "test_file": "tests\\test_connected_acceptance.py",
+      "runs": [
+        {
+          "run": 1,
+          "passed": true,
+          "returncode": 0,
+          "stdout_tail": "st session starts =============================\nplatform win32 -- Python 3.10.11, pytest-9.2.0, pluggy-1.7.0\nrootdir: D:\\vam ai agency\\backend\nconfigfile: pytest.ini\nplugins: anyio-4.16.0, asyncio-1.5.0\nasyncio: mode=strict, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function\ncollected 5 items\n\ntests\\test_connected_acceptance.py .....                                 [100%]\n\n============================== 5 passed in 0.66s ==============================\n",
+          "stderr_tail": "t loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n"
+        },
+        {
+          "run": 2,
+          "passed": true,
+          "returncode": 0,
+          "stdout_tail": "st session starts =============================\nplatform win32 -- Python 3.10.11, pytest-9.2.0, pluggy-1.7.0\nrootdir: D:\\vam ai agency\\backend\nconfigfile: pytest.ini\nplugins: anyio-4.16.0, asyncio-1.5.0\nasyncio: mode=strict, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function\ncollected 5 items\n\ntests\\test_connected_acceptance.py .....                                 [100%]\n\n============================== 5 passed in 0.64s ==============================\n",
+          "stderr_tail": "t loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n"
+        },
+        {
+          "run": 3,
+          "passed": true,
+          "returncode": 0,
+          "stdout_tail": "st session starts =============================\nplatform win32 -- Python 3.10.11, pytest-9.2.0, pluggy-1.7.0\nrootdir: D:\\vam ai agency\\backend\nconfigfile: pytest.ini\nplugins: anyio-4.16.0, asyncio-1.5.0\nasyncio: mode=strict, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function\ncollected 5 items\n\ntests\\test_connected_acceptance.py .....                                 [100%]\n\n============================== 5 passed in 0.69s ==============================\n",
+          "stderr_tail": "t loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n"
+        }
+      ],
+      "consistent": true,
+      "flaky": false
+    },
+    {
+      "test_file": "tests\\test_connected_financial_acceptance.py",
+      "runs": [
+        {
+          "run": 1,
+          "passed": false,
+          "returncode": 1,
+          "stdout_tail": "rations::test_cross_tenant_refund_denied\nERROR tests/test_connected_financial_acceptance.py::TestCrossTenantIsolation::test_tenant_a_cannot_see_tenant_b_data\nERROR tests/test_connected_financial_acceptance.py::TestConcurrentTransactionSafety::test_concurrent_payments_maintain_balance\nERROR tests/test_connected_financial_acceptance.py::TestCoachingRecommendationApprovalRollback::test_coaching_recommendation_lifecycle\n============= 5 failed, 6 passed, 26 warnings, 9 errors in 10.92s =============\n",
+          "stderr_tail": "t loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n"
+        },
+        {
+          "run": 2,
+          "passed": false,
+          "returncode": 1,
+          "stdout_tail": "rations::test_cross_tenant_refund_denied\nERROR tests/test_connected_financial_acceptance.py::TestCrossTenantIsolation::test_tenant_a_cannot_see_tenant_b_data\nERROR tests/test_connected_financial_acceptance.py::TestConcurrentTransactionSafety::test_concurrent_payments_maintain_balance\nERROR tests/test_connected_financial_acceptance.py::TestCoachingRecommendationApprovalRollback::test_coaching_recommendation_lifecycle\n============= 5 failed, 6 passed, 26 warnings, 9 errors in 10.89s =============\n",
+          "stderr_tail": "t loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n"
+        },
+        {
+          "run": 3,
+          "passed": false,
+          "returncode": 1,
+          "stdout_tail": "rations::test_cross_tenant_refund_denied\nERROR tests/test_connected_financial_acceptance.py::TestCrossTenantIsolation::test_tenant_a_cannot_see_tenant_b_data\nERROR tests/test_connected_financial_acceptance.py::TestConcurrentTransactionSafety::test_concurrent_payments_maintain_balance\nERROR tests/test_connected_financial_acceptance.py::TestCoachingRecommendationApprovalRollback::test_coaching_recommendation_lifecycle\n============= 5 failed, 6 passed, 26 warnings, 9 errors in 10.27s =============\n",
+          "stderr_tail": "t loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n"
+        }
+      ],
+      "consistent": true,
+      "flaky": false
+    }
+  ]
+}

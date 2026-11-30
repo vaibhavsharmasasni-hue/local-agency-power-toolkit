@@ -80,3 +80,9 @@ from app.models.payment import (  # noqa: F401
     RevenueLedgerEntry,
     RevenueLedgerSnapshot,
 )
+
+from app.models.coaching import (  # noqa: F401
+    CallAnalysis,
+    CoachingRecommendation,
+    CoachingSession,
+)
