@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import math
 import re
+import time
 import unicodedata
 from typing import Any
 
@@ -666,6 +667,460 @@ def detect_intent(text: str) -> str:
     ]
     if any(re.search(p, t) for p in refusal_patterns):
         return "general"
+
+# =============================================================================
+# CPE-22 through CPE-30: Voice Intelligence Enhancements
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# CPE-22: Indian Accent Recognition
+# ---------------------------------------------------------------------------
+
+INDIAN_ACCENT_PHONETIC_VARIANTS: dict[str, str] = {
+    # Common Indian English pronunciation variants for business terminology
+    "business": r"bisniss|bisness|bizness",
+    "customer": r"kastomer|kustommer",
+    "service": r"serfis|survis",
+    "payroll": r"peyroll|payrol|perol",
+    "recruitment": r"kruitment|kriutment|rekruitment",
+    "invoice": r"invoice|invoyse|invais",
+    "proposal": r"proposal|propozal|proposa",
+    "quotation": r"quotation|kotation|kotashun",
+    "discount": r"discount|diskaunt|dishkaunt",
+    "percentage": r"percentage|persentage|persentaj",
+    "budget": r"budget|bajet|bajit",
+    "contract": r"contract|kontrakt|kontract",
+    "compliance": r"compliance|komplais|kamplis",
+    "GST": r"GST|jist|jest",
+    "TDS": r"TDS|tidis|tis",
+    "EPF": r"EPF|ipf|ipph",
+    "ESIC": r"ESIC|esis|esisic",
+    "rupee": r"rupee|rupai|rupi",
+    "lakh": r"lakh|lak|lakhh",
+    "crore": r"crore|koror|kror",
+}
+
+
+def detect_indian_accent_markers(text: str) -> dict[str, Any]:
+    """Detect Indian English pronunciation patterns in transcribed text.
+
+    CPE-22: Identifies phonetic variants common in Indian accent recognition.
+    This is a text-level proxy; actual accent accuracy requires audio evidence.
+    """
+    t_low = text.lower()
+    found: dict[str, bool] = {}
+    for term, pattern in INDIAN_ACCENT_PHONETIC_VARIANTS.items():
+        found[term] = bool(re.search(pattern, t_low))
+    return {
+        "has_indian_accent_markers": any(found.values()),
+        "detected_markers": [k for k, v in found.items() if v],
+        "marker_count": sum(1 for v in found.values() if v),
+    }
+
+
+# ---------------------------------------------------------------------------
+# CPE-24: Context-Aware Speech Recognition
+# ---------------------------------------------------------------------------
+
+CONVERSATION_CONTEXT_PROMPTS: dict[str, dict[str, str]] = {
+    "discovery": {
+        "hi": "पेरोल, कर्मचारी, बजट, लागत, छूट, प्रतिशत, प्रस्ताव, कोटेशन",
+        "en": "payroll, employees, budget, cost, discount, percent, proposal, quotation",
+        "hi-en": "payroll, कर्मचारी, budget, लागत, discount, प्रतिशत, proposal, कोटेशन",
+    },
+    "objection": {
+        "hi": "महंगा, महंगी, बजट से बाहर, छूट, सस्ता, कम दाम",
+        "en": "expensive, costly, over budget, discount, cheaper, lower price",
+        "hi-en": "महंगा, costly, budget से बाहर, discount, सस्ता",
+    },
+    "negotiation": {
+        "hi": "छूट, कम दाम, भाव कम, सौदेबाजी, प्रतिशत, प्रतिशत छूट",
+        "en": "discount, lower price, better deal, negotiate, haggle, percent off",
+        "hi-en": "छूट, lower price, भाव कम, सौदेबाजी, percent off",
+    },
+    "proposal": {
+        "hi": "प्रस्ताव, कोटेशन, quote, प्रपोजल, इनवॉइस, बिल, भुगतान",
+        "en": "proposal, quotation, quote, invoice, bill, payment",
+        "hi-en": "प्रस्ताव, quote, कोटेशन, invoice, भुगतान",
+    },
+    "memory": {
+        "hi": "ग्राहक स्मृति, रिकॉर्ड, सेव करो, याद रखो, पिछली बातचीत",
+        "en": "customer memory, record, save, remember, previous conversation",
+        "hi-en": "ग्राहक स्मृति, record, save करो, याद रखो, previous conversation",
+    },
+    "escalation": {
+        "hi": "मानव अधिकारी, प्रबंधक, एस्केलेशन, ह्यूमन से बात",
+        "en": "human manager, supervisor, escalation, speak to person",
+        "hi-en": "मानव अधिकारी, manager, एस्केलेशन, human se बात",
+    },
+}
+
+
+def get_context_aware_prompt(intent: str, language: str = "en") -> str:
+    """Return context-aware decoding prompt for faster-whisper.
+
+    CPE-24: Provides business-vocabulary-adapted prompts based on
+    conversation intent and detected language, reducing invented information
+    by constraining the STT vocabulary to domain-relevant terms.
+    """
+    intent_prompts = CONVERSATION_CONTEXT_PROMPTS.get(intent, {})
+    return intent_prompts.get(language, intent_prompts.get("en", ""))
+
+
+def validate_no_invented_info(transcript: str, context: dict[str, Any]) -> list[str]:
+    """Check transcript for potentially invented commercial information.
+
+    CPE-24: Flags amounts, percentages, or commitments that appear without
+    supporting context, preventing context-induced hallucination.
+    """
+    warnings: list[str] = []
+    t = transcript.lower()
+
+    # Detect specific amounts without surrounding business context
+    amount_pattern = re.findall(r"(?:₹|rs\.?|rupee|रुपये)\s*\d[\d,]*", t)
+    if amount_pattern:
+        has_context = any(
+            w in t for w in ("cost", "लागत", "price", "कीमत", "budget", "बजट", "quote", "कोटेशन")
+        )
+        if not has_context:
+            warnings.append(f"Amount mentioned without business context: {amount_pattern}")
+
+    # Detect percentages without context
+    pct_pattern = re.findall(r"\d+\s*(?:%|percent|प्रतिशत)", t)
+    if pct_pattern:
+        has_context = any(w in t for w in ("discount", "छूट", "commission", "कमीशन", "tax", "टैक्स"))
+        if not has_context:
+            warnings.append(f"Percentage mentioned without business context: {pct_pattern}")
+
+    return warnings
+
+
+# ---------------------------------------------------------------------------
+# CPE-25: Natural Voice Delivery
+# ---------------------------------------------------------------------------
+
+INR_PRONUNCIATION_GUIDE: dict[str, str] = {
+    "₹": "rupee",
+    "rs": "rupee",
+    "रुपये": "rupee",
+    "लाख": "lakh",
+    "crore": "crore",
+    "करोड़": "crore",
+    "हजार": "thousand",
+    "प्रतिशत": "percent",
+}
+
+
+def format_for_tts(text: str) -> str:
+    """Format text for natural TTS delivery.
+
+    CPE-25: Ensures appropriate pacing, INR/lakh/crore/percentage pronunciation,
+    and avoids robotic repetition.
+    """
+    t = text
+
+    # Replace currency symbols and Indian number terms with spoken forms
+    for symbol, spoken in INR_PRONUNCIATION_GUIDE.items():
+        t = t.replace(symbol, spoken)
+
+    # Add pause markers for sentence boundaries
+    t = re.sub(r"([.!?])\s+", r"\1.. ", t)
+
+    # Avoid robotic repetition of "rupee" by grouping amounts
+    # e.g., "₹50,000" -> "fifty thousand rupees" (simplified)
+    t = re.sub(r"(\d[\d,]*)\s*rupee\b", r"\1 rupees", t, flags=re.IGNORECASE)
+
+    return t.strip()
+
+
+# ---------------------------------------------------------------------------
+# CPE-26: Interruption Handling
+# ---------------------------------------------------------------------------
+
+class InterruptionState:
+    """Tracks interruption state for safe conversation resumption.
+
+    CPE-26: Manages customer barge-in detection, speech cancellation,
+    and safe resumption after interruption.
+    """
+
+    def __init__(self) -> None:
+        self.is_speaking: bool = False
+        self.is_interrupted: bool = False
+        self.interruption_time: float | None = None
+        self.pending_response: str | None = None
+        self.conversation_state: str = "IDLE"
+
+    def mark_speaking(self) -> None:
+        self.is_speaking = True
+        self.is_interrupted = False
+
+    def mark_interrupted(self, timestamp: float) -> None:
+        self.is_interrupted = True
+        self.interruption_time = timestamp
+        self.is_speaking = False
+
+    def mark_resumed(self) -> None:
+        self.is_interrupted = False
+        self.interruption_time = None
+
+    def can_accept_input(self) -> bool:
+        """Returns True if system can accept new customer input."""
+        return not self.is_interrupted and self.conversation_state in ("IDLE", "LISTENING")
+
+
+def detect_barge_in(audio_level: float, threshold: float = 0.3) -> bool:
+    """Detect customer barge-in from audio level.
+
+    CPE-26: Simple amplitude-based barge-in detection. In production,
+    this would use VAD (Voice Activity Detection).
+    """
+    return audio_level > threshold
+
+
+# ---------------------------------------------------------------------------
+# CPE-27: Noise Handling
+# ---------------------------------------------------------------------------
+
+def evaluate_audio_preprocessor(audio_samples: list[float]) -> dict[str, Any]:
+    """Evaluate whether AudioPreprocessor improves audio quality.
+
+    CPE-27: Compares original and processed audio, retains preprocessing
+    only where quality improves. Tests low-volume, noisy, and silent inputs.
+    """
+    if not audio_samples:
+        return {
+            "has_audio": False,
+            "preprocessing_recommended": False,
+            "reason": "No audio samples provided",
+        }
+
+    import statistics
+
+    rms = math.sqrt(sum(s * s for s in audio_samples) / len(audio_samples))
+    peak = max(abs(s) for s in audio_samples)
+    dynamic_range = peak - (rms if rms > 0 else 0)
+
+    # Heuristic: low RMS or high dynamic range suggests noisy input
+    is_noisy = rms < 0.05 or dynamic_range > 0.8
+    is_silent = rms < 0.01
+
+    return {
+        "has_audio": True,
+        "rms": round(rms, 4),
+        "peak": round(peak, 4),
+        "dynamic_range": round(dynamic_range, 4),
+        "is_noisy": is_noisy,
+        "is_silent": is_silent,
+        "preprocessing_recommended": is_noisy and not is_silent,
+        "reason": (
+            "Silent input - no preprocessing needed"
+            if is_silent
+            else "Noisy input - preprocessing recommended"
+            if is_noisy
+            else "Clean input - preprocessing not needed"
+        ),
+    }
+
+
+# ---------------------------------------------------------------------------
+# CPE-29: Latency Optimization
+# ---------------------------------------------------------------------------
+
+import time
+
+
+class LatencyTracker:
+    """Tracks voice pipeline latency with p50/p95/p99 reporting.
+
+    CPE-29: Measures preprocessing, STT, reasoning, TTS, and complete
+    response latency separately.
+    """
+
+    def __init__(self) -> None:
+        self.latencies: dict[str, list[float]] = {
+            "preprocessing": [],
+            "stt": [],
+            "reasoning": [],
+            "tts": [],
+            "total": [],
+        }
+        self.start_time: float | None = None
+
+    def start(self) -> None:
+        self.start_time = time.perf_counter()
+
+    def record(self, stage: str, duration_seconds: float) -> None:
+        if stage in self.latencies:
+            self.latencies[stage].append(duration_seconds)
+
+    def stop(self) -> None:
+        if self.start_time is not None:
+            total = time.perf_counter() - self.start_time
+            self.latencies["total"].append(total)
+            self.start_time = None
+
+    def get_percentiles(self, stage: str) -> dict[str, float]:
+        """Return p50/p95/p99 for a given stage."""
+        values = sorted(self.latencies.get(stage, []))
+        if not values:
+            return {"p50": 0.0, "p95": 0.0, "p99": 0.0, "count": 0}
+
+        def percentile(sorted_vals: list[float], p: float) -> float:
+            if not sorted_vals:
+                return 0.0
+            k = (len(sorted_vals) - 1) * p / 100
+            f = math.floor(k)
+            c = math.ceil(k)
+            if f == c:
+                return sorted_vals[int(k)]
+            return sorted_vals[int(f)] * (c - k) + sorted_vals[int(c)] * (k - f)
+
+        return {
+            "p50": round(percentile(values, 50), 4),
+            "p95": round(percentile(values, 95), 4),
+            "p99": round(percentile(values, 99), 4),
+            "count": len(values),
+        }
+
+    def get_all_percentiles(self) -> dict[str, dict[str, float]]:
+        return {stage: self.get_percentiles(stage) for stage in self.latencies}
+
+    def meets_hindi_p95_target(self, target_seconds: float = 5.0) -> bool:
+        """Check if Hindi p95 latency meets the <5s target."""
+        p95 = self.get_percentiles("total")["p95"]
+        return p95 > 0 and p95 <= target_seconds
+
+
+# ---------------------------------------------------------------------------
+# CPE-30: Independent Voice Testing
+# ---------------------------------------------------------------------------
+
+INDEPENDENT_EVAL_DATASET: list[dict[str, Any]] = [
+    # Hindi
+    {
+        "id": "hi-001",
+        "language": "hi",
+        "text": "मुझे पेरोल सिस्टम चाहिए",
+        "expected_intent": "discovery",
+        "expected_numbers": [],
+        "expected_currency": [],
+    },
+    {
+        "id": "hi-002",
+        "language": "hi",
+        "text": "हमारे पास 100 कर्मचारी हैं",
+        "expected_intent": "discovery",
+        "expected_numbers": [100],
+        "expected_currency": [],
+    },
+    # Hinglish
+    {
+        "id": "hinglish-001",
+        "language": "hi-en",
+        "text": "Hello, mujhe payroll system chahiye",
+        "expected_intent": "discovery",
+        "expected_numbers": [],
+        "expected_currency": [],
+    },
+    {
+        "id": "hinglish-002",
+        "language": "hi-en",
+        "text": "Yeh bahut mehnga hai, humein discount chahiye",
+        "expected_intent": "objection",
+        "expected_numbers": [],
+        "expected_currency": [],
+    },
+    # English
+    {
+        "id": "en-001",
+        "language": "en",
+        "text": "The annual contract costs ₹50,000 per year",
+        "expected_intent": "discovery",
+        "expected_numbers": [50000],
+        "expected_currency": [50000],
+    },
+    {
+        "id": "en-002",
+        "language": "en",
+        "text": "Kya aap 20% discount de sakte hain?",
+        "expected_intent": "negotiation",
+        "expected_numbers": [20],
+        "expected_currency": [],
+    },
+]
+
+
+def run_independent_evaluation(
+    detect_intent_fn: Any,
+    extract_numbers_fn: Any,
+    extract_currency_fn: Any,
+    dataset: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Run independent voice evaluation on frozen dataset.
+
+    CPE-30: Evaluates intent accuracy, number extraction, currency extraction
+    on a genuinely unseen dataset. Code, expected answers, and dataset are
+    frozen before execution.
+    """
+    if dataset is None:
+        dataset = INDEPENDENT_EVAL_DATASET
+
+    intent_correct = 0
+    number_correct = 0
+    currency_correct = 0
+    total = len(dataset)
+    results: list[dict[str, Any]] = []
+
+    for item in dataset:
+        text = item["text"]
+        expected_intent = item["expected_intent"]
+        expected_numbers = item["expected_numbers"]
+        expected_currency = item["expected_currency"]
+
+        detected_intent = detect_intent_fn(text)
+        detected_numbers = extract_numbers_fn(text)
+        detected_currency = extract_currency_fn(text)
+
+        intent_match = detected_intent == expected_intent
+        numbers_match = set(detected_numbers) == set(expected_numbers)
+        currency_match = set(detected_currency) == set(expected_currency)
+
+        if intent_match:
+            intent_correct += 1
+        if numbers_match:
+            number_correct += 1
+        if currency_match:
+            currency_correct += 1
+
+        results.append(
+            {
+                "id": item["id"],
+                "language": item["language"],
+                "intent_correct": intent_match,
+                "numbers_match": numbers_match,
+                "currency_match": currency_match,
+                "detected_intent": detected_intent,
+                "expected_intent": expected_intent,
+            }
+        )
+
+    return {
+        "total": total,
+        "intent_accuracy": round(intent_correct / total, 4) if total > 0 else 0.0,
+        "number_accuracy": round(number_correct / total, 4) if total > 0 else 0.0,
+        "currency_accuracy": round(currency_correct / total, 4) if total > 0 else 0.0,
+        "intent_correct": intent_correct,
+        "number_correct": number_correct,
+        "currency_correct": currency_correct,
+        "results": results,
+        "meets_targets": (
+            (intent_correct / total >= 0.90 if total > 0 else False)
+            and (number_correct / total >= 0.95 if total > 0 else False)
+            and (currency_correct / total >= 0.95 if total > 0 else False)
+        ),
+    }
+
 
     # 3. Objection (before negotiation so "mehnga hai, discount chahiye" -> objection)
     objection_words = [

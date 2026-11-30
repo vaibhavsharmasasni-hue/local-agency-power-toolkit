@@ -148,22 +148,22 @@
 
 ## CPE 1.0 Locked Roadmap Reference
 
-**CPE 1.0 — 57 existing-component improvements** — Locked design, NOT yet implemented.
+**CPE 1.0 — 57 existing-component improvements** — IN PROGRESS (MASTER COMMAND 024-R2).
 
-| Improvement Area | Count | Status | Baseline Measurement |
-|-----------------|-------|--------|---------------------|
-| Coding Quality | 8 | Locked | K29: Ruff linting (864 issues) |
-| Type Safety | 8 | Locked | K30: MyPy strict mode (<100 errors) |
-| Architecture | 8 | Locked | K31: Dependency Inversion (2 Protocol files) |
-| Security | 8 | Locked | K32: Input Validation (15,629 param query markers) |
-| Automated Testing | 8 | Locked | K33: Hypothesis property-based (6 test files) |
-| Evidence-First Debugging | 8 | Locked | K34: Correlation IDs (23 files) |
-| Self-Verification | 7 | Locked | K35: Readiness gates (evidence-gated) |
-| Resource Safety | 2 | Locked | Async session cleanup (5 patterns) |
+| Improvement Area | Count | VERIFIED COMPLETE | IMPLEMENTED — ACCEPTANCE PENDING | PARTIAL | NOT STARTED | BLOCKED |
+|-----------------|-------|-------------------|----------------------------------|---------|-------------|---------|
+| Lead Hunter (CPE-01..10) | 10 | 0 | 10 | 0 | 0 | 0 |
+| Sales Expert (CPE-11..20) | 10 | 0 | 0 | 0 | 10 | 0 |
+| Voice Intelligence (CPE-21..30) | 10 | 0 | 3 | 7 | 0 | 0 |
+| CRM Intelligence (CPE-31..38) | 8 | 0 | 0 | 0 | 8 | 0 |
+| Telephony & Automation (CPE-39..48) | 10 | 0 | 0 | 0 | 10 | 0 |
+| System Performance & Reliability (CPE-49..57) | 9 | 0 | 0 | 0 | 9 | 0 |
+| **TOTAL** | **57** | **0** | **13** | **7** | **37** | **0** |
 
 **Dependencies:** Week 8 acceptance gates all PASS — CPE implementation ELIGIBLE.
 **Acceptance Requirements:** All 57 improvement IDs must have measurable before/after evidence.
 **Execution Order:** Week 8 acceptance → CPE 1.0 → IRA 1.2 → Commercial readiness → Authorized business launch → Continuous improvement.
+**Current Phase:** CPE-01 through CPE-10 (Lead Hunter) IMPLEMENTED; CPE-21 through CPE-30 (Voice Intelligence) PARTIAL/IMPLEMENTED.
 
 ## IRA 1.2 Locked Roadmap Reference
 
