@@ -466,7 +466,79 @@ Evidence collection in progress: collection manifest, JUnit XML, disposition led
 6. **#13 Continuous Performance Profiler** (`scripts/profiler.py`) - cProfile, tracemalloc, SQLAlchemy query tracking, pytest integration
 7. **#14 Automated Documentation Generator** (`scripts/generate_docs.py`) - OpenAPI spec, data models, architecture diagrams, runbooks
 
-### Phase E: Final Checkpoint (Pending)
+### Phase E: Final Checkpoint (Completed 022-R1)
 - Documentation updates: MASTER_ROADMAP, WEEK_5_ACCEPTANCE, WEEK_6_ACCEPTANCE, KILO_LEARNINGS, DEFECT_REGISTER
-- Git checkpoint
+- Git checkpoint: 75dca59
 - VAM_022_R1_EVIDENCE.zip
+
+---
+
+## 022-R2: Week 7 — P-03 Subscription & Invoice Management, P-04 Commission Intelligence Engine
+
+### Financial Models Architecture
+- **P-01 Payment Verification**: `PaymentTransaction`, `PaymentWebhookEvent` — 4 endpoints, migration 042
+- **P-02 Revenue Ledger**: `RevenueLedgerEntry`, `RevenueLedgerSnapshot` — 6 endpoints, migration 043
+- **P-03 Subscription & Invoice**: `SubscriptionPlan`, `CustomerSubscription`, `Invoice` — 13 endpoints, migration 044
+- **P-04 Commission Intelligence**: `CommissionRule`, `CommissionCalculation` — 11 endpoints, migration 045
+
+### Key Technical Learnings
+
+#### 1. SQLAlchemy Reserved Word Handling
+- **Issue**: `metadata` is a SQLAlchemy reserved attribute; using it as a model field name causes conflicts
+- **Solution**: Rename field to `payment_metadata` with `mapped_column("metadata", ...)` to keep DB column name
+- **Applied to**: PaymentTransaction, CustomerSubscription, Invoice, CommissionCalculation models
+
+#### 2. Pydantic Schema ORM Integration
+- **Issue**: `model_validate()` fails on ORM objects without `model_config = ConfigDict(from_attributes=True)`
+- **Solution**: Add `model_config = ConfigDict(from_attributes=True)` to all read schemas
+- **Applied to**: All *Read schemas in payment.py
+
+#### 3. Test Fixture Field Completeness
+- **Issue**: Test fixtures missing required model fields (created_at, updated_at, calculated_at, split_details)
+- **Solution**: All fixtures must include all non-nullable model fields; use `datetime.now(timezone.utc)` for timestamps
+- **Applied to**: All P-03 and P-04 test fixtures
+
+#### 4. Mock Database Session Accuracy
+- **Issue**: Mock sessions must accurately simulate commit/flush/refresh/rollback behavior
+- **Solution**: Enhanced mock_db_session fixture with proper async simulation, auto-setting timestamps on flush
+- **Applied to**: P-01 through P-04 test suites
+
+#### 5. Schema/Model Field Name Consistency
+- **Issue**: Schema field names must exactly match model property names for `model_validate()` to work
+- **Solution**: Renamed all schema `metadata` fields to `payment_metadata` to match model property
+- **Applied to**: InvoiceRead, CustomerSubscriptionRead, InvoiceCreate, InvoicePayRequest, CustomerSubscriptionCreate, CustomerSubscriptionUpdate
+
+#### 6. Migration Field Consistency
+- **Issue**: SQL migrations must match SQLAlchemy model field definitions exactly
+- **Solution**: Added `metadata` column with default `'{}'` to all new tables; ensure column names match mapped_column
+- **Applied to**: Migrations 044 (subscriptions) and 045 (commissions)
+
+### Test Results Summary
+| Module | Tests | Status |
+|--------|-------|--------|
+| P-01 Payment Verification | 23 | PASS |
+| P-02 Revenue Ledger | 27 | PASS |
+| P-03 Subscription & Invoice | 22 | PASS |
+| P-04 Commission Intelligence | 19 | PASS |
+| **Total Financial Tests** | **91** | **ALL PASS** |
+
+### 7 New Kilo Engineering Upgrades (022-R2)
+1. **#15 Import Preflight Validator** — Static import analysis before test execution
+2. **#16 Migration Consistency Validator** — Ensures all SQLAlchemy tables have migrations
+3. **#17 Test Fixture Factory Pattern** — Type-safe entity creation for workflows
+4. **#18 Coverage Reconciliation Tool** — Exact pytest/JUnit disposition ledger
+5. **#19 Correlation Trace Reconstruction** — 13-step workflow DB verification
+6. **#20 Acceptance Validator** — Evidence standard enforcement
+7. **#21 Adaptive Benchmark Profiler** — Hardware-aware performance profiling
+
+### Migration Status
+- **Total migrations**: 45 (001 through 045)
+- **All apply successfully**: SQLite and PostgreSQL compatible
+- **Validation**: `backend/scripts/migration_validation.py` exits 0
+
+### Constraints Maintained
+- Zero paid dependencies
+- No live calls/payments
+- INR 0 expenditure
+- Exactly 2 AI agents (Lead Hunter, Sales Expert)
+- Simulation-only financial operations

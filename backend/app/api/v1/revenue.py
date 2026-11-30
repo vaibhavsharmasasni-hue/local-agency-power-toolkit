@@ -3,7 +3,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, desc
-from pydantic import BaseModel
 from typing import Optional, List
 from datetime import datetime, date, timezone
 import uuid
@@ -11,49 +10,15 @@ import uuid
 from app.database_async import get_db_session
 from app.api.deps import get_current_user
 from app.models.payment import RevenueLedgerEntry, RevenueLedgerSnapshot, PaymentTransaction
+from app.schemas.payment import (
+    LedgerEntryCreate,
+    LedgerEntryResponse,
+    LedgerListResponse,
+    LedgerSummaryResponse,
+    SnapshotResponse,
+)
 
 router = APIRouter(tags=["revenue"])
-
-
-class LedgerEntryResponse(BaseModel):
-    id: str
-    tenant_id: str
-    transaction_id: Optional[str]
-    entry_type: str
-    amount_cents: int
-    running_balance_cents: int
-    description: str
-    correlation_id: str
-    created_at: str
-
-
-class LedgerListResponse(BaseModel):
-    entries: List[LedgerEntryResponse]
-    total: int
-    limit: int
-    offset: int
-
-
-class LedgerSummaryResponse(BaseModel):
-    tenant_id: str
-    current_balance_cents: int
-    total_revenue_cents: int
-    total_refunds_cents: int
-    net_revenue_cents: int
-    entry_count: int
-    period_start: Optional[str] = None
-    period_end: Optional[str] = None
-
-
-class SnapshotResponse(BaseModel):
-    id: str
-    tenant_id: str
-    as_of_date: str
-    total_revenue_cents: int
-    total_refunds_cents: int
-    net_revenue_cents: int
-    entry_count: int
-    created_at: str
 
 
 async def _create_ledger_entry(
@@ -126,30 +91,34 @@ async def create_ledger_entry(
                 detail="Transaction not found"
             )
     
-    entry = await _create_ledger_entry(
-        db=db,
-        tenant_id=tenant_id,
-        entry_type=entry_type,
-        amount_cents=amount_cents,
-        description=description,
-        correlation_id=correlation_id,
-        transaction_id=transaction_id,
-    )
-    
-    await db.commit()
-    await db.refresh(entry)
-    
-    return LedgerEntryResponse(
-        id=entry.id,
-        tenant_id=entry.tenant_id,
-        transaction_id=entry.transaction_id,
-        entry_type=entry.entry_type,
-        amount_cents=entry.amount_cents,
-        running_balance_cents=entry.running_balance_cents,
-        description=entry.description,
-        correlation_id=entry.correlation_id,
-        created_at=entry.created_at.isoformat() if entry.created_at else "",
-    )
+    try:
+        entry = await _create_ledger_entry(
+            db=db,
+            tenant_id=tenant_id,
+            entry_type=entry_type,
+            amount_cents=amount_cents,
+            description=description,
+            correlation_id=correlation_id,
+            transaction_id=transaction_id,
+        )
+        
+        await db.commit()
+        await db.refresh(entry)
+        
+        return LedgerEntryResponse(
+            id=entry.id,
+            tenant_id=entry.tenant_id,
+            transaction_id=entry.transaction_id,
+            entry_type=entry.entry_type,
+            amount_cents=entry.amount_cents,
+            running_balance_cents=entry.running_balance_cents,
+            description=entry.description,
+            correlation_id=entry.correlation_id,
+            created_at=entry.created_at.isoformat() if entry.created_at else "",
+        )
+    except Exception:
+        await db.rollback()
+        raise
 
 
 @router.get("/", response_model=LedgerListResponse)

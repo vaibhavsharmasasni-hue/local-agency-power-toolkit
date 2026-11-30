@@ -42,6 +42,8 @@ from app.api.v1 import (
     webhooks,
     payments,
     revenue,
+    subscriptions,
+    commissions,
 )
 
 api_router = APIRouter()
@@ -192,6 +194,14 @@ api_router.include_router(
 
 api_router.include_router(
     revenue.router, prefix="/revenue", tags=["revenue"]
+)
+
+api_router.include_router(
+    subscriptions.router, tags=["subscriptions"]
+)
+
+api_router.include_router(
+    commissions.router, tags=["commissions"]
 )
 
 api_router.include_router(

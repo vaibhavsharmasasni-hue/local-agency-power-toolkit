@@ -3,7 +3,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
-from pydantic import BaseModel, Field
 from typing import Optional, List
 import uuid
 from datetime import datetime, timezone
@@ -14,50 +13,19 @@ from app.database_async import get_db_session
 from app.api.deps import get_current_user
 from app.models.payment import PaymentTransaction, PaymentWebhookEvent
 from app.models.call_history import CallRecord
+from app.schemas.payment import (
+    PaymentVerifyRequest,
+    PaymentResponse,
+    PaymentListResponse,
+    WebhookRequest,
+    LedgerEntryCreate,
+    LedgerEntryResponse,
+    LedgerListResponse,
+    LedgerSummaryResponse,
+    SnapshotResponse,
+)
 
 router = APIRouter(tags=["payments"])
-
-
-class PaymentVerifyRequest(BaseModel):
-    """Request to verify payment for a completed call."""
-    call_record_id: str = Field(..., description="Call record ID (must be COMPLETED)")
-    amount_cents: int = Field(..., gt=0, description="Amount in INR paise")
-    currency: str = Field(default="INR", pattern="^[A-Z]{3}$")
-    idempotency_key: str = Field(..., min_length=1, max_length=100)
-    metadata: Optional[dict] = None
-
-
-class PaymentResponse(BaseModel):
-    id: str
-    tenant_id: str
-    call_record_id: Optional[str]
-    amount_cents: int
-    currency: str
-    status: str
-    provider: str
-    provider_transaction_id: Optional[str]
-    idempotency_key: str
-    metadata: dict
-    created_at: str
-    completed_at: Optional[str] = None
-
-
-class PaymentListResponse(BaseModel):
-    payments: List[PaymentResponse]
-    total: int
-    limit: int
-    offset: int
-
-
-class WebhookRequest(BaseModel):
-    """Simulated webhook payload from payment provider."""
-    event_type: str
-    transaction_id: str
-    amount_cents: int
-    currency: str
-    status: str
-    provider_transaction_id: Optional[str] = None
-    metadata: Optional[dict] = None
 
 
 def verify_webhook_signature(payload: bytes, signature: str, secret: str) -> bool:
@@ -157,7 +125,7 @@ async def verify_payment(
         provider=payment.provider,
         provider_transaction_id=payment.provider_transaction_id,
         idempotency_key=payment.idempotency_key,
-        metadata=payment.metadata,
+        metadata=payment.payment_metadata,
         created_at=payment.created_at.isoformat() if payment.created_at else "",
         completed_at=payment.completed_at.isoformat() if payment.completed_at else None,
     )
