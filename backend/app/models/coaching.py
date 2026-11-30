@@ -1,12 +1,11 @@
 """P-07: AI Sales Expert Coaching Engine models."""
 
-import uuid
 from datetime import datetime, timezone
-from typing import Annotated, Optional, List
-from sqlalchemy import DateTime, ForeignKey, Index, String, Text, JSON
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
-from app.models.base import Base, UUIDPk, CreatedUtc
+from sqlalchemy import JSON, DateTime, ForeignKey, Index, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.models.base import Base, CreatedUtc, UUIDPk
 
 
 class CallAnalysis(Base):
@@ -41,21 +40,21 @@ class CallAnalysis(Base):
         comment="Category scores: {'discovery': 85, 'objection_handling': 70, 'closing': 65, ...}"
     )
     
-    strengths: Mapped[List[str]] = mapped_column(
+    strengths: Mapped[list[str]] = mapped_column(
         JSON,
         default=[],
         nullable=False,
         comment="Identified strengths from the call"
     )
     
-    improvements: Mapped[List[str]] = mapped_column(
+    improvements: Mapped[list[str]] = mapped_column(
         JSON,
         default=[],
         nullable=False,
         comment="Areas for improvement"
     )
     
-    key_moments: Mapped[List[dict]] = mapped_column(
+    key_moments: Mapped[list[dict]] = mapped_column(
         JSON,
         default=[],
         nullable=False,
@@ -72,7 +71,7 @@ class CallAnalysis(Base):
     generated_at: Mapped[CreatedUtc]
     
     # Relationships
-    recommendations: Mapped[List["CoachingRecommendation"]] = relationship(
+    recommendations: Mapped[list["CoachingRecommendation"]] = relationship(
         "CoachingRecommendation",
         back_populates="call_analysis",
         lazy="selectin"
@@ -128,13 +127,13 @@ class CoachingRecommendation(Base):
         comment="Detailed recommendation description"
     )
     
-    example_good: Mapped[Optional[str]] = mapped_column(
+    example_good: Mapped[str | None] = mapped_column(
         Text,
         nullable=True,
         comment="Example of good execution"
     )
     
-    example_bad: Mapped[Optional[str]] = mapped_column(
+    example_bad: Mapped[str | None] = mapped_column(
         Text,
         nullable=True,
         comment="Example of poor execution to avoid"
@@ -181,20 +180,20 @@ class CoachingSession(Base):
         index=True,
     )
     
-    recommendations: Mapped[List[str]] = mapped_column(
+    recommendations: Mapped[list[str]] = mapped_column(
         JSON,
         default=[],
         nullable=False,
         comment="List of CoachingRecommendation IDs in this session"
     )
     
-    notes: Mapped[Optional[str]] = mapped_column(
+    notes: Mapped[str | None] = mapped_column(
         Text,
         nullable=True,
         comment="Session notes from reviewer/coach"
     )
     
-    completed_at: Mapped[Optional[datetime]] = mapped_column(
+    completed_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,
         comment="When the coaching session was completed"

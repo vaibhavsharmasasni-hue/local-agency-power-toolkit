@@ -1,17 +1,19 @@
 """Revenue Ledger API routes (P-02)."""
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, desc
-from typing import Optional, List
-from datetime import datetime, date, timezone
-import uuid
+from datetime import datetime, timezone, date, datetime
 
-from app.database_async import get_db_session
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import desc, func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.api.deps import get_current_user
-from app.models.payment import RevenueLedgerEntry, RevenueLedgerSnapshot, PaymentTransaction
+from app.database_async import get_db_session
+from app.models.payment import (
+    PaymentTransaction,
+    RevenueLedgerEntry,
+    RevenueLedgerSnapshot,
+)
 from app.schemas.payment import (
-    LedgerEntryCreate,
     LedgerEntryResponse,
     LedgerListResponse,
     LedgerSummaryResponse,
@@ -28,7 +30,7 @@ async def _create_ledger_entry(
     amount_cents: int,
     description: str,
     correlation_id: str,
-    transaction_id: Optional[str] = None,
+    transaction_id: str | None = None,
 ) -> RevenueLedgerEntry:
     """Create an immutable ledger entry with running balance."""
     
@@ -65,7 +67,7 @@ async def create_ledger_entry(
     amount_cents: int = Query(..., description="Signed amount: positive for revenue, negative for refund"),
     description: str = Query(..., min_length=1, max_length=500),
     correlation_id: str = Query(..., min_length=1, max_length=100),
-    transaction_id: Optional[str] = Query(None),
+    transaction_id: str | None = Query(None),
     db: AsyncSession = Depends(get_db_session),
     current_user: dict = Depends(get_current_user),
 ):
@@ -123,8 +125,8 @@ async def create_ledger_entry(
 
 @router.get("/", response_model=LedgerListResponse)
 async def list_ledger_entries(
-    entry_type: Optional[str] = Query(None, pattern="^(REVENUE|REFUND|ADJUSTMENT|COMMISSION)$"),
-    correlation_id: Optional[str] = Query(None),
+    entry_type: str | None = Query(None, pattern="^(REVENUE|REFUND|ADJUSTMENT|COMMISSION)$"),
+    correlation_id: str | None = Query(None),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(get_db_session),
@@ -178,8 +180,8 @@ async def list_ledger_entries(
 
 @router.get("/summary", response_model=LedgerSummaryResponse)
 async def get_ledger_summary(
-    period_start: Optional[date] = Query(None),
-    period_end: Optional[date] = Query(None),
+    period_start: date | None = Query(None),
+    period_end: date | None = Query(None),
     db: AsyncSession = Depends(get_db_session),
     current_user: dict = Depends(get_current_user),
 ):
@@ -227,7 +229,7 @@ async def get_ledger_summary(
     )
 
 
-@router.get("/snapshots", response_model=List[SnapshotResponse])
+@router.get("/snapshots", response_model=list[SnapshotResponse])
 async def list_snapshots(
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),

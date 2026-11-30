@@ -2,9 +2,11 @@
 
 import uuid
 from datetime import datetime, timezone
-from typing import Annotated, Optional
+from typing import Annotated
+
 from sqlalchemy import DateTime, func
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.orm import DeclarativeBase, mapped_column
+
 
 class Base(DeclarativeBase):
     """Base class for all SQLAlchemy models."""
