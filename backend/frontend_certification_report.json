@@ -10,13 +10,20 @@
         "data_access": true,
         "controls_functional": true,
         "no_auth_errors": true,
-        "navigation_accessible": true
+        "navigation_accessible": true,
+        "unique_screenshot": true
       },
       "details": {
         "current_url": "http://127.0.0.1:5174/#/lead-hunter",
         "mounted_heading": "Lead Hunter \u2014 Research Workspace",
         "data_selector": ".card",
-        "control_selector": "section.module button:not(.nav-link)"
+        "data_preview": "PROSPECTS\n\n93\n\n46 verified \u00b7 47 unverified",
+        "has_error": false,
+        "has_loading": false,
+        "controls": {
+          "found_selector": "section.module button:not(.nav-link)"
+        },
+        "screenshot_path": "D:\\vam ai agency\\backend\\cert_screenshots\\lead-hunter_desktop.png"
       },
       "overall": true
     },
@@ -30,13 +37,20 @@
         "data_access": true,
         "controls_functional": true,
         "no_auth_errors": true,
-        "navigation_accessible": true
+        "navigation_accessible": true,
+        "unique_screenshot": true
       },
       "details": {
         "current_url": "http://127.0.0.1:5174/#/crm",
         "mounted_heading": "CRM \u2014 Prospect Companies",
         "data_selector": "table tbody tr",
-        "control_selector": "section.module button:not(.nav-link)"
+        "data_preview": "Acme Corp\ttechnology\tunverified\t\u2014",
+        "has_error": false,
+        "has_loading": false,
+        "controls": {
+          "found_selector": "section.module button:not(.nav-link)"
+        },
+        "screenshot_path": "D:\\vam ai agency\\backend\\cert_screenshots\\crm_desktop.png"
       },
       "overall": true
     },
@@ -47,18 +61,26 @@
       "checks": {
         "route_correct": true,
         "component_mounted": true,
-        "data_access": true,
-        "controls_functional": true,
+        "data_access": false,
+        "controls_functional": false,
         "no_auth_errors": true,
-        "navigation_accessible": true
+        "navigation_accessible": true,
+        "unique_screenshot": true
       },
       "details": {
         "current_url": "http://127.0.0.1:5174/#/campaigns",
         "mounted_heading": "campaigns",
+        "error_detected": ".alert-error:not(.empty-state)",
         "data_selector": ".data-table",
-        "control_selector": "section.module button:not(.nav-link)"
+        "data_preview": "Name\tStatus\tMode\tPriority Rule\tMax Attempts\tCooldown (hrs)\tRequires Approval\tCreated\tActions",
+        "has_error": true,
+        "has_loading": false,
+        "controls": {
+          "found_selector": "section.module button:not(.nav-link)"
+        },
+        "screenshot_path": "D:\\vam ai agency\\backend\\cert_screenshots\\campaigns_desktop.png"
       },
-      "overall": true
+      "overall": false
     },
     "scheduler": {
       "workspace": "scheduler",
@@ -70,13 +92,20 @@
         "data_access": true,
         "controls_functional": true,
         "no_auth_errors": true,
-        "navigation_accessible": true
+        "navigation_accessible": true,
+        "unique_screenshot": true
       },
       "details": {
         "current_url": "http://127.0.0.1:5174/#/scheduler",
         "mounted_heading": "scheduler",
         "data_selector": ".form-panel",
-        "control_selector": "section.module button:not(.nav-link)"
+        "data_preview": "Campaign ID *\nContact ID *\nOpportunity ID (optional)\nIdempotency Key (optional)\nScheduled At *\nTimezone\nUTC\nEastern (ET)\nCentral (CT)\nMountain (MT)\nPacific (PT)\nLondon (GMT/BST)\nParis (CET/CEST)\nIndia",
+        "has_error": false,
+        "has_loading": false,
+        "controls": {
+          "found_selector": "section.module button:not(.nav-link)"
+        },
+        "screenshot_path": "D:\\vam ai agency\\backend\\cert_screenshots\\scheduler_desktop.png"
       },
       "overall": true
     },
@@ -87,18 +116,26 @@
       "checks": {
         "route_correct": true,
         "component_mounted": true,
-        "data_access": true,
-        "controls_functional": true,
+        "data_access": false,
+        "controls_functional": false,
         "no_auth_errors": true,
-        "navigation_accessible": true
+        "navigation_accessible": true,
+        "unique_screenshot": true
       },
       "details": {
         "current_url": "http://127.0.0.1:5174/#/consent",
         "mounted_heading": "consent",
+        "error_detected": ".alert-error:not(.empty-state)",
         "data_selector": ".form-panel",
-        "control_selector": "section.module button:not(.nav-link)"
+        "data_preview": "Create Consent Record\nContact ID *\nStatus *\nUNKNOWN\nGRANTED\nREVOKED\nEXPIRED\nOPTED_OUT\nPENDING_VERIFICATION\nProvenance *\nEXPLICIT OPT IN\nIMPLIED BUSINESS RELATIONSHIP\nLEGITIMATE INTEREST\nCONTRACTUAL NE",
+        "has_error": true,
+        "has_loading": false,
+        "controls": {
+          "found_selector": "section.module button:not(.nav-link)"
+        },
+        "screenshot_path": "D:\\vam ai agency\\backend\\cert_screenshots\\consent_desktop.png"
       },
-      "overall": true
+      "overall": false
     },
     "telephony": {
       "workspace": "telephony",
@@ -110,13 +147,20 @@
         "data_access": true,
         "controls_functional": true,
         "no_auth_errors": true,
-        "navigation_accessible": true
+        "navigation_accessible": true,
+        "unique_screenshot": true
       },
       "details": {
         "current_url": "http://127.0.0.1:5174/#/telephony",
         "mounted_heading": "telephony",
         "data_selector": ".form-panel",
-        "control_selector": "section.module button:not(.nav-link)"
+        "data_preview": "Create New Simulation Call\nCampaign ID *\nDirection\nOutbound\nInbound\nFrom Number *\nTo Number *\nContact ID (optional)\nInitial State\nINITIATED\nRINGING\nANSWERED\nIN_PROGRESS\nHOLD\nTRANSFERRING\nENDED\nFAILED\n",
+        "has_error": false,
+        "has_loading": false,
+        "controls": {
+          "found_selector": "section.module button:not(.nav-link)"
+        },
+        "screenshot_path": "D:\\vam ai agency\\backend\\cert_screenshots\\telephony_desktop.png"
       },
       "overall": true
     },
@@ -127,18 +171,23 @@
       "checks": {
         "route_correct": true,
         "component_mounted": true,
-        "data_access": true,
+        "data_access": false,
         "controls_functional": true,
         "no_auth_errors": true,
-        "navigation_accessible": true
+        "navigation_accessible": true,
+        "unique_screenshot": true
       },
       "details": {
         "current_url": "http://127.0.0.1:5174/#/call-history",
         "mounted_heading": "call-history",
-        "data_selector": "section.module > div",
-        "control_selector": "button:has-text(\"Schedule\")"
+        "has_error": false,
+        "has_loading": false,
+        "controls": {
+          "found_selector": "button:has-text(\"Schedule\")"
+        },
+        "screenshot_path": "D:\\vam ai agency\\backend\\cert_screenshots\\call-history_desktop.png"
       },
-      "overall": true
+      "overall": false
     },
     "human-escalation": {
       "workspace": "human-escalation",
@@ -147,18 +196,23 @@
       "checks": {
         "route_correct": true,
         "component_mounted": true,
-        "data_access": true,
+        "data_access": false,
         "controls_functional": true,
         "no_auth_errors": true,
-        "navigation_accessible": true
+        "navigation_accessible": true,
+        "unique_screenshot": true
       },
       "details": {
         "current_url": "http://127.0.0.1:5174/#/human-escalation",
         "mounted_heading": "human-escalation",
-        "data_selector": "section.module > div",
-        "control_selector": "button:has-text(\"Schedule\")"
+        "has_error": false,
+        "has_loading": false,
+        "controls": {
+          "found_selector": "button:has-text(\"Schedule\")"
+        },
+        "screenshot_path": "D:\\vam ai agency\\backend\\cert_screenshots\\human-escalation_desktop.png"
       },
-      "overall": true
+      "overall": false
     }
   },
   "mobile": {
@@ -172,13 +226,20 @@
         "data_access": true,
         "controls_functional": true,
         "no_auth_errors": true,
-        "navigation_accessible": true
+        "navigation_accessible": true,
+        "unique_screenshot": true
       },
       "details": {
         "current_url": "http://127.0.0.1:5174/#/lead-hunter",
         "mounted_heading": "Lead Hunter \u2014 Research Workspace",
         "data_selector": ".card",
-        "control_selector": "section.module button:not(.nav-link)"
+        "data_preview": "PROSPECTS\n\n93\n\n46 verified \u00b7 47 unverified",
+        "has_error": false,
+        "has_loading": false,
+        "controls": {
+          "found_selector": "section.module button:not(.nav-link)"
+        },
+        "screenshot_path": "D:\\vam ai agency\\backend\\cert_screenshots\\lead-hunter_mobile.png"
       },
       "overall": true
     },
@@ -192,15 +253,23 @@
         "data_access": true,
         "controls_functional": true,
         "no_auth_errors": true,
-        "navigation_accessible": true
+        "navigation_accessible": true,
+        "unique_screenshot": false
       },
       "details": {
         "current_url": "http://127.0.0.1:5174/#/crm",
         "mounted_heading": "CRM \u2014 Prospect Companies",
         "data_selector": "table tbody tr",
-        "control_selector": "section.module button:not(.nav-link)"
+        "data_preview": "Acme Corp\ttechnology\tunverified\t\u2014",
+        "has_error": false,
+        "has_loading": false,
+        "controls": {
+          "found_selector": "section.module button:not(.nav-link)"
+        },
+        "duplicate_screenshot": true,
+        "duplicate_of": "lead-hunter_mobile"
       },
-      "overall": true
+      "overall": false
     },
     "campaigns": {
       "workspace": "campaigns",
@@ -209,18 +278,27 @@
       "checks": {
         "route_correct": true,
         "component_mounted": true,
-        "data_access": true,
-        "controls_functional": true,
+        "data_access": false,
+        "controls_functional": false,
         "no_auth_errors": true,
-        "navigation_accessible": true
+        "navigation_accessible": true,
+        "unique_screenshot": false
       },
       "details": {
         "current_url": "http://127.0.0.1:5174/#/campaigns",
         "mounted_heading": "campaigns",
+        "error_detected": ".alert-error:not(.empty-state)",
         "data_selector": ".data-table",
-        "control_selector": "section.module button:not(.nav-link)"
+        "data_preview": "Name\tStatus\tMode\tPriority Rule\tMax Attempts\tCooldown (hrs)\tRequires Approval\tCreated\tActions",
+        "has_error": true,
+        "has_loading": false,
+        "controls": {
+          "found_selector": "section.module button:not(.nav-link)"
+        },
+        "duplicate_screenshot": true,
+        "duplicate_of": "lead-hunter_mobile"
       },
-      "overall": true
+      "overall": false
     },
     "scheduler": {
       "workspace": "scheduler",
@@ -232,15 +310,23 @@
         "data_access": true,
         "controls_functional": true,
         "no_auth_errors": true,
-        "navigation_accessible": true
+        "navigation_accessible": true,
+        "unique_screenshot": false
       },
       "details": {
         "current_url": "http://127.0.0.1:5174/#/scheduler",
         "mounted_heading": "scheduler",
         "data_selector": ".form-panel",
-        "control_selector": "section.module button:not(.nav-link)"
+        "data_preview": "Campaign ID *\nContact ID *\nOpportunity ID (optional)\nIdempotency Key (optional)\nScheduled At *\nTimezone\nUTC\nEastern (ET)\nCentral (CT)\nMountain (MT)\nPacific (PT)\nLondon (GMT/BST)\nParis (CET/CEST)\nIndia",
+        "has_error": false,
+        "has_loading": false,
+        "controls": {
+          "found_selector": "section.module button:not(.nav-link)"
+        },
+        "duplicate_screenshot": true,
+        "duplicate_of": "lead-hunter_mobile"
       },
-      "overall": true
+      "overall": false
     },
     "consent": {
       "workspace": "consent",
@@ -249,18 +335,27 @@
       "checks": {
         "route_correct": true,
         "component_mounted": true,
-        "data_access": true,
-        "controls_functional": true,
+        "data_access": false,
+        "controls_functional": false,
         "no_auth_errors": true,
-        "navigation_accessible": true
+        "navigation_accessible": true,
+        "unique_screenshot": false
       },
       "details": {
         "current_url": "http://127.0.0.1:5174/#/consent",
         "mounted_heading": "consent",
+        "error_detected": ".alert-error:not(.empty-state)",
         "data_selector": ".form-panel",
-        "control_selector": "section.module button:not(.nav-link)"
+        "data_preview": "Create Consent Record\nContact ID *\nStatus *\nUNKNOWN\nGRANTED\nREVOKED\nEXPIRED\nOPTED_OUT\nPENDING_VERIFICATION\nProvenance *\nEXPLICIT OPT IN\nIMPLIED BUSINESS RELATIONSHIP\nLEGITIMATE INTEREST\nCONTRACTUAL NE",
+        "has_error": true,
+        "has_loading": false,
+        "controls": {
+          "found_selector": "section.module button:not(.nav-link)"
+        },
+        "duplicate_screenshot": true,
+        "duplicate_of": "lead-hunter_mobile"
       },
-      "overall": true
+      "overall": false
     },
     "telephony": {
       "workspace": "telephony",
@@ -272,15 +367,23 @@
         "data_access": true,
         "controls_functional": true,
         "no_auth_errors": true,
-        "navigation_accessible": true
+        "navigation_accessible": true,
+        "unique_screenshot": false
       },
       "details": {
         "current_url": "http://127.0.0.1:5174/#/telephony",
         "mounted_heading": "telephony",
         "data_selector": ".form-panel",
-        "control_selector": "section.module button:not(.nav-link)"
+        "data_preview": "Create New Simulation Call\nCampaign ID *\nDirection\nOutbound\nInbound\nFrom Number *\nTo Number *\nContact ID (optional)\nInitial State\nINITIATED\nRINGING\nANSWERED\nIN_PROGRESS\nHOLD\nTRANSFERRING\nENDED\nFAILED\n",
+        "has_error": false,
+        "has_loading": false,
+        "controls": {
+          "found_selector": "section.module button:not(.nav-link)"
+        },
+        "duplicate_screenshot": true,
+        "duplicate_of": "lead-hunter_mobile"
       },
-      "overall": true
+      "overall": false
     },
     "call-history": {
       "workspace": "call-history",
@@ -289,18 +392,24 @@
       "checks": {
         "route_correct": true,
         "component_mounted": true,
-        "data_access": true,
+        "data_access": false,
         "controls_functional": true,
         "no_auth_errors": true,
-        "navigation_accessible": true
+        "navigation_accessible": true,
+        "unique_screenshot": false
       },
       "details": {
         "current_url": "http://127.0.0.1:5174/#/call-history",
         "mounted_heading": "call-history",
-        "data_selector": "section.module > div",
-        "control_selector": "button:has-text(\"Schedule\")"
+        "has_error": false,
+        "has_loading": false,
+        "controls": {
+          "found_selector": "button:has-text(\"Schedule\")"
+        },
+        "duplicate_screenshot": true,
+        "duplicate_of": "lead-hunter_mobile"
       },
-      "overall": true
+      "overall": false
     },
     "human-escalation": {
       "workspace": "human-escalation",
@@ -309,26 +418,32 @@
       "checks": {
         "route_correct": true,
         "component_mounted": true,
-        "data_access": true,
+        "data_access": false,
         "controls_functional": true,
         "no_auth_errors": true,
-        "navigation_accessible": true
+        "navigation_accessible": true,
+        "unique_screenshot": false
       },
       "details": {
         "current_url": "http://127.0.0.1:5174/#/human-escalation",
         "mounted_heading": "human-escalation",
-        "data_selector": "section.module > div",
-        "control_selector": "button:has-text(\"Schedule\")"
+        "has_error": false,
+        "has_loading": false,
+        "controls": {
+          "found_selector": "button:has-text(\"Schedule\")"
+        },
+        "duplicate_screenshot": true,
+        "duplicate_of": "lead-hunter_mobile"
       },
-      "overall": true
+      "overall": false
     }
   },
   "summary": {
-    "desktop_passed": 8,
+    "desktop_passed": 4,
     "desktop_total": 8,
-    "mobile_passed": 8,
+    "mobile_passed": 1,
     "mobile_total": 8,
-    "overall_passed": 16,
+    "overall_passed": 5,
     "overall_total": 16
   }
 }

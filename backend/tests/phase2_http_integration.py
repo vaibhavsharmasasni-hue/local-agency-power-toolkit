@@ -57,7 +57,7 @@ TENANT_NAME = "QA Integration Tenant"
 CUSTOMER_ID = "qa-customer-001"
 OPPORTUNITY_ID = f"opp-{uuid.uuid4().hex[:12]}"
 REVIEWER_USERNAME = "qa_reviewer"
-REVIEWER_PASSWORD = "QaReviewerPass123!"
+REVIEWER_PASSWORD = os.environ.get("QA_REVIEWER_PASSWORD", "")
 
 
 class IntegrationFailure(Exception):

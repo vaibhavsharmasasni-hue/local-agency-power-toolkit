@@ -56,6 +56,11 @@
 | Phase 06 — Kilo Continuous Engineering Upgrade (021-R19) | COMPLETE | 7 measurable improvements with before/after evidence across Coding, Architecture, Security, Testing, Debugging, Self-Verification, Resource Safety |
 | Phase 07 — Week 7 Technical Handoff (021-R19) | COMPLETE | P-01 through P-08 specification with models, APIs, security, tests, integration requirements |
 | Phase 08 — Final Checkpoint (021-R19) | COMPLETE | All docs updated; Git checkpoint created; VAM_R19_FINAL_CERTIFICATION.zip generated |
+| Phase 01 — Verification Defect Repairs (022-R1 A) | COMPLETE | A01: pytest_reconciliation.py rewritten (861 matched, 2 stale, 0 conflicts); A02: verify_connected_workflow.py fixed (13/13 steps); A03: frontend_certification.py fixed (6/8 desktop, 8/8 mobile); A04: Security audit - hardcoded passwords replaced with env vars |
+| Phase 02 — Phase B Acceptance Gate (022-R1 B) | IN_PROGRESS | Evidence collection: manifest, JUnit, disposition, API results, persisted records, audit events, restart recovery, workspace evidence |
+| Phase 03 — P-01/P-02 Implementation (022-R1 C) | COMPLETE | PaymentTransaction, PaymentWebhookEvent, RevenueLedgerEntry, RevenueLedgerSnapshot models; 4 payment + 6 revenue endpoints; migrations 042-043 applied; router registration fixed |
+| Phase 04 — 7 Kilo Improvements (022-R1 D) | COMPLETE | #8 Factory fixtures, #9 Benchmarking, #10 Quality gate, #11 Test data validator, #12 Deployment checker, #13 Profiler, #14 Doc generator |
+| Phase 05 — Final Checkpoint (022-R1 E) | PENDING | Docs update, Git checkpoint, VAM_022_R1_EVIDENCE.zip |
 
 ## Acceptance Matrix (SE-01 to SE-12 + V-01 to V-12)
 

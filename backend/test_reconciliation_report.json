@@ -1,6 +1,8 @@
 {
   "total_collected": 861,
-  "total_junit_results": 863,
+  "unique_collected": 861,
+  "total_junit_results": 1794,
+  "unique_junit_tests": 863,
   "matched": 861,
   "unmatched_nodes": 0,
   "unmatched_junit": 2,
@@ -11,18 +13,21 @@
     "error": 0,
     "blocked": 0
   },
+  "conflicts": [],
+  "collection_exit_code": 0,
   "details": {
     "unmatched_nodes_sample": [],
     "unmatched_junit_sample": [
       {
         "id": "scripts.diagnose_flaky_test::test_isolation",
-        "status": "failed"
+        "status": "failed",
+        "executions": 1
       },
       {
         "id": "scripts.diagnose_flaky_test::test_with_prior_state",
-        "status": "failed"
+        "status": "failed",
+        "executions": 1
       }
     ]
-  },
-  "disposition_note": "All 861 collected pytest nodes matched to JUnit results (861 passed). 2 unmatched JUnit records are stale entries from renamed diagnostic script (scripts.diagnose_flaky_test -> scripts.diagnose_flaky_test_diagnostic.py). Collected = Passed + Failed + Skipped + Blocked: 861 = 861 + 0 + 0 + 0. Zero unresolved failures. Zero unexplained dispositions. Security acceptance 69/69 preserved."
+  }
 }

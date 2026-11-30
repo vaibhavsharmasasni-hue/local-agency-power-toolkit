@@ -8,7 +8,7 @@ Wires together:
 No outreach, calling, payment, or AI agent logic is implemented here.
 """
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
@@ -18,6 +18,40 @@ from app.api.v1 import api_router
 from app.core.config import settings
 from app.core.rate_limit import limiter
 from app.database import init_db
+
+
+def _register_api_routes(app: FastAPI) -> None:
+    """Register all API routes from api_router with /api/v1 prefix.
+    
+    FastAPI's include_router doesn't recursively flatten nested _IncludedRouter
+    objects, so we manually extract routes with their prefixes and register
+    them directly on the app's router.
+    """
+    for included in api_router.routes:
+        if hasattr(included, 'include_context'):
+            ctx = included.include_context
+            prefix = ctx.prefix
+            orig_router = ctx.included_router
+            
+            for route in orig_router.routes:
+                if hasattr(route, 'path') and hasattr(route, 'methods'):
+                    app.router.add_api_route(
+                        path="/api/v1" + prefix + route.path,
+                        endpoint=route.endpoint,
+                        methods=route.methods,
+                        response_model=route.response_model,
+                        status_code=route.status_code,
+                        tags=route.tags,
+                        summary=route.summary,
+                        description=route.description,
+                        response_description=route.response_description,
+                        responses=route.responses,
+                        deprecated=route.deprecated,
+                        operation_id=route.operation_id,
+                        response_class=route.response_class,
+                        name=route.name,
+                        include_in_schema=route.include_in_schema,
+                    )
 
 
 def create_app() -> FastAPI:
@@ -56,7 +90,8 @@ def create_app() -> FastAPI:
         """Run database migrations on startup (development convenience)."""
         init_db()
 
-    app.include_router(api_router, prefix="/api/v1")
+    # Register API routes directly (bypasses include_router nesting issue)
+    _register_api_routes(app)
 
     @app.get("/health", tags=["health"])
     def health() -> dict:

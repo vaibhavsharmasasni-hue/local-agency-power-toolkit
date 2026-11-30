@@ -35,6 +35,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, UUIDPk, CreatedUtc, UpdatedUtc
+from sqlalchemy.orm import relationship
 
 
 class CallDirection(str, Enum):
@@ -118,7 +119,14 @@ class CallRecord(Base):
     created_by: Mapped[str] = mapped_column(String(36), nullable=False)
     created_at: Mapped[CreatedUtc]
     updated_at: Mapped[UpdatedUtc]
-
+    
+    # Relationships
+    payment_transactions: Mapped[list["PaymentTransaction"]] = relationship(
+        "PaymentTransaction",
+        back_populates="call_record",
+        lazy="selectin"
+    )
+    
     def __init__(self, **kwargs):
         if "dnc_checked" not in kwargs:
             kwargs["dnc_checked"] = False

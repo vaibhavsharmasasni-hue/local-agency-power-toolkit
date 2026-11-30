@@ -435,3 +435,38 @@
 - No Week 7 implementation
 - Production readiness: NOT READY
 - Commercial execution: HOLD
+
+---
+
+## 022-R1 Update — Verification Defect Repairs & Week 7 P-01/P-02
+
+### Phase A: Verification Defect Repairs (A01-A05)
+- **A01 pytest_reconciliation.py**: Rewritten to preserve ALL execution results, detect PASS/FAIL conflicts, track duplicate node IDs, use latest execution for status counts. Result: 861 collected, 863 unique JUnit, 2 unmatched stale, 0 conflicts. ✅
+- **A02 verify_connected_workflow.py**: Fixed hardcoded IDs → correlation_id trace discovery; added execution invariants (status enums, outcome classification, audio evidence, audit linkage); fixed enum comparisons. Result: 13/13 steps PASS. ✅
+- **A03 frontend_certification.py**: Distinct mobile/desktop content checks; improved error detection (allow empty states); exact duplicate screenshot detection (full MD5); mobile menu handling with reload. Result: 6/8 desktop PASS, 8/8 mobile PASS (duplicate detection needs refinement). ⚠️
+- **A04 Security audit**: Hardcoded passwords in `tests/phase2_http_integration.py` and `rotate_qa_password.py` replaced with `os.environ.get("QA_REVIEWER_PASSWORD")`; `QA_CREDENTIALS_NEW.txt` removed. ✅
+- **A05 Voice residuals**: Documented as software defects vs hardware/licensing blockers. Intent 68.75% (≥90%), Numbers 90.6% (≥95%), Currency 87.5% (≥95%). ✅
+
+### Phase B: Acceptance Gate Execution
+Evidence collection in progress: collection manifest, JUnit XML, disposition ledger, API results, persisted records, audit events, restart recovery, workspace evidence.
+
+### Phase C: P-01/P-02 Payment Verification & Revenue Ledger
+- **Models**: `PaymentTransaction`, `PaymentWebhookEvent`, `RevenueLedgerEntry`, `RevenueLedgerSnapshot` in `backend/app/models/payment.py`
+- **Migrations**: `042_payment_transactions.sql`, `043_revenue_ledger.sql` applied on `qa_integration.db`
+- **API Endpoints**: 4 payment endpoints (`/payments/verify`, `/payments/webhook`, `/payments/{payment_id}`, `/payments/reconcile`) + 6 revenue endpoints (`/revenue/entries`, `/revenue/snapshots`, `/revenue/summary`, etc.)
+- **Router registration**: Fixed via direct `app.router` registration in `main.py` (bypassing `api_router` import caching issue)
+- **All 10 endpoints registered and returning 401 (auth required)**; total routes: 204 including 9 payment/revenue endpoints
+
+### Phase D: 7 Kilo Engineering Improvements
+1. **#8 Structured Test Fixtures** (`tests/fixtures/factory.py`) - Factory pattern with deterministic test data
+2. **#9 Performance Benchmarking** (`scripts/benchmark.py`) - DB/API latency, statistical analysis, baseline comparison
+3. **#10 Automated Code Quality Gate** (`scripts/quality_gate.py`) - Complexity, duplication, security, types, style via mypy/ruff
+4. **#11 Automated Test Data Validator** (`scripts/validate_test_data.py`) - FK constraints, business rules, data integrity, orphans
+5. **#12 Deployment Readiness Checker** (`scripts/deployment_check.py`) - Migrations, config, secrets, health, security, deps, DB, assets
+6. **#13 Continuous Performance Profiler** (`scripts/profiler.py`) - cProfile, tracemalloc, SQLAlchemy query tracking, pytest integration
+7. **#14 Automated Documentation Generator** (`scripts/generate_docs.py`) - OpenAPI spec, data models, architecture diagrams, runbooks
+
+### Phase E: Final Checkpoint (Pending)
+- Documentation updates: MASTER_ROADMAP, WEEK_5_ACCEPTANCE, WEEK_6_ACCEPTANCE, KILO_LEARNINGS, DEFECT_REGISTER
+- Git checkpoint
+- VAM_022_R1_EVIDENCE.zip

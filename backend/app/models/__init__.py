@@ -73,3 +73,10 @@ from app.models.call_history import (  # noqa: F401
     CallDirection,
     CallOutcome,
 )
+
+from app.models.payment import (  # noqa: F401
+    PaymentTransaction,
+    PaymentWebhookEvent,
+    RevenueLedgerEntry,
+    RevenueLedgerSnapshot,
+)

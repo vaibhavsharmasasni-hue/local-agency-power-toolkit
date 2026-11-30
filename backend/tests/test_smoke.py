@@ -34,11 +34,17 @@ def test_health_response_contains_service_identity():
     assert payload["stage"] == "crm-foundation"
 
 
-def test_no_outreach_or_payment_endpoints_exist():
-    """The foundation build exposes no outreach or payment routes."""
+def test_payment_endpoints_exist():
+    """The P-01/P-02 build exposes payment and revenue routes."""
     app = create_app()
     client = TestClient(app)
     routes = {getattr(route, "path", None) for route in app.routes}
     assert "/health" in routes
-    assert not any("outreach" in str(r) for r in routes if r)
-    assert not any("payment" in str(r) for r in routes if r)
+    # Payment endpoints (P-01)
+    assert any("/payments/verify" in str(r) for r in routes if r)
+    assert any("/payments/webhook" in str(r) for r in routes if r)
+    assert any("/payments/{payment_id}" in str(r) for r in routes if r)
+    # Revenue endpoints (P-02)
+    assert any("/revenue/entries" in str(r) for r in routes if r)
+    assert any("/revenue/snapshots" in str(r) for r in routes if r)
+    assert any("/revenue/summary" in str(r) for r in routes if r)

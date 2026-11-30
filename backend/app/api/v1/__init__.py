@@ -40,6 +40,8 @@ from app.api.v1 import (
     simulation,
     settings,
     webhooks,
+    payments,
+    revenue,
 )
 
 api_router = APIRouter()
@@ -182,6 +184,14 @@ api_router.include_router(
 
 api_router.include_router(
     webhooks.router, tags=["webhooks"]
+)
+
+api_router.include_router(
+    payments.router, prefix="/payments", tags=["payments"]
+)
+
+api_router.include_router(
+    revenue.router, prefix="/revenue", tags=["revenue"]
 )
 
 api_router.include_router(

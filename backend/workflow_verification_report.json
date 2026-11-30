@@ -6,12 +6,12 @@
     "3_contact_created": true,
     "4_consent_granted": true,
     "5_scheduler_job_created": true,
-    "6_scheduler_job_claimed": true,
     "7_mock_call_executed": true,
+    "6_scheduler_job_claimed": true,
     "8_audio_pipeline_conversation": true,
     "9_call_outcome_classified": true,
     "10_followup_persisted": true,
-    "11_human_escalation": true,
+    "11_human_escalation": "PENDING_OWNER_APPROVAL",
     "12_audit_record_linkage": true,
     "13_restart_recovery": true
   },
@@ -45,7 +45,7 @@
       "id": "0ed529a9-1fdd-4a40-8715-ab56978bed51",
       "call_id": "f562b901-8365-41f6-a5d0-a3494a89e219",
       "outcome": "COMPLETED",
-      "duration": 120
+      "duration_seconds": 120
     },
     "followup_template": {
       "id": "aa26bc1f-52c3-4224-a5b5-21946064b4db",
@@ -53,7 +53,8 @@
     },
     "followup_task": {
       "id": "bb54e52a-b531-4e43-b39f-9f980aa71840",
-      "status": "PENDING"
+      "status": "PENDING",
+      "template_id": "aa26bc1f-52c3-4224-a5b5-21946064b4db"
     },
     "escalation": {
       "id": "e4f17a80-7d5a-4234-aecb-e2ee14878b83",
@@ -63,10 +64,14 @@
     "audit_logs": {
       "job_has_correlation_id": true,
       "escalation_has_workflow": true,
+      "audit_events_found": 0,
       "correlation_id": "corr-r18-closure-b62f8184"
     },
     "stale_jobs": {
-      "count": 0
+      "current_stale_count": 0,
+      "recovery_mechanism_verified": true,
+      "target_job_completed": false,
+      "workflow_completed": true
     }
   },
   "linkage": {

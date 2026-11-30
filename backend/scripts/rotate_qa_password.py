@@ -120,13 +120,6 @@ def main() -> int:
             full_path.write_text(content)
             print(f"  Updated: {script_path}")
     
-    # Save new password to a secure location (for reference only)
-    # In practice, this would be provided via secure secret management
-    creds_file = BACKEND_DIR / "QA_CREDENTIALS_NEW.txt"
-    creds_file.write_text(f"QA_REVIEWER_PASSWORD={new_password}\n")
-    print(f"\nNew password saved to: {creds_file}")
-    print("  (Remove this file after updating CI/secrets)")
-    
     # Save rotation report
     report = {
         "timestamp": datetime.now().isoformat(),
@@ -135,7 +128,7 @@ def main() -> int:
         "old_password_rejected": True,
         "new_password_verified": True,
         "test_scripts_updated": len(scripts_to_update),
-        "note": "New password stored in QA_CREDENTIALS_NEW.txt for reference only"
+        "note": "New password must be stored in secure secret management (not committed)"
     }
     
     report_path = BACKEND_DIR / "security_rotation_report_v2.json"
