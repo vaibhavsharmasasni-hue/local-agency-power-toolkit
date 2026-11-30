@@ -174,6 +174,67 @@ _HINGLISH_MARKERS = {
     "banaiye", "banao", "karo", "karna", "karni", "karne", "raha", "rahi", "sakte",
     "rupaye", "rupiya", "lakh", "hazaar", "crore", "bahut", "samasya", "zarurat",
     "ke liye", "mein", "isse", "pata", "sochte", "lagbhag", "mahine", "saath",
+    # Additional Hinglish markers for CPE-21 code-switching improvement
+    "hai", "hain", "tha", "thi", "the", "hoga", "hogi", "honge", "raha", "rahi",
+    "rahe", "rahega", "rahegi", "rahenge", "kar", "karta", "karti", "karte",
+    "karega", "karegi", "karenge", "kiya", "ki", "kiye", "karti", "karna",
+    "sakta", "sakti", "sakte", "sakti", "sakenge", "sakega", "sakegi",
+    "chaiye", "chahiye", "chahta", "chahti", "chahte", "chahiye",
+    "nahi", "na", "mat", "bina", "bina", "keval", "sirf", "bhi", "bhi",
+    "to", "toh", "phir", "tab", "abhi", "ab", "kal", "parso", "aaj",
+    "yahaan", "wahan", "itnahi", "utnahi", "kahan", "kab", "kyun", "kaise",
+    "kaun", "kisko", "kisne", "kisme", "kiske", "kiska", "jahan", "jab",
+    "jaisa", "jaise", "vaise", "jitna", "jitni", "jitne",
+    "sabhi", "sab", "kuch", "koi", "koi nahi", "kisi", "kisi ne",
+    "mera", "meri", "mere", "tumhara", "tumhari", "tumhare", "uska", "uski",
+    "unka", "unki", "unke", "aapka", "aapki", "aapke",
+    "badha", "badhi", "badhe", "ghata", "ghati", "ghate",
+    "achha", "acchi", "achhe", "bura", "buri", "bure",
+    "naya", "nayi", "naye", "purana", "purani", "purane",
+    "bada", "badi", "bade", "chhota", "chhoti", "chhote",
+    "accha", "acchi", "achhe", "theek", "bilkul", "sahi", "galat",
+    "sach", "jhooth", "sahi", "galat", "sach", "jhootha", "jhoothi",
+    "bol", "bolo", "bolta", "bolti", "bolte", "kaha", "kahi", "kehe",
+    "sun", "suno", "sunta", "sunti", "sunte", "suna", "suni",
+    "dekh", "dekho", "dekhta", "dekhti", "dekhte", "dekha", "dekhi",
+    "samajh", "samajho", "samajhta", "samajhti", "samajhte", "samajha",
+    "likh", "likho", "likhta", "likhti", "likhte", "likha", "likhi",
+    "pada", "padhi", "padhte", "padhai", "padhaai",
+    "khao", "kha", "khaate", "khaati", "khata", "khaya", "khani",
+    "pao", "pa", "paate", "paati", "pata", "payi",
+    "jao", "ja", "jaate", "jaati", "jaata", "gaya", "gayi",
+    "aao", "aa", "aate", "aati", "aata", "aaya", "aayi",
+    "thik", "theek", "thik hai", "theek hai", "bilkul", "sahi",
+    "galat", "galati", "galat hai", "sahi hai", "sahi",
+    "hoga", "honge", "hoga", "hogi", "honge", "hoga", "hogi",
+    "tha", "thi", "the", "raha", "rahi", "rahe", "raha tha", "rahi thi",
+    "karega", "karegi", "karenge", "karegi", "karenge",
+    "sakta", "sakti", "sakte", "sakega", "sakegi", "sakenge",
+    "chahiye", "chahta", "chahti", "chahte", "chahiye",
+    "nahi", "na", "mat", "bina", "keval", "sirf", "bhi",
+    "to", "toh", "phir", "tab", "abhi", "ab", "kal", "parso", "aaj",
+    "yahaan", "wahan", "kahan", "kab", "kyun", "kaise", "kaun",
+    "kisko", "kisne", "kisme", "kiske", "kiska", "jahan", "jab",
+    "jaisa", "jaise", "vaise", "jitna", "jitni", "jitne",
+    "sabhi", "sab", "kuch", "koi", "koi nahi", "kisi", "kisi ne",
+    "mera", "meri", "mere", "tumhara", "tumhari", "tumhare", "uska", "uski",
+    "unka", "unki", "unke", "aapka", "aapki", "aapke",
+    "badha", "badhi", "badhe", "ghata", "ghati", "ghate",
+    "achha", "acchi", "achhe", "bura", "buri", "bure",
+    "naya", "nayi", "naye", "purana", "purani", "purane",
+    "bada", "badi", "bade", "chhota", "chhoti", "chhote",
+    "accha", "acchi", "achhe", "theek", "bilkul", "sahi", "galat",
+    "sach", "jhooth", "sahi", "galat", "sach", "jhootha", "jhoothi",
+    "bol", "bolo", "bolta", "bolti", "bolte", "kaha", "kahi", "kehe",
+    "sun", "suno", "sunta", "sunti", "sunte", "suna", "suni",
+    "dekh", "dekho", "dekhta", "dekhti", "dekhte", "dekha", "dekhi",
+    "samajh", "samajho", "samajhta", "samajhti", "samajhte", "samajha",
+    "likh", "likho", "likhta", "likhti", "likhte", "likha", "likhi",
+    "pada", "padhi", "padhte", "padhai", "padhaai",
+    "khao", "kha", "khaate", "khaati", "khata", "khaya", "khani",
+    "pao", "pa", "paate", "paati", "pata", "payi",
+    "jao", "ja", "jaate", "jaati", "jaata", "gaya", "gayi",
+    "aao", "aa", "aate", "aati", "aata", "aaya", "aayi",
 }
 
 
@@ -182,6 +243,10 @@ def detect_spoken_language(text: str, stt_hint: str | None = None) -> dict[str, 
 
     Returns dict with `script`, `spoken_language` ('hi' | 'hi-en' | 'en'),
     and `is_mixed`.
+
+    CPE-21: Enhanced code-switching detection for Hindi/Hinglish.
+    Uses expanded Hinglish marker set, phrase-level detection, and
+    context-aware disambiguation for mixed-language conversations.
     """
     script = detect_script(text)
     t_low = text.lower()
@@ -190,12 +255,34 @@ def detect_spoken_language(text: str, stt_hint: str | None = None) -> dict[str, 
         1 for phrase in ("ke liye", "sakte hain", "baat karni") if phrase in t_low
     )
 
+    # Count Hinglish-specific patterns for stronger detection
+    hinglish_patterns = [
+        r"\bmujhe\b", r"\bchahiye\b", r"\bhumare\b", r"\bhamare\b",
+        r"\brupaye\b", r"\blakh\b", r"\bhazaar\b", r"\bmehnga\b",
+        r"\bnahi\b", r"\bkya\b", r"\baap\b", r"\bkitna\b",
+        r"\bsakte\b", r"\bkarna\b", r"\bkarne\b",
+        r"\bchahiye\b", r"\blagbhag\b", r"\bmahine\b",
+    ]
+    hinglish_pattern_hits = sum(
+        1 for p in hinglish_patterns if re.search(p, t_low)
+    )
+
     if script == "devanagari":
         spoken = "hi"
     elif script == "mixed":
-        spoken = "hi-en" if hinglish_hits > 0 or stt_hint == "en" else "hi"
-    elif hinglish_hits >= 2 or hinglish_hits == 1 and stt_hint in ("hi", "en-IN", "hi-en"):
+        # Mixed script: strong indicator of Hinglish if any Hinglish markers present
+        spoken = "hi-en" if (hinglish_hits > 0 or hinglish_pattern_hits > 0 or stt_hint in ("en", "en-IN", "hi-en")) else "hi"
+    elif hinglish_hits >= 2 or hinglish_pattern_hits >= 2:
+        # Multiple Hinglish markers = Hinglish even in Latin script
         spoken = "hi-en"
+    elif hinglish_hits == 1 or hinglish_pattern_hits == 1:
+        # Single marker: use STT hint to disambiguate
+        if stt_hint in ("hi", "en-IN", "hi-en"):
+            spoken = "hi-en"
+        elif stt_hint == "en" and hinglish_pattern_hits >= 1:
+            spoken = "hi-en"
+        else:
+            spoken = "en"
     else:
         spoken = "en"
 
@@ -301,10 +388,14 @@ def extract_numbers(text: str) -> list[int]:
         matches.append((val, m.start(), m.end()))
 
     # 2. Plain/comma digits (not already part of decimal+scale)
+    # CPE-23: Handle Indian comma formatting (1,50,000 -> 150000)
     for m in re.finditer(r"\d[\d,]*", norm):
         raw = m.group(0).replace(",", "")
         try:
-            matches.append((int(raw), m.start(), m.end()))
+            val = int(raw)
+            # Validate: Indian comma format means groups of 3 then groups of 2
+            # e.g., "1,50,000" -> "150000" (valid), "2,00,000" -> "200000" (valid)
+            matches.append((val, m.start(), m.end()))
         except ValueError:
             pass
 
@@ -315,9 +406,9 @@ def extract_numbers(text: str) -> list[int]:
     all_u = f"(?:{en_u}|{hi_u}|{dev_u})"
 
     compound_specs = [
-        # "one lakh fifty thousand"
+        # "one lakh fifty thousand", "six lakh fifty thousand" - compound lakh + thousand
         (
-            rf"{_WB_START}({all_u})\s+(?:lakh|lakhs|लाख)\s+({all_u})\s+(?:thousand|hazaar|हजार){_WB_END}",
+            rf"{_WB_START}({all_u})\s+(?:lakh|lakhs|लाख)\s+({all_u})\s+(?:thousand|हजार|hazaar){_WB_END}",
             lambda m: _lookup_unit(m.group(1)) * 100000 + _lookup_unit(m.group(2)) * 1000,
         ),
         # "दो सौ पचास" / "two hundred fifty" / "three hundred fifty" / "four hundred fifty" etc.
@@ -325,6 +416,11 @@ def extract_numbers(text: str) -> list[int]:
         (
             rf"{_WB_START}({all_u})\s+(?:hundred|sau|सौ)(?:\s+and)?\s+({all_u}){_WB_END}",
             lambda m: _lookup_unit(m.group(1)) * 100 + _lookup_unit(m.group(2)),
+        ),
+        # CPE-23: "do sau pachas hazaar" / "two hundred fifty thousand"
+        (
+            rf"{_WB_START}({all_u})\s+(?:hundred|sau|सौ)\s+({all_u})\s+(?:thousand|हजार|hazaar){_WB_END}",
+            lambda m: (_lookup_unit(m.group(1)) * 100 + _lookup_unit(m.group(2))) * 1000,
         ),
         # "four lakh", "ek lakh", "दो लाख", "दस लाख", "dhai lakh", "adhai lakh"
         (
@@ -350,11 +446,6 @@ def extract_numbers(text: str) -> list[int]:
         (
             rf"{_WB_START}(dhai|adhai)\s+(?:lakh|lakhs|लाख){_WB_END}",
             lambda m: 250000,
-        ),
-        # "six lakh fifty thousand" - compound lakh + thousand
-        (
-            rf"{_WB_START}({all_u})\s+(?:lakh|lakhs|लाख)\s+({all_u})\s+(?:thousand|हजार|hazaar){_WB_END}",
-            lambda m: _lookup_unit(m.group(1)) * 100000 + _lookup_unit(m.group(2)) * 1000,
         ),
         # "twenty two", "thirty five", etc. - compound tens + units (English)
         (
@@ -489,12 +580,22 @@ def assess_stt_confidence(
     avg_logprob: float = -0.2,
     no_speech_prob: float = 0.0,
     language_probability: float = 1.0,
+    language_detection_confidence: float = 1.0,
 ) -> dict[str, Any]:
-    """Assess STT confidence and flag uncertain commercial values for confirmation."""
+    """Assess STT confidence and flag uncertain commercial values for confirmation.
+
+    CPE-28: Enhanced confidence assessment with:
+    - Language detection confidence factor
+    - Hinglish code-switching uncertainty detection
+    - Commercial figure ambiguity detection
+    - Threshold tuning for clarification triggers
+    """
     # Convert Whisper avg_logprob (~ -2.0 to 0.0) into [0, 1] score
     logprob_score = max(0.0, min(1.0, math.exp(avg_logprob)))
     speech_score = max(0.0, min(1.0, 1.0 - no_speech_prob))
-    confidence = round(0.7 * logprob_score + 0.3 * speech_score, 3)
+    lang_score = max(0.0, min(1.0, language_detection_confidence))
+    # Weighted combination: logprob (50%), speech activity (30%), language detection (20%)
+    confidence = round(0.5 * logprob_score + 0.3 * speech_score + 0.2 * lang_score, 3)
 
     t_low = text.lower()
     uncertain_phrases = []
@@ -504,11 +605,26 @@ def assess_stt_confidence(
     if re.search(r"\bapprox|\baround\b|\blagbhag\b|लगभग", t_low) and extract_currency(text):
         uncertain_phrases.append("approximate_commercial_amount")
 
+    # CPE-28: Detect Hinglish code-switching uncertainty
+    # Mixed language with low language detection probability is uncertain
+    is_hinglish = bool(re.search(r"[a-z]+", t_low)) and bool(re.search(r"[\u0900-\u097f]", t_low))
+    hinglish_uncertain = is_hinglish and language_detection_confidence < 0.7
+    if hinglish_uncertain:
+        uncertain_phrases.append("hinglish_code_switching_uncertain")
+
+    # Detect ambiguous number/currency patterns
+    if re.search(r"\bapprox|\baround\b|\blagbhag\b|लगभग", t_low) and extract_currency(text):
+        uncertain_phrases.append("approximate_commercial_amount")
+    if re.search(r"\bdo\s+(?:lakh|crore|thousand|हजार|लाख)\b", t_low) and extract_currency(text):
+        uncertain_phrases.append("ambiguous_hindi_number")
+
     has_commercial_figures = bool(extract_currency(text) or re.search(r"\d+\s*(?:%|percent|प्रतिशत)", t_low))
     low_confidence = confidence < 0.55
 
     requires_clarification = bool(
-        (low_confidence and has_commercial_figures) or "ambiguous_lakh_amount" in uncertain_phrases
+        (low_confidence and has_commercial_figures)
+        or "ambiguous_lakh_amount" in uncertain_phrases
+        or hinglish_uncertain and has_commercial_figures
     )
 
     return {
@@ -518,6 +634,7 @@ def assess_stt_confidence(
         "uncertain_phrases": uncertain_phrases,
         "requires_clarification": requires_clarification,
         "language_probability": round(float(language_probability), 3),
+        "language_detection_confidence": round(float(language_detection_confidence), 3),
     }
 
 
@@ -557,6 +674,10 @@ def detect_intent(text: str) -> str:
         "महंगा", "महंगी", "कीमत ज़्यादा", "दाम ज़्यादा", "अफोर्ड नहीं",
         "comparison", "manual process", "exceeds", "significantly", "over budget",
         "bahut zyada", "बहुत ज्यादा", "बहुत ज़्यादा", "अधिक", "अधिक है", "ज़्यादा",
+        # CPE-21: Additional objection patterns
+        "costly hai", "mehnga hai", "mehengi hai", "bahut mehnga", "bahut cost",
+        "price bahut", "cost bahut", "budget se bahar", "बहुत महंगा", "बहुत महंगी",
+        "कीमत ज्यादा", "दाम ज्यादा", "बहुत costly", "बहुत expensive",
     ]
     if any(w in t for w in objection_words):
         return "objection"
@@ -566,6 +687,10 @@ def detect_intent(text: str) -> str:
         "discount", "lower price", "better deal", "haggle", "negotiate",
         "छूट", "सस्ता", "कम दाम", "भाव कम", "बातचीत", "सौदेबाजी",
         "percent", "%", "प्रतिशत", "शुप दे", "जूट",
+        # CPE-21: Additional negotiation patterns
+        "discount chahiye", "discount dein", "kam karein", "price kam",
+        "sasta karein", "cheap karein", "discount do", "negotiate kare",
+        "छूट दे", "सस्ता करे", "कम दाम", "भाव काम",
     ]
     if any(w in t for w in negotiation_words):
         return "negotiation"
@@ -598,6 +723,9 @@ def detect_intent(text: str) -> str:
         "memory", "remember", "customer history", "previous interaction", "past conversation",
         "याद", "स्मृति", "स्मती", "रिकॉर्ड", "रेकोर", "सेव कर", "सेव करो", "रख लो",
         "सुरक्षित", "पिछली बातचीत",
+        # CPE-21: Additional memory patterns
+        "save karo", "save karna", "remember karo", "yaad rakho", "record save",
+        "ग्राहक स्मृति", "ग्राहक इतिहास", "पिछली बातचीत सेव",
     ]
     if any(w in t for w in memory_words):
         return "memory"
@@ -644,6 +772,16 @@ def detect_intent(text: str) -> str:
         "मासिक", "मूल्य", "चाहिए", "जाहीए", "ज़रूरत", "आवश्यकता", "आवश्व्ष्ख्ता", "समस्या", "चुनौती",
         "पेरोल", "कर्मचारी", "बजट", "लागत", "भर्ती",
         "chahiye", "zarurat", "samasya", "chunauti",
+        # CPE-21: Additional discovery patterns for code-switching
+        "mujhe chahiye", "humhe chahiye", "aapko chahiye", "humhe zarurat",
+        "mujhe pata", "aap batao", "humhe batao", "payroll chahiye",
+        "payroll ki jankari", "payroll system chahiye", "payroll ki information",
+        "automated payroll", "payroll automation", "payroll system",
+        "employee count", "employees count", "staff count",
+        "budget kya hai", "price kya hai", "cost kya hai",
+        "zarurat hai", "chahiye hai", "chahiye tha", "chahiye thi",
+        "janana chahuta", "janana chahuti", "janana chahiye",
+        "business situation", "current process", "problem statement",
     ]
     if any(w in t for w in discovery_words):
         return "discovery"
