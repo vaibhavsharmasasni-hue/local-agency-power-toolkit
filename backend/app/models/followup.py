@@ -7,22 +7,24 @@ All operations are DRAFT mode - no live execution.
 
 from datetime import datetime
 from enum import Enum
-from typing import Optional, List
+from typing import Optional
 
 from sqlalchemy import (
+    Boolean,
     DateTime,
-    Enum as SQLEnum,
     ForeignKey,
     Index,
     Integer,
     String,
     Text,
-    Boolean,
     UniqueConstraint,
+)
+from sqlalchemy import (
+    Enum as SQLEnum,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.models.base import Base, UUIDPk, CreatedUtc, UpdatedUtc
+from app.models.base import Base, CreatedUtc, UpdatedUtc, UUIDPk
 from app.models.campaign import Campaign
 
 
@@ -80,7 +82,7 @@ class FollowUpTemplate(Base):
     tenant_id: Mapped[str] = mapped_column(
         String(36), ForeignKey("client_companies.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    campaign_id: Mapped[Optional[str]] = mapped_column(
+    campaign_id: Mapped[str | None] = mapped_column(
         String(36), ForeignKey("campaigns.id", ondelete="SET NULL"), nullable=True, index=True
     )
 
@@ -94,14 +96,14 @@ class FollowUpTemplate(Base):
     )
 
     # Content
-    subject_template: Mapped[Optional[str]] = mapped_column(Text, nullable=True)  # For email
+    subject_template: Mapped[str | None] = mapped_column(Text, nullable=True)  # For email
     body_template: Mapped[str] = mapped_column(Text, nullable=False)
-    variables: Mapped[Optional[str]] = mapped_column(Text, nullable=True)  # JSON schema of available variables
+    variables: Mapped[str | None] = mapped_column(Text, nullable=True)  # JSON schema of available variables
 
     # Configuration
     delay_hours: Mapped[int] = mapped_column(Integer, default=24, nullable=False)  # Delay from trigger
     priority: Mapped[int] = mapped_column(Integer, default=50, nullable=False)  # Within sequence
-    conditions: Mapped[Optional[str]] = mapped_column(Text, nullable=True)  # JSON conditions for use
+    conditions: Mapped[str | None] = mapped_column(Text, nullable=True)  # JSON conditions for use
 
     # Status - ALWAYS DRAFT for safety
     status: Mapped[FollowUpStatus] = mapped_column(
@@ -111,7 +113,7 @@ class FollowUpTemplate(Base):
     # Metadata
     version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
     created_by: Mapped[str] = mapped_column(String(36), nullable=False)
-    updated_by: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
+    updated_by: Mapped[str | None] = mapped_column(String(36), nullable=True)
 
     created_at: Mapped[CreatedUtc]
     updated_at: Mapped[UpdatedUtc]
@@ -163,11 +165,11 @@ class FollowUpSequence(Base):
 
     # Sequence identity
     name: Mapped[str] = mapped_column(String(100), nullable=False)
-    description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     # Trigger configuration
     trigger_type: Mapped[str] = mapped_column(String(50), nullable=False)  # "CALL_COMPLETED", "NO_ANSWER", "OBJECTION", "MANUAL"
-    trigger_conditions: Mapped[Optional[str]] = mapped_column(Text, nullable=True)  # JSON
+    trigger_conditions: Mapped[str | None] = mapped_column(Text, nullable=True)  # JSON
 
     # Sequence settings
     max_steps: Mapped[int] = mapped_column(Integer, default=5, nullable=False)
@@ -181,14 +183,14 @@ class FollowUpSequence(Base):
 
     # Metadata
     created_by: Mapped[str] = mapped_column(String(36), nullable=False)
-    updated_by: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
+    updated_by: Mapped[str | None] = mapped_column(String(36), nullable=True)
 
     created_at: Mapped[CreatedUtc]
     updated_at: Mapped[UpdatedUtc]
 
     # Relationships
     campaign: Mapped["Campaign"] = relationship("Campaign", lazy="selectin")
-    steps: Mapped[List["FollowUpSequenceStep"]] = relationship(
+    steps: Mapped[list["FollowUpSequenceStep"]] = relationship(
         "FollowUpSequenceStep", back_populates="sequence", lazy="selectin", cascade="all, delete-orphan"
     )
 
@@ -234,10 +236,10 @@ class FollowUpSequenceStep(Base):
 
     # Step ordering
     step_number: Mapped[int] = mapped_column(Integer, nullable=False)  # 1-based
-    delay_hours_override: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)  # Override template delay
+    delay_hours_override: Mapped[int | None] = mapped_column(Integer, nullable=True)  # Override template delay
 
     # Conditional execution
-    conditions: Mapped[Optional[str]] = mapped_column(Text, nullable=True)  # JSON conditions
+    conditions: Mapped[str | None] = mapped_column(Text, nullable=True)  # JSON conditions
 
     # Relationships
     sequence: Mapped["FollowUpSequence"] = relationship("FollowUpSequence", back_populates="steps", lazy="selectin")
@@ -265,13 +267,13 @@ class FollowUpTask(Base):
     tenant_id: Mapped[str] = mapped_column(
         String(36), ForeignKey("client_companies.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    campaign_id: Mapped[Optional[str]] = mapped_column(
+    campaign_id: Mapped[str | None] = mapped_column(
         String(36), ForeignKey("campaigns.id", ondelete="SET NULL"), nullable=True, index=True
     )
-    sequence_id: Mapped[Optional[str]] = mapped_column(
+    sequence_id: Mapped[str | None] = mapped_column(
         String(36), ForeignKey("followup_sequences.id", ondelete="SET NULL"), nullable=True, index=True
     )
-    template_id: Mapped[Optional[str]] = mapped_column(
+    template_id: Mapped[str | None] = mapped_column(
         String(36), ForeignKey("followup_templates.id", ondelete="SET NULL"), nullable=True, index=True
     )
 
@@ -279,13 +281,13 @@ class FollowUpTask(Base):
     contact_id: Mapped[str] = mapped_column(
         String(36), ForeignKey("contacts.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    opportunity_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True, index=True)
+    opportunity_id: Mapped[str | None] = mapped_column(String(36), nullable=True, index=True)
 
     # Task details
     channel: Mapped[FollowUpChannel] = mapped_column(SQLEnum(FollowUpChannel), nullable=False)
-    subject: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    subject: Mapped[str | None] = mapped_column(Text, nullable=True)
     body: Mapped[str] = mapped_column(Text, nullable=False)  # Rendered content
-    variables_used: Mapped[Optional[str]] = mapped_column(Text, nullable=True)  # JSON of resolved variables
+    variables_used: Mapped[str | None] = mapped_column(Text, nullable=True)  # JSON of resolved variables
 
     # Scheduling
     scheduled_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, index=True)
@@ -297,15 +299,15 @@ class FollowUpTask(Base):
     )
 
     # Execution tracking
-    executed_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
-    execution_result: Mapped[Optional[str]] = mapped_column(Text, nullable=True)  # JSON
-    error_message: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    executed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    execution_result: Mapped[str | None] = mapped_column(Text, nullable=True)  # JSON
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
     retry_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     max_retries: Mapped[int] = mapped_column(Integer, default=3, nullable=False)
 
     # Metadata
     created_by: Mapped[str] = mapped_column(String(36), nullable=False)
-    updated_by: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
+    updated_by: Mapped[str | None] = mapped_column(String(36), nullable=True)
 
     created_at: Mapped[CreatedUtc]
     updated_at: Mapped[UpdatedUtc]

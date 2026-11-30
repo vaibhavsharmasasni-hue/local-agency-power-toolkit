@@ -16,7 +16,7 @@ REQUIRES_HUMAN_REVIEW / INSUFFICIENT_INFORMATION / SOURCE_RESTRICTED.
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from typing import Any, Optional
+from typing import Any
 
 from app.models.research_candidate import ResearchCandidate
 from app.models.research_evidence import ResearchEvidence
@@ -37,7 +37,7 @@ def _now() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def _norm(v: Optional[str]) -> str:
+def _norm(v: str | None) -> str:
     return (v or "").strip().lower()
 
 
@@ -45,8 +45,8 @@ def screen_candidate(
     candidate: ResearchCandidate,
     evidence_rows: list[ResearchEvidence],
     *,
-    icp_assessment: Optional[dict] = None,
-    service_snapshot: Optional[dict] = None,
+    icp_assessment: dict | None = None,
+    service_snapshot: dict | None = None,
 ) -> dict[str, Any]:
     """Run negative screening. UNKNOWN is NOT a rejection.
 

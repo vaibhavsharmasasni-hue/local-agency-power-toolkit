@@ -1,9 +1,4 @@
-import json
-from typing import Any, Dict, List, Optional
-
-from sqlalchemy.orm import Session
-
-from app.crud.objection_handling import objection_record as or_crud
+from typing import Any
 
 OBJECTION_POLICY_VERSION = "1.0"
 
@@ -23,7 +18,7 @@ OBJECTION_KEYWORDS = {
 }
 
 
-def classify_objection(text: str) -> List[str]:
+def classify_objection(text: str) -> list[str]:
     lower = text.lower()
     categories = []
     for cat, keywords in OBJECTION_KEYWORDS.items():
@@ -40,9 +35,9 @@ def generate_objection_response(
     *,
     category: str,
     customer_statement: str,
-    approved_knowledge: Optional[Dict[str, Any]] = None,
-    conversation_context: Optional[List[Dict[str, Any]]] = None,
-) -> Dict[str, Any]:
+    approved_knowledge: dict[str, Any] | None = None,
+    conversation_context: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     ak = approved_knowledge or {}
     ctx = conversation_context or []
 

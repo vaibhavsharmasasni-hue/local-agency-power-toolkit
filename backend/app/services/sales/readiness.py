@@ -6,7 +6,7 @@ identity conflicts remain subject to appropriate review.
 """
 
 from datetime import datetime, timezone
-from typing import Any, Optional, List
+from typing import Any
 
 from app.services.sales.context import determine_readiness_state
 

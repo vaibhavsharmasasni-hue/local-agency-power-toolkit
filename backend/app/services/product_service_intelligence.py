@@ -1,13 +1,12 @@
 import json
-from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from sqlalchemy.orm import Session
 
 from app.crud.client_product_service import client_product_service_catalog
 from app.schemas.product_service_intelligence import (
-    ProductKnowledgeRetrievalResult,
     ClientProductServiceRead,
+    ProductKnowledgeRetrievalResult,
 )
 
 PRODUCT_SERVICE_POLICY_VERSION = "1.0"
@@ -35,7 +34,7 @@ def _parse_json_field(value: Any) -> Any:
     return value
 
 
-def _record_to_read_dict(record: Any) -> Dict[str, Any]:
+def _record_to_read_dict(record: Any) -> dict[str, Any]:
     def _parse(value):
         if isinstance(value, str):
             try:
@@ -99,31 +98,31 @@ def build_product_knowledge_record(
     category: str,
     description: str,
     version: str = "1.0",
-    features: Optional[List[str]] = None,
-    approved_benefits: Optional[List[str]] = None,
-    target_customers: Optional[List[str]] = None,
-    suitable_use_cases: Optional[List[str]] = None,
-    eligibility_criteria: Optional[List[str]] = None,
-    deliverables: Optional[List[str]] = None,
-    exclusions: Optional[List[str]] = None,
-    limitations: Optional[List[str]] = None,
-    dependencies: Optional[List[str]] = None,
-    approved_differentiators: Optional[List[str]] = None,
-    approved_faqs: Optional[List[Any]] = None,
-    supporting_evidence: Optional[List[str]] = None,
-    approved_pricing: Optional[float] = None,
+    features: list[str] | None = None,
+    approved_benefits: list[str] | None = None,
+    target_customers: list[str] | None = None,
+    suitable_use_cases: list[str] | None = None,
+    eligibility_criteria: list[str] | None = None,
+    deliverables: list[str] | None = None,
+    exclusions: list[str] | None = None,
+    limitations: list[str] | None = None,
+    dependencies: list[str] | None = None,
+    approved_differentiators: list[str] | None = None,
+    approved_faqs: list[Any] | None = None,
+    supporting_evidence: list[str] | None = None,
+    approved_pricing: float | None = None,
     currency: str = "USD",
-    pricing_model: Optional[str] = None,
-    pricing_conditions: Optional[List[str]] = None,
-    package_inclusions: Optional[List[str]] = None,
-    package_exclusions: Optional[List[str]] = None,
-    minimum_commitment: Optional[str] = None,
-    payment_terms: Optional[str] = None,
-    cancellation_terms: Optional[str] = None,
-    tax_information: Optional[str] = None,
-    discount_authority: Optional[str] = None,
-    escalation_rules: Optional[List[str]] = None,
-) -> Dict[str, Any]:
+    pricing_model: str | None = None,
+    pricing_conditions: list[str] | None = None,
+    package_inclusions: list[str] | None = None,
+    package_exclusions: list[str] | None = None,
+    minimum_commitment: str | None = None,
+    payment_terms: str | None = None,
+    cancellation_terms: str | None = None,
+    tax_information: str | None = None,
+    discount_authority: str | None = None,
+    escalation_rules: list[str] | None = None,
+) -> dict[str, Any]:
     return {
         "name": name,
         "category": category,
@@ -171,8 +170,8 @@ def retrieve_product_knowledge(
     db: Session,
     *,
     client_company_id: str,
-    opportunity_context: Optional[Dict[str, Any]] = None,
-    candidate_id: Optional[str] = None,
+    opportunity_context: dict[str, Any] | None = None,
+    candidate_id: str | None = None,
 ) -> ProductKnowledgeRetrievalResult:
     records = client_product_service_catalog.list_by_tenant(
         db, client_company_id, approval_status="APPROVED", knowledge_lifecycle="APPROVED",

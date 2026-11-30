@@ -4,13 +4,13 @@ Tenant-scoped, read-only endpoints for viewing evidence records
 associated with research candidates.
 """
 
-from typing import Any, Optional
+from typing import Any
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.api import deps
 from app.crud import research_evidence
-from app.models.research_evidence import ResearchEvidence
 from app.schemas.research_evidence import ResearchEvidenceRead
 
 router = APIRouter()

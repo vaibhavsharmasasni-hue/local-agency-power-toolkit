@@ -8,39 +8,31 @@ CSRF + appropriate permissions. Read-only monitoring endpoints require
 tenant scope only (server-resolved).
 """
 
-from typing import Any, Optional, List
 from datetime import datetime
-from fastapi import APIRouter, Depends, HTTPException, Query, status, Request
+from typing import Any
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.orm import Session
 
 from app.api import deps
-from app.core.config import settings
-from app.services.research.research_monitoring import (
-    get_research_monitoring,
-    ResearchMonitoring,
-    RESEARCH_MONITORING_POLICY_VERSION,
-)
-from app.services.research.research_feedback import (
-    get_research_feedback_service,
-    ResearchFeedbackService,
-    FEEDBACK_REASONS,
-)
 from app.schemas.research_monitoring import (
-    ResearchMonitoringSummary,
-    MetricResult,
-    ResearchQualityMetrics,
-    QualityMetric,
-    ResearchFeedbackSummary,
-    FeedbackReasonCount,
     LearningRecommendations,
-    LearningRecommendation,
-    ResearchHealthAlerts,
-    HealthAlert,
-    FeedbackQuery,
     MonitoringQuery,
+    PaginatedResearchFeedback,
     ResearchFeedbackCreate,
     ResearchFeedbackRead,
-    PaginatedResearchFeedback,
+    ResearchFeedbackSummary,
+    ResearchHealthAlerts,
+    ResearchMonitoringSummary,
+    ResearchQualityMetrics,
+)
+from app.services.research.research_feedback import (
+    FEEDBACK_REASONS,
+    get_research_feedback_service,
+)
+from app.services.research.research_monitoring import (
+    RESEARCH_MONITORING_POLICY_VERSION,
+    get_research_monitoring,
 )
 
 router = APIRouter()
@@ -59,9 +51,9 @@ def get_monitoring_summary(
     *,
     db: Session = Depends(deps.get_db),
     current_client_id: str = Depends(deps.get_current_client_id),
-    period_start: Optional[datetime] = Query(None),
-    period_end: Optional[datetime] = Query(None),
-    job_id: Optional[str] = Query(None),
+    period_start: datetime | None = Query(None),
+    period_end: datetime | None = Query(None),
+    job_id: str | None = Query(None),
 ) -> Any:
     """Return aggregated monitoring metrics for the current tenant.
 
@@ -90,8 +82,8 @@ def get_quality_metrics(
     *,
     db: Session = Depends(deps.get_db),
     current_client_id: str = Depends(deps.get_current_client_id),
-    period_start: Optional[datetime] = Query(None),
-    period_end: Optional[datetime] = Query(None),
+    period_start: datetime | None = Query(None),
+    period_end: datetime | None = Query(None),
 ) -> Any:
     """Return transparent quality metrics with documented denominators.
 
@@ -119,8 +111,8 @@ def get_feedback_summary(
     *,
     db: Session = Depends(deps.get_db),
     current_client_id: str = Depends(deps.get_current_client_id),
-    period_start: Optional[datetime] = Query(None),
-    period_end: Optional[datetime] = Query(None),
+    period_start: datetime | None = Query(None),
+    period_end: datetime | None = Query(None),
 ) -> Any:
     """Return summary of human feedback for the current tenant."""
     monitor = get_research_monitoring(db, current_client_id)
@@ -144,8 +136,8 @@ def get_learning_recommendations(
     *,
     db: Session = Depends(deps.get_db),
     current_client_id: str = Depends(deps.get_current_client_id),
-    period_start: Optional[datetime] = Query(None),
-    period_end: Optional[datetime] = Query(None),
+    period_start: datetime | None = Query(None),
+    period_end: datetime | None = Query(None),
 ) -> Any:
     """Return evidence-derived learning recommendations.
 
@@ -173,8 +165,8 @@ def get_health_alerts(
     *,
     db: Session = Depends(deps.get_db),
     current_client_id: str = Depends(deps.get_current_client_id),
-    period_start: Optional[datetime] = Query(None),
-    period_end: Optional[datetime] = Query(None),
+    period_start: datetime | None = Query(None),
+    period_end: datetime | None = Query(None),
 ) -> Any:
     """Return local health alerts based on measured conditions."""
     monitor = get_research_monitoring(db, current_client_id)
@@ -294,9 +286,9 @@ def list_feedback(
     request: Request,
     current_client_id: str = Depends(deps.get_current_client_id),
     reviewer: dict = Depends(deps.require_permission("REVIEW_CANDIDATE")),
-    candidate_id: Optional[str] = Query(None),
-    research_job_id: Optional[str] = Query(None),
-    feedback_reason: Optional[str] = Query(None),
+    candidate_id: str | None = Query(None),
+    research_job_id: str | None = Query(None),
+    feedback_reason: str | None = Query(None),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
 ) -> Any:

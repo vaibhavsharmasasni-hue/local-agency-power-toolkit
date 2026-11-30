@@ -1,10 +1,5 @@
-import json
-from decimal import Decimal, ROUND_HALF_UP
-from typing import Any, Dict, List, Optional
-
-from sqlalchemy.orm import Session
-
-from app.crud.negotiation_intelligence import negotiation_policy as np_crud, negotiation_record as nr_crud
+from decimal import ROUND_HALF_UP, Decimal
+from typing import Any
 
 NEGOTIATION_POLICY_VERSION = "1.0"
 
@@ -32,26 +27,26 @@ def evaluate_negotiation(
     *,
     policy: Any,
     customer_request: str,
-    requested_price: Optional[float] = None,
-    requested_discount_percent: Optional[float] = None,
-) -> Dict[str, Any]:
+    requested_price: float | None = None,
+    requested_discount_percent: float | None = None,
+) -> dict[str, Any]:
     # Use Decimal for exact monetary arithmetic
-    base_price = Decimal(policy.base_price_paise) / Decimal("100")
+    base_price = Decimal(policy.base_price_paise) / Decimal(100)
     max_discount = Decimal(str(policy.max_discount_percent))
-    min_price = Decimal(policy.min_approved_price_paise) / Decimal("100")
+    min_price = Decimal(policy.min_approved_price_paise) / Decimal(100)
     currency = policy.currency or "INR"
 
     calc_discount_pct = None
     calc_price = None
 
     if requested_price is not None and base_price > 0:
-        req = Decimal(requested_price) / Decimal("100")
-        discount = ((base_price - req) / base_price) * Decimal("100")
+        req = Decimal(requested_price) / Decimal(100)
+        discount = ((base_price - req) / base_price) * Decimal(100)
         calc_discount_pct = discount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
         calc_price = req
     elif requested_discount_percent is not None:
         calc_discount_pct = Decimal(str(requested_discount_percent)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-        calc_price = (base_price * (Decimal("1") - Decimal(str(requested_discount_percent)) / Decimal("100"))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        calc_price = (base_price * (Decimal(1) - Decimal(str(requested_discount_percent)) / Decimal(100))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
     # Determine disposition
     disposition = "INSUFFICIENT_INFORMATION"
@@ -114,7 +109,7 @@ def evaluate_negotiation(
         missing.append("Approved payment terms not specified (UNKNOWN)")
 
     # Final values as float for JSON serialization (exact decimal preserved via quantize)
-    final_price_paise = int((calc_price * Decimal("100")).to_integral_value(rounding=ROUND_HALF_UP)) if calc_price is not None else None
+    final_price_paise = int((calc_price * Decimal(100)).to_integral_value(rounding=ROUND_HALF_UP)) if calc_price is not None else None
     final_discount = float(calc_discount_pct) if calc_discount_pct is not None else None
 
     return {

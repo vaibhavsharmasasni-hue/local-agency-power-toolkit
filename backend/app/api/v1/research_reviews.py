@@ -14,8 +14,8 @@ Never automatically imports. Never grants outreach permission.
 Every transition is audited via ResearchReview records.
 """
 
-from typing import Any, Optional
-from datetime import datetime
+from typing import Any
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -23,20 +23,9 @@ from sqlalchemy.orm import Session
 from app.api import deps
 from app.crud import research_review
 from app.models.research_review import ResearchReview
-from app.schemas.research_review import ResearchReviewCreate, ResearchReviewRead
+from app.schemas.research_review import ResearchReviewRead
 from app.services.research.opportunity_review import (
     OpportunityReview,
-    get_opportunity_review,
-    PENDING_REVIEW,
-    APPROVED_FOR_HANDOFF,
-    FURTHER_RESEARCH_REQUIRED,
-    REJECTED,
-    SOURCE_RESTRICTED,
-    APPROVAL_EXPIRED,
-    APPROVAL_REVOKED,
-    HANDOFF_COMPLETED,
-    HANDOFF_FAILED,
-    OPPORTUNITY_REVIEW_POLICY_VERSION,
 )
 
 router = APIRouter()
@@ -48,8 +37,8 @@ router = APIRouter()
 
 class ReviewDecisionRequest(BaseModel):
     decision: str = Field(..., description="Review decision: approved, rejected, pending, further_research, source_restricted")
-    reason: Optional[str] = Field(None, max_length=1000)
-    idempotency_key: Optional[str] = Field(None, max_length=128)
+    reason: str | None = Field(None, max_length=1000)
+    idempotency_key: str | None = Field(None, max_length=128)
 
 
 class ReviewStateResponse(BaseModel):
@@ -57,26 +46,26 @@ class ReviewStateResponse(BaseModel):
     company_name: str
     review_state: str
     is_imported_to_crm: bool
-    crm_prospect_id: Optional[str] = None
+    crm_prospect_id: str | None = None
     policy_version: str
     authorization_level: str = "NOT_GRANTED"
 
 
 class ApproveForHandoffRequest(BaseModel):
-    idempotency_key: Optional[str] = Field(None, max_length=128)
+    idempotency_key: str | None = Field(None, max_length=128)
     # opportunity_brief is optional; when provided, eligibility guardrails
     # check its brief_disposition before approving.
-    opportunity_brief: Optional[dict] = Field(None)
+    opportunity_brief: dict | None = Field(None)
 
 
 class RevokeApprovalRequest(BaseModel):
-    reason: Optional[str] = Field(None, max_length=1000)
-    idempotency_key: Optional[str] = Field(None, max_length=128)
+    reason: str | None = Field(None, max_length=1000)
+    idempotency_key: str | None = Field(None, max_length=128)
 
 
 class RequireFurtherResearchRequest(BaseModel):
     reason: str = Field(..., min_length=1, max_length=1000)
-    idempotency_key: Optional[str] = Field(None, max_length=128)
+    idempotency_key: str | None = Field(None, max_length=128)
 
 
 # ---------------------------------------------------------------------------

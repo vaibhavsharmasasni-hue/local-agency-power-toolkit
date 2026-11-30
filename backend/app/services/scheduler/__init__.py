@@ -7,15 +7,17 @@ Simulation-only operation.
 """
 
 from .queue import (
+    ClaimResult,
     DurableCallScheduler,
     ScheduleJobRequest,
     ScheduleResult,
-    ClaimResult,
 )
+from .autonomous import AutonomousScheduler
 
 __all__ = [
+    "ClaimResult",
     "DurableCallScheduler",
     "ScheduleJobRequest",
     "ScheduleResult",
-    "ClaimResult",
+    "AutonomousScheduler",
 ]

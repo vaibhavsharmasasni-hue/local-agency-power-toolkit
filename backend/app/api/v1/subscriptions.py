@@ -2,31 +2,31 @@
 
 import uuid
 from datetime import datetime, timezone, timedelta
-from typing import Optional, List
-from fastapi import APIRouter, Depends, Query, status, HTTPException
-from sqlalchemy import select, desc, func, or_
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.database_async import get_db_session
 from app.api.deps import get_current_user
+from app.database_async import get_db_session
 from app.models.payment import (
-    SubscriptionPlan,
     CustomerSubscription,
     Invoice,
     PaymentTransaction,
+    SubscriptionPlan,
 )
 from app.schemas.payment import (
-    SubscriptionPlanCreate,
-    SubscriptionPlanRead,
-    SubscriptionPlanListResponse,
     CustomerSubscriptionCreate,
+    CustomerSubscriptionListResponse,
     CustomerSubscriptionRead,
     CustomerSubscriptionUpdate,
-    CustomerSubscriptionListResponse,
     InvoiceCreate,
-    InvoiceRead,
-    InvoicePayRequest,
     InvoiceListResponse,
+    InvoicePayRequest,
+    InvoiceRead,
+    SubscriptionPlanCreate,
+    SubscriptionPlanListResponse,
+    SubscriptionPlanRead,
 )
 
 router = APIRouter(prefix="/subscriptions", tags=["subscriptions"])
@@ -65,7 +65,7 @@ async def create_subscription_plan(
 
 @router.get("/plans", response_model=SubscriptionPlanListResponse)
 async def list_subscription_plans(
-    is_active: Optional[bool] = Query(None),
+    is_active: bool | None = Query(None),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(get_db_session),
@@ -202,7 +202,7 @@ async def create_customer_subscription(
 
 @router.get("", response_model=CustomerSubscriptionListResponse)
 async def list_customer_subscriptions(
-    status: Optional[str] = Query(None, pattern="^(ACTIVE|PAUSED|CANCELLED|PAST_DUE)$"),
+    status: str | None = Query(None, pattern="^(ACTIVE|PAUSED|CANCELLED|PAST_DUE)$"),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(get_db_session),
@@ -398,8 +398,8 @@ async def create_invoice(
 
 @router.get("/invoices", response_model=InvoiceListResponse)
 async def list_invoices(
-    status: Optional[str] = Query(None, pattern="^(DRAFT|OPEN|PAID|VOID|UNCOLLECTIBLE)$"),
-    subscription_id: Optional[str] = Query(None),
+    status: str | None = Query(None, pattern="^(DRAFT|OPEN|PAID|VOID|UNCOLLECTIBLE)$"),
+    subscription_id: str | None = Query(None),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(get_db_session),
@@ -525,7 +525,6 @@ async def pay_invoice(
     invoice.payment_metadata.update({"payment_id": payment.id})
     
     # Create revenue ledger entry
-    from app.models.payment import RevenueLedgerEntry
     from app.api.v1.revenue import _create_ledger_entry
     
     await _create_ledger_entry(

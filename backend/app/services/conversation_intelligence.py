@@ -1,10 +1,5 @@
 import json
-from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
-
-from sqlalchemy.orm import Session
-
-from app.crud.conversation_intelligence import conversation_session as cs_crud, conversation_turn as ct_crud
+from typing import Any
 
 CONVERSATION_POLICY_VERSION = "1.0"
 
@@ -35,11 +30,11 @@ def classify_turn(content: str) -> str:
 def generate_response_proposal(
     *,
     current_message: str,
-    conversation_history: List[Dict[str, Any]],
-    approved_knowledge: Optional[Dict[str, Any]] = None,
-    customer_requirements: Optional[Dict[str, Any]] = None,
-    solution_matches: Optional[List[Dict[str, Any]]] = None,
-) -> Dict[str, Any]:
+    conversation_history: list[dict[str, Any]],
+    approved_knowledge: dict[str, Any] | None = None,
+    customer_requirements: dict[str, Any] | None = None,
+    solution_matches: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     ak = approved_knowledge or {}
     cr = customer_requirements or {}
     sm = solution_matches or []

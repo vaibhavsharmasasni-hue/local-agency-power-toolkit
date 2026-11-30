@@ -1,17 +1,18 @@
 """Prospect company CRUD routes."""
 
-from typing import Any, Optional
+from typing import Any
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.api import deps
-from app.crud import prospect_company, client_company, audit_event
+from app.crud import audit_event, client_company, prospect_company
 from app.models.prospect_company import ProspectCompany
 from app.schemas import (
+    AuditEventBase,
+    PaginatedResponse,
     ProspectCompanyCreate,
     ProspectCompanyRead,
-    PaginatedResponse,
-    AuditEventBase,
 )
 
 router = APIRouter()
@@ -74,8 +75,8 @@ def list_prospect_companies(
     current_client_id: str = Depends(deps.get_current_client_id),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
-    verification_status: Optional[str] = Query(None, max_length=50),
-    search: Optional[str] = Query(None, max_length=255),
+    verification_status: str | None = Query(None, max_length=50),
+    search: str | None = Query(None, max_length=255),
 ) -> Any:
     items = prospect_company.get_multi(
         db,

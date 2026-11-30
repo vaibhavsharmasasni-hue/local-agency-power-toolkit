@@ -9,7 +9,7 @@ ON DELETE RESTRICT.
 """
 
 from datetime import datetime, timezone
-from typing import Optional
+
 from sqlalchemy.orm import Session
 
 from app.crud.base import CRUDBase, _has_column
@@ -20,24 +20,24 @@ from app.schemas import ClientCompanyCreate, ClientCompanyUpdate
 class CRUDClientCompany(CRUDBase[ClientCompany, ClientCompanyCreate, ClientCompanyUpdate]):
     def get(
         self, db: Session, id: str
-    ) -> Optional[ClientCompany]:
+    ) -> ClientCompany | None:
         return (
             db.query(ClientCompany)
             .filter(
                 ClientCompany.id == id,
-                ClientCompany.is_deleted == False,  # noqa: E712
+                ClientCompany.is_deleted == False,
             )
             .first()
         )
 
     def get_by_name(
         self, db: Session, *, name: str
-    ) -> Optional[ClientCompany]:
+    ) -> ClientCompany | None:
         return (
             db.query(ClientCompany)
             .filter(
                 ClientCompany.name == name,
-                ClientCompany.is_deleted == False,  # noqa: E712
+                ClientCompany.is_deleted == False,
             )
             .first()
         )
@@ -51,7 +51,7 @@ class CRUDClientCompany(CRUDBase[ClientCompany, ClientCompanyCreate, ClientCompa
     ) -> list[ClientCompany]:
         return (
             db.query(ClientCompany)
-            .filter(ClientCompany.is_deleted == False)  # noqa: E712
+            .filter(ClientCompany.is_deleted == False)
             .offset(offset)
             .limit(limit)
             .all()
@@ -59,7 +59,7 @@ class CRUDClientCompany(CRUDBase[ClientCompany, ClientCompanyCreate, ClientCompa
 
     def count(self, db: Session) -> int:
         return db.query(ClientCompany).filter(
-            ClientCompany.is_deleted == False  # noqa: E712
+            ClientCompany.is_deleted == False
         ).count()
 
     def update(
@@ -68,7 +68,7 @@ class CRUDClientCompany(CRUDBase[ClientCompany, ClientCompanyCreate, ClientCompa
         *,
         id: str,
         obj_in: ClientCompanyUpdate,
-    ) -> Optional[ClientCompany]:
+    ) -> ClientCompany | None:
         db_obj = self.get(db, id=id)
         if db_obj is None:
             return None
@@ -81,7 +81,7 @@ class CRUDClientCompany(CRUDBase[ClientCompany, ClientCompanyCreate, ClientCompa
 
     def remove(
         self, db: Session, *, id: str
-    ) -> Optional[ClientCompany]:
+    ) -> ClientCompany | None:
         """Soft-delete: set is_deleted=True and deleted_at=now."""
         db_obj = self.get(db, id=id)
         if db_obj is None:

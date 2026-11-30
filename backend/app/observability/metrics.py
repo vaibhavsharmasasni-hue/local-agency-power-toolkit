@@ -3,17 +3,24 @@ Metrics Collection - Kilo Area 1
 Provides Prometheus-compatible metrics with counters, histograms, and gauges.
 """
 
-import time
 import asyncio
-from typing import Dict, Optional, Callable, Any
-from dataclasses import dataclass, field
-from collections import defaultdict
-from contextlib import asynccontextmanager
-from functools import wraps
 import threading
+import time
+from collections import defaultdict
+from collections.abc import Callable
+from contextlib import asynccontextmanager
+from dataclasses import dataclass
+from functools import wraps
+from typing import Any
 
 try:
-    from prometheus_client import Counter, Histogram, Gauge, CollectorRegistry, generate_latest
+    from prometheus_client import (
+        CollectorRegistry,
+        Counter,
+        Gauge,
+        Histogram,
+        generate_latest,
+    )
     PROMETHEUS_AVAILABLE = True
 except ImportError:
     PROMETHEUS_AVAILABLE = False
@@ -32,27 +39,27 @@ class InMemoryMetrics:
     """Fallback in-memory metrics when Prometheus is not available."""
 
     def __init__(self):
-        self._counters: Dict[str, float] = defaultdict(float)
-        self._histograms: Dict[str, list] = defaultdict(list)
-        self._gauges: Dict[str, float] = {}
+        self._counters: dict[str, float] = defaultdict(float)
+        self._histograms: dict[str, list] = defaultdict(list)
+        self._gauges: dict[str, float] = {}
         self._lock = threading.Lock()
 
-    def increment(self, name: str, labels: Dict[str, str], value: float = 1.0) -> None:
+    def increment(self, name: str, labels: dict[str, str], value: float = 1.0) -> None:
         key = self._make_key(name, labels)
         with self._lock:
             self._counters[key] += value
 
-    def observe(self, name: str, labels: Dict[str, str], value: float) -> None:
+    def observe(self, name: str, labels: dict[str, str], value: float) -> None:
         key = self._make_key(name, labels)
         with self._lock:
             self._histograms[key].append(value)
 
-    def set_gauge(self, name: str, labels: Dict[str, str], value: float) -> None:
+    def set_gauge(self, name: str, labels: dict[str, str], value: float) -> None:
         key = self._make_key(name, labels)
         with self._lock:
             self._gauges[key] = value
 
-    def get_metrics(self) -> Dict[str, Any]:
+    def get_metrics(self) -> dict[str, Any]:
         with self._lock:
             return {
                 "counters": dict(self._counters),
@@ -61,7 +68,7 @@ class InMemoryMetrics:
                 "gauges": dict(self._gauges),
             }
 
-    def _make_key(self, name: str, labels: Dict[str, str]) -> str:
+    def _make_key(self, name: str, labels: dict[str, str]) -> str:
         label_str = ",".join(f"{k}={v}" for k, v in sorted(labels.items()))
         return f"{name}{{{label_str}}}"
 
@@ -73,18 +80,18 @@ class MetricsCollector:
 
     def __init__(
         self,
-        labels: Optional[MetricLabels] = None,
+        labels: MetricLabels | None = None,
         use_prometheus: bool = True,
-        registry: Optional[Any] = None,
+        registry: Any | None = None,
     ):
         self.labels = labels or MetricLabels()
         self.use_prometheus = use_prometheus and PROMETHEUS_AVAILABLE
         self.registry = registry or (CollectorRegistry() if self.use_prometheus else None)
 
         # Prometheus metrics
-        self._prom_counters: Dict[str, Counter] = {}
-        self._prom_histograms: Dict[str, Histogram] = {}
-        self._prom_gauges: Dict[str, Gauge] = {}
+        self._prom_counters: dict[str, Counter] = {}
+        self._prom_histograms: dict[str, Histogram] = {}
+        self._prom_gauges: dict[str, Gauge] = {}
 
         # In-memory fallback
         self._memory = InMemoryMetrics()
@@ -114,7 +121,7 @@ class MetricsCollector:
         self.gauge("db_connections", "Active database connections")
         self.gauge("cache_hit_ratio", "Cache hit ratio")
 
-    def _get_labels(self, labels: Dict[str, str]) -> Dict[str, str]:
+    def _get_labels(self, labels: dict[str, str]) -> dict[str, str]:
         """Merge standard labels with provided labels."""
         return {
             "service": self.labels.service,
@@ -153,7 +160,7 @@ class MetricsCollector:
             return self._prom_gauges[name]
         return self._memory
 
-    def increment(self, name: str, labels: Dict[str, str], value: float = 1.0) -> None:
+    def increment(self, name: str, labels: dict[str, str], value: float = 1.0) -> None:
         """Increment a counter."""
         merged_labels = self._get_labels(labels)
         if self.use_prometheus:
@@ -163,7 +170,7 @@ class MetricsCollector:
         else:
             self._memory.increment(name, merged_labels, value)
 
-    def observe(self, name: str, labels: Dict[str, str], value: float) -> None:
+    def observe(self, name: str, labels: dict[str, str], value: float) -> None:
         """Observe a histogram value."""
         merged_labels = self._get_labels(labels)
         if self.use_prometheus:
@@ -173,7 +180,7 @@ class MetricsCollector:
         else:
             self._memory.observe(name, merged_labels, value)
 
-    def set_gauge(self, name: str, labels: Dict[str, str], value: float) -> None:
+    def set_gauge(self, name: str, labels: dict[str, str], value: float) -> None:
         """Set a gauge value."""
         merged_labels = self._get_labels(labels)
         if self.use_prometheus:
@@ -187,7 +194,7 @@ class MetricsCollector:
             self._memory.set_gauge(name, merged_labels, value)
 
     @asynccontextmanager
-    async def timer(self, name: str, labels: Dict[str, str]):
+    async def timer(self, name: str, labels: dict[str, str]):
         """Context manager to time an operation."""
         start = time.perf_counter()
         try:
@@ -196,7 +203,7 @@ class MetricsCollector:
             duration = time.perf_counter() - start
             self.observe(name, labels, duration)
 
-    def time_function(self, name: str, labels: Dict[str, str] = None):
+    def time_function(self, name: str, labels: dict[str, str] = None):
         """Decorator to time a function."""
         def decorator(func: Callable) -> Callable:
             @wraps(func)
@@ -230,13 +237,13 @@ class MetricsCollector:
             return generate_latest(self.registry)
         return b"# Prometheus not available\n"
 
-    def get_memory_metrics(self) -> Dict[str, Any]:
+    def get_memory_metrics(self) -> dict[str, Any]:
         """Get in-memory metrics."""
         return self._memory.get_metrics()
 
 
 # Global metrics collector
-_metrics_collector: Optional[MetricsCollector] = None
+_metrics_collector: MetricsCollector | None = None
 
 
 def get_metrics_collector() -> MetricsCollector:
@@ -254,16 +261,16 @@ def set_metrics_collector(collector: MetricsCollector) -> None:
 
 
 # Convenience functions
-def increment_counter(name: str, labels: Dict[str, str], value: float = 1.0) -> None:
+def increment_counter(name: str, labels: dict[str, str], value: float = 1.0) -> None:
     """Increment a counter using global collector."""
     get_metrics_collector().increment(name, labels, value)
 
 
-def observe_histogram(name: str, labels: Dict[str, str], value: float) -> None:
+def observe_histogram(name: str, labels: dict[str, str], value: float) -> None:
     """Observe a histogram using global collector."""
     get_metrics_collector().observe(name, labels, value)
 
 
-def set_gauge_value(name: str, labels: Dict[str, str], value: float) -> None:
+def set_gauge_value(name: str, labels: dict[str, str], value: float) -> None:
     """Set a gauge using global collector."""
     get_metrics_collector().set_gauge(name, labels, value)

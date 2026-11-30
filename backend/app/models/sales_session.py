@@ -5,12 +5,11 @@ research job, and immutable research context. No fabricated conversations
 or simulated customer interactions.
 """
 
-from typing import Optional
 
-from sqlalchemy import String, ForeignKey, Text
+from sqlalchemy import ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.models.base import Base, UUIDPk, CreatedUtc, UpdatedUtc
+from app.models.base import Base, CreatedUtc, UpdatedUtc, UUIDPk
 
 
 class SalesPreparationSession(Base):

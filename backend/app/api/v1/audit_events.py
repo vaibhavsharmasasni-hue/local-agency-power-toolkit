@@ -1,6 +1,7 @@
 """Audit event routes."""
 
-from typing import Any, Optional
+from typing import Any
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
@@ -25,8 +26,8 @@ def list_audit_events(
     current_client_id: str = Depends(deps.get_current_client_id),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
-    entity_type: Optional[str] = Query(None, max_length=50),
-    entity_id: Optional[str] = Query(None, max_length=255),
+    entity_type: str | None = Query(None, max_length=50),
+    entity_id: str | None = Query(None, max_length=255),
 ) -> Any:
     if entity_type and entity_id:
         items = audit_event.get_multi_by_entity(

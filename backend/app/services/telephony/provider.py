@@ -5,12 +5,12 @@ Provider-independent interface for simulated telephony operations.
 All implementations MUST be simulation-only. No live provider activation.
 """
 
+import uuid
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
-from typing import Any, Optional
-import uuid
+from typing import Any
 
 
 class CallState(str, Enum):
@@ -82,7 +82,7 @@ class CallRequest:
     phone_number: str = ""
     language: str = "en"
     priority: int = 0
-    scheduled_at: Optional[datetime] = None
+    scheduled_at: datetime | None = None
     metadata: dict[str, Any] = field(default_factory=dict)
 
 
@@ -94,7 +94,7 @@ class CallResult:
     state: CallState
     message: str = ""
     events: list[CallEvent] = field(default_factory=list)
-    audio_config: Optional[AudioStreamConfig] = None
+    audio_config: AudioStreamConfig | None = None
 
 
 class TelephonyProvider(ABC):
@@ -107,84 +107,68 @@ class TelephonyProvider(ABC):
     @abstractmethod
     def provider_name(self) -> str:
         """Unique provider identifier."""
-        pass
 
     @property
     @abstractmethod
     def supports_inbound(self) -> bool:
         """Whether provider supports inbound calls."""
-        pass
 
     @property
     @abstractmethod
     def supports_outbound(self) -> bool:
         """Whether provider supports outbound calls."""
-        pass
 
     @abstractmethod
     async def initialize_call(self, request: CallRequest) -> CallResult:
         """Initialize a new call (enters QUEUED state)."""
-        pass
 
     @abstractmethod
     async def check_permissions(self, call_id: str) -> CallResult:
         """Transition to PERMISSION_CHECK state."""
-        pass
 
     @abstractmethod
     async def authorize_call(self, call_id: str) -> CallResult:
         """Transition to AUTHORIZED state after permission grant."""
-        pass
 
     @abstractmethod
     async def start_ringing(self, call_id: str) -> CallResult:
         """Transition to SIMULATED_RINGING state."""
-        pass
 
     @abstractmethod
     async def connect_call(self, call_id: str) -> CallResult:
         """Transition to SIMULATED_CONNECTED state."""
-        pass
 
     @abstractmethod
     async def start_conversation(self, call_id: str) -> CallResult:
         """Transition to IN_PROGRESS state, return audio stream config."""
-        pass
 
     @abstractmethod
     async def end_call(self, call_id: str, reason: str = "completed") -> CallResult:
         """Transition to COMPLETED or FAILED state."""
-        pass
 
     @abstractmethod
     async def cancel_call(self, call_id: str, reason: str = "cancelled") -> CallResult:
         """Transition to CANCELLED state."""
-        pass
 
     @abstractmethod
     async def escalate_to_human(self, call_id: str, reason: str = "escalated") -> CallResult:
         """Transition to ESCALATED state for human transfer."""
-        pass
 
     @abstractmethod
     async def get_call_state(self, call_id: str) -> CallState:
         """Get current call state."""
-        pass
 
     @abstractmethod
     async def get_call_events(self, call_id: str) -> list[CallEvent]:
         """Get full event history for a call."""
-        pass
 
     @abstractmethod
     async def health_check(self) -> dict[str, Any]:
         """Provider health status."""
-        pass
 
     @abstractmethod
     async def set_timeout(self, call_id: str, timeout_seconds: int) -> CallResult:
         """Set call timeout handling."""
-        pass
 
 
 def validate_transition(current: CallState, next_state: CallState) -> None:

@@ -3,12 +3,12 @@ Security Headers - Kilo Area 4
 Provides secure HTTP headers middleware for FastAPI/Starlette.
 """
 
-from typing import Dict, Optional, List
+import logging
+
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import Response
 from starlette.types import ASGIApp
-import logging
 
 logger = logging.getLogger(__name__)
 
@@ -53,8 +53,8 @@ class SecurityHeaders:
 
     def __init__(
         self,
-        custom_headers: Optional[Dict[str, str]] = None,
-        csp_policy: Optional[str] = None,
+        custom_headers: dict[str, str] | None = None,
+        csp_policy: str | None = None,
         hsts_enabled: bool = True,
         hsts_max_age: int = 31536000,
         hsts_include_subdomains: bool = True,
@@ -106,7 +106,7 @@ class SecurityHeaders:
             parts.append("preload")
         return "; ".join(parts)
 
-    def get_headers(self, request: Request = None, is_https: bool = True) -> Dict[str, str]:
+    def get_headers(self, request: Request = None, is_https: bool = True) -> dict[str, str]:
         """Get headers for a response."""
         headers = self.headers.copy()
 
@@ -129,8 +129,8 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     def __init__(
         self,
         app: ASGIApp,
-        security_headers: Optional[SecurityHeaders] = None,
-        exempt_paths: List[str] = None,
+        security_headers: SecurityHeaders | None = None,
+        exempt_paths: list[str] = None,
     ):
         super().__init__(app)
         self.security_headers = security_headers or SecurityHeaders()
@@ -162,8 +162,8 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
 def create_security_headers_middleware(
     csp_policy: str = None,
     hsts_enabled: bool = True,
-    custom_headers: Dict[str, str] = None,
-    exempt_paths: List[str] = None,
+    custom_headers: dict[str, str] = None,
+    exempt_paths: list[str] = None,
 ) -> type:
     """
     Factory function to create security headers middleware with custom config.
@@ -232,7 +232,7 @@ def get_development_security_middleware() -> type:
 
 
 # Global security headers instance
-_security_headers: Optional[SecurityHeaders] = None
+_security_headers: SecurityHeaders | None = None
 
 
 def get_security_headers() -> SecurityHeaders:

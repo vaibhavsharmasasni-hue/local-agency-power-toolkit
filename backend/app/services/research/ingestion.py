@@ -28,8 +28,7 @@ import json
 import os
 import zipfile
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from typing import Any, Optional
+from typing import Any
 
 from app.services.research.provenance import Provenance
 
@@ -128,7 +127,7 @@ def _safe_extract_zip(file_path: str) -> bytes:
     """Extract a single CSV/JSON from a ZIP with bounds + path safety."""
     if os.path.getsize(file_path) > MAX_FILE_BYTES:
         raise IngestionError("zip file exceeds size limit")
-    out: Optional[bytes] = None
+    out: bytes | None = None
     with zipfile.ZipFile(file_path) as zf:
         total = 0
         for info in zf.infolist():

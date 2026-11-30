@@ -4,16 +4,15 @@ All simulation endpoints are for testing and development only.
 No live calls or external messages are ever made.
 """
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
-from pydantic import BaseModel
-from typing import Optional, List
 import uuid
 from datetime import datetime
 
-from app.database_async import get_db_session
+from fastapi import APIRouter, Depends, status
+from pydantic import BaseModel
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.api.deps import get_current_user
+from app.database_async import get_db_session
 
 router = APIRouter(prefix="/simulation", tags=["simulation"])
 
@@ -33,18 +32,18 @@ class SimulationCallResponse(BaseModel):
     contact_id: str
     phone_number: str
     status: str
-    duration_seconds: Optional[int] = None
-    outcome: Optional[str] = None
-    created_at: Optional[str] = None
-    completed_at: Optional[str] = None
+    duration_seconds: int | None = None
+    outcome: str | None = None
+    created_at: str | None = None
+    completed_at: str | None = None
     current_state: str = "SIMULATED"
 
 
-@router.get("/calls", response_model=List[SimulationCallResponse])
+@router.get("/calls", response_model=list[SimulationCallResponse])
 async def list_simulation_calls(
-    campaign_id: Optional[str] = None,
-    contact_id: Optional[str] = None,
-    status_filter: Optional[str] = None,
+    campaign_id: str | None = None,
+    contact_id: str | None = None,
+    status_filter: str | None = None,
     limit: int = 50,
     offset: int = 0,
     db: AsyncSession = Depends(get_db_session),

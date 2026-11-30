@@ -8,13 +8,11 @@ information, proposed sales actions, and authorized sales actions.
 Tenant-scoped. Immutable research context is preserved in the context snapshot.
 """
 
-from typing import Optional
-from datetime import datetime
 
-from sqlalchemy import String, ForeignKey, Text
+from sqlalchemy import ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.models.base import Base, UUIDPk, CreatedUtc, UpdatedUtc
+from app.models.base import Base, CreatedUtc, UpdatedUtc, UUIDPk
 
 
 class SalesOpportunityContext(Base):
@@ -37,13 +35,13 @@ class SalesOpportunityContext(Base):
         nullable=False,
         index=True,
     )
-    crm_opportunity_reference: Mapped[Optional[str]] = mapped_column(
+    crm_opportunity_reference: Mapped[str | None] = mapped_column(
         String(255), nullable=True, default=None
     )
     brief_schema_version: Mapped[str] = mapped_column(
         String(50), nullable=False, default="1.0"
     )
-    research_priority: Mapped[Optional[str]] = mapped_column(
+    research_priority: Mapped[str | None] = mapped_column(
         String(50), nullable=True, default=None
     )
     company_name: Mapped[str] = mapped_column(String(255), nullable=False)
@@ -53,7 +51,7 @@ class SalesOpportunityContext(Base):
     authorization_level: Mapped[str] = mapped_column(
         String(50), nullable=False, default="NOT_GRANTED"
     )
-    context_snapshot: Mapped[Optional[str]] = mapped_column(
+    context_snapshot: Mapped[str | None] = mapped_column(
         Text, nullable=True, default=None
     )  # JSON immutable sales opportunity context snapshot
     created_at: Mapped[CreatedUtc]

@@ -1,5 +1,6 @@
 import json
-from typing import Any, Dict, List, Optional
+from datetime import datetime, timezone
+from typing import Any
 
 from sqlalchemy.orm import Session
 
@@ -11,16 +12,16 @@ class NegotiationPolicyCRUD(CRUDBase):
     def __init__(self):
         super().__init__(NegotiationPolicy)
 
-    def get_by_id(self, db: Session, record_id: str, client_company_id: str) -> Optional[NegotiationPolicy]:
+    def get_by_id(self, db: Session, record_id: str, client_company_id: str) -> NegotiationPolicy | None:
         return db.query(self.model).filter(
             self.model.id == record_id,
             self.model.client_company_id == client_company_id,
         ).first()
 
-    def list_by_tenant(self, db: Session, client_company_id: str, *, limit: int = 50, offset: int = 0) -> List[NegotiationPolicy]:
+    def list_by_tenant(self, db: Session, client_company_id: str, *, limit: int = 50, offset: int = 0) -> list[NegotiationPolicy]:
         return db.query(self.model).filter(self.model.client_company_id == client_company_id).order_by(self.model.created_at.desc()).offset(offset).limit(limit).all()
 
-    def create_policy(self, db: Session, *, data: Dict[str, Any], client_company_id: str) -> NegotiationPolicy:
+    def create_policy(self, db: Session, *, data: dict[str, Any], client_company_id: str) -> NegotiationPolicy:
         import uuid
         record = NegotiationPolicy(
             id=str(uuid.uuid4()),
@@ -52,19 +53,19 @@ class NegotiationRecordCRUD(CRUDBase):
     def __init__(self):
         super().__init__(NegotiationRecord)
 
-    def get_by_id(self, db: Session, record_id: str, client_company_id: str) -> Optional[NegotiationRecord]:
+    def get_by_id(self, db: Session, record_id: str, client_company_id: str) -> NegotiationRecord | None:
         return db.query(self.model).filter(
             self.model.id == record_id,
             self.model.client_company_id == client_company_id,
         ).first()
 
-    def list_by_tenant(self, db: Session, client_company_id: str, *, limit: int = 50, offset: int = 0) -> List[NegotiationRecord]:
+    def list_by_tenant(self, db: Session, client_company_id: str, *, limit: int = 50, offset: int = 0) -> list[NegotiationRecord]:
         return db.query(self.model).filter(self.model.client_company_id == client_company_id).order_by(self.model.created_at.desc()).offset(offset).limit(limit).all()
 
     def count_by_tenant(self, db: Session, client_company_id: str) -> int:
         return db.query(self.model).filter(self.model.client_company_id == client_company_id).count()
 
-    def create_record(self, db: Session, *, data: Dict[str, Any], client_company_id: str) -> NegotiationRecord:
+    def create_record(self, db: Session, *, data: dict[str, Any], client_company_id: str) -> NegotiationRecord:
         import uuid
         record = NegotiationRecord(
             id=str(uuid.uuid4()),
@@ -96,14 +97,14 @@ class NegotiationRecordCRUD(CRUDBase):
         db.refresh(record)
         return record
 
-    def update_status(self, db: Session, record_id: str, client_company_id: str, *, status: str, approved_by: Optional[str] = None) -> Optional[NegotiationRecord]:
+    def update_status(self, db: Session, record_id: str, client_company_id: str, *, status: str, approved_by: str | None = None) -> NegotiationRecord | None:
         record = self.get_by_id(db, record_id, client_company_id)
         if not record:
             return None
         record.status = status
         if approved_by:
             record.approval_actor = approved_by
-            from datetime import datetime, timezone
+            from datetime import datetime
             record.approval_timestamp = datetime.now(timezone.utc).isoformat()
         db.commit()
         db.refresh(record)

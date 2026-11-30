@@ -6,8 +6,9 @@ All endpoints are local-development only.
 
 from __future__ import annotations
 
-from typing import Any, Optional
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from typing import Any
+
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 
 from app.api.deps import get_current_user
@@ -23,9 +24,9 @@ router = APIRouter(prefix="/telephony", tags=["telephony"])
 
 class InboundCallRequestModel(BaseModel):
     phone_number: str = Field(..., description="Caller phone number")
-    caller_name: Optional[str] = Field(None, description="Caller name if known")
+    caller_name: str | None = Field(None, description="Caller name if known")
     language: str = Field("en", description="Preferred language")
-    correlation_id: Optional[str] = Field(None, description="Idempotency correlation ID")
+    correlation_id: str | None = Field(None, description="Idempotency correlation ID")
     metadata: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -33,11 +34,11 @@ class InboundCallResponse(BaseModel):
     success: bool
     call_id: str
     state: str
-    contact_id: Optional[str] = None
+    contact_id: str | None = None
     contact_resolved: bool = False
     is_unknown_caller: bool = False
-    campaign_id: Optional[str] = None
-    outcome: Optional[str] = None
+    campaign_id: str | None = None
+    outcome: str | None = None
     message: str
     escalation_required: bool = False
 

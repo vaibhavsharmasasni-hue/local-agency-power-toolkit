@@ -1,9 +1,10 @@
 """Webhook endpoint models for event delivery."""
 
+import base64
 from datetime import datetime
-from typing import List, Optional
 
 from sqlalchemy import (
+    JSON,
     Boolean,
     DateTime,
     ForeignKey,
@@ -11,12 +12,10 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
-    JSON,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.models.base import Base, UUIDPk, CreatedUtc, UpdatedUtc
-import base64
+from app.models.base import Base, CreatedUtc, UpdatedUtc, UUIDPk
 
 
 def encrypt_secret(secret: str) -> str:
@@ -57,7 +56,7 @@ class WebhookEndpoint(Base):
     url: Mapped[str] = mapped_column(String(500), nullable=False)
 
     # Subscribed events
-    events: Mapped[List[str]] = mapped_column(JSON, nullable=False)
+    events: Mapped[list[str]] = mapped_column(JSON, nullable=False)
 
     # Secret for signature verification (encrypted at rest)
     secret_encrypted: Mapped[str] = mapped_column(String(500), nullable=False)
@@ -66,11 +65,11 @@ class WebhookEndpoint(Base):
     active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
     # Retry policy
-    retry_policy: Mapped[Optional[str]] = mapped_column(Text, nullable=True)  # JSON
+    retry_policy: Mapped[str | None] = mapped_column(Text, nullable=True)  # JSON
 
     # Metadata
     created_by: Mapped[str] = mapped_column(String(36), nullable=False)
-    updated_by: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
+    updated_by: Mapped[str | None] = mapped_column(String(36), nullable=True)
 
     created_at: Mapped[CreatedUtc]
     updated_at: Mapped[UpdatedUtc]
@@ -127,14 +126,14 @@ class WebhookDelivery(Base):
     max_attempts: Mapped[int] = mapped_column(default=3, nullable=False)
 
     # Response tracking
-    response_status: Mapped[Optional[int]] = mapped_column(nullable=True)
-    response_body: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    error_message: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    response_status: Mapped[int | None] = mapped_column(nullable=True)
+    response_body: Mapped[str | None] = mapped_column(Text, nullable=True)
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     # Timing
-    last_attempt_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
-    next_retry_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True, index=True)
-    delivered_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    last_attempt_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    next_retry_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True, index=True)
+    delivered_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
     # Metadata
     created_at: Mapped[CreatedUtc]

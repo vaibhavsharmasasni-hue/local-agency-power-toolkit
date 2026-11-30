@@ -26,7 +26,7 @@ Policy version: 1.0 (scores/dispositions are NOT probabilities).
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from typing import Any, Optional
+from typing import Any
 
 # ---------------------------------------------------------------------------
 # Policy version
@@ -70,22 +70,22 @@ def _now() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def _iso(dt: Optional[datetime]) -> Optional[str]:
+def _iso(dt: datetime | None) -> str | None:
     return dt.isoformat() if dt else None
 
 
-def _as_iso(v: Any) -> Optional[str]:
+def _as_iso(v: Any) -> str | None:
     """Normalize observation_timestamp to ISO string (handles str or datetime)."""
     if v is None:
         return None
     if isinstance(v, str):
         return v
     if isinstance(v, datetime):
-        return v.isoformat() if v.tzinfo else v.replace(tzinfo=timezone.utc).isoformat()
+        return v.isoformat() if v.tzinfo else v.replace(tzinfo=UTC).isoformat()
     return None
 
 
-def _extract_source_id(source_url: Optional[str]) -> str:
+def _extract_source_id(source_url: str | None) -> str:
     if not source_url:
         return "unknown"
     try:
@@ -95,7 +95,7 @@ def _extract_source_id(source_url: Optional[str]) -> str:
         return "unknown"
 
 
-def _extract_record_id(source_url: Optional[str]) -> str:
+def _extract_record_id(source_url: str | None) -> str:
     if not source_url:
         return ""
     try:
@@ -111,7 +111,7 @@ def _extract_record_id(source_url: Optional[str]) -> str:
 # ---------------------------------------------------------------------------
 
 def _observed_facts(
-    dossier: Optional[dict[str, Any]],
+    dossier: dict[str, Any] | None,
     evidence_rows: list[Any],
 ) -> list[dict[str, Any]]:
     """Extract observed facts with full evidence lineage from dossier source_evidence.
@@ -186,7 +186,7 @@ def _source_claims(evidence_rows: list[Any]) -> list[dict[str, Any]]:
 # Business need hypotheses (Stage 08 output, re-tagged)
 # ---------------------------------------------------------------------------
 
-def _business_need_hypotheses(business_need: Optional[dict[str, Any]]) -> list[dict[str, Any]]:
+def _business_need_hypotheses(business_need: dict[str, Any] | None) -> list[dict[str, Any]]:
     """Re-tag Stage 08 business need hypotheses as BUSINESS_NEED_HYPOTHESIS type."""
     business_need = business_need or {}
     hypotheses: list[dict[str, Any]] = []
@@ -212,7 +212,7 @@ def _business_need_hypotheses(business_need: Optional[dict[str, Any]]) -> list[d
 # Buyer role hypotheses (Stage 09 output, re-tagged)
 # ---------------------------------------------------------------------------
 
-def _role_hypotheses(buyer_roles: Optional[dict[str, Any]]) -> list[dict[str, Any]]:
+def _role_hypotheses(buyer_roles: dict[str, Any] | None) -> list[dict[str, Any]]:
     """Re-tag Stage 09 buyer role hypotheses as ROLE_HYPOTHESIS type."""
     buyer_roles = buyer_roles or {}
     hypotheses: list[dict[str, Any]] = []
@@ -237,8 +237,8 @@ def _role_hypotheses(buyer_roles: Optional[dict[str, Any]]) -> list[dict[str, An
 # ---------------------------------------------------------------------------
 
 def _derived_assessments(
-    prioritization: Optional[dict[str, Any]],
-    qualification: Optional[dict[str, Any]],
+    prioritization: dict[str, Any] | None,
+    qualification: dict[str, Any] | None,
 ) -> dict[str, Any]:
     """Summarize derived assessments from Stage 13 + Stage 10 outputs.
 
@@ -271,9 +271,9 @@ def _derived_assessments(
 # ---------------------------------------------------------------------------
 
 def _discovery_questions(
-    business_need: Optional[dict[str, Any]],
-    buyer_roles: Optional[dict[str, Any]],
-    prioritization: Optional[dict[str, Any]],
+    business_need: dict[str, Any] | None,
+    buyer_roles: dict[str, Any] | None,
+    prioritization: dict[str, Any] | None,
 ) -> list[dict[str, Any]]:
     """Aggregate suggested discovery questions from all stage outputs."""
     questions: list[dict[str, Any]] = []
@@ -316,7 +316,7 @@ def _discovery_questions(
 def _disposition_reasoning(
     disposition: str,
     derived: dict[str, Any],
-    screening: Optional[dict[str, Any]],
+    screening: dict[str, Any] | None,
 ) -> str:
     """Plain-language reasoning for the assigned brief disposition."""
     screening = screening or {}
@@ -360,11 +360,11 @@ def _disposition_reasoning(
 # ---------------------------------------------------------------------------
 
 def _missing_information(
-    dossier: Optional[dict[str, Any]],
-    source_trust: Optional[dict[str, Any]],
-    business_need: Optional[dict[str, Any]],
-    buyer_roles: Optional[dict[str, Any]],
-    prioritization: Optional[dict[str, Any]],
+    dossier: dict[str, Any] | None,
+    source_trust: dict[str, Any] | None,
+    business_need: dict[str, Any] | None,
+    buyer_roles: dict[str, Any] | None,
+    prioritization: dict[str, Any] | None,
 ) -> list[str]:
     """Compile honest missing-information list from all stages."""
     missing: list[str] = []
@@ -409,7 +409,7 @@ def _missing_information(
 def _blocking_factors(
     disposition: str,
     derived: dict[str, Any],
-    screening: Optional[dict[str, Any]],
+    screening: dict[str, Any] | None,
 ) -> list[str]:
     """Compile blocking factors from disposition and dimensions."""
     factors: list[str] = []
@@ -462,17 +462,17 @@ def build_opportunity_brief(
     candidate: Any,
     evidence_rows: list[Any],
     *,
-    dossier: Optional[dict[str, Any]] = None,
-    source_trust: Optional[dict[str, Any]] = None,
-    signals: Optional[dict[str, Any]] = None,
-    business_need: Optional[dict[str, Any]] = None,
-    buyer_roles: Optional[dict[str, Any]] = None,
-    qualification: Optional[dict[str, Any]] = None,
-    screening: Optional[dict[str, Any]] = None,
-    prioritization: Optional[dict[str, Any]] = None,
-    entity_relationships: Optional[list[dict[str, Any]]] = None,
-    service_context: Optional[str] = None,
-    job_context: Optional[dict[str, Any]] = None,
+    dossier: dict[str, Any] | None = None,
+    source_trust: dict[str, Any] | None = None,
+    signals: dict[str, Any] | None = None,
+    business_need: dict[str, Any] | None = None,
+    buyer_roles: dict[str, Any] | None = None,
+    qualification: dict[str, Any] | None = None,
+    screening: dict[str, Any] | None = None,
+    prioritization: dict[str, Any] | None = None,
+    entity_relationships: list[dict[str, Any]] | None = None,
+    service_context: str | None = None,
+    job_context: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Build an AI Opportunity Brief for one candidate.
 
@@ -612,17 +612,17 @@ def build_job_opportunity_briefs(
     Tenant-scoped. Filter by tenant + job BEFORE limits. Deterministic ordering
     within tiers with a stable unique-ID tie-breaker.
     """
-    from app.crud import research_candidate, research_evidence, research_job
+    from app.crud import research_evidence, research_job
     from app.models.research_candidate import ResearchCandidate
-    from app.services.research.entity_graph import build_entity_graph
-    from app.services.research.dossier import build_dossier
-    from app.services.research.source_trust import assess_source_trust
-    from app.services.research.signal_watchtower import assess_signals
     from app.services.research.business_need import assess_business_need
     from app.services.research.buyer_role_mapping import assess_buyer_roles
-    from app.services.research.qualification import qualify_candidate
+    from app.services.research.dossier import build_dossier
+    from app.services.research.entity_graph import build_entity_graph
     from app.services.research.negative_screening import screen_candidate
     from app.services.research.opportunity_prioritization import prioritize_candidate
+    from app.services.research.qualification import qualify_candidate
+    from app.services.research.signal_watchtower import assess_signals
+    from app.services.research.source_trust import assess_source_trust
 
     job = research_job.get(db, id=job_id, client_company_id=client_company_id)
     if not job:
@@ -657,7 +657,7 @@ def build_job_opportunity_briefs(
     total_candidates = db.query(ResearchCandidate).filter(
         ResearchCandidate.client_company_id == client_company_id,
         ResearchCandidate.research_job_id == job_id,
-        ResearchCandidate.is_deleted == False,  # noqa: E712
+        ResearchCandidate.is_deleted == False,
     ).count()
 
     # Deterministic ordering by company_name, then id, BEFORE limit/offset.
@@ -666,7 +666,7 @@ def build_job_opportunity_briefs(
         .filter(
             ResearchCandidate.client_company_id == client_company_id,
             ResearchCandidate.research_job_id == job_id,
-            ResearchCandidate.is_deleted == False,  # noqa: E712
+            ResearchCandidate.is_deleted == False,
         )
         .order_by(ResearchCandidate.company_name.asc(), ResearchCandidate.id.asc())
         .limit(limit)

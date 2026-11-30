@@ -1,5 +1,5 @@
 import json
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from sqlalchemy.orm import Session
 
@@ -11,19 +11,19 @@ class ConversationSessionCRUD(CRUDBase):
     def __init__(self):
         super().__init__(ConversationSession)
 
-    def get_by_id(self, db: Session, record_id: str, client_company_id: str) -> Optional[ConversationSession]:
+    def get_by_id(self, db: Session, record_id: str, client_company_id: str) -> ConversationSession | None:
         return db.query(self.model).filter(
             self.model.id == record_id,
             self.model.client_company_id == client_company_id,
         ).first()
 
-    def list_by_tenant(self, db: Session, client_company_id: str, *, limit: int = 50, offset: int = 0) -> List[ConversationSession]:
+    def list_by_tenant(self, db: Session, client_company_id: str, *, limit: int = 50, offset: int = 0) -> list[ConversationSession]:
         return db.query(self.model).filter(self.model.client_company_id == client_company_id).order_by(self.model.created_at.desc()).offset(offset).limit(limit).all()
 
     def count_by_tenant(self, db: Session, client_company_id: str) -> int:
         return db.query(self.model).filter(self.model.client_company_id == client_company_id).count()
 
-    def create_session(self, db: Session, *, data: Dict[str, Any], client_company_id: str) -> ConversationSession:
+    def create_session(self, db: Session, *, data: dict[str, Any], client_company_id: str) -> ConversationSession:
         import uuid
         record = ConversationSession(
             id=str(uuid.uuid4()),
@@ -43,7 +43,7 @@ class ConversationSessionCRUD(CRUDBase):
         db.refresh(record)
         return record
 
-    def update_status(self, db: Session, record_id: str, client_company_id: str, *, status: str) -> Optional[ConversationSession]:
+    def update_status(self, db: Session, record_id: str, client_company_id: str, *, status: str) -> ConversationSession | None:
         record = self.get_by_id(db, record_id, client_company_id)
         if not record:
             return None
@@ -57,13 +57,13 @@ class ConversationTurnCRUD(CRUDBase):
     def __init__(self):
         super().__init__(ConversationTurn)
 
-    def get_by_session(self, db: Session, session_id: str, client_company_id: str) -> List[ConversationTurn]:
+    def get_by_session(self, db: Session, session_id: str, client_company_id: str) -> list[ConversationTurn]:
         return db.query(self.model).filter(
             self.model.conversation_session_id == session_id,
             self.model.client_company_id == client_company_id,
         ).order_by(self.model.turn_number.asc()).all()
 
-    def create_turn(self, db: Session, *, data: Dict[str, Any], client_company_id: str) -> ConversationTurn:
+    def create_turn(self, db: Session, *, data: dict[str, Any], client_company_id: str) -> ConversationTurn:
         import uuid
         record = ConversationTurn(
             id=str(uuid.uuid4()),

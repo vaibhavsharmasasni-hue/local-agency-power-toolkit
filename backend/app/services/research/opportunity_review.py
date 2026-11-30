@@ -16,15 +16,12 @@ Policy version: 1.0
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
-from typing import Optional
+from datetime import datetime, timezone, timedelta
 
-from app.api import deps
-from app.crud import research_candidate, research_review
+from app.crud import research_candidate
 from app.models.research_candidate import ResearchCandidate
 from app.models.research_review import ResearchReview
 from app.schemas.research_review import ResearchReviewCreate
-
 
 # ---------------------------------------------------------------------------
 # Policy version
@@ -84,7 +81,7 @@ def _now() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def _iso(dt: Optional[datetime]) -> Optional[str]:
+def _iso(dt: datetime | None) -> str | None:
     return dt.isoformat() if dt else None
 
 
@@ -110,7 +107,7 @@ class OpportunityReview:
     # State query
     # ------------------------------------------------------------------
 
-    def get_state(self, candidate_id: str) -> Optional[dict]:
+    def get_state(self, candidate_id: str) -> dict | None:
         """Return the current review state for a candidate, tenant-scoped.
 
         Returns None if the candidate does not exist in this tenant.
@@ -154,7 +151,7 @@ class OpportunityReview:
         self,
         candidate: ResearchCandidate,
         *,
-        opportunity_brief: Optional[dict] = None,
+        opportunity_brief: dict | None = None,
     ) -> tuple[bool, list[str]]:
         """Check whether a candidate is eligible for human review.
 
@@ -206,8 +203,8 @@ class OpportunityReview:
         candidate_id: str,
         reviewer_actor: str,
         decision: str,
-        reason: Optional[str] = None,
-        idempotency_key: Optional[str] = None,
+        reason: str | None = None,
+        idempotency_key: str | None = None,
     ) -> dict:
         """Submit a human review decision and transition state.
 
@@ -264,9 +261,9 @@ class OpportunityReview:
         *,
         candidate_id: str,
         reviewer_actor: str,
-        opportunity_brief: Optional[dict] = None,
-        reason: Optional[str] = None,
-        idempotency_key: Optional[str] = None,
+        opportunity_brief: dict | None = None,
+        reason: str | None = None,
+        idempotency_key: str | None = None,
     ) -> dict:
         """Approve a candidate for CRM handoff.
 
@@ -338,7 +335,7 @@ class OpportunityReview:
         *,
         candidate_id: str,
         reviewer_actor: str,
-        idempotency_key: Optional[str] = None,
+        idempotency_key: str | None = None,
     ) -> dict:
         """Perform controlled CRM handoff (import as prospect company).
 
@@ -453,8 +450,8 @@ class OpportunityReview:
         *,
         candidate_id: str,
         reviewer_actor: str,
-        reason: Optional[str] = None,
-        idempotency_key: Optional[str] = None,
+        reason: str | None = None,
+        idempotency_key: str | None = None,
     ) -> dict:
         """Revoke an APPROVED_FOR_HANDOFF or APPROVAL_EXPIRED approval.
 
@@ -517,7 +514,7 @@ class OpportunityReview:
         candidate_id: str,
         reviewer_actor: str,
         reason: str,
-        idempotency_key: Optional[str] = None,
+        idempotency_key: str | None = None,
     ) -> dict:
         """Mark a candidate as requiring further research before review.
 
@@ -564,10 +561,10 @@ class OpportunityReview:
         *,
         reviewer_actor: str,
         reason: str,
-        decision: Optional[str] = None,
-        crm_import_reference: Optional[str] = None,
-        idempotency_key: Optional[str] = None,
-        approval_granted_at: Optional[datetime] = None,
+        decision: str | None = None,
+        crm_import_reference: str | None = None,
+        idempotency_key: str | None = None,
+        approval_granted_at: datetime | None = None,
     ) -> None:
         """Perform a state transition: update candidate + create audit review."""
         old_state = candidate.research_status
@@ -627,7 +624,7 @@ class OpportunityReview:
 
         granted_at = latest.created_at
         if granted_at.tzinfo is None:
-            granted_at = granted_at.replace(tzinfo=timezone.utc)
+            granted_at = granted_at.replace(tzinfo=UTC)
 
         expiry = granted_at + timedelta(seconds=self.approval_ttl_seconds)
         return _now() > expiry
@@ -636,7 +633,7 @@ class OpportunityReview:
         self,
         candidate_id: str,
         idempotency_key: str,
-    ) -> Optional[ResearchReview]:
+    ) -> ResearchReview | None:
         """Find a review record by idempotency key stored in reason or crm_import_reference."""
         return (
             self.db.query(ResearchReview)

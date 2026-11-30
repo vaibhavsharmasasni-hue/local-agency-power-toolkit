@@ -1,20 +1,16 @@
 """Audit log models for immutable event tracking."""
 
 from datetime import datetime
-from typing import Optional
 
 from sqlalchemy import (
-    Boolean,
     DateTime,
-    ForeignKey,
     Index,
     String,
     Text,
-    UniqueConstraint,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.models.base import Base, UUIDPk, CreatedUtc, UpdatedUtc
+from app.models.base import Base, UUIDPk
 
 
 class AuditLog(Base):
@@ -39,11 +35,11 @@ class AuditLog(Base):
     resource_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
 
     # Changes made (JSON)
-    changes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    changes: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     # Request context
-    ip_address: Mapped[Optional[str]] = mapped_column(String(45), nullable=True)
-    user_agent: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    ip_address: Mapped[str | None] = mapped_column(String(45), nullable=True)
+    user_agent: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     # Integrity
     integrity_hash: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
@@ -55,7 +51,6 @@ class AuditLog(Base):
         if "integrity_hash" not in kwargs:
             # Generate a simple hash for testing
             import hashlib
-            import json
             data = f"{kwargs.get('user_id', '')}{kwargs.get('action', '')}{kwargs.get('resource_type', '')}{kwargs.get('resource_id', '')}{kwargs.get('changes', '')}{datetime.now()}"
             kwargs["integrity_hash"] = hashlib.sha256(data.encode()).hexdigest()
         if "timestamp" not in kwargs:

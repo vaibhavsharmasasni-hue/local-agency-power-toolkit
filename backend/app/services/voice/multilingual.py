@@ -13,8 +13,7 @@ from __future__ import annotations
 import math
 import re
 import unicodedata
-from typing import Any, Dict, List, Optional, Tuple
-
+from typing import Any
 
 # ---------------------------------------------------------------------------
 # Devanagari-aware word boundaries (Python \w excludes combining marks \u0900-\u097f)
@@ -25,7 +24,7 @@ _WB_END = "(?![\\w\u0900-\u097f])"
 # ---------------------------------------------------------------------------
 # Safe contextual vocabulary prompts for faster-whisper decoding
 # ---------------------------------------------------------------------------
-DOMAIN_INITIAL_PROMPTS: Dict[str, str] = {
+DOMAIN_INITIAL_PROMPTS: dict[str, str] = {
     "hi": (
         "पेरोल सिस्टम, भर्ती, अनुबंध स्टाफिंग, कर्मचारी तैनाती, जीएसटी, टीडीएस, ईपीएफ, ईएसआईसी "
         "वैधानिक अनुपालन, मासिक मूल्य, बजट, छूट, प्रतिशत, प्रस्ताव, कोटेशन, मानव प्रबंधक, ग्राहक स्मृति, "
@@ -178,7 +177,7 @@ _HINGLISH_MARKERS = {
 }
 
 
-def detect_spoken_language(text: str, stt_hint: Optional[str] = None) -> Dict[str, Any]:
+def detect_spoken_language(text: str, stt_hint: str | None = None) -> dict[str, Any]:
     """Identify spoken language separately from writing script.
 
     Returns dict with `script`, `spoken_language` ('hi' | 'hi-en' | 'en'),
@@ -195,9 +194,7 @@ def detect_spoken_language(text: str, stt_hint: Optional[str] = None) -> Dict[st
         spoken = "hi"
     elif script == "mixed":
         spoken = "hi-en" if hinglish_hits > 0 or stt_hint == "en" else "hi"
-    elif hinglish_hits >= 2:
-        spoken = "hi-en"
-    elif hinglish_hits == 1 and stt_hint in ("hi", "en-IN", "hi-en"):
+    elif hinglish_hits >= 2 or hinglish_hits == 1 and stt_hint in ("hi", "en-IN", "hi-en"):
         spoken = "hi-en"
     else:
         spoken = "en"
@@ -273,7 +270,7 @@ _DEV_UNITS = {
 }
 
 
-def _lookup_unit(word: str) -> Optional[int]:
+def _lookup_unit(word: str) -> int | None:
     w = word.lower()
     if w in _EN_UNITS:
         return _EN_UNITS[w]
@@ -284,7 +281,7 @@ def _lookup_unit(word: str) -> Optional[int]:
     return None
 
 
-def extract_numbers(text: str) -> List[int]:
+def extract_numbers(text: str) -> list[int]:
     """Extract numeric values from English, Hindi, and Hinglish text.
 
     Handles:
@@ -295,7 +292,7 @@ def extract_numbers(text: str) -> List[int]:
     """
     norm = normalize_multilingual_text(text)
     t_low = norm.lower()
-    matches: List[Tuple[int, int, int]] = []  # (value, start, end)
+    matches: list[tuple[int, int, int]] = []  # (value, start, end)
 
     # 1. Decimal + scale: e.g. "1.5 lakh", "2.5 crore"
     for m in re.finditer(r"(\d+(?:\.\d+)?)\s*(lakh|lakhs|लाख|crore|crores|करोड़|करोड)", t_low):
@@ -406,9 +403,9 @@ def extract_numbers(text: str) -> List[int]:
 
     # Deduplicate overlapping spans, preferring longer spans
     matches.sort(key=lambda x: (-(x[2] - x[1]), -x[0]))
-    numbers: List[int] = []
+    numbers: list[int] = []
     seen_vals = set()
-    used_spans: List[Tuple[int, int]] = []
+    used_spans: list[tuple[int, int]] = []
     for val, s, e in matches:
         overlaps = any(not (e <= us or s >= ue) for us, ue in used_spans)
         if not overlaps and val not in seen_vals:
@@ -420,11 +417,11 @@ def extract_numbers(text: str) -> List[int]:
     return numbers
 
 
-def extract_currency(text: str) -> List[int]:
+def extract_currency(text: str) -> list[int]:
     """Extract INR currency amounts from English, Hindi, and Hinglish text."""
     norm = normalize_multilingual_text(text)
     t_low = norm.lower()
-    amounts: List[int] = []
+    amounts: list[int] = []
     seen = set()
 
     def _add(v: int) -> None:
@@ -470,11 +467,11 @@ def extract_currency(text: str) -> List[int]:
     return amounts
 
 
-def extract_employee_count(text: str) -> Optional[int]:
+def extract_employee_count(text: str) -> int | None:
     """Extract employee headcount if mentioned."""
     norm = normalize_multilingual_text(text)
     m = re.search(
-        rf"(\d[\d,]*|दो सौ पचास)\s+(?:employees?|staff|कर्मचारी|कर्मचारियों)",
+        r"(\d[\d,]*|दो सौ पचास)\s+(?:employees?|staff|कर्मचारी|कर्मचारियों)",
         norm,
         re.IGNORECASE,
     )
@@ -492,7 +489,7 @@ def assess_stt_confidence(
     avg_logprob: float = -0.2,
     no_speech_prob: float = 0.0,
     language_probability: float = 1.0,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Assess STT confidence and flag uncertain commercial values for confirmation."""
     # Convert Whisper avg_logprob (~ -2.0 to 0.0) into [0, 1] score
     logprob_score = max(0.0, min(1.0, math.exp(avg_logprob)))

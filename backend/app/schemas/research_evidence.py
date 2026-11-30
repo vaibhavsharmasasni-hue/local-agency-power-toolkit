@@ -1,17 +1,18 @@
 """Pydantic schemas for research evidence."""
 
 from datetime import datetime
-from typing import Optional, Generic, TypeVar
+from typing import Generic, TypeVar
+
 from pydantic import BaseModel, Field
 
 
 class ResearchEvidenceBase(BaseModel):
     source_url: str = Field(..., max_length=255)
-    source_title: Optional[str] = Field(None, max_length=255)
-    source_classification: Optional[str] = Field(None, max_length=50)
+    source_title: str | None = Field(None, max_length=255)
+    source_classification: str | None = Field(None, max_length=50)
     fact_supported: str = Field(..., min_length=1)
-    confidence: Optional[str] = Field(None, max_length=50)
-    verification_outcome: Optional[str] = Field(None, max_length=50)
+    confidence: str | None = Field(None, max_length=50)
+    verification_outcome: str | None = Field(None, max_length=50)
 
 
 class ResearchEvidenceCreate(ResearchEvidenceBase):
@@ -19,11 +20,11 @@ class ResearchEvidenceCreate(ResearchEvidenceBase):
 
 
 class ResearchEvidenceUpdate(BaseModel):
-    source_title: Optional[str] = Field(None, max_length=255)
-    source_classification: Optional[str] = Field(None, max_length=50)
-    fact_supported: Optional[str] = Field(None, min_length=1)
-    confidence: Optional[str] = Field(None, max_length=50)
-    verification_outcome: Optional[str] = Field(None, max_length=50)
+    source_title: str | None = Field(None, max_length=255)
+    source_classification: str | None = Field(None, max_length=50)
+    fact_supported: str | None = Field(None, min_length=1)
+    confidence: str | None = Field(None, max_length=50)
+    verification_outcome: str | None = Field(None, max_length=50)
 
 
 class ResearchEvidenceRead(ResearchEvidenceBase):
@@ -32,7 +33,7 @@ class ResearchEvidenceRead(ResearchEvidenceBase):
     candidate_id: str
     observation_timestamp: datetime
     is_deleted: bool
-    deleted_at: Optional[datetime]
+    deleted_at: datetime | None
     created_at: datetime
     updated_at: datetime
 

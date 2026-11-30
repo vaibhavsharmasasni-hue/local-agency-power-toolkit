@@ -12,13 +12,11 @@ hostnames. Internal/private IP ranges and localhost are rejected.
 
 from __future__ import annotations
 
+import ipaddress
+import socket
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from typing import Any, Optional
 from urllib.parse import urlparse
-import ipaddress
-import re
-import socket
 
 # ---------------------------------------------------------------------------
 # Status enums
@@ -205,10 +203,10 @@ def validate_public_url(url: str, *, resolve_dns: bool = True) -> bool:
 def guard_response(
     *,
     status_code: int,
-    content_type: Optional[str],
-    content_length: Optional[int],
+    content_type: str | None,
+    content_length: int | None,
     redirect_count: int,
-) -> tuple[bool, Optional[str]]:
+) -> tuple[bool, str | None]:
     """Validate an HTTP response against the safe-fetch policy.
 
     Returns (is_allowed, reason). Enforces:
@@ -236,16 +234,16 @@ class ExtractedCompany:
     """Company data extracted from a public source, with provenance."""
 
     company_name: str
-    website: Optional[str] = None
-    domain: Optional[str] = None
-    industry: Optional[str] = None
-    city: Optional[str] = None
-    region: Optional[str] = None
-    business_description: Optional[str] = None
-    published_services: Optional[str] = None
-    data_source: Optional[str] = None
-    source_url: Optional[str] = None
-    source_title: Optional[str] = None
+    website: str | None = None
+    domain: str | None = None
+    industry: str | None = None
+    city: str | None = None
+    region: str | None = None
+    business_description: str | None = None
+    published_services: str | None = None
+    data_source: str | None = None
+    source_url: str | None = None
+    source_title: str | None = None
     facts: list[str] = field(default_factory=list)
     confidence: str = "low"
     verification_outcome: str = "unverified"
@@ -257,10 +255,10 @@ class SourceFetchResult:
 
     url: str
     success: bool
-    html_content: Optional[str] = None
-    source_title: Optional[str] = None
-    status_code: Optional[int] = None
-    error_message: Optional[str] = None
+    html_content: str | None = None
+    source_title: str | None = None
+    status_code: int | None = None
+    error_message: str | None = None
 
 
 # ---------------------------------------------------------------------------

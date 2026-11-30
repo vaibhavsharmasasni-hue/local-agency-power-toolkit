@@ -2,9 +2,8 @@
 
 import json
 from datetime import datetime
-from typing import Optional, List, Generic, TypeVar
-from pydantic import BaseModel, Field, field_validator
 
+from pydantic import BaseModel, Field, field_validator
 
 # ---------------------------------------------------------------------------
 # Feedback schemas
@@ -14,11 +13,11 @@ class ResearchFeedbackBase(BaseModel):
     candidate_id: str = Field(..., max_length=36)
     research_job_id: str = Field(..., max_length=36)
     feedback_reason: str = Field(..., max_length=100)
-    feedback_reason_other: Optional[str] = Field(None, max_length=255)
-    evidence_references: Optional[List[str]] = Field(None)
+    feedback_reason_other: str | None = Field(None, max_length=255)
+    evidence_references: list[str] | None = Field(None)
     review_decision: str = Field(..., max_length=50)
-    policy_version: Optional[str] = Field("1.0", max_length=50)
-    job_context: Optional[dict] = Field(None)
+    policy_version: str | None = Field("1.0", max_length=50)
+    job_context: dict | None = Field(None)
 
 
 class ResearchFeedbackCreate(ResearchFeedbackBase):
@@ -59,7 +58,7 @@ class ResearchFeedbackRead(ResearchFeedbackBase):
 
 
 class PaginatedResearchFeedback(BaseModel):
-    items: List[ResearchFeedbackRead]
+    items: list[ResearchFeedbackRead]
     total: int
     limit: int
     offset: int
@@ -79,7 +78,7 @@ class MetricResult(BaseModel):
     sample_size: int
     period_start: datetime
     period_end: datetime
-    limitations: Optional[str] = None
+    limitations: str | None = None
 
 
 class ResearchMonitoringSummary(BaseModel):
@@ -103,7 +102,7 @@ class ResearchMonitoringSummary(BaseModel):
     brief_generation_outcomes: dict[str, int]
     human_review_decisions: dict[str, int]
     authorized_handoff_outcomes: dict[str, int]
-    metrics: List[MetricResult]
+    metrics: list[MetricResult]
     generated_at: datetime
 
 
@@ -115,13 +114,13 @@ class QualityMetric(BaseModel):
     """A quality metric with documented denominator."""
 
     name: str
-    value: Optional[float] = None  # None = NOT_AVAILABLE
+    value: float | None = None  # None = NOT_AVAILABLE
     numerator: int
     denominator: int
     sample_size: int
     period_start: datetime
     period_end: datetime
-    limitations: Optional[str] = None
+    limitations: str | None = None
 
 
 class ResearchQualityMetrics(BaseModel):
@@ -156,9 +155,9 @@ class ResearchFeedbackSummary(BaseModel):
     period_start: datetime
     period_end: datetime
     total_feedback: int
-    feedback_by_reason: List[FeedbackReasonCount]
+    feedback_by_reason: list[FeedbackReasonCount]
     feedback_by_decision: dict[str, int]
-    recent_feedback: List[ResearchFeedbackRead]
+    recent_feedback: list[ResearchFeedbackRead]
     generated_at: datetime
 
 
@@ -171,8 +170,8 @@ class LearningRecommendation(BaseModel):
 
     recommendation_id: str
     problem_category: str
-    supporting_feedback_records: List[str]  # feedback IDs
-    relevant_evidence_ids: List[str]
+    supporting_feedback_records: list[str]  # feedback IDs
+    relevant_evidence_ids: list[str]
     sample_size: int
     affected_research_scope: str
     current_policy_version: str
@@ -189,7 +188,7 @@ class LearningRecommendations(BaseModel):
     tenant_id: str
     period_start: datetime
     period_end: datetime
-    recommendations: List[LearningRecommendation]
+    recommendations: list[LearningRecommendation]
     generated_at: datetime
 
 
@@ -204,7 +203,7 @@ class HealthAlert(BaseModel):
     alert_type: str  # failed_job | incomplete_job | missing_evidence | stale_source | identity_conflict | rejection_pattern | handoff_failure | unreviewed_item
     severity: str  # info | warning | critical
     description: str
-    affected_resources: List[str]
+    affected_resources: list[str]
     detected_at: datetime
     requires_action: bool
 
@@ -215,7 +214,7 @@ class ResearchHealthAlerts(BaseModel):
     tenant_id: str
     period_start: datetime
     period_end: datetime
-    alerts: List[HealthAlert]
+    alerts: list[HealthAlert]
     generated_at: datetime
 
 
@@ -226,12 +225,12 @@ class ResearchHealthAlerts(BaseModel):
 class FeedbackQuery(BaseModel):
     limit: int = Field(50, ge=1, le=100)
     offset: int = Field(0, ge=0)
-    candidate_id: Optional[str] = None
-    research_job_id: Optional[str] = None
-    feedback_reason: Optional[str] = None
+    candidate_id: str | None = None
+    research_job_id: str | None = None
+    feedback_reason: str | None = None
 
 
 class MonitoringQuery(BaseModel):
-    period_start: Optional[datetime] = None
-    period_end: Optional[datetime] = None
-    job_id: Optional[str] = None
+    period_start: datetime | None = None
+    period_end: datetime | None = None
+    job_id: str | None = None

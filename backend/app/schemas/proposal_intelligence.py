@@ -1,7 +1,6 @@
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
-
 
 PROPOSAL_STATUSES = [
     "DRAFT", "INCOMPLETE_INFORMATION", "INTERNAL_REVIEW_REQUIRED",
@@ -12,21 +11,21 @@ PROPOSAL_STATUSES = [
 
 class ProposalCreate(BaseModel):
     title: str = Field(..., max_length=255)
-    sales_opportunity_context_id: Optional[str] = None
-    customer_discovery_id: Optional[str] = None
-    negotiation_record_id: Optional[str] = None
+    sales_opportunity_context_id: str | None = None
+    customer_discovery_id: str | None = None
+    negotiation_record_id: str | None = None
     currency: str = "INR"
-    line_items: List[Any] = Field(default_factory=list)
-    subtotal_paise: Optional[int] = None
-    discount_paise: Optional[int] = None
-    tax_paise: Optional[int] = None
-    total_paise: Optional[int] = None
-    scope_of_work: Optional[str] = None
-    deliverables: List[Any] = Field(default_factory=list)
-    exclusions: List[Any] = Field(default_factory=list)
-    approved_payment_terms: Optional[str] = None
-    validity_days: Optional[int] = None
-    supporting_evidence: List[Any] = Field(default_factory=list)
+    line_items: list[Any] = Field(default_factory=list)
+    subtotal_paise: int | None = None
+    discount_paise: int | None = None
+    tax_paise: int | None = None
+    total_paise: int | None = None
+    scope_of_work: str | None = None
+    deliverables: list[Any] = Field(default_factory=list)
+    exclusions: list[Any] = Field(default_factory=list)
+    approved_payment_terms: str | None = None
+    validity_days: int | None = None
+    supporting_evidence: list[Any] = Field(default_factory=list)
     status: str = "DRAFT"
 
 
@@ -35,49 +34,49 @@ class ProposalRead(BaseModel):
 
     id: str
     client_company_id: str
-    sales_opportunity_context_id: Optional[str] = None
-    customer_discovery_id: Optional[str] = None
-    negotiation_record_id: Optional[str] = None
+    sales_opportunity_context_id: str | None = None
+    customer_discovery_id: str | None = None
+    negotiation_record_id: str | None = None
     title: str
     version: int = 1
     status: str = "DRAFT"
     currency: str = "INR"
-    line_items: List[Any] = Field(default_factory=list)
-    subtotal_paise: Optional[int] = None
-    discount_paise: Optional[int] = None
-    tax_paise: Optional[int] = None
-    total_paise: Optional[int] = None
-    scope_of_work: Optional[str] = None
-    deliverables: List[Any] = Field(default_factory=list)
-    exclusions: List[Any] = Field(default_factory=list)
-    approved_payment_terms: Optional[str] = None
-    validity_days: Optional[int] = None
-    supporting_evidence: List[Any] = Field(default_factory=list)
-    approval_history: List[Any] = Field(default_factory=list)
-    version_history: List[Any] = Field(default_factory=list)
-    audit_history: List[Any] = Field(default_factory=list)
+    line_items: list[Any] = Field(default_factory=list)
+    subtotal_paise: int | None = None
+    discount_paise: int | None = None
+    tax_paise: int | None = None
+    total_paise: int | None = None
+    scope_of_work: str | None = None
+    deliverables: list[Any] = Field(default_factory=list)
+    exclusions: list[Any] = Field(default_factory=list)
+    approved_payment_terms: str | None = None
+    validity_days: int | None = None
+    supporting_evidence: list[Any] = Field(default_factory=list)
+    approval_history: list[Any] = Field(default_factory=list)
+    version_history: list[Any] = Field(default_factory=list)
+    audit_history: list[Any] = Field(default_factory=list)
     is_active: bool = True
-    created_at: Optional[str] = None
-    updated_at: Optional[str] = None
+    created_at: str | None = None
+    updated_at: str | None = None
 
 
 class ProposalUpdate(BaseModel):
-    title: Optional[str] = None
-    status: Optional[str] = None
-    line_items: Optional[List[Any]] = None
-    subtotal_paise: Optional[int] = None
-    discount_paise: Optional[int] = None
-    tax_paise: Optional[int] = None
-    total_paise: Optional[int] = None
-    scope_of_work: Optional[str] = None
-    deliverables: Optional[List[Any]] = None
-    exclusions: Optional[List[Any]] = None
-    approved_payment_terms: Optional[str] = None
-    validity_days: Optional[int] = None
+    title: str | None = None
+    status: str | None = None
+    line_items: list[Any] | None = None
+    subtotal_paise: int | None = None
+    discount_paise: int | None = None
+    tax_paise: int | None = None
+    total_paise: int | None = None
+    scope_of_work: str | None = None
+    deliverables: list[Any] | None = None
+    exclusions: list[Any] | None = None
+    approved_payment_terms: str | None = None
+    validity_days: int | None = None
 
 
 class PaginatedProposal(BaseModel):
-    items: List[ProposalRead]
+    items: list[ProposalRead]
     total: int
     limit: int
     offset: int

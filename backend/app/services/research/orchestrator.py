@@ -12,33 +12,28 @@ performs outbound network calls itself — it delegates to source adapters.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Any, Optional
-from uuid import uuid4
+from typing import Any
 
 from app.crud import (
-    research_job,
     research_candidate,
     research_evidence,
-    research_review,
+    research_job,
 )
 from app.models.research_candidate import ResearchCandidate
 from app.models.research_evidence import ResearchEvidence
 from app.models.research_job import ResearchJob
-from app.models.research_review import ResearchReview
 from app.schemas.research_candidate import ResearchCandidateCreate
 from app.schemas.research_evidence import ResearchEvidenceCreate
 from app.schemas.research_job import ResearchJobCreate, ResearchJobUpdate
-from app.schemas.research_review import ResearchReviewCreate
-from app.services.research.source_adapter import (
-    SourceAdapter,
-    ExtractedCompany,
-    SourceFetchResult,
-    is_safe_public_url,
-)
 from app.services.research.duplicate_detector import DuplicateDetector
 from app.services.research.extractor import CompanyExtractor
 from app.services.research.qualifier import LeadQualifier
+from app.services.research.source_adapter import (
+    ExtractedCompany,
+    SourceAdapter,
+    SourceFetchResult,
+    is_safe_public_url,
+)
 from app.services.research.verifier import IdentityVerifier
 
 # ---------------------------------------------------------------------------
@@ -79,7 +74,7 @@ class ResearchOrchestrator:
         self,
         db,
         client_company_id: str,
-        adapters: Optional[list[SourceAdapter]] = None,
+        adapters: list[SourceAdapter] | None = None,
     ):
         self.db = db
         self.client_company_id = client_company_id
@@ -96,13 +91,12 @@ class ResearchOrchestrator:
     def create_job(
         self,
         *,
-        target_industry: Optional[str] = None,
-        target_geography: Optional[str] = None,
-        target_product_service: Optional[str] = None,
+        target_industry: str | None = None,
+        target_geography: str | None = None,
+        target_product_service: str | None = None,
         max_candidates: int = 25,
     ) -> ResearchJob:
         """Create a new research job in pending status."""
-        from app.schemas.research_job import ResearchJobCreate
 
         job_in = ResearchJobCreate(
             target_industry=target_industry,
@@ -122,13 +116,12 @@ class ResearchOrchestrator:
         job: ResearchJob,
         *,
         next_stage: str,
-        error_details: Optional[str] = None,
+        error_details: str | None = None,
     ) -> ResearchJob:
         """Transition a job to the next pipeline stage.
 
         Raises ValueError if the transition is invalid.
         """
-        from app.schemas.research_job import ResearchJobUpdate
 
         current = job.research_status
         allowed = VALID_TRANSITIONS.get(current, set())
@@ -431,7 +424,6 @@ class ResearchOrchestrator:
         """
         from app.services.research.discovery import discover_from_sources
         from app.services.research.provenance import Provenance
-        from app.models.research_candidate import ResearchCandidate
 
         transitions: list[str] = []
 
@@ -552,12 +544,11 @@ class ResearchOrchestrator:
         job: ResearchJob,
         *,
         company_name: str,
-        website: Optional[str],
-        domain: Optional[str],
+        website: str | None,
+        domain: str | None,
         data_source: str,
-        source_url: Optional[str],
+        source_url: str | None,
     ) -> ResearchCandidate:
-        from app.schemas.research_candidate import ResearchCandidateCreate
         from app.models.research_candidate import ResearchCandidate
 
         # Idempotency: on retry, reuse an existing candidate for this job +
@@ -620,8 +611,6 @@ class ResearchOrchestrator:
         result: SourceFetchResult,
         company: ExtractedCompany,
     ) -> None:
-        from app.schemas.research_evidence import ResearchEvidenceCreate
-        from app.models.research_evidence import ResearchEvidence
 
         # Idempotency: on retry, do not duplicate evidence for the same
         # candidate + source_url.
@@ -667,14 +656,14 @@ class ResearchOrchestrator:
     def _find_adapter(
         self,
         url: str,
-    ) -> Optional[SourceAdapter]:
+    ) -> SourceAdapter | None:
         for adapter in self.adapters:
             if adapter.can_fetch(url):
                 return adapter
         return None
 
     @staticmethod
-    def _extract_domain(url: str) -> Optional[str]:
+    def _extract_domain(url: str) -> str | None:
         from urllib.parse import urlparse
 
         try:

@@ -3,7 +3,6 @@
 Tenant-scoped CRUD for local internal sales preparation sessions.
 """
 
-from typing import Optional, List
 
 from sqlalchemy.orm import Session
 
@@ -18,7 +17,7 @@ class SalesPreparationSessionCRUD(CRUDBase[SalesPreparationSession, dict, dict])
         *,
         id: str,
         client_company_id: str,
-    ) -> Optional[SalesPreparationSession]:
+    ) -> SalesPreparationSession | None:
         return (
             db.query(SalesPreparationSession)
             .filter(
@@ -34,7 +33,7 @@ class SalesPreparationSessionCRUD(CRUDBase[SalesPreparationSession, dict, dict])
         *,
         client_company_id: str,
         sales_opportunity_context_id: str,
-    ) -> Optional[SalesPreparationSession]:
+    ) -> SalesPreparationSession | None:
         return (
             db.query(SalesPreparationSession)
             .filter(
@@ -76,7 +75,7 @@ class SalesPreparationSessionCRUD(CRUDBase[SalesPreparationSession, dict, dict])
         client_company_id: str,
         limit: int = 50,
         offset: int = 0,
-    ) -> List[SalesPreparationSession]:
+    ) -> list[SalesPreparationSession]:
         return (
             db.query(SalesPreparationSession)
             .filter(SalesPreparationSession.client_company_id == client_company_id)
@@ -93,7 +92,7 @@ class SalesPreparationSessionCRUD(CRUDBase[SalesPreparationSession, dict, dict])
         id: str,
         client_company_id: str,
         session_state: str,
-    ) -> Optional[SalesPreparationSession]:
+    ) -> SalesPreparationSession | None:
         session = self.get_by_id(db, id=id, client_company_id=client_company_id)
         if not session:
             return None

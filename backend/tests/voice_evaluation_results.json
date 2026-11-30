@@ -1,10 +1,10 @@
 {
   "datasetSize": 32,
-  "intentAccuracy": 0.78125,
+  "intentAccuracy": 0.71875,
   "langAccuracy": 1.0,
   "numberAccuracy": 0.90625,
   "currencyAccuracy": 0.875,
-  "wer": 0.4988357996170496,
+  "wer": 0.5564250853313354,
   "failures": [
     {
       "id": 11,
@@ -17,8 +17,40 @@
       "detectedNumbers": [],
       "expectedCurrency": [],
       "detectedCurrency": [],
-      "wer": 0.8,
-      "transcript": "नमस्ते मुझे पेरुल सिस्तम चाहीे"
+      "wer": 1.0,
+      "transcript": "नमस्ते मुजे पेरूल सिस्तम चाहीए"
+    },
+    {
+      "id": 12,
+      "text": "हमें 100 कर्मचारियों के लिए स्वचालित पेरोल चाहिए",
+      "expectedIntent": "discovery",
+      "detectedIntent": "general",
+      "expectedLang": "hi",
+      "detectedLang": "hi",
+      "expectedNumbers": [
+        100
+      ],
+      "detectedNumbers": [
+        100
+      ],
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "wer": 0.5,
+      "transcript": "अमे 100 कर्मचारियो के लिए स्वचालित पेरूल चाहीए"
+    },
+    {
+      "id": 14,
+      "text": "मैं एक मानव प्रबंधक से बात करना चाहता हूं",
+      "expectedIntent": "escalation",
+      "detectedIntent": "general",
+      "expectedLang": "hi",
+      "detectedLang": "hi",
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "expectedCurrency": [],
+      "detectedCurrency": [],
+      "wer": 0.4444444444444444,
+      "transcript": "मैं एक मानुफ प्रबंदख सी बात करना चाहता हूँ"
     },
     {
       "id": 16,
@@ -31,8 +63,8 @@
       "detectedNumbers": [],
       "expectedCurrency": [],
       "detectedCurrency": [],
-      "wer": 1.0,
-      "transcript": "Hello and Madhya, Peol System Chahidhal."
+      "wer": 1.2,
+      "transcript": "Hello Motherhood, Be All Systemed Shaheedaar."
     },
     {
       "id": 17,
@@ -47,28 +79,28 @@
       "detectedNumbers": [],
       "expectedCurrency": [],
       "detectedCurrency": [],
-      "wer": 0.8,
-      "transcript": "Humapuzz XOR employees hand all humane automated build Shahile"
+      "wer": 0.9,
+      "transcript": "He may pass XOR employees in a humane automated build."
     },
     {
       "id": 18,
       "text": "Yeh bahut mehnga hai, humein discount chahiye",
       "expectedIntent": "objection",
-      "detectedIntent": "escalation",
+      "detectedIntent": "general",
       "expectedLang": "hi-en",
       "detectedLang": "en",
       "expectedNumbers": [],
       "detectedNumbers": [],
       "expectedCurrency": [],
       "detectedCurrency": [],
-      "wer": 0.8571428571428571,
-      "transcript": "This means, higher human discount Shahidar."
+      "wer": 1.2857142857142858,
+      "transcript": "This means, higher you mean, this is the Shahida."
     },
     {
       "id": 20,
       "text": "Kya aap 20% discount de sakte hain?",
       "expectedIntent": "negotiation",
-      "detectedIntent": "general",
+      "detectedIntent": "negotiation",
       "expectedLang": "hi-en",
       "detectedLang": "en",
       "expectedNumbers": [
@@ -77,8 +109,22 @@
       "detectedNumbers": [],
       "expectedCurrency": [],
       "detectedCurrency": [],
+      "wer": 1.1428571428571428,
+      "transcript": "Carve or be Spatiscia Discount the Suck the Hane."
+    },
+    {
+      "id": 22,
+      "text": "Humare business ke liye best solution match karo",
+      "expectedIntent": "matching",
+      "detectedIntent": "general",
+      "expectedLang": "hi-en",
+      "detectedLang": "en",
+      "expectedNumbers": [],
+      "detectedNumbers": [],
+      "expectedCurrency": [],
+      "detectedCurrency": [],
       "wer": 1.0,
-      "transcript": "Kaya abhis patisha diskant dasak tahin."
+      "transcript": "Here, I am the best-sumption-marcher."
     },
     {
       "id": 23,
@@ -91,13 +137,13 @@
       "detectedNumbers": [],
       "expectedCurrency": [],
       "detectedCurrency": [],
-      "wer": 0.8,
-      "transcript": "Main yi di nahi ka rahak ye baat kasthni haa"
+      "wer": 0.7,
+      "transcript": "Men ye deal nahi ka ahat ye baad ka stliha."
     },
     {
-      "id": 24,
-      "text": "Customer memory mein yeh record save karo",
-      "expectedIntent": "memory",
+      "id": 25,
+      "text": "Sales progression stage advance karo",
+      "expectedIntent": "progression",
       "detectedIntent": "general",
       "expectedLang": "hi-en",
       "detectedLang": "en",
@@ -105,8 +151,8 @@
       "detectedNumbers": [],
       "expectedCurrency": [],
       "detectedCurrency": [],
-      "wer": 1.1428571428571428,
-      "transcript": "Custom Memo Main is the code for sale"
+      "wer": 1.2,
+      "transcript": "Since Pagrishan stitch the Vanska hoop."
     },
     {
       "id": 26,
@@ -146,7 +192,7 @@
       ],
       "detectedCurrency": [],
       "wer": 1.0,
-      "transcript": "Hami 75,000 Badrit Alkit Ki E."
+      "transcript": "We have created 75,000 Badrids. Yes."
     },
     {
       "id": 28,
@@ -165,8 +211,8 @@
         150000
       ],
       "detectedCurrency": [],
-      "wer": 0.3333333333333333,
-      "transcript": "The quote is R.S. 150,000 for the full implementation."
+      "wer": 0.4444444444444444,
+      "transcript": "The quote is our res, 150,000 for the full implementation."
     },
     {
       "id": 32,
@@ -188,5 +234,5 @@
       "transcript": "The implementation will take six months and cost around rupee two zero zero thousand."
     }
   ],
-  "timestamp": "2026-11-30 11:24:34"
+  "timestamp": "2026-11-30 22:31:53"
 }

@@ -6,13 +6,13 @@ No live activation permitted.
 """
 
 from .configuration import (
-    CampaignConfigurationService,
     CampaignConfig,
+    CampaignConfigurationService,
     CampaignResult,
 )
 
 __all__ = [
-    "CampaignConfigurationService",
     "CampaignConfig",
+    "CampaignConfigurationService",
     "CampaignResult",
 ]

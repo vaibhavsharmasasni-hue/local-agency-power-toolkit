@@ -1,5 +1,6 @@
 import json
-from typing import Any, Dict, List, Optional
+from datetime import datetime, timezone
+from typing import Any
 
 from sqlalchemy.orm import Session
 
@@ -11,7 +12,7 @@ class ObjectionRecordCRUD(CRUDBase):
     def __init__(self):
         super().__init__(ObjectionRecord)
 
-    def get_by_id(self, db: Session, record_id: str, client_company_id: str) -> Optional[ObjectionRecord]:
+    def get_by_id(self, db: Session, record_id: str, client_company_id: str) -> ObjectionRecord | None:
         return db.query(self.model).filter(
             self.model.id == record_id,
             self.model.client_company_id == client_company_id,
@@ -19,9 +20,9 @@ class ObjectionRecordCRUD(CRUDBase):
 
     def list_by_tenant(
         self, db: Session, client_company_id: str, *, limit: int = 50, offset: int = 0,
-        category: Optional[str] = None, status: Optional[str] = None,
-        session_id: Optional[str] = None,
-    ) -> List[ObjectionRecord]:
+        category: str | None = None, status: str | None = None,
+        session_id: str | None = None,
+    ) -> list[ObjectionRecord]:
         q = db.query(self.model).filter(self.model.client_company_id == client_company_id)
         if category:
             q = q.filter(self.model.category == category)
@@ -34,7 +35,7 @@ class ObjectionRecordCRUD(CRUDBase):
     def count_by_tenant(self, db: Session, client_company_id: str) -> int:
         return db.query(self.model).filter(self.model.client_company_id == client_company_id).count()
 
-    def create_record(self, db: Session, *, data: Dict[str, Any], client_company_id: str) -> ObjectionRecord:
+    def create_record(self, db: Session, *, data: dict[str, Any], client_company_id: str) -> ObjectionRecord:
         import uuid
         record = ObjectionRecord(
             id=str(uuid.uuid4()),
@@ -60,14 +61,14 @@ class ObjectionRecordCRUD(CRUDBase):
         db.refresh(record)
         return record
 
-    def update_status(self, db: Session, record_id: str, client_company_id: str, *, status: str, confirmed_by: Optional[str] = None) -> Optional[ObjectionRecord]:
+    def update_status(self, db: Session, record_id: str, client_company_id: str, *, status: str, confirmed_by: str | None = None) -> ObjectionRecord | None:
         record = self.get_by_id(db, record_id, client_company_id)
         if not record:
             return None
         record.status = status
         if confirmed_by and status == "CUSTOMER_CONFIRMED_RESOLVED":
             record.resolution_confirmed_by = confirmed_by
-            from datetime import datetime, timezone
+            from datetime import datetime
             record.resolution_confirmed_at = datetime.now(timezone.utc).isoformat()
         db.commit()
         db.refresh(record)

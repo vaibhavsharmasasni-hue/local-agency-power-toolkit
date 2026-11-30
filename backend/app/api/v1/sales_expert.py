@@ -6,29 +6,32 @@ Follows existing API conventions: reviewer auth, RBAC, CSRF, session protections
 
 import json
 from datetime import datetime, timezone
-from typing import Any, Optional
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.api import deps
-from app.crud import research_candidate, research_job, sales_opportunity_context, sales_preparation_session
-from app.models.research_candidate import ResearchCandidate
+from app.crud import (
+    research_candidate,
+    sales_opportunity_context,
+    sales_preparation_session,
+)
 from app.schemas.sales_expert import (
     SalesOpportunityContextRead,
-    SalesOpportunityContextCreate,
-    SalesPreparationSessionRead,
     SalesPreparationSessionCreate,
-    SalesReadinessGate,
-    SalesOpportunityIntake,
-    SalesCommercialGuardrails,
-    PaginatedSalesOpportunityContext,
-    PaginatedSalesPreparationSession,
+    SalesPreparationSessionRead,
 )
-from app.services.sales.context import build_sales_opportunity_context, determine_readiness_state
-from app.services.sales.readiness import assess_sales_readiness
-from app.services.sales.session import create_preparation_session, get_session_state, update_session_state
+from app.services.sales.context import (
+    build_sales_opportunity_context,
+)
 from app.services.sales.guardrails import get_default_guardrails
+from app.services.sales.readiness import assess_sales_readiness
+from app.services.sales.session import (
+    create_preparation_session,
+    get_session_state,
+    update_session_state,
+)
 
 router = APIRouter()
 
@@ -43,10 +46,9 @@ def _build_context_from_brief(
     candidate: Any,
     client_company_id: str,
     opportunity_brief: dict,
-    crm_opportunity_reference: Optional[str] = None,
+    crm_opportunity_reference: str | None = None,
 ) -> dict:
     """Build a sales opportunity context from candidate + opportunity brief."""
-    from app.services.research.opportunity_brief import OPPORTUNITY_BRIEF_POLICY_VERSION
 
     research_job_id = str(candidate.research_job_id)
     company_name = getattr(candidate, "company_name", "unknown")

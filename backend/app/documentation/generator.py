@@ -4,13 +4,11 @@ Generates documentation from code, configs, and runtime information.
 """
 
 import ast
-import inspect
-import asyncio
-from typing import Dict, Any, List, Optional, Set
+import logging
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-import logging
+from typing import Any, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -21,7 +19,7 @@ class DocSection:
     title: str
     content: str
     level: int = 1
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -30,9 +28,9 @@ class ModuleDoc:
     name: str
     file_path: str
     docstring: str
-    classes: List[Dict[str, Any]] = field(default_factory=list)
-    functions: List[Dict[str, Any]] = field(default_factory=list)
-    constants: List[Dict[str, Any]] = field(default_factory=list)
+    classes: list[dict[str, Any]] = field(default_factory=list)
+    functions: list[dict[str, Any]] = field(default_factory=list)
+    constants: list[dict[str, Any]] = field(default_factory=list)
 
 
 class DocGenerator:
@@ -42,13 +40,13 @@ class DocGenerator:
 
     def __init__(self, project_root: str = "."):
         self.project_root = Path(project_root).resolve()
-        self._modules: Dict[str, ModuleDoc] = {}
+        self._modules: dict[str, ModuleDoc] = {}
 
     def scan_project(
         self,
-        include_patterns: List[str] = None,
-        exclude_patterns: List[str] = None,
-    ) -> Dict[str, ModuleDoc]:
+        include_patterns: list[str] = None,
+        exclude_patterns: list[str] = None,
+    ) -> dict[str, ModuleDoc]:
         """Scan project for Python modules and extract documentation."""
         include_patterns = include_patterns or ["**/*.py"]
         exclude_patterns = exclude_patterns or ["**/__pycache__/**", "**/test_*.py", "**/*_test.py"]
@@ -65,7 +63,7 @@ class DocGenerator:
 
         return self._modules
 
-    def _parse_module(self, file_path: Path) -> Optional[ModuleDoc]:
+    def _parse_module(self, file_path: Path) -> ModuleDoc | None:
         """Parse a Python module for documentation."""
         try:
             with open(file_path, "r", encoding="utf-8") as f:
@@ -119,7 +117,7 @@ class DocGenerator:
             parts[-1] = parts[-1].replace(".py", "")
         return ".".join(parts)
 
-    def _parse_class(self, node: ast.ClassDef, content: str) -> Dict[str, Any]:
+    def _parse_class(self, node: ast.ClassDef, content: str) -> dict[str, Any]:
         """Parse a class definition."""
         methods = []
         for item in node.body:
@@ -135,7 +133,7 @@ class DocGenerator:
             "decorators": [ast.unparse(d) if hasattr(ast, 'unparse') else str(d) for d in node.decorator_list],
         }
 
-    def _parse_function(self, node: ast.FunctionDef, content: str) -> Dict[str, Any]:
+    def _parse_function(self, node: ast.FunctionDef, content: str) -> dict[str, Any]:
         """Parse a function definition."""
         args = []
         for arg in node.args.args:
@@ -158,7 +156,7 @@ class DocGenerator:
             "decorators": [ast.unparse(d) if hasattr(ast, 'unparse') else str(d) for d in node.decorator_list],
         }
 
-    def generate_markdown(self, output_dir: str = "docs") -> Dict[str, str]:
+    def generate_markdown(self, output_dir: str = "docs") -> dict[str, str]:
         """Generate Markdown documentation."""
         output_path = self.project_root / output_dir
         output_path.mkdir(exist_ok=True)
@@ -265,7 +263,7 @@ class DocGenerator:
 
         return "\n".join(lines)
 
-    def generate_openapi(self, routes: List[Dict[str, Any]]) -> Dict[str, Any]:
+    def generate_openapi(self, routes: list[dict[str, Any]]) -> dict[str, Any]:
         """Generate OpenAPI spec from routes."""
         return {
             "openapi": "3.0.0",
@@ -277,7 +275,7 @@ class DocGenerator:
             "paths": self._routes_to_paths(routes),
         }
 
-    def _routes_to_paths(self, routes: List[Dict[str, Any]]) -> Dict[str, Any]:
+    def _routes_to_paths(self, routes: list[dict[str, Any]]) -> dict[str, Any]:
         """Convert routes to OpenAPI paths."""
         paths = {}
         for route in routes:

@@ -1,146 +1,217 @@
-"""Authentication service for JWT token management."""
+"""Main Application Authentication and Authorization Service"""
 
-import jwt
-from datetime import datetime, timedelta, timezone
-from typing import Optional, Set
-import uuid
-import bcrypt
+from typing import Optional, Dict, Set, List
+from enum import Enum
+from dataclasses import dataclass
+from fastapi import Depends, HTTPException, status
+from pydantic import BaseModel
+import time
+import json
+import base64
+import hmac
+import hashlib
 
 from app.core.config import settings
+from app.services.auth_security import verify_session_token, hash_password
 
+SESSION_SECRET = getattr(settings, 'reviewer_session_secret', 'default-secret-key-change-in-production')
+SESSION_TTL_SECONDS = getattr(settings, 'reviewer_session_ttl_seconds', 3600)
 
-# JWT Configuration
-JWT_SECRET_KEY = getattr(settings, 'jwt_secret_key', 'dev-secret-change-in-production')
-JWT_ALGORITHM = "RS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = getattr(settings, 'access_token_expire_minutes', 15)
-REFRESH_TOKEN_EXPIRE_DAYS = getattr(settings, 'refresh_token_expire_days', 7)
+# ---------------------------------------------------------------------------
+# User Roles
+# ---------------------------------------------------------------------------
 
-# In-memory store for used refresh token JTIs (for testing and development)
-# In production, this would be a Redis set or database table
-_used_refresh_token_jtis: Set[str] = set()
+class AppRole(str, Enum):
+    """Application roles."""
+    ADMIN = "admin"
+    MANAGER = "manager"
+    SALES_REP = "sales_rep"
+    SUPPORT = "support"
+    USER = "user"
+    AGENT = "agent"
 
+# ---------------------------------------------------------------------------
+# Permission Definitions
+# ---------------------------------------------------------------------------
 
-def hash_password(plaintext: str) -> str:
-    """Return a bcrypt hash. Never stores or returns plaintext."""
-    if not plaintext:
-        raise ValueError("password must not be empty")
-    return bcrypt.hashpw(plaintext.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+class Permission(str, Enum):
+    """Application permissions."""
+    VIEW_DASHBOARD = "view_dashboard"
+    MANAGE_CAMPAIGNS = "manage_campaigns"
+    MANAGE_COACHING = "manage_coaching"
+    MANAGE_CUSTOMERS = "manage_customers"
+    MANAGE_CONTENT = "manage_content"
+    MANAGE_ANALYTICS = "manage_analytics"
+    MANAGE_SYSTEM = "manage_system"
+    VIEW_ANALYTICS = "view_analytics"
+    VIEW_CUSTOMER_PROFILE = "view_customer_profile"
+    VIEW_CAMPAIGN_ANALYTICS = "view_campaign_analytics"
+    MANAGE_ORDERS = "manage_orders"
+    VIEW_ORDERS = "view_orders"
+    MANAGE_PAYMENTS = "manage_payments"
+    VIEW_PAYMENTS = "view_payments"
+    MANAGE_SYSTEM_SETTINGS = "manage_system_settings"
+    VIEW_SYSTEM_LOGS = "view_system_logs"
+    VIEW_USER_MANAGEMENT = "view_user_management"
+    MANAGE_USER_PERMISSIONS = "manage_user_permissions"
 
+# ---------------------------------------------------------------------------
+# Role-Permission Mapping
+# ---------------------------------------------------------------------------
 
-def verify_password(plaintext: str, hashed: str) -> bool:
-    """Constant-time bcrypt verification. Returns False on any error."""
+ROLE_PERMISSIONS: Dict[AppRole, Set[Permission]] = {
+    AppRole.ADMIN: {
+        Permission.VIEW_DASHBOARD,
+        Permission.MANAGE_CAMPAIGNS,
+        Permission.MANAGE_COACHING,
+        Permission.MANAGE_CUSTOMERS,
+        Permission.MANAGE_CONTENT,
+        Permission.MANAGE_ANALYTICS,
+        Permission.MANAGE_SYSTEM,
+        Permission.VIEW_ANALYTICS,
+        Permission.VIEW_CUSTOMER_PROFILE,
+        Permission.VIEW_CAMPAIGN_ANALYTICS,
+        Permission.MANAGE_ORDERS,
+        Permission.VIEW_ORDERS,
+        Permission.MANAGE_PAYMENTS,
+        Permission.VIEW_PAYMENTS,
+        Permission.MANAGE_SYSTEM_SETTINGS,
+        Permission.VIEW_SYSTEM_LOGS,
+        Permission.VIEW_USER_MANAGEMENT,
+        Permission.MANAGE_USER_PERMISSIONS,
+    },
+    AppRole.MANAGER: {
+        Permission.VIEW_DASHBOARD,
+        Permission.MANAGE_CAMPAIGNS,
+        Permission.MANAGE_COACHING,
+        Permission.MANAGE_CUSTOMERS,
+        Permission.MANAGE_CONTENT,
+        Permission.MANAGE_ANALYTICS,
+        Permission.VIEW_ANALYTICS,
+        Permission.VIEW_CUSTOMER_PROFILE,
+        Permission.VIEW_CAMPAIGN_ANALYTICS,
+        Permission.MANAGE_ORDERS,
+        Permission.VIEW_ORDERS,
+        Permission.MANAGE_PAYMENTS,
+        Permission.VIEW_PAYMENTS,
+        Permission.MANAGE_USER_PERMISSIONS,
+    },
+    AppRole.SALES_REP: {
+        Permission.VIEW_DASHBOARD,
+        Permission.MANAGE_CAMPAIGNS,
+        Permission.MANAGE_CUSTOMERS,
+        Permission.VIEW_ANALYTICS,
+        Permission.VIEW_CUSTOMER_PROFILE,
+        Permission.VIEW_CAMPAIGN_ANALYTICS,
+        Permission.MANAGE_ORDERS,
+        Permission.VIEW_ORDERS,
+        Permission.MANAGE_PAYMENTS,
+        Permission.VIEW_PAYMENTS,
+    },
+    AppRole.SUPPORT: {
+        Permission.VIEW_DASHBOARD,
+        Permission.MANAGE_CUSTOMERS,
+        Permission.MANAGE_CONTENT,
+        Permission.VIEW_ANALYTICS,
+        Permission.VIEW_CUSTOMER_PROFILE,
+        Permission.VIEW_CAMPAIGN_ANALYTICS,
+        Permission.MANAGE_ORDERS,
+        Permission.VIEW_ORDERS,
+        Permission.MANAGE_PAYMENTS,
+        Permission.VIEW_PAYMENTS,
+    },
+    AppRole.USER: {
+        Permission.VIEW_DASHBOARD,
+        Permission.VIEW_CUSTOMER_PROFILE,
+        Permission.VIEW_CAMPAIGN_ANALYTICS,
+        Permission.VIEW_ORDERS,
+        Permission.VIEW_PAYMENTS,
+    },
+    AppRole.AGENT: {
+        Permission.VIEW_DASHBOARD,
+        Permission.VIEW_CUSTOMER_PROFILE,
+        Permission.VIEW_CAMPAIGN_ANALYTICS,
+        Permission.VIEW_ORDERS,
+        Permission.VIEW_PAYMENTS,
+    },
+}
+
+def get_permissions_for_role(role: str) -> Set[str]:
+    """Get permissions for a given role string."""
     try:
-        return bcrypt.checkpw(plaintext.encode("utf-8"), hashed.encode("utf-8"))
-    except Exception:
-        return False
+        app_role = AppRole(role)
+        return {p.value for p in ROLE_PERMISSIONS.get(app_role, set())}
+    except ValueError:
+        return set()
 
+def check_permission(role: str, required_permission: str) -> bool:
+    """Check if a role has a specific permission."""
+    return required_permission in get_permissions_for_role(role)
 
-def create_access_token(
-    subject: str,
-    role: str = "USER",
-    tenant_id: str = None,
-    expires_delta: Optional[timedelta] = None,
-) -> str:
-    """Create a JWT access token."""
-    if expires_delta:
-        expire = datetime.now(timezone.utc) + expires_delta
-    else:
-        expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+@dataclass
+class UserContext:
+    """User context extracted from authentication token."""
+    user_id: str
+    email: str
+    role: str
+    tenant_id: str
+    permissions: Set[str]
+    is_active: bool = True
 
-    to_encode = {
-        "sub": subject,
-        "role": role,
-        "tenant_id": tenant_id or str(uuid.uuid4()),
-        "exp": expire,
-        "iat": datetime.now(timezone.utc),
-        "type": "access",
-    }
-
-    # Use RS256 if private key is available, otherwise HS256
-    if hasattr(settings, 'jwt_private_key') and settings.jwt_private_key:
-        encoded_jwt = jwt.encode(to_encode, settings.jwt_private_key, algorithm="RS256")
-    else:
-        encoded_jwt = jwt.encode(to_encode, JWT_SECRET_KEY, algorithm="HS256")
-
-    return encoded_jwt
-
-
-def create_refresh_token(
-    subject: str,
-    tenant_id: str = None,
-    expires_delta: Optional[timedelta] = None,
-) -> str:
-    """Create a JWT refresh token."""
-    if expires_delta:
-        expire = datetime.now(timezone.utc) + expires_delta
-    else:
-        expire = datetime.now(timezone.utc) + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS)
-
-    to_encode = {
-        "sub": subject,
-        "tenant_id": tenant_id or str(uuid.uuid4()),
-        "exp": expire,
-        "iat": datetime.now(timezone.utc),
-        "type": "refresh",
-        "jti": str(uuid.uuid4()),  # Unique token ID for revocation tracking
-    }
-
-    if hasattr(settings, 'jwt_private_key') and settings.jwt_private_key:
-        encoded_jwt = jwt.encode(to_encode, settings.jwt_private_key, algorithm="RS256")
-    else:
-        encoded_jwt = jwt.encode(to_encode, JWT_SECRET_KEY, algorithm="HS256")
-
-    return encoded_jwt
-
-
-def decode_token(token: str) -> Optional[dict]:
-    """Decode and validate a JWT token."""
-    try:
-        if hasattr(settings, 'jwt_public_key') and settings.jwt_public_key:
-            payload = jwt.decode(token, settings.jwt_public_key, algorithms=["RS256"])
-        else:
-            payload = jwt.decode(token, JWT_SECRET_KEY, algorithms=["HS256"])
-        return payload
-    except jwt.ExpiredSignatureError:
+def verify_user_context(token: str, secret: str) -> Optional[UserContext]:
+    """Verify session token and return UserContext."""
+    payload = verify_session_token(token, secret)
+    if not payload:
         return None
-    except jwt.InvalidTokenError:
-        return None
+    return UserContext(
+        user_id=payload.get("sub", ""),
+        email=payload.get("uname", ""),
+        role=payload.get("role", ""),
+        tenant_id=payload.get("tid", ""),
+        permissions=set(payload.get("permissions", [])),
+        is_active=True,
+    )
 
 
 def decode_access_token(token: str) -> Optional[dict]:
-    """Decode and validate an access token."""
-    payload = decode_token(token)
-    if payload and payload.get("type") == "access":
-        return payload
-    return None
+    """Decode and verify an access token.
+
+    Returns the token payload dict or None if invalid/expired.
+    """
+    return verify_session_token(token, SESSION_SECRET)
 
 
-def decode_refresh_token(token: str) -> Optional[dict]:
-    """Decode and validate a refresh token."""
-    payload = decode_token(token)
-    if payload and payload.get("type") == "refresh":
-        return payload
-    return None
+def create_access_token(subject: str, role: str = "USER", tenant_id: str = "") -> str:
+    """Create an HMAC-signed access token."""
+    payload_b64 = _b64e(json.dumps({
+        "sub": subject,
+        "role": role,
+        "tid": tenant_id,
+        "iat": int(time.time()),
+        "exp": int(time.time()) + SESSION_TTL_SECONDS,
+    }, separators=(",", ":")).encode("utf-8"))
+    sig = _sign(payload_b64, SESSION_SECRET)
+    return f"{payload_b64}.{sig}"
 
 
-def get_token_jti(token: str) -> Optional[str]:
-    """Extract JTI from refresh token."""
-    payload = decode_refresh_token(token)
-    if payload:
-        return payload.get("jti")
-    return None
+def create_refresh_token(subject: str, tenant_id: str = "") -> str:
+    """Create an HMAC-signed refresh token."""
+    payload_b64 = _b64e(json.dumps({
+        "sub": subject,
+        "tid": tenant_id,
+        "type": "refresh",
+        "iat": int(time.time()),
+        "exp": int(time.time()) + SESSION_TTL_SECONDS * 7,
+    }, separators=(",", ":")).encode("utf-8"))
+    sig = _sign(payload_b64, SESSION_SECRET)
+    return f"{payload_b64}.{sig}"
 
 
-def is_refresh_token_revoked(jti: str) -> bool:
-    """Check if a refresh token JTI has been revoked/used."""
-    return jti in _used_refresh_token_jtis
+def _b64e(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).decode("ascii").rstrip("=")
 
 
-def revoke_refresh_token(jti: str) -> None:
-    """Mark a refresh token JTI as revoked/used."""
-    _used_refresh_token_jtis.add(jti)
-
-
-def clear_revoked_refresh_tokens() -> None:
-    """Clear all revoked refresh tokens (for testing)."""
-    _used_refresh_token_jtis.clear()
+def _sign(payload_b64: str, secret: str) -> str:
+    return hmac.new(
+        secret.encode("utf-8"), payload_b64.encode("ascii"), hashlib.sha256
+    ).hexdigest()

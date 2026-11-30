@@ -1,30 +1,29 @@
 """P-07: AI Sales Expert Coaching Engine API endpoints."""
 
-import json
 import uuid
 from datetime import datetime, timezone
-from typing import Optional, List, Dict, Any
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import select, func, and_, or_, desc
+from sqlalchemy import desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.deps import get_current_client_id, get_current_user
 from app.database_async import get_db_session
-from app.api.deps import get_current_user, get_current_client_id
-from app.models.coaching import CallAnalysis, CoachingRecommendation, CoachingSession
 from app.models.call_history import CallRecord
+from app.models.coaching import CallAnalysis, CoachingRecommendation, CoachingSession
 from app.schemas.coaching import (
+    AnalyzeCallResponse,
     CallAnalysisCreate,
-    CallAnalysisRead,
     CallAnalysisListResponse,
+    CallAnalysisRead,
+    CoachingRecommendationListResponse,
     CoachingRecommendationRead,
     CoachingRecommendationUpdate,
-    CoachingRecommendationListResponse,
     CoachingSessionCreate,
-    CoachingSessionUpdate,
-    CoachingSessionRead,
     CoachingSessionListResponse,
-    AnalyzeCallResponse,
+    CoachingSessionRead,
+    CoachingSessionUpdate,
 )
 
 router = APIRouter(prefix="/coaching", tags=["AI Sales Coaching"])
@@ -37,7 +36,7 @@ router = APIRouter(prefix="/coaching", tags=["AI Sales Coaching"])
 async def _analyze_call_transcript(
     transcript: str,
     call_record: CallRecord
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Simulate AI call analysis. In production, this would call an LLM."""
     
     # Simulated analysis based on transcript content
@@ -136,7 +135,7 @@ async def analyze_call(
     db: AsyncSession = Depends(get_db_session),
     obj_in: CallAnalysisCreate,
     current_user: dict = Depends(get_current_user),
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Trigger AI analysis of a completed call.
     
     Simulation-only: No real LLM calls. Returns queued analysis job.
@@ -239,8 +238,8 @@ async def analyze_call(
 def _generate_recommendations(
     analysis_id: str,
     tenant_id: str,
-    analysis_data: Dict[str, Any]
-) -> List[CoachingRecommendation]:
+    analysis_data: dict[str, Any]
+) -> list[CoachingRecommendation]:
     """Generate coaching recommendations from analysis data."""
     recommendations = []
     categories = analysis_data.get("categories", {})
@@ -357,7 +356,7 @@ async def list_analyses(
     current_client_id: str = Depends(get_current_client_id),
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """List all call analyses for the current tenant."""
     result = await db.execute(
         select(CallAnalysis)
@@ -423,12 +422,12 @@ async def list_recommendations(
     *,
     db: AsyncSession = Depends(get_db_session),
     current_client_id: str = Depends(get_current_client_id),
-    analysis_id: Optional[str] = Query(None, description="Filter by call analysis ID"),
-    category: Optional[str] = Query(None, description="Filter by category"),
-    status: Optional[str] = Query(None, description="Filter by status"),
+    analysis_id: str | None = Query(None, description="Filter by call analysis ID"),
+    category: str | None = Query(None, description="Filter by category"),
+    status: str | None = Query(None, description="Filter by status"),
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """List coaching recommendations for the current tenant."""
     query = select(CoachingRecommendation).where(
         CoachingRecommendation.tenant_id == current_client_id
@@ -543,10 +542,10 @@ async def list_coaching_sessions(
     *,
     db: AsyncSession = Depends(get_db_session),
     current_client_id: str = Depends(get_current_client_id),
-    reviewer_id: Optional[str] = Query(None, description="Filter by reviewer"),
+    reviewer_id: str | None = Query(None, description="Filter by reviewer"),
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """List coaching sessions for the current tenant."""
     query = select(CoachingSession).where(CoachingSession.tenant_id == current_client_id)
     

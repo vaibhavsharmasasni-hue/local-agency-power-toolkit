@@ -3,21 +3,20 @@ Pre-built Chaos Experiments - Kilo Area 2
 Common chaos experiment templates for telephony infrastructure.
 """
 
-import asyncio
-from typing import Dict, Any, List, Optional
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from typing import Any
 
 from .engine import (
     ChaosEngine,
     ChaosExperimentConfig,
     ChaosExperimentResult,
     ChaosType,
-    LatencyInjection,
+    DependencyFailureInjection,
     ErrorInjection,
+    LatencyInjection,
     NetworkPartitionInjection,
     ResourceExhaustionInjection,
-    DependencyFailureInjection,
 )
 
 
@@ -29,7 +28,7 @@ class ExperimentTemplate:
     chaos_type: ChaosType
     default_intensity: float
     default_duration: int
-    target_suggestions: List[str]
+    target_suggestions: list[str]
 
 
 # Pre-defined experiment templates
@@ -117,7 +116,7 @@ class ExperimentRunner:
         self,
         intensity: float = 0.1,
         duration: int = 120,
-        error_types: List[type] = None,
+        error_types: list[type] = None,
     ) -> ChaosExperimentResult:
         """Run API error injection experiment."""
         config = ChaosExperimentConfig(
@@ -134,7 +133,7 @@ class ExperimentRunner:
 
     async def run_network_partition(
         self,
-        blocked_hosts: List[str],
+        blocked_hosts: list[str],
         intensity: float = 0.05,
         duration: int = 60,
     ) -> ChaosExperimentResult:
@@ -218,7 +217,7 @@ class TelephonyChaosSuite:
         self.engine = engine
         self.runner = ExperimentRunner(engine)
 
-    async def run_full_suite(self) -> List[ChaosExperimentResult]:
+    async def run_full_suite(self) -> list[ChaosExperimentResult]:
         """Run the complete telephony chaos suite."""
         results = []
 
@@ -259,7 +258,7 @@ class TelephonyChaosSuite:
 
         return results
 
-    async def run_scheduler_resilience(self) -> List[ChaosExperimentResult]:
+    async def run_scheduler_resilience(self) -> list[ChaosExperimentResult]:
         """Run scheduler-specific resilience tests."""
         results = []
 
@@ -286,7 +285,7 @@ class TelephonyChaosSuite:
 
         return results
 
-    async def run_consent_engine_resilience(self) -> List[ChaosExperimentResult]:
+    async def run_consent_engine_resilience(self) -> list[ChaosExperimentResult]:
         """Run consent engine resilience tests."""
         results = []
 
@@ -310,7 +309,7 @@ class TelephonyChaosSuite:
 
         return results
 
-    async def run_followup_resilience(self) -> List[ChaosExperimentResult]:
+    async def run_followup_resilience(self) -> list[ChaosExperimentResult]:
         """Run follow-up system resilience tests."""
         results = []
 
@@ -333,7 +332,7 @@ class TelephonyChaosSuite:
 
         return results
 
-    def generate_report(self, results: List[ChaosExperimentResult]) -> Dict[str, Any]:
+    def generate_report(self, results: list[ChaosExperimentResult]) -> dict[str, Any]:
         """Generate a summary report from experiment results."""
         total = len(results)
         completed = sum(1 for r in results if r.status.value == "completed")
@@ -366,7 +365,7 @@ class TelephonyChaosSuite:
 
 
 # Convenience function
-async def run_telephony_chaos_suite(engine: ChaosEngine = None) -> Dict[str, Any]:
+async def run_telephony_chaos_suite(engine: ChaosEngine = None) -> dict[str, Any]:
     """Run the full telephony chaos suite and return report."""
     if engine is None:
         engine = ChaosEngine()

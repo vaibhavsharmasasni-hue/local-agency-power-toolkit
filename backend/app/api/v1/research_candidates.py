@@ -4,13 +4,13 @@ Tenant-scoped endpoints for listing and viewing research candidates.
 All routes use server-resolved tenant context.
 """
 
-from typing import Any, Optional
+from typing import Any
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.api import deps
 from app.crud import research_candidate
-from app.models.research_candidate import ResearchCandidate
 from app.schemas.research_candidate import (
     ResearchCandidateRead,
     ResearchCandidateUpdate,
@@ -50,7 +50,7 @@ def list_research_candidates(
     *,
     db: Session = Depends(deps.get_db),
     current_client_id: str = Depends(deps.get_current_client_id),
-    research_job_id: Optional[str] = Query(None, max_length=36),
+    research_job_id: str | None = Query(None, max_length=36),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
 ) -> Any:
@@ -198,7 +198,11 @@ def get_candidate_business_need(
     against the client's approved services (Business DNA). Never asserts
     demand, budget, buying intent, or outreach permission. Pure derivation.
     """
-    from app.crud import research_candidate, research_evidence, business_profile, research_job
+    from app.crud import (
+        research_candidate,
+        research_evidence,
+        research_job,
+    )
     from app.services.research.business_need import assess_business_need
 
     candidate = research_candidate.get(db, id=candidate_id, client_company_id=current_client_id)
@@ -234,7 +238,11 @@ def get_candidate_buyer_roles(
     discovery. Never invents names/emails/phones, never grants outreach
     permission. Pure derivation from stored evidence + client services.
     """
-    from app.crud import research_candidate, research_evidence, business_profile, research_job
+    from app.crud import (
+        research_candidate,
+        research_evidence,
+        research_job,
+    )
     from app.services.research.buyer_role_mapping import assess_buyer_roles
 
     candidate = research_candidate.get(db, id=candidate_id, client_company_id=current_client_id)
@@ -268,9 +276,9 @@ def get_candidate_qualification(
     Pure derivation from stored candidate/evidence + prior stage results.
     """
     from app.crud import research_candidate, research_evidence, research_job
-    from app.services.research.qualification import qualify_candidate
     from app.services.research.business_need import assess_business_need
     from app.services.research.buyer_role_mapping import assess_buyer_roles
+    from app.services.research.qualification import qualify_candidate
 
     candidate = research_candidate.get(db, id=candidate_id, client_company_id=current_client_id)
     if not candidate:
@@ -401,14 +409,14 @@ def get_candidate_opportunity_priority(
             client_services = list(bp.product_categories or []) + list(bp.offerings or [])
             service_context = "CURRENT_CONTEXT"
 
-    from app.services.research.entity_graph import build_entity_graph
-    from app.services.research.dossier import build_dossier
-    from app.services.research.source_trust import assess_source_trust
-    from app.services.research.signal_watchtower import assess_signals
     from app.services.research.business_need import assess_business_need
     from app.services.research.buyer_role_mapping import assess_buyer_roles
-    from app.services.research.qualification import qualify_candidate
+    from app.services.research.dossier import build_dossier
+    from app.services.research.entity_graph import build_entity_graph
     from app.services.research.negative_screening import screen_candidate
+    from app.services.research.qualification import qualify_candidate
+    from app.services.research.signal_watchtower import assess_signals
+    from app.services.research.source_trust import assess_source_trust
 
     icp_assessment = getattr(candidate, "icp_assessment", None) or {}
     dossier = build_dossier(candidate, evidence, job_icp_snapshot=icp_snapshot)
@@ -480,16 +488,16 @@ def get_candidate_opportunity_brief(
     permission. No CRM writes.
     """
     from app.crud import research_candidate, research_evidence, research_job
-    from app.services.research.opportunity_brief import build_opportunity_brief
-    from app.services.research.entity_graph import build_entity_graph
-    from app.services.research.dossier import build_dossier
-    from app.services.research.source_trust import assess_source_trust
-    from app.services.research.signal_watchtower import assess_signals
     from app.services.research.business_need import assess_business_need
     from app.services.research.buyer_role_mapping import assess_buyer_roles
-    from app.services.research.qualification import qualify_candidate
+    from app.services.research.dossier import build_dossier
+    from app.services.research.entity_graph import build_entity_graph
     from app.services.research.negative_screening import screen_candidate
+    from app.services.research.opportunity_brief import build_opportunity_brief
     from app.services.research.opportunity_prioritization import prioritize_candidate
+    from app.services.research.qualification import qualify_candidate
+    from app.services.research.signal_watchtower import assess_signals
+    from app.services.research.source_trust import assess_source_trust
 
     candidate = research_candidate.get(db, id=candidate_id, client_company_id=current_client_id)
     if not candidate:

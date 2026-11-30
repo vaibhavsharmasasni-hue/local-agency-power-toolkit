@@ -3,14 +3,14 @@ Changelog Generator - Kilo Area 7
 Generates and maintains CHANGELOG.md from commit history.
 """
 
+import logging
 import re
 import subprocess
-from typing import Dict, Any, List, Optional
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from pathlib import Path
 from enum import Enum
-import logging
+from pathlib import Path
+from typing import Optional
 
 logger = logging.getLogger(__name__)
 
@@ -77,7 +77,7 @@ class ChangelogEntry:
     """A changelog entry for a version."""
     version: str
     date: datetime
-    changes: Dict[ChangeType, List[CommitInfo]] = field(default_factory=dict)
+    changes: dict[ChangeType, list[CommitInfo]] = field(default_factory=dict)
 
 
 class ChangelogGenerator:
@@ -95,7 +95,7 @@ class ChangelogGenerator:
         self.changelog_file = self.project_root / changelog_file
         self.tag_prefix = tag_prefix
 
-    def parse_commit(self, line: str) -> Optional[CommitInfo]:
+    def parse_commit(self, line: str) -> CommitInfo | None:
         """Parse a git log line into CommitInfo."""
         # Format: hash|author|date|message
         parts = line.split("|", 3)
@@ -147,7 +147,7 @@ class ChangelogGenerator:
             date=date,
         )
 
-    def get_commits_since_tag(self, tag: str = None, limit: int = 100) -> List[CommitInfo]:
+    def get_commits_since_tag(self, tag: str = None, limit: int = 100) -> list[CommitInfo]:
         """Get commits since a tag (or all commits if no tag)."""
         if tag:
             cmd = ["git", "log", f"{tag}..HEAD", "--pretty=format:%H|%an|%ad|%s", "--date=iso"]
@@ -173,7 +173,7 @@ class ChangelogGenerator:
             logger.error(f"Error getting commits: {e}")
             return []
 
-    def get_tags(self) -> List[str]:
+    def get_tags(self) -> list[str]:
         """Get all version tags."""
         try:
             result = subprocess.run(
@@ -191,9 +191,9 @@ class ChangelogGenerator:
 
         return []
 
-    def categorize_commits(self, commits: List[CommitInfo]) -> Dict[ChangeType, List[CommitInfo]]:
+    def categorize_commits(self, commits: list[CommitInfo]) -> dict[ChangeType, list[CommitInfo]]:
         """Categorize commits by type."""
-        categorized: Dict[ChangeType, List[CommitInfo]] = {}
+        categorized: dict[ChangeType, list[CommitInfo]] = {}
 
         for commit in commits:
             # Determine change type
@@ -223,7 +223,7 @@ class ChangelogGenerator:
 
         return " ".join(parts)
 
-    def generate_changelog_entry(self, version: str, commits: List[CommitInfo], date: datetime = None) -> str:
+    def generate_changelog_entry(self, version: str, commits: list[CommitInfo], date: datetime = None) -> str:
         """Generate changelog entry for a version."""
         date = date or datetime.now(timezone.utc)
         categorized = self.categorize_commits(commits)
@@ -249,7 +249,7 @@ class ChangelogGenerator:
         ]
 
         for category in category_order:
-            if category in categorized and categorized[category]:
+            if categorized.get(category):
                 lines.append(f"### {category.value}")
                 lines.append("")
 
@@ -304,7 +304,7 @@ class ChangelogGenerator:
                 ]
 
                 for category in category_order:
-                    if category in categorized and categorized[category]:
+                    if categorized.get(category):
                         lines.append(f"### {category.value}")
                         lines.append("")
                         for commit in categorized[category]:
@@ -313,7 +313,7 @@ class ChangelogGenerator:
 
         # Version sections
         for i, tag in enumerate(tags[:max_versions]):
-            version = tag[len(self.tag_prefix):] if tag.startswith(self.tag_prefix) else tag
+            version = tag.removeprefix(self.tag_prefix)
 
             # Get commits for this version
             if i + 1 < len(tags):
@@ -360,7 +360,7 @@ class ChangelogGenerator:
     def update_changelog(
         self,
         version: str,
-        commits: List[CommitInfo] = None,
+        commits: list[CommitInfo] = None,
         date: datetime = None,
         prepend: bool = True,
     ) -> None:
@@ -414,13 +414,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
         self.changelog_file.write_text(content)
         logger.info(f"Updated changelog with version {version}")
 
-    def get_unreleased_changes(self) -> Dict[ChangeType, List[CommitInfo]]:
+    def get_unreleased_changes(self) -> dict[ChangeType, list[CommitInfo]]:
         """Get categorized unreleased changes."""
         tags = self.get_tags()
         commits = self.get_commits_since_tag(tags[0] if tags else None)
         return self.categorize_commits(commits)
 
-    def validate_changelog(self) -> List[str]:
+    def validate_changelog(self) -> list[str]:
         """Validate changelog format and return issues."""
         issues = []
 

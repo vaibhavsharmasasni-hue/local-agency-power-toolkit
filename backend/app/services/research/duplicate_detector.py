@@ -13,8 +13,7 @@ enforces tenant boundaries.
 from __future__ import annotations
 
 import re
-from typing import Any, Optional
-from urllib.parse import urlparse
+from typing import Any
 
 
 class DuplicateDetector:
@@ -115,12 +114,11 @@ class DuplicateDetector:
         return norm
 
     @staticmethod
-    def _canonical_domain(domain: Optional[str]) -> Optional[str]:
+    def _canonical_domain(domain: str | None) -> str | None:
         if not domain:
             return None
         d = domain.lower().strip()
-        if d.startswith("www."):
-            d = d[4:]
+        d = d.removeprefix("www.")
         return d
 
     @staticmethod
@@ -141,7 +139,7 @@ class DuplicateDetector:
         candidate: Any,
         existing_by_domain: dict,
         existing_by_name: dict,
-    ) -> Optional[Any]:
+    ) -> Any | None:
         # Exact domain match
         if candidate.domain:
             canon = self._canonical_domain(candidate.domain)
@@ -167,7 +165,7 @@ class DuplicateDetector:
         candidate: Any,
         candidate_by_name: dict,
         candidate_by_domain: dict,
-    ) -> Optional[Any]:
+    ) -> Any | None:
         # Check other candidates (not self)
         norm = self._normalize_name(candidate.company_name)
         if norm:

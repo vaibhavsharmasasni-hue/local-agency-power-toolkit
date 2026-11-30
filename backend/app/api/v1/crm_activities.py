@@ -1,16 +1,17 @@
 """CRM activity routes."""
 
-from typing import Any, Optional
+from typing import Any
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.api import deps
-from app.crud import crm_activity, client_company, audit_event
+from app.crud import audit_event, client_company, crm_activity
 from app.schemas import (
+    AuditEventBase,
     CrmActivityCreate,
     CrmActivityRead,
     PaginatedResponse,
-    AuditEventBase,
 )
 
 router = APIRouter()

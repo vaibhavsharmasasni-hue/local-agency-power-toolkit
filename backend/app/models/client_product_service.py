@@ -1,7 +1,7 @@
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Index, Integer, String, Text
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import Boolean, Float, ForeignKey, String, Text
+from sqlalchemy.orm import Mapped, mapped_column
 
-from app.models.base import Base, UUIDPk, CreatedUtc, UpdatedUtc
+from app.models.base import Base
 
 
 class ClientProductServiceCatalog(Base):

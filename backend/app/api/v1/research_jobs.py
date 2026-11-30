@@ -5,20 +5,19 @@ All routes use server-resolved tenant context — X-Client-Id is
 never read or trusted.
 """
 
-from typing import Any, Optional
 from datetime import datetime, timezone
+from typing import Any
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.api import deps
 from app.crud import research_job
-from app.models.research_job import ResearchJob
 from app.schemas.research_job import (
     ResearchJobCreate,
     ResearchJobRead,
     ResearchJobUpdate,
 )
-
 from app.services.research.opportunity_prioritization import DEFAULT_CANDIDATE_LIMIT
 
 router = APIRouter()
@@ -159,9 +158,8 @@ def run_research_job(
     - Bounded by research_max_candidates_per_job.
     - Tenant ownership is always enforced.
     """
-    from app.services.research.fixture_adapter import get_fixture_set
-    from app.services.research.orchestrator import ResearchOrchestrator
     from app.core.config import settings
+    from app.services.research.orchestrator import ResearchOrchestrator
 
     if fixture_set not in settings.fixture_allowlist:
         raise HTTPException(
@@ -252,9 +250,9 @@ def run_job_discovery(
     Persists candidates + evidence, deduplicates, and assesses against the
     job's immutable ICP snapshot.
     """
+    from app.core.config import settings
     from app.services.research.discovery import is_source_available
     from app.services.research.orchestrator import ResearchOrchestrator
-    from app.core.config import settings
 
     job = research_job.get(db, id=job_id, client_company_id=current_client_id)
     if not job:
@@ -288,8 +286,8 @@ def run_job_discovery(
 def market_opportunities(
     *,
     db: Session = Depends(deps.get_db),
-    industry: Optional[str] = Query(None),
-    geography: Optional[str] = Query(None),
+    industry: str | None = Query(None),
+    geography: str | None = Query(None),
     current_client_id: str = Depends(deps.get_current_client_id),
 ) -> Any:
     """Return evidence-grounded segment intelligence from stored candidates.
@@ -298,7 +296,7 @@ def market_opportunities(
     observed sample, cautious hypotheses, and explicit limitations — never a
     verified market-size estimate or buying-intent claim.
     """
-    from app.services.research.market_mapping import compute_segments, compare_segments
+    from app.services.research.market_mapping import compare_segments, compute_segments
 
     segments = compute_segments(
         db,
@@ -319,7 +317,7 @@ def market_segment_candidates(
     db: Session = Depends(deps.get_db),
     industry: str = Query(...),
     geography: str = Query(...),
-    job_id: Optional[str] = Query(None),
+    job_id: str | None = Query(None),
     current_client_id: str = Depends(deps.get_current_client_id),
 ) -> Any:
     """Return the actual persisted candidates in a segment (tenant-scoped).
@@ -331,7 +329,7 @@ def market_segment_candidates(
 
     q = db.query(ResearchCandidate).filter(
         ResearchCandidate.client_company_id == current_client_id,
-        getattr(ResearchCandidate, "is_deleted") == False,  # noqa: E712
+        ResearchCandidate.is_deleted == False,
     )
     if job_id:
         q = q.filter(ResearchCandidate.research_job_id == job_id)
@@ -398,7 +396,10 @@ def discovery_run(
     No network. Only registry-known offline sources are allowed. Returns
     normalized records with duplicate classification and provenance.
     """
-    from app.services.research.discovery import discover_from_sources, is_source_available
+    from app.services.research.discovery import (
+        discover_from_sources,
+        is_source_available,
+    )
 
     selected = source_ids or ["synthetic-alpha", "synthetic-beta"]
     for sid in selected:
@@ -449,7 +450,7 @@ def job_signals(
         .filter(
             ResearchCandidate.client_company_id == current_client_id,
             ResearchCandidate.research_job_id == job_id,
-            ResearchCandidate.is_deleted == False,  # noqa: E712
+            ResearchCandidate.is_deleted == False,
         )
         .count()
     )
@@ -507,7 +508,7 @@ def job_entity_graph(
     total_candidates = db.query(research_candidate.model).filter(
         research_candidate.model.client_company_id == current_client_id,
         research_candidate.model.research_job_id == job_id,
-        research_candidate.model.is_deleted == False,  # noqa: E712
+        research_candidate.model.is_deleted == False,
     ).count()
 
     # Deterministic ordering by company_name, then limit after job filtering.
@@ -516,7 +517,7 @@ def job_entity_graph(
         .filter(
             research_candidate.model.client_company_id == current_client_id,
             research_candidate.model.research_job_id == job_id,
-            research_candidate.model.is_deleted == False,  # noqa: E712
+            research_candidate.model.is_deleted == False,
         )
         .order_by(research_candidate.model.company_name.asc())
         .limit(CANDIDATE_LIMIT)

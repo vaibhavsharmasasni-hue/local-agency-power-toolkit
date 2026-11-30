@@ -3,55 +3,54 @@
 All campaigns are SIMULATION_ONLY by design. No live calls are ever made.
 """
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
-from sqlalchemy.ext.asyncio import AsyncSession
-from pydantic import BaseModel, Field
-from typing import Optional, List
-import uuid
 
-from app.database_async import get_db_session
-from app.api.deps import get_current_user, get_current_client_id
-from app.models.campaign import Campaign, CampaignStatus, CampaignMode
-from app.services.campaign.configuration import (
-    CampaignConfigurationService,
-    CampaignConfig,
-)
+from fastapi import APIRouter, Depends, HTTPException, Request, status
+from pydantic import BaseModel, Field
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.api.deps import get_current_user
 from app.core.rate_limit import limiter
+from app.database_async import get_db_session
+from app.models.campaign import Campaign, CampaignStatus
+from app.services.campaign.configuration import (
+    CampaignConfig,
+    CampaignConfigurationService,
+)
 
 router = APIRouter(prefix="/campaigns", tags=["campaigns"])
 
 
 class CampaignCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=255)
-    description: Optional[str] = None
+    description: str | None = None
     purpose: str = Field(..., min_length=1, max_length=100)
     client_company_id: str
-    approved_opportunity_cohort: Optional[List[str]] = None
+    approved_opportunity_cohort: list[str] | None = None
 
 
 class CampaignUpdate(BaseModel):
-    name: Optional[str] = Field(None, min_length=1, max_length=255)
-    description: Optional[str] = None
-    purpose: Optional[str] = Field(None, min_length=1, max_length=100)
+    name: str | None = Field(None, min_length=1, max_length=255)
+    description: str | None = None
+    purpose: str | None = Field(None, min_length=1, max_length=100)
 
 
 class CampaignResponse(BaseModel):
     id: str
     name: str
-    description: Optional[str]
+    description: str | None
     purpose: str
     status: str
     mode: str
     client_company_id: str
-    created_at: Optional[str] = None
+    created_at: str | None = None
 
 
-@router.get("", response_model=List[CampaignResponse])
+@router.get("", response_model=list[CampaignResponse])
 @limiter.limit("60/minute")
 async def list_campaigns(
     request: Request,
-    status_filter: Optional[str] = None,
-    client_company_id: Optional[str] = None,
+    status_filter: str | None = None,
+    client_company_id: str | None = None,
     limit: int = 50,
     offset: int = 0,
     db: AsyncSession = Depends(get_db_session),
@@ -119,8 +118,9 @@ async def create_campaign(
     await db.commit()
 
     # Create audit event
-    from app.models.audit_event import AuditEvent
     import json
+
+    from app.models.audit_event import AuditEvent
     audit = AuditEvent(
         client_company_id=tenant_id,
         entity_type="campaign",

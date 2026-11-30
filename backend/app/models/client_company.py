@@ -5,12 +5,12 @@ Agency. All CRM records are scoped to a client company for data
 isolation.
 """
 
-from typing import Optional
-from datetime import datetime, timezone
-from sqlalchemy import String, Text, Boolean, DateTime, UniqueConstraint
+from datetime import datetime
+
+from sqlalchemy import Boolean, DateTime, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.models.base import Base, UUIDPk, CreatedUtc, UpdatedUtc
+from app.models.base import Base, CreatedUtc, UpdatedUtc, UUIDPk
 
 
 class ClientCompany(Base):
@@ -21,13 +21,13 @@ class ClientCompany(Base):
 
     id: Mapped[UUIDPk]
     name: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
-    industry: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
-    website: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
-    product_service_description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    industry: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    website: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    product_service_description: Mapped[str | None] = mapped_column(Text, nullable=True)
     status: Mapped[str] = mapped_column(String(50), nullable=False, default="active")
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     is_deleted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
-    deleted_at: Mapped[Optional[datetime]] = mapped_column(
+    deleted_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
 

@@ -1,7 +1,7 @@
 """Proposal Intelligence API routes (Week 4, SE-08, Command 019-R8)."""
 
 import json
-from typing import Any, Optional
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
@@ -9,10 +9,9 @@ from sqlalchemy.orm import Session
 from app.api import deps
 from app.crud import proposal as prop_crud
 from app.schemas.proposal_intelligence import (
+    PaginatedProposal,
     ProposalCreate,
     ProposalRead,
-    ProposalUpdate,
-    PaginatedProposal,
 )
 from app.services import proposal_intelligence as prop_svc
 
@@ -56,7 +55,7 @@ def list_proposals(
     current_client_id: str = Depends(deps.get_current_client_id),
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
-    status: Optional[str] = Query(None),
+    status: str | None = Query(None),
 ):
     items = prop_crud.list_by_tenant(db, current_client_id, limit=limit, offset=offset, status=status)
     total = prop_crud.count_by_tenant(db, current_client_id, status=status)

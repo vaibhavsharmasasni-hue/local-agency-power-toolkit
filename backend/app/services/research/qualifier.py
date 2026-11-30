@@ -158,8 +158,8 @@ class LeadQualifier:
         if missing:
             parts.append("Missing evidence: " + "; ".join(missing))
         parts.append(
-            f"Confidence based on observed facts only — "
-            f"no purchase intent or outreach authorization implied."
+            "Confidence based on observed facts only — "
+            "no purchase intent or outreach authorization implied."
         )
         return " ".join(parts)
 

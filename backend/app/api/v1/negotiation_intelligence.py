@@ -1,19 +1,18 @@
 """Negotiation Intelligence API routes (Week 4, SE-07, Command 019-R7)."""
 
 import json
-from typing import Any, Optional
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.api import deps
-from app.crud import negotiation_policy as np_crud, negotiation_record as nr_crud
+from app.crud import negotiation_policy as np_crud
+from app.crud import negotiation_record as nr_crud
 from app.schemas.negotiation_intelligence import (
     NegotiationPolicyCreate,
     NegotiationPolicyRead,
-    NegotiationRecordCreate,
     NegotiationRecordRead,
-    NegotiationRecordUpdate,
     PaginatedNegotiationRecord,
 )
 from app.services import negotiation_intelligence as ni_svc
@@ -133,8 +132,8 @@ def evaluate(
     policy_id: str,
     customer_request: str,
     request_type: str = "UNKNOWN",
-    requested_price_paise: Optional[int] = None,
-    requested_discount_percent: Optional[float] = None,
+    requested_price_paise: int | None = None,
+    requested_discount_percent: float | None = None,
     db: Session = Depends(deps.get_db),
     current_client_id: str = Depends(deps.get_current_client_id),
     reviewer: dict = Depends(deps.review_permission),

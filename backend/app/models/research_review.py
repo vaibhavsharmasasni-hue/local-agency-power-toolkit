@@ -5,12 +5,17 @@ Each decision references its candidate and tenant, and is append-only
 (like audit events) to preserve review history.
 """
 
-from typing import Optional
-from datetime import datetime, timezone
-from sqlalchemy import String, Text, ForeignKey, UniqueConstraint, ForeignKeyConstraint, DateTime, Boolean
+
+from sqlalchemy import (
+    ForeignKey,
+    ForeignKeyConstraint,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.models.base import Base, UUIDPk, CreatedUtc
+from app.models.base import Base, CreatedUtc, UUIDPk
 
 
 class ResearchReview(Base):
@@ -38,8 +43,8 @@ class ResearchReview(Base):
     )
     reviewer_actor: Mapped[str] = mapped_column(String(255), nullable=False)
     decision: Mapped[str] = mapped_column(String(50), nullable=False)
-    reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    crm_import_reference: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
+    reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    crm_import_reference: Mapped[str | None] = mapped_column(String(36), nullable=True)
 
     created_at: Mapped[CreatedUtc]
 

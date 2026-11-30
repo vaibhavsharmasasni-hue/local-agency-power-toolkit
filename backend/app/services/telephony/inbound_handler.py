@@ -20,28 +20,36 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from typing import Any, Optional
+from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.services.telephony.mock_provider import MockTelephonyProvider
-from app.services.telephony.provider import CallEvent, CallRequest, CallResult, CallState
-from app.models.contact import Contact
-from app.models.consent import ConsentRecord, ConsentStatus, CommunicationChannel, CommunicationPurpose
-from app.models.campaign import Campaign, CampaignStatus
 from app.models.audit_event import AuditEvent
+from app.models.campaign import Campaign, CampaignStatus
+from app.models.consent import (
+    CommunicationChannel,
+    CommunicationPurpose,
+    ConsentRecord,
+    ConsentStatus,
+)
+from app.models.contact import Contact
+from app.services.telephony.mock_provider import MockTelephonyProvider
+from app.services.telephony.provider import (
+    CallEvent,
+    CallRequest,
+    CallState,
+)
 
 
 @dataclass
 class InboundCallRequest:
     """Request representing an incoming call event."""
     phone_number: str
-    caller_name: Optional[str] = None
+    caller_name: str | None = None
     tenant_id: str = ""
     language: str = "en"
-    correlation_id: Optional[str] = None
+    correlation_id: str | None = None
     metadata: dict[str, Any] = field(default_factory=dict)
 
 
@@ -51,11 +59,11 @@ class InboundCallResult:
     success: bool
     call_id: str
     state: CallState
-    contact_id: Optional[str] = None
+    contact_id: str | None = None
     contact_resolved: bool = False
     is_unknown_caller: bool = False
-    campaign_id: Optional[str] = None
-    outcome: Optional[str] = None
+    campaign_id: str | None = None
+    outcome: str | None = None
     message: str = ""
     events: list[CallEvent] = field(default_factory=list)
     escalation_required: bool = False
@@ -71,7 +79,7 @@ class InboundCallHandler:
         self,
         session: AsyncSession,
         tenant_id: str,
-        provider: Optional[MockTelephonyProvider] = None,
+        provider: MockTelephonyProvider | None = None,
     ):
         self.session = session
         self.tenant_id = tenant_id
@@ -232,7 +240,7 @@ class InboundCallHandler:
             escalation_required=True,
         )
 
-    async def get_call_state(self, call_id: str) -> Optional[CallState]:
+    async def get_call_state(self, call_id: str) -> CallState | None:
         """Get current call state from provider."""
         try:
             return await self.provider.get_call_state(call_id)
@@ -245,18 +253,18 @@ class InboundCallHandler:
 
     # ---- Private helpers ----
 
-    async def _resolve_caller(self, phone_number: str) -> Optional[Contact]:
+    async def _resolve_caller(self, phone_number: str) -> Contact | None:
         """Look up existing CRM contact by phone number."""
         result = await self.session.execute(
             select(Contact).where(
                 Contact.phone == phone_number,
                 Contact.client_company_id == self.tenant_id,
-                Contact.is_deleted == False,  # noqa: E712
+                Contact.is_deleted == False,
             )
         )
         return result.scalar_one_or_none()
 
-    async def _find_active_campaign(self) -> Optional[Campaign]:
+    async def _find_active_campaign(self) -> Campaign | None:
         """Find an active campaign for the tenant."""
         result = await self.session.execute(
             select(Campaign).where(
@@ -326,8 +334,8 @@ class InboundCallHandler:
         entity_type: str,
         entity_id: str,
         event_type: str,
-        correlation_id: Optional[str] = None,
-        payload: Optional[dict[str, Any]] = None,
+        correlation_id: str | None = None,
+        payload: dict[str, Any] | None = None,
     ) -> None:
         """Create an audit event for the call."""
         import json

@@ -1,5 +1,6 @@
 import json
-from typing import Any, Dict, List, Optional
+from datetime import datetime, timezone
+from typing import Any
 
 from sqlalchemy.orm import Session
 
@@ -11,7 +12,7 @@ class CustomerDiscoveryCRUD(CRUDBase):
     def __init__(self):
         super().__init__(CustomerDiscovery)
 
-    def get_by_id(self, db: Session, record_id: str, client_company_id: str) -> Optional[CustomerDiscovery]:
+    def get_by_id(self, db: Session, record_id: str, client_company_id: str) -> CustomerDiscovery | None:
         return db.query(self.model).filter(
             self.model.id == record_id,
             self.model.client_company_id == client_company_id,
@@ -19,20 +20,20 @@ class CustomerDiscoveryCRUD(CRUDBase):
 
     def list_by_tenant(
         self, db: Session, client_company_id: str, *, limit: int = 50, offset: int = 0,
-        readiness: Optional[str] = None,
-    ) -> List[CustomerDiscovery]:
+        readiness: str | None = None,
+    ) -> list[CustomerDiscovery]:
         q = db.query(self.model).filter(self.model.client_company_id == client_company_id)
         if readiness:
             q = q.filter(self.model.discovery_readiness == readiness)
         return q.order_by(self.model.created_at.desc()).offset(offset).limit(limit).all()
 
-    def count_by_tenant(self, db: Session, client_company_id: str, *, readiness: Optional[str] = None) -> int:
+    def count_by_tenant(self, db: Session, client_company_id: str, *, readiness: str | None = None) -> int:
         q = db.query(self.model).filter(self.model.client_company_id == client_company_id)
         if readiness:
             q = q.filter(self.model.discovery_readiness == readiness)
         return q.count()
 
-    def create_record(self, db: Session, *, data: Dict[str, Any], client_company_id: str) -> CustomerDiscovery:
+    def create_record(self, db: Session, *, data: dict[str, Any], client_company_id: str) -> CustomerDiscovery:
         import uuid
         record = CustomerDiscovery(
             id=str(uuid.uuid4()),
@@ -56,7 +57,7 @@ class CustomerDiscoveryCRUD(CRUDBase):
         db.refresh(record)
         return record
 
-    def update_record(self, db: Session, record_id: str, client_company_id: str, *, data: Dict[str, Any]) -> Optional[CustomerDiscovery]:
+    def update_record(self, db: Session, record_id: str, client_company_id: str, *, data: dict[str, Any]) -> CustomerDiscovery | None:
         record = self.get_by_id(db, record_id, client_company_id)
         if not record:
             return None
@@ -69,7 +70,7 @@ class CustomerDiscoveryCRUD(CRUDBase):
         if "discovery_readiness" in data and data["discovery_readiness"] is not None:
             record.discovery_readiness = data["discovery_readiness"]
         record.version = (record.version or 1) + 1
-        from datetime import datetime, timezone
+        from datetime import datetime
         history = json.loads(record.version_history) if record.version_history else []
         history.append({"version": record.version, "status": record.discovery_readiness, "timestamp": datetime.now(timezone.utc).isoformat()})
         record.version_history = json.dumps(history)

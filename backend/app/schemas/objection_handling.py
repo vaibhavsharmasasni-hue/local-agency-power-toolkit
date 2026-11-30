@@ -1,7 +1,6 @@
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
-
 
 OBJECTION_CATEGORIES = [
     "PRICE", "BUDGET", "TRUST", "EXISTING_VENDOR", "COMPETITOR",
@@ -18,19 +17,19 @@ OBJECTION_STATUSES = [
 
 
 class ObjectionRecordCreate(BaseModel):
-    conversation_session_id: Optional[str] = None
-    conversation_turn_id: Optional[str] = None
+    conversation_session_id: str | None = None
+    conversation_turn_id: str | None = None
     category: str = "UNKNOWN"
     customer_statement: str
-    classification_basis: Optional[str] = None
-    supporting_evidence: List[Any] = Field(default_factory=list)
-    response_proposal: Optional[str] = None
-    clarification_question: Optional[str] = None
-    known_limitations: List[Any] = Field(default_factory=list)
-    recommended_action: Optional[str] = None
+    classification_basis: str | None = None
+    supporting_evidence: list[Any] = Field(default_factory=list)
+    response_proposal: str | None = None
+    clarification_question: str | None = None
+    known_limitations: list[Any] = Field(default_factory=list)
+    recommended_action: str | None = None
     status: str = "DETECTED"
-    knowledge_version: Optional[str] = None
-    discovery_version: Optional[int] = None
+    knowledge_version: str | None = None
+    discovery_version: int | None = None
 
 
 class ObjectionRecordRead(BaseModel):
@@ -38,37 +37,37 @@ class ObjectionRecordRead(BaseModel):
 
     id: str
     client_company_id: str
-    conversation_session_id: Optional[str] = None
-    conversation_turn_id: Optional[str] = None
+    conversation_session_id: str | None = None
+    conversation_turn_id: str | None = None
     category: str
     customer_statement: str
-    classification_basis: Optional[str] = None
-    supporting_evidence: List[Any] = Field(default_factory=list)
-    response_proposal: Optional[str] = None
-    clarification_question: Optional[str] = None
-    known_limitations: List[Any] = Field(default_factory=list)
-    recommended_action: Optional[str] = None
+    classification_basis: str | None = None
+    supporting_evidence: list[Any] = Field(default_factory=list)
+    response_proposal: str | None = None
+    clarification_question: str | None = None
+    known_limitations: list[Any] = Field(default_factory=list)
+    recommended_action: str | None = None
     status: str
-    resolution_confirmed_by: Optional[str] = None
-    resolution_confirmed_at: Optional[str] = None
-    knowledge_version: Optional[str] = None
-    discovery_version: Optional[int] = None
-    audit_history: List[Any] = Field(default_factory=list)
-    version_history: List[Any] = Field(default_factory=list)
+    resolution_confirmed_by: str | None = None
+    resolution_confirmed_at: str | None = None
+    knowledge_version: str | None = None
+    discovery_version: int | None = None
+    audit_history: list[Any] = Field(default_factory=list)
+    version_history: list[Any] = Field(default_factory=list)
     is_active: bool = True
-    created_at: Optional[str] = None
-    updated_at: Optional[str] = None
+    created_at: str | None = None
+    updated_at: str | None = None
 
 
 class ObjectionRecordUpdate(BaseModel):
-    status: Optional[str] = None
-    response_proposal: Optional[str] = None
-    clarification_question: Optional[str] = None
-    recommended_action: Optional[str] = None
+    status: str | None = None
+    response_proposal: str | None = None
+    clarification_question: str | None = None
+    recommended_action: str | None = None
 
 
 class PaginatedObjectionRecord(BaseModel):
-    items: List[ObjectionRecordRead]
+    items: list[ObjectionRecordRead]
     total: int
     limit: int
     offset: int

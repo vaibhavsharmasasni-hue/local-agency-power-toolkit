@@ -9,24 +9,24 @@ All operations enforce DRAFT mode - no live execution.
 import json
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import Optional, List, Dict, Any
+from typing import Any
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import select, func, and_, or_
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.followup import (
-    FollowUpTemplate,
-    FollowUpSequence,
-    FollowUpSequenceStep,
-    FollowUpTask,
-    FollowUpChannel,
-    FollowUpTemplateType,
-    FollowUpStatus,
-    FollowUpTaskStatus,
-)
 from app.models.campaign import Campaign, CampaignStatus
 from app.models.contact import Contact
+from app.models.followup import (
+    FollowUpChannel,
+    FollowUpSequence,
+    FollowUpSequenceStep,
+    FollowUpStatus,
+    FollowUpTask,
+    FollowUpTaskStatus,
+    FollowUpTemplate,
+    FollowUpTemplateType,
+)
 
 
 @dataclass
@@ -35,13 +35,13 @@ class CreateTemplateRequest:
     name: str
     template_type: FollowUpTemplateType = FollowUpTemplateType.CUSTOM
     channel: FollowUpChannel = FollowUpChannel.EMAIL
-    subject_template: Optional[str] = None
+    subject_template: str | None = None
     body_template: str = ""
-    variables: Optional[Dict[str, Any]] = None
+    variables: dict[str, Any] | None = None
     delay_hours: int = 24
     priority: int = 50
-    conditions: Optional[Dict[str, Any]] = None
-    campaign_id: Optional[str] = None
+    conditions: dict[str, Any] | None = None
+    campaign_id: str | None = None
     created_by: str = "system"
 
 
@@ -50,9 +50,9 @@ class CreateSequenceRequest:
     """Request to create a follow-up sequence."""
     name: str
     campaign_id: str
-    description: Optional[str] = None
+    description: str | None = None
     trigger_type: str = "MANUAL"
-    trigger_conditions: Optional[Dict[str, Any]] = None
+    trigger_conditions: dict[str, Any] | None = None
     max_steps: int = 5
     stop_on_reply: bool = True
     stop_on_meeting_booked: bool = True
@@ -64,8 +64,8 @@ class AddSequenceStepRequest:
     """Request to add a step to a sequence."""
     template_id: str
     step_number: int
-    delay_hours_override: Optional[int] = None
-    conditions: Optional[Dict[str, Any]] = None
+    delay_hours_override: int | None = None
+    conditions: dict[str, Any] | None = None
 
 
 @dataclass
@@ -73,8 +73,8 @@ class TriggerSequenceRequest:
     """Request to trigger a sequence for a contact."""
     sequence_id: str
     contact_id: str
-    opportunity_id: Optional[str] = None
-    trigger_data: Optional[Dict[str, Any]] = None
+    opportunity_id: str | None = None
+    trigger_data: dict[str, Any] | None = None
     timezone: str = "UTC"
     created_by: str = "system"
 
@@ -83,9 +83,9 @@ class TriggerSequenceRequest:
 class TemplateResult:
     """Result of template operation."""
     success: bool
-    template: Optional[FollowUpTemplate] = None
+    template: FollowUpTemplate | None = None
     message: str = ""
-    errors: List[str] = None
+    errors: list[str] = None
 
     def __post_init__(self):
         if self.errors is None:
@@ -96,9 +96,9 @@ class TemplateResult:
 class SequenceResult:
     """Result of sequence operation."""
     success: bool
-    sequence: Optional[FollowUpSequence] = None
+    sequence: FollowUpSequence | None = None
     message: str = ""
-    errors: List[str] = None
+    errors: list[str] = None
 
     def __post_init__(self):
         if self.errors is None:
@@ -110,9 +110,9 @@ class TriggerResult:
     """Result of sequence trigger."""
     success: bool
     tasks_created: int = 0
-    task_ids: List[str] = None
+    task_ids: list[str] = None
     message: str = ""
-    errors: List[str] = None
+    errors: list[str] = None
 
     def __post_init__(self):
         if self.errors is None:
@@ -172,17 +172,17 @@ class FollowUpIntelligenceService:
 
         return TemplateResult(success=True, template=template, message="Template created (DRAFT)")
 
-    async def get_template(self, template_id: str) -> Optional[FollowUpTemplate]:
+    async def get_template(self, template_id: str) -> FollowUpTemplate | None:
         """Get template by ID."""
         return await self._get_template(template_id)
 
     async def list_templates(
         self,
-        campaign_id: Optional[str] = None,
-        template_type: Optional[FollowUpTemplateType] = None,
-        channel: Optional[FollowUpChannel] = None,
-        status: Optional[FollowUpStatus] = None,
-    ) -> List[FollowUpTemplate]:
+        campaign_id: str | None = None,
+        template_type: FollowUpTemplateType | None = None,
+        channel: FollowUpChannel | None = None,
+        status: FollowUpStatus | None = None,
+    ) -> list[FollowUpTemplate]:
         """List templates with filters."""
         query = select(FollowUpTemplate).where(FollowUpTemplate.tenant_id == self.tenant_id)
 
@@ -202,7 +202,7 @@ class FollowUpIntelligenceService:
     async def update_template(
         self,
         template_id: str,
-        updates: Dict[str, Any],
+        updates: dict[str, Any],
         updated_by: str,
     ) -> TemplateResult:
         """Update template (only if DRAFT)."""
@@ -305,7 +305,7 @@ class FollowUpIntelligenceService:
 
         return SequenceResult(success=True, sequence=sequence, message="Sequence created (DRAFT)")
 
-    async def get_sequence(self, sequence_id: str) -> Optional[FollowUpSequence]:
+    async def get_sequence(self, sequence_id: str) -> FollowUpSequence | None:
         """Get sequence with steps."""
         query = select(FollowUpSequence).where(
             FollowUpSequence.id == sequence_id,
@@ -316,9 +316,9 @@ class FollowUpIntelligenceService:
 
     async def list_sequences(
         self,
-        campaign_id: Optional[str] = None,
-        status: Optional[FollowUpStatus] = None,
-    ) -> List[FollowUpSequence]:
+        campaign_id: str | None = None,
+        status: FollowUpStatus | None = None,
+    ) -> list[FollowUpSequence]:
         """List sequences with filters."""
         query = select(FollowUpSequence).where(FollowUpSequence.tenant_id == self.tenant_id)
 
@@ -540,10 +540,10 @@ class FollowUpIntelligenceService:
 
     async def list_pending_tasks(
         self,
-        contact_id: Optional[str] = None,
-        campaign_id: Optional[str] = None,
-        status: Optional[FollowUpTaskStatus] = None,
-    ) -> List[FollowUpTask]:
+        contact_id: str | None = None,
+        campaign_id: str | None = None,
+        status: FollowUpTaskStatus | None = None,
+    ) -> list[FollowUpTask]:
         """List pending follow-up tasks."""
         query = select(FollowUpTask).where(FollowUpTask.tenant_id == self.tenant_id)
 
@@ -558,7 +558,7 @@ class FollowUpIntelligenceService:
         result = await self.session.execute(query)
         return list(result.scalars().all())
 
-    async def get_task(self, task_id: str) -> Optional[FollowUpTask]:
+    async def get_task(self, task_id: str) -> FollowUpTask | None:
         """Get task by ID."""
         query = select(FollowUpTask).where(
             FollowUpTask.id == task_id,
@@ -568,7 +568,7 @@ class FollowUpIntelligenceService:
         return result.scalar_one_or_none()
 
     async def mark_task_completed(
-        self, task_id: str, execution_result: Optional[Dict[str, Any]] = None
+        self, task_id: str, execution_result: dict[str, Any] | None = None
     ) -> bool:
         """Mark task as completed."""
         task = await self.get_task(task_id)
@@ -616,7 +616,7 @@ class FollowUpIntelligenceService:
 
     # Private Helpers
 
-    async def _get_template(self, template_id: str) -> Optional[FollowUpTemplate]:
+    async def _get_template(self, template_id: str) -> FollowUpTemplate | None:
         query = select(FollowUpTemplate).where(
             FollowUpTemplate.id == template_id,
             FollowUpTemplate.tenant_id == self.tenant_id,
@@ -624,7 +624,7 @@ class FollowUpIntelligenceService:
         result = await self.session.execute(query)
         return result.scalar_one_or_none()
 
-    async def _get_template_by_name(self, name: str) -> Optional[FollowUpTemplate]:
+    async def _get_template_by_name(self, name: str) -> FollowUpTemplate | None:
         query = select(FollowUpTemplate).where(
             FollowUpTemplate.tenant_id == self.tenant_id,
             FollowUpTemplate.name == name,
@@ -632,7 +632,7 @@ class FollowUpIntelligenceService:
         result = await self.session.execute(query)
         return result.scalar_one_or_none()
 
-    async def _get_sequence(self, sequence_id: str) -> Optional[FollowUpSequence]:
+    async def _get_sequence(self, sequence_id: str) -> FollowUpSequence | None:
         query = select(FollowUpSequence).where(
             FollowUpSequence.id == sequence_id,
             FollowUpSequence.tenant_id == self.tenant_id,
@@ -640,7 +640,7 @@ class FollowUpIntelligenceService:
         result = await self.session.execute(query)
         return result.scalar_one_or_none()
 
-    async def _get_sequence_by_name(self, campaign_id: str, name: str) -> Optional[FollowUpSequence]:
+    async def _get_sequence_by_name(self, campaign_id: str, name: str) -> FollowUpSequence | None:
         query = select(FollowUpSequence).where(
             FollowUpSequence.tenant_id == self.tenant_id,
             FollowUpSequence.campaign_id == campaign_id,
@@ -649,7 +649,7 @@ class FollowUpIntelligenceService:
         result = await self.session.execute(query)
         return result.scalar_one_or_none()
 
-    async def _get_step(self, sequence_id: str, step_number: int) -> Optional[FollowUpSequenceStep]:
+    async def _get_step(self, sequence_id: str, step_number: int) -> FollowUpSequenceStep | None:
         query = select(FollowUpSequenceStep).where(
             FollowUpSequenceStep.sequence_id == sequence_id,
             FollowUpSequenceStep.step_number == step_number,
@@ -657,7 +657,7 @@ class FollowUpIntelligenceService:
         result = await self.session.execute(query)
         return result.scalar_one_or_none()
 
-    async def _get_sequence_steps(self, sequence_id: str) -> List[FollowUpSequenceStep]:
+    async def _get_sequence_steps(self, sequence_id: str) -> list[FollowUpSequenceStep]:
         query = select(FollowUpSequenceStep).where(
             FollowUpSequenceStep.sequence_id == sequence_id,
         ).order_by(FollowUpSequenceStep.step_number.asc())
@@ -665,20 +665,18 @@ class FollowUpIntelligenceService:
         return list(result.scalars().all())
 
     async def _get_campaign(self, campaign_id: str):
-        from app.models.campaign import Campaign
         query = select(Campaign).where(Campaign.id == campaign_id)
         result = await self.session.execute(query)
         return result.scalar_one_or_none()
 
     async def _get_contact(self, contact_id: str):
-        from app.models.contact import Contact
         query = select(Contact).where(Contact.id == contact_id)
         result = await self.session.execute(query)
         return result.scalar_one_or_none()
 
     def _render_template(
-        self, template: FollowUpTemplate, data: Dict[str, Any]
-    ) -> tuple[Optional[str], str, Dict[str, Any]]:
+        self, template: FollowUpTemplate, data: dict[str, Any]
+    ) -> tuple[str | None, str, dict[str, Any]]:
         """Render template with provided data."""
         variables = json.loads(template.variables) if template.variables else {}
         subject = template.subject_template
@@ -688,7 +686,7 @@ class FollowUpIntelligenceService:
         # Simple variable substitution: {{variable_name}}
         import re
 
-        def substitute(text: str) -> tuple[str, Dict[str, Any]]:
+        def substitute(text: str) -> tuple[str, dict[str, Any]]:
             used = {}
             def replace(match):
                 var_name = match.group(1).strip()

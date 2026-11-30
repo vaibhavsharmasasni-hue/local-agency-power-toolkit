@@ -5,13 +5,12 @@ research events. Not authoritative — metrics are recomputed from source
 tables on each request. Tenant-scoped.
 """
 
-from typing import Optional
 from datetime import datetime
 
-from sqlalchemy import String, ForeignKey, Text, Integer, REAL, DateTime
+from sqlalchemy import REAL, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.models.base import Base, UUIDPk, CreatedUtc
+from app.models.base import Base, CreatedUtc, UUIDPk
 
 
 class ResearchMonitoringSnapshot(Base):
@@ -34,7 +33,7 @@ class ResearchMonitoringSnapshot(Base):
     period_start: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     period_end: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     computed_at: Mapped[CreatedUtc]
-    limitations: Mapped[Optional[str]] = mapped_column(
+    limitations: Mapped[str | None] = mapped_column(
         Text, nullable=True, default=None
     )  # JSON or free-text limitations
 

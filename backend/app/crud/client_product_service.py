@@ -1,5 +1,6 @@
 import json
-from typing import Any, Dict, List, Optional
+from datetime import datetime, timezone
+from typing import Any
 
 from sqlalchemy.orm import Session
 
@@ -11,13 +12,13 @@ class ClientProductServiceCRUD(CRUDBase):
     def __init__(self):
         super().__init__(ClientProductServiceCatalog)
 
-    def get_by_id(self, db: Session, record_id: str, client_company_id: str) -> Optional[ClientProductServiceCatalog]:
+    def get_by_id(self, db: Session, record_id: str, client_company_id: str) -> ClientProductServiceCatalog | None:
         return db.query(self.model).filter(
             self.model.id == record_id,
             self.model.client_company_id == client_company_id,
         ).first()
 
-    def get_by_name(self, db: Session, name: str, client_company_id: str) -> Optional[ClientProductServiceCatalog]:
+    def get_by_name(self, db: Session, name: str, client_company_id: str) -> ClientProductServiceCatalog | None:
         return db.query(self.model).filter(
             self.model.name == name,
             self.model.client_company_id == client_company_id,
@@ -25,9 +26,9 @@ class ClientProductServiceCRUD(CRUDBase):
 
     def list_by_tenant(
         self, db: Session, client_company_id: str, *, limit: int = 50, offset: int = 0,
-        approval_status: Optional[str] = None, knowledge_lifecycle: Optional[str] = None,
-        category: Optional[str] = None,
-    ) -> List[ClientProductServiceCatalog]:
+        approval_status: str | None = None, knowledge_lifecycle: str | None = None,
+        category: str | None = None,
+    ) -> list[ClientProductServiceCatalog]:
         q = db.query(self.model).filter(self.model.client_company_id == client_company_id)
         if approval_status:
             q = q.filter(self.model.approval_status == approval_status)
@@ -38,8 +39,8 @@ class ClientProductServiceCRUD(CRUDBase):
         return q.order_by(self.model.created_at.desc()).offset(offset).limit(limit).all()
 
     def count_by_tenant(
-        self, db: Session, client_company_id: str, *, approval_status: Optional[str] = None,
-        knowledge_lifecycle: Optional[str] = None,
+        self, db: Session, client_company_id: str, *, approval_status: str | None = None,
+        knowledge_lifecycle: str | None = None,
     ) -> int:
         q = db.query(self.model).filter(self.model.client_company_id == client_company_id)
         if approval_status:
@@ -48,7 +49,7 @@ class ClientProductServiceCRUD(CRUDBase):
             q = q.filter(self.model.knowledge_lifecycle == knowledge_lifecycle)
         return q.count()
 
-    def create_record(self, db: Session, *, data: Dict[str, Any], client_company_id: str) -> ClientProductServiceCatalog:
+    def create_record(self, db: Session, *, data: dict[str, Any], client_company_id: str) -> ClientProductServiceCatalog:
         import uuid
         record = ClientProductServiceCatalog(
             id=str(uuid.uuid4()),
@@ -94,8 +95,8 @@ class ClientProductServiceCRUD(CRUDBase):
 
     def update_approval_status(
         self, db: Session, record_id: str, client_company_id: str, *,
-        new_status: str, approved_by: Optional[str] = None, approval_entry: Optional[Dict] = None,
-    ) -> Optional[ClientProductServiceCatalog]:
+        new_status: str, approved_by: str | None = None, approval_entry: dict | None = None,
+    ) -> ClientProductServiceCatalog | None:
         record = self.get_by_id(db, record_id, client_company_id)
         if not record:
             return None
@@ -103,7 +104,7 @@ class ClientProductServiceCRUD(CRUDBase):
         if approved_by:
             record.approved_by = approved_by
         if new_status == "APPROVED":
-            from datetime import datetime, timezone
+            from datetime import datetime
             record.approved_at = datetime.now(timezone.utc).isoformat()
             record.knowledge_lifecycle = "APPROVED"
         elif new_status == "ARCHIVED":
@@ -123,7 +124,7 @@ class ClientProductServiceCRUD(CRUDBase):
         db.refresh(record)
         return record
 
-    def revoke_approval(self, db: Session, record_id: str, client_company_id: str, *, revoked_by: str) -> Optional[ClientProductServiceCatalog]:
+    def revoke_approval(self, db: Session, record_id: str, client_company_id: str, *, revoked_by: str) -> ClientProductServiceCatalog | None:
         record = self.get_by_id(db, record_id, client_company_id)
         if not record:
             return None
@@ -132,7 +133,7 @@ class ClientProductServiceCRUD(CRUDBase):
         record.knowledge_lifecycle = "REVIEW_REQUIRED"
         record.approved_by = None
         record.approved_at = None
-        from datetime import datetime, timezone
+        from datetime import datetime
         history = json.loads(record.approval_history) if record.approval_history else []
         history.append({"action": "revoked", "previous_status": old_status, "revoked_by": revoked_by, "timestamp": datetime.now(timezone.utc).isoformat()})
         record.approval_history = json.dumps(history)

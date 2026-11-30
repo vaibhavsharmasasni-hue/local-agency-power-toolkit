@@ -30,19 +30,16 @@ import time
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import Any, Optional
+from typing import Any
 
+from app.services.telephony.mock_provider import MockTelephonyProvider
 from app.services.voice.kilo_improvements import (
-    VoiceConfig,
-    MetricsCollector,
+    CircuitBreaker,
     LatencyMetrics,
     QualityMetrics,
-    PipelineStage,
-    Pipeline,
-    CircuitBreaker,
+    VoiceConfig,
     get_metrics_collector,
 )
-from app.services.telephony.mock_provider import MockTelephonyProvider
 
 
 @dataclass
@@ -90,8 +87,8 @@ class AudioPipeline:
         self,
         tenant_id: str,
         language: str = "en",
-        provider: Optional[MockTelephonyProvider] = None,
-        config: Optional[VoiceConfig] = None,
+        provider: MockTelephonyProvider | None = None,
+        config: VoiceConfig | None = None,
     ):
         self.tenant_id = tenant_id
         self.language = language
@@ -105,7 +102,7 @@ class AudioPipeline:
     async def create_session(
         self,
         call_id: str,
-        language: Optional[str] = None,
+        language: str | None = None,
     ) -> AudioSession:
         """Create a new audio session for a call."""
         session_id = str(uuid.uuid4())
@@ -254,7 +251,7 @@ class AudioPipeline:
                     success=False,
                     session_id=session_id,
                     turn_number=turn_number,
-                    message=f"Audio processing error: {str(e)}",
+                    message=f"Audio processing error: {e!s}",
                     latency_ms=total_latency,
                     fallback_used=True,
                 )
@@ -344,7 +341,7 @@ class AudioPipeline:
             message=f"Silence detected ({silence_duration_ms}ms)",
         )
 
-    def get_session(self, session_id: str) -> Optional[AudioSession]:
+    def get_session(self, session_id: str) -> AudioSession | None:
         """Get an audio session by ID."""
         return self._sessions.get(session_id)
 

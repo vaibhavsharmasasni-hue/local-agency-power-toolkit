@@ -1,11 +1,13 @@
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
-from pydantic import BaseModel
-from typing import List, Optional
 import json
+from typing import Optional
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
+from sqlalchemy.orm import Session
 
 from app.api import deps
-from app.crud.sales_progression import sales_progression as sp_crud, VALID_TRANSITIONS
+from app.crud.sales_progression import VALID_TRANSITIONS
+from app.crud.sales_progression import sales_progression as sp_crud
 
 router = APIRouter(prefix="/sales-progression", tags=["sales-progression"])
 
@@ -13,11 +15,11 @@ router = APIRouter(prefix="/sales-progression", tags=["sales-progression"])
 class ProgressionCreate(BaseModel):
     opportunity_id: str
     current_stage: str
-    transition_reason: Optional[str] = None
-    supporting_evidence: Optional[list] = None
-    blocking_conditions: Optional[list] = None
-    readiness_status: Optional[str] = None
-    recommended_action: Optional[str] = None
+    transition_reason: str | None = None
+    supporting_evidence: list | None = None
+    blocking_conditions: list | None = None
+    readiness_status: str | None = None
+    recommended_action: str | None = None
 
 
 class ProgressionRead(BaseModel):
@@ -25,13 +27,13 @@ class ProgressionRead(BaseModel):
     client_company_id: str
     opportunity_id: str
     current_stage: str
-    previous_stage: Optional[str]
-    transition_reason: Optional[str]
-    supporting_evidence: Optional[list]
-    blocking_conditions: Optional[list]
-    readiness_status: Optional[str]
-    recommended_action: Optional[str]
-    authorized_by: Optional[str]
+    previous_stage: str | None
+    transition_reason: str | None
+    supporting_evidence: list | None
+    blocking_conditions: list | None
+    readiness_status: str | None
+    recommended_action: str | None
+    authorized_by: str | None
     created_at: str
 
 
@@ -82,7 +84,7 @@ def transition_stage(
     return _to_read(record)
 
 
-@router.get("/history/{opportunity_id}", response_model=List[ProgressionRead])
+@router.get("/history/{opportunity_id}", response_model=list[ProgressionRead])
 def get_history(
     opportunity_id: str,
     db: Session = Depends(deps.get_db),

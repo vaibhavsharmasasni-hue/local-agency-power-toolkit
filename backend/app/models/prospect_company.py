@@ -4,12 +4,12 @@ Prospects are potential customer businesses researched by the Lead
 Hunter agent. Each prospect belongs to exactly one client company.
 """
 
-from typing import Optional
-from datetime import datetime, timezone
-from sqlalchemy import String, Text, ForeignKey, UniqueConstraint, DateTime, Boolean
+from datetime import datetime
+
+from sqlalchemy import Boolean, DateTime, ForeignKey, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.models.base import Base, UUIDPk, CreatedUtc, UpdatedUtc
+from app.models.base import Base, CreatedUtc, UpdatedUtc, UUIDPk
 
 
 class ProspectCompany(Base):
@@ -25,18 +25,18 @@ class ProspectCompany(Base):
         index=True,
     )
     name: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
-    website: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
-    domain: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
-    industry: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
-    city: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
-    state: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
-    business_size: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
-    data_source: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+    website: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    domain: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    industry: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    city: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    state: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    business_size: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    data_source: Mapped[str | None] = mapped_column(String(100), nullable=True)
     verification_status: Mapped[str] = mapped_column(
         String(50), nullable=False, default="unverified"
     )
     is_deleted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
-    deleted_at: Mapped[Optional[datetime]] = mapped_column(
+    deleted_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
 

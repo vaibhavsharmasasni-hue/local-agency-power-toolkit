@@ -1,5 +1,6 @@
 import json
-from typing import Any, Dict, List, Optional
+from datetime import datetime, timezone
+from typing import Any
 
 from sqlalchemy.orm import Session
 
@@ -11,25 +12,25 @@ class ProposalCRUD(CRUDBase):
     def __init__(self):
         super().__init__(Proposal)
 
-    def get_by_id(self, db: Session, record_id: str, client_company_id: str) -> Optional[Proposal]:
+    def get_by_id(self, db: Session, record_id: str, client_company_id: str) -> Proposal | None:
         return db.query(self.model).filter(
             self.model.id == record_id,
             self.model.client_company_id == client_company_id,
         ).first()
 
-    def list_by_tenant(self, db: Session, client_company_id: str, *, limit: int = 50, offset: int = 0, status: Optional[str] = None) -> List[Proposal]:
+    def list_by_tenant(self, db: Session, client_company_id: str, *, limit: int = 50, offset: int = 0, status: str | None = None) -> list[Proposal]:
         q = db.query(self.model).filter(self.model.client_company_id == client_company_id)
         if status:
             q = q.filter(self.model.status == status)
         return q.order_by(self.model.created_at.desc()).offset(offset).limit(limit).all()
 
-    def count_by_tenant(self, db: Session, client_company_id: str, *, status: Optional[str] = None) -> int:
+    def count_by_tenant(self, db: Session, client_company_id: str, *, status: str | None = None) -> int:
         q = db.query(self.model).filter(self.model.client_company_id == client_company_id)
         if status:
             q = q.filter(self.model.status == status)
         return q.count()
 
-    def create_proposal(self, db: Session, *, data: Dict[str, Any], client_company_id: str) -> Proposal:
+    def create_proposal(self, db: Session, *, data: dict[str, Any], client_company_id: str) -> Proposal:
         import uuid
         record = Proposal(
             id=str(uuid.uuid4()),
@@ -61,13 +62,13 @@ class ProposalCRUD(CRUDBase):
         db.refresh(record)
         return record
 
-    def update_status(self, db: Session, record_id: str, client_company_id: str, *, status: str, approved_by: Optional[str] = None) -> Optional[Proposal]:
+    def update_status(self, db: Session, record_id: str, client_company_id: str, *, status: str, approved_by: str | None = None) -> Proposal | None:
         record = self.get_by_id(db, record_id, client_company_id)
         if not record:
             return None
         record.status = status
         record.version = (record.version or 1) + 1
-        from datetime import datetime, timezone
+        from datetime import datetime
         history = json.loads(record.version_history) if record.version_history else []
         history.append({"version": record.version, "status": status, "timestamp": datetime.now(timezone.utc).isoformat()})
         record.version_history = json.dumps(history)

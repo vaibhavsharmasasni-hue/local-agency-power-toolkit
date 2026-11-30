@@ -1,10 +1,8 @@
 import json
-from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.crud.solution_match import solution_match as sm_crud
 from app.crud.client_product_service import client_product_service_catalog
 from app.crud.customer_discovery import customer_discovery as cd_crud
 
@@ -25,7 +23,7 @@ def match_solutions(
     *,
     client_company_id: str,
     customer_discovery_id: str,
-) -> List[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     discovery = cd_crud.get_by_id(db, customer_discovery_id, client_company_id)
     if not discovery:
         return []
@@ -182,7 +180,7 @@ def match_solutions(
     return results
 
 
-def _record_to_read_dict(record: Any) -> Dict[str, Any]:
+def _record_to_read_dict(record: Any) -> dict[str, Any]:
     return {
         "id": record.id,
         "client_company_id": record.client_company_id,

@@ -1,7 +1,6 @@
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
-
 
 PRODUCT_SERVICE_APPROVAL_STATES = ["DRAFT", "REVIEW_REQUIRED", "APPROVED", "ARCHIVED"]
 PRODUCT_SERVICE_LIFECYCLE_STATES = ["DRAFT", "REVIEW_REQUIRED", "APPROVED", "ARCHIVED"]
@@ -12,30 +11,30 @@ class ClientProductServiceCreate(BaseModel):
     category: str = Field(..., max_length=100)
     description: str = Field(..., max_length=5000)
     version: str = Field(default="1.0", max_length=50)
-    features: List[str] = Field(default_factory=list)
-    approved_benefits: List[str] = Field(default_factory=list)
-    target_customers: List[str] = Field(default_factory=list)
-    suitable_use_cases: List[str] = Field(default_factory=list)
-    eligibility_criteria: List[str] = Field(default_factory=list)
-    deliverables: List[str] = Field(default_factory=list)
-    exclusions: List[str] = Field(default_factory=list)
-    limitations: List[str] = Field(default_factory=list)
-    dependencies: List[str] = Field(default_factory=list)
-    approved_differentiators: List[str] = Field(default_factory=list)
-    approved_faqs: List[Any] = Field(default_factory=list)
-    supporting_evidence: List[str] = Field(default_factory=list)
-    approved_pricing: Optional[float] = None
+    features: list[str] = Field(default_factory=list)
+    approved_benefits: list[str] = Field(default_factory=list)
+    target_customers: list[str] = Field(default_factory=list)
+    suitable_use_cases: list[str] = Field(default_factory=list)
+    eligibility_criteria: list[str] = Field(default_factory=list)
+    deliverables: list[str] = Field(default_factory=list)
+    exclusions: list[str] = Field(default_factory=list)
+    limitations: list[str] = Field(default_factory=list)
+    dependencies: list[str] = Field(default_factory=list)
+    approved_differentiators: list[str] = Field(default_factory=list)
+    approved_faqs: list[Any] = Field(default_factory=list)
+    supporting_evidence: list[str] = Field(default_factory=list)
+    approved_pricing: float | None = None
     currency: str = Field(default="USD", max_length=10)
-    pricing_model: Optional[str] = Field(default=None, max_length=100)
-    pricing_conditions: List[str] = Field(default_factory=list)
-    package_inclusions: List[str] = Field(default_factory=list)
-    package_exclusions: List[str] = Field(default_factory=list)
-    minimum_commitment: Optional[str] = None
-    payment_terms: Optional[str] = None
-    cancellation_terms: Optional[str] = None
-    tax_information: Optional[str] = None
-    discount_authority: Optional[str] = None
-    escalation_rules: List[str] = Field(default_factory=list)
+    pricing_model: str | None = Field(default=None, max_length=100)
+    pricing_conditions: list[str] = Field(default_factory=list)
+    package_inclusions: list[str] = Field(default_factory=list)
+    package_exclusions: list[str] = Field(default_factory=list)
+    minimum_commitment: str | None = None
+    payment_terms: str | None = None
+    cancellation_terms: str | None = None
+    tax_information: str | None = None
+    discount_authority: str | None = None
+    escalation_rules: list[str] = Field(default_factory=list)
 
 
 class ClientProductServiceRead(BaseModel):
@@ -47,88 +46,88 @@ class ClientProductServiceRead(BaseModel):
     category: str
     description: str
     version: str
-    features: List[str] = Field(default_factory=list)
-    approved_benefits: List[str] = Field(default_factory=list)
-    target_customers: List[str] = Field(default_factory=list)
-    suitable_use_cases: List[str] = Field(default_factory=list)
-    eligibility_criteria: List[str] = Field(default_factory=list)
-    deliverables: List[str] = Field(default_factory=list)
-    exclusions: List[str] = Field(default_factory=list)
-    limitations: List[str] = Field(default_factory=list)
-    dependencies: List[str] = Field(default_factory=list)
-    approved_differentiators: List[str] = Field(default_factory=list)
-    approved_faqs: List[Any] = Field(default_factory=list)
-    supporting_evidence: List[str] = Field(default_factory=list)
+    features: list[str] = Field(default_factory=list)
+    approved_benefits: list[str] = Field(default_factory=list)
+    target_customers: list[str] = Field(default_factory=list)
+    suitable_use_cases: list[str] = Field(default_factory=list)
+    eligibility_criteria: list[str] = Field(default_factory=list)
+    deliverables: list[str] = Field(default_factory=list)
+    exclusions: list[str] = Field(default_factory=list)
+    limitations: list[str] = Field(default_factory=list)
+    dependencies: list[str] = Field(default_factory=list)
+    approved_differentiators: list[str] = Field(default_factory=list)
+    approved_faqs: list[Any] = Field(default_factory=list)
+    supporting_evidence: list[str] = Field(default_factory=list)
     approval_status: str
-    approved_pricing: Optional[float] = None
+    approved_pricing: float | None = None
     currency: str = "USD"
-    pricing_model: Optional[str] = None
-    pricing_conditions: List[str] = Field(default_factory=list)
-    package_inclusions: List[str] = Field(default_factory=list)
-    package_exclusions: List[str] = Field(default_factory=list)
-    minimum_commitment: Optional[str] = None
-    payment_terms: Optional[str] = None
-    cancellation_terms: Optional[str] = None
-    tax_information: Optional[str] = None
-    discount_authority: Optional[str] = None
-    escalation_rules: List[str] = Field(default_factory=list)
+    pricing_model: str | None = None
+    pricing_conditions: list[str] = Field(default_factory=list)
+    package_inclusions: list[str] = Field(default_factory=list)
+    package_exclusions: list[str] = Field(default_factory=list)
+    minimum_commitment: str | None = None
+    payment_terms: str | None = None
+    cancellation_terms: str | None = None
+    tax_information: str | None = None
+    discount_authority: str | None = None
+    escalation_rules: list[str] = Field(default_factory=list)
     knowledge_lifecycle: str = "DRAFT"
-    approved_by: Optional[str] = None
-    approved_at: Optional[str] = None
-    approval_history: List[Any] = Field(default_factory=list)
-    version_history: List[Any] = Field(default_factory=list)
-    audit_history: List[Any] = Field(default_factory=list)
+    approved_by: str | None = None
+    approved_at: str | None = None
+    approval_history: list[Any] = Field(default_factory=list)
+    version_history: list[Any] = Field(default_factory=list)
+    audit_history: list[Any] = Field(default_factory=list)
     is_active: bool = True
-    created_at: Optional[str] = None
-    updated_at: Optional[str] = None
+    created_at: str | None = None
+    updated_at: str | None = None
 
 
 class ClientProductServiceUpdate(BaseModel):
-    name: Optional[str] = None
-    category: Optional[str] = None
-    description: Optional[str] = None
-    version: Optional[str] = None
-    features: Optional[List[str]] = None
-    approved_benefits: Optional[List[str]] = None
-    target_customers: Optional[List[str]] = None
-    suitable_use_cases: Optional[List[str]] = None
-    eligibility_criteria: Optional[List[str]] = None
-    deliverables: Optional[List[str]] = None
-    exclusions: Optional[List[str]] = None
-    limitations: Optional[List[str]] = None
-    dependencies: Optional[List[str]] = None
-    approved_differentiators: Optional[List[str]] = None
-    approved_faqs: Optional[List[Any]] = None
-    supporting_evidence: Optional[List[str]] = None
-    approved_pricing: Optional[float] = None
-    currency: Optional[str] = None
-    pricing_model: Optional[str] = None
-    pricing_conditions: Optional[List[str]] = None
-    package_inclusions: Optional[List[str]] = None
-    package_exclusions: Optional[List[str]] = None
-    minimum_commitment: Optional[str] = None
-    payment_terms: Optional[str] = None
-    cancellation_terms: Optional[str] = None
-    tax_information: Optional[str] = None
-    discount_authority: Optional[str] = None
-    escalation_rules: Optional[List[str]] = None
+    name: str | None = None
+    category: str | None = None
+    description: str | None = None
+    version: str | None = None
+    features: list[str] | None = None
+    approved_benefits: list[str] | None = None
+    target_customers: list[str] | None = None
+    suitable_use_cases: list[str] | None = None
+    eligibility_criteria: list[str] | None = None
+    deliverables: list[str] | None = None
+    exclusions: list[str] | None = None
+    limitations: list[str] | None = None
+    dependencies: list[str] | None = None
+    approved_differentiators: list[str] | None = None
+    approved_faqs: list[Any] | None = None
+    supporting_evidence: list[str] | None = None
+    approved_pricing: float | None = None
+    currency: str | None = None
+    pricing_model: str | None = None
+    pricing_conditions: list[str] | None = None
+    package_inclusions: list[str] | None = None
+    package_exclusions: list[str] | None = None
+    minimum_commitment: str | None = None
+    payment_terms: str | None = None
+    cancellation_terms: str | None = None
+    tax_information: str | None = None
+    discount_authority: str | None = None
+    escalation_rules: list[str] | None = None
 
 
 class ProductKnowledgeRetrievalResult(BaseModel):
-    relevant_products: List[ClientProductServiceRead] = Field(default_factory=list)
-    approved_claims: List[str] = Field(default_factory=list)
-    evidence_backed_claims: List[Dict[str, Any]] = Field(default_factory=list)
-    compatibility: Dict[str, Any] = Field(default_factory=dict)
-    missing_information: List[str] = Field(default_factory=list)
-    conflicting_evidence: List[str] = Field(default_factory=list)
-    clarification_questions: List[str] = Field(default_factory=list)
-    commercial_restrictions: List[str] = Field(default_factory=list)
+    relevant_products: list[ClientProductServiceRead] = Field(default_factory=list)
+    approved_claims: list[str] = Field(default_factory=list)
+    evidence_backed_claims: list[dict[str, Any]] = Field(default_factory=list)
+    compatibility: dict[str, Any] = Field(default_factory=dict)
+    missing_information: list[str] = Field(default_factory=list)
+    conflicting_evidence: list[str] = Field(default_factory=list)
+    clarification_questions: list[str] = Field(default_factory=list)
+    commercial_restrictions: list[str] = Field(default_factory=list)
     human_approval_required: bool = True
-    abstention_reason: Optional[str] = None
+    abstention_reason: str | None = None
 
 
 class PaginatedClientProductService(BaseModel):
-    items: List[ClientProductServiceRead]
+    items: list[ClientProductServiceRead]
     total: int
     limit: int
     offset: int

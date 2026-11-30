@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import hashlib
 from datetime import datetime, timezone
-from typing import Any, Optional
+from typing import Any
 
 from app.models.research_candidate import ResearchCandidate
 from app.models.research_evidence import ResearchEvidence
@@ -59,12 +59,12 @@ def _now() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def _norm(v: Optional[str]) -> str:
+def _norm(v: str | None) -> str:
     return (v or "").strip().lower()
 
 
 def _role_id(candidate_id: str, role: str) -> str:
-    return hashlib.sha256(f"{candidate_id}|{role}".encode("utf-8")).hexdigest()[:32]
+    return hashlib.sha256(f"{candidate_id}|{role}".encode()).hexdigest()[:32]
 
 
 def _match_services(client_services: list[str], candidate_blob: str) -> list[str]:
@@ -96,7 +96,7 @@ def assess_buyer_roles(
     evidence_rows: list[ResearchEvidence],
     *,
     client_services: list[str],
-    icp_snapshot: Optional[dict] = None,
+    icp_snapshot: dict | None = None,
 ) -> dict[str, Any]:
     """Suggest organizational roles to investigate for a candidate.
 
@@ -131,9 +131,7 @@ def assess_buyer_roles(
             "note": "Role hypothesis only — NOT a verified person, contact, or buying authority. No outreach permission.",
         })
 
-    if not client_services:
-        status = INSUFFICIENT_INFORMATION
-    elif not candidate_blob:
+    if not client_services or not candidate_blob:
         status = INSUFFICIENT_INFORMATION
     elif roles_out:
         status = ROLE_TO_INVESTIGATE

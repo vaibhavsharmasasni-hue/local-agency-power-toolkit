@@ -18,22 +18,20 @@ import json
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import Optional, List
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import select, func, and_, or_
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.scheduler import (
-    ScheduledCallJob,
-    JobStatus,
-    JobPriority,
-    SchedulerState,
-    CampaignPauseRecord,
-)
 from app.models.campaign import Campaign, CampaignStatus
 from app.models.contact import Contact
-from app.models.consent import ConsentRecord, ConsentStatus
+from app.models.scheduler import (
+    CampaignPauseRecord,
+    JobPriority,
+    JobStatus,
+    ScheduledCallJob,
+    SchedulerState,
+)
 from app.services.consent.authorization import ConsentAuthorizationService
 
 
@@ -42,7 +40,7 @@ class ScheduleJobRequest:
     """Request to schedule a call job."""
     campaign_id: str
     contact_id: str
-    opportunity_id: Optional[str] = None
+    opportunity_id: str | None = None
     scheduled_at: datetime = None  # Will be set to now if not provided
     timezone: str = "UTC"
     priority: int = JobPriority.NORMAL
@@ -52,15 +50,15 @@ class ScheduleJobRequest:
     language: str = "en"
     max_attempts: int = 3
     cooldown_duration_hours: int = 24
-    idempotency_key: Optional[str] = None
-    metadata: Optional[dict] = None
+    idempotency_key: str | None = None
+    metadata: dict | None = None
 
 
 @dataclass
 class ScheduleResult:
     """Result of a scheduling operation."""
     success: bool
-    job: Optional[ScheduledCallJob] = None
+    job: ScheduledCallJob | None = None
     message: str = ""
     errors: list[str] = None
 
@@ -73,7 +71,7 @@ class ScheduleResult:
 class ClaimResult:
     """Result of claiming jobs for execution."""
     success: bool
-    jobs: List[ScheduledCallJob] = None
+    jobs: list[ScheduledCallJob] = None
     message: str = ""
 
     def __post_init__(self):
@@ -446,7 +444,7 @@ class DurableCallScheduler:
         self,
         campaign_id: str,
         contact_id: str,
-        scheduled_at: Optional[datetime],
+        scheduled_at: datetime | None,
     ) -> str:
         """Generate deterministic idempotency key."""
         if scheduled_at is None:
@@ -454,7 +452,7 @@ class DurableCallScheduler:
         base = f"{campaign_id}:{contact_id}:{scheduled_at.isoformat()}"
         return str(uuid.uuid5(uuid.NAMESPACE_DNS, base))
 
-    async def _get_job(self, job_id: str) -> Optional[ScheduledCallJob]:
+    async def _get_job(self, job_id: str) -> ScheduledCallJob | None:
         result = await self.session.execute(
             select(ScheduledCallJob).where(
                 ScheduledCallJob.id == job_id,
@@ -463,7 +461,7 @@ class DurableCallScheduler:
         )
         return result.scalar_one_or_none()
 
-    async def _get_job_by_idempotency_key(self, idempotency_key: str) -> Optional[ScheduledCallJob]:
+    async def _get_job_by_idempotency_key(self, idempotency_key: str) -> ScheduledCallJob | None:
         result = await self.session.execute(
             select(ScheduledCallJob).where(
                 ScheduledCallJob.tenant_id == self.tenant_id,
@@ -472,7 +470,7 @@ class DurableCallScheduler:
         )
         return result.scalar_one_or_none()
 
-    async def _get_campaign(self, campaign_id: str) -> Optional[Campaign]:
+    async def _get_campaign(self, campaign_id: str) -> Campaign | None:
         result = await self.session.execute(
             select(Campaign).where(
                 Campaign.id == campaign_id,
@@ -481,13 +479,13 @@ class DurableCallScheduler:
         )
         return result.scalar_one_or_none()
 
-    async def _get_contact(self, contact_id: str) -> Optional[Contact]:
+    async def _get_contact(self, contact_id: str) -> Contact | None:
         result = await self.session.execute(
             select(Contact).where(Contact.id == contact_id)
         )
         return result.scalar_one_or_none()
 
-    async def _record_worker_claim(self, job_ids: List[str]) -> None:
+    async def _record_worker_claim(self, job_ids: list[str]) -> None:
         """Record worker claim in scheduler state."""
         import json
         result = await self.session.execute(

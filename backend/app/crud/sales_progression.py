@@ -1,12 +1,10 @@
 import json
 import uuid
 from datetime import datetime, timezone
-from typing import List, Optional
 
 from sqlalchemy.orm import Session
 
 from app.models.sales_progression import SalesProgression
-
 
 VALID_TRANSITIONS = {
     "DISCOVERY_PENDING": ["DISCOVERY_ACTIVE", "DISQUALIFIED"],
@@ -45,14 +43,14 @@ class SalesProgressionCRUD:
         db.refresh(record)
         return record
 
-    def list_by_opportunity(self, db: Session, client_company_id: str, opportunity_id: str) -> List[SalesProgression]:
+    def list_by_opportunity(self, db: Session, client_company_id: str, opportunity_id: str) -> list[SalesProgression]:
         return db.query(SalesProgression).filter(
             SalesProgression.client_company_id == client_company_id,
             SalesProgression.opportunity_id == opportunity_id,
             SalesProgression.is_archived == 0,
         ).order_by(SalesProgression.created_at.asc()).all()
 
-    def latest(self, db: Session, client_company_id: str, opportunity_id: str) -> Optional[SalesProgression]:
+    def latest(self, db: Session, client_company_id: str, opportunity_id: str) -> SalesProgression | None:
         records = self.list_by_opportunity(db, client_company_id, opportunity_id)
         return records[-1] if records else None
 

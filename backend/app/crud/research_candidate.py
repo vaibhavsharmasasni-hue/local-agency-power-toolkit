@@ -1,7 +1,8 @@
 """CRUD operations for research candidates."""
 
-from typing import Any, Optional
 import re
+from typing import Any
+
 from sqlalchemy.orm import Session
 
 from app.crud.base import CRUDBase
@@ -19,7 +20,7 @@ class CRUDResearchCandidate(CRUDBase[ResearchCandidate, ResearchCandidateCreate,
         *,
         obj_in: ResearchCandidateCreate,
         client_company_id: str,
-        extra: Optional[dict[str, Any]] = None,
+        extra: dict[str, Any] | None = None,
     ) -> ResearchCandidate:
         data = obj_in.model_dump(exclude_unset=True) if hasattr(obj_in, "model_dump") else dict(obj_in)
         if client_company_id is not None:
@@ -63,7 +64,7 @@ class CRUDResearchCandidate(CRUDBase[ResearchCandidate, ResearchCandidateCreate,
             .filter(
                 ResearchCandidate.client_company_id == client_company_id,
                 ResearchCandidate.research_job_id == research_job_id,
-                ResearchCandidate.is_deleted == False,  # noqa: E712
+                ResearchCandidate.is_deleted == False,
             )
             .offset(offset)
             .limit(limit)
@@ -84,7 +85,7 @@ class CRUDResearchCandidate(CRUDBase[ResearchCandidate, ResearchCandidateCreate,
             .filter(
                 ResearchCandidate.client_company_id == client_company_id,
                 ResearchCandidate.domain == domain,
-                ResearchCandidate.is_deleted == False,  # noqa: E712
+                ResearchCandidate.is_deleted == False,
             )
             .offset(offset)
             .limit(limit)
@@ -105,7 +106,7 @@ class CRUDResearchCandidate(CRUDBase[ResearchCandidate, ResearchCandidateCreate,
             .filter(
                 ResearchCandidate.client_company_id == client_company_id,
                 ResearchCandidate.normalized_name == normalized_name,
-                ResearchCandidate.is_deleted == False,  # noqa: E712
+                ResearchCandidate.is_deleted == False,
             )
             .offset(offset)
             .limit(limit)

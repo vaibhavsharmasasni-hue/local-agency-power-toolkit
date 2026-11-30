@@ -3,17 +3,18 @@ Secrets Management - Kilo Area 4
 Provides secure secrets management with encryption and rotation.
 """
 
-import os
 import base64
 import json
+import logging
+import os
 import uuid
-from typing import Dict, Any, Optional, List
 from dataclasses import dataclass, field
 from datetime import datetime, timezone, timedelta
+from typing import Any
+
 from cryptography.fernet import Fernet
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
-import logging
 
 logger = logging.getLogger(__name__)
 
@@ -25,12 +26,12 @@ class Secret:
     name: str
     value: str
     description: str = ""
-    tags: Dict[str, str] = field(default_factory=dict)
+    tags: dict[str, str] = field(default_factory=dict)
     created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
-    expires_at: Optional[datetime] = None
-    rotation_interval_days: Optional[int] = None
-    last_rotated: Optional[datetime] = None
+    expires_at: datetime | None = None
+    rotation_interval_days: int | None = None
+    last_rotated: datetime | None = None
     version: int = 1
 
     def is_expired(self) -> bool:
@@ -55,8 +56,8 @@ class SecretsManager:
 
     def __init__(
         self,
-        master_key: Optional[bytes] = None,
-        storage_path: Optional[str] = None,
+        master_key: bytes | None = None,
+        storage_path: str | None = None,
     ):
         """
         Initialize secrets manager.
@@ -76,7 +77,7 @@ class SecretsManager:
             self._fernet = self._get_or_create_master_key()
 
         # In-memory cache
-        self._secrets: Dict[str, Secret] = {}
+        self._secrets: dict[str, Secret] = {}
         self._loaded = False
 
     def _get_or_create_master_key(self) -> Fernet:
@@ -192,7 +193,7 @@ class SecretsManager:
         name: str,
         value: str,
         description: str = "",
-        tags: Dict[str, str] = None,
+        tags: dict[str, str] = None,
         expires_in_days: int = None,
         rotation_interval_days: int = None,
     ) -> Secret:
@@ -215,7 +216,7 @@ class SecretsManager:
         logger.info(f"Created secret: {name} (ID: {secret.id})")
         return secret
 
-    def get_secret(self, name: str) -> Optional[str]:
+    def get_secret(self, name: str) -> str | None:
         """Get secret value by name."""
         self.load()
 
@@ -228,12 +229,12 @@ class SecretsManager:
 
         return None
 
-    def get_secret_by_id(self, secret_id: str) -> Optional[Secret]:
+    def get_secret_by_id(self, secret_id: str) -> Secret | None:
         """Get secret by ID."""
         self.load()
         return self._secrets.get(secret_id)
 
-    def update_secret(self, secret_id: str, value: str = None, **kwargs) -> Optional[Secret]:
+    def update_secret(self, secret_id: str, value: str = None, **kwargs) -> Secret | None:
         """Update a secret."""
         self.load()
 
@@ -272,8 +273,8 @@ class SecretsManager:
     def list_secrets(
         self,
         include_values: bool = False,
-        filter_tags: Dict[str, str] = None,
-    ) -> List[Dict[str, Any]]:
+        filter_tags: dict[str, str] = None,
+    ) -> list[dict[str, Any]]:
         """List all secrets."""
         self.load()
 
@@ -307,7 +308,7 @@ class SecretsManager:
 
         return secrets
 
-    def rotate_secret(self, secret_id: str, new_value: str = None) -> Optional[Secret]:
+    def rotate_secret(self, secret_id: str, new_value: str = None) -> Secret | None:
         """Rotate a secret (generate new value if not provided)."""
         self.load()
 
@@ -329,12 +330,12 @@ class SecretsManager:
         logger.info(f"Rotated secret: {secret.name} (ID: {secret_id}, version: {secret.version})")
         return secret
 
-    def get_secrets_needing_rotation(self) -> List[Secret]:
+    def get_secrets_needing_rotation(self) -> list[Secret]:
         """Get all secrets that need rotation."""
         self.load()
         return [s for s in self._secrets.values() if s.needs_rotation()]
 
-    def get_expired_secrets(self) -> List[Secret]:
+    def get_expired_secrets(self) -> list[Secret]:
         """Get all expired secrets."""
         self.load()
         return [s for s in self._secrets.values() if s.is_expired()]
@@ -348,9 +349,9 @@ class EnvSecretsManager:
 
     def __init__(self, prefix: str = "APP_SECRET_"):
         self.prefix = prefix
-        self._cache: Dict[str, str] = {}
+        self._cache: dict[str, str] = {}
 
-    def get(self, name: str, default: str = None) -> Optional[str]:
+    def get(self, name: str, default: str = None) -> str | None:
         """Get secret from environment."""
         env_name = f"{self.prefix}{name.upper()}"
         return os.environ.get(env_name, default)
@@ -383,7 +384,7 @@ class EnvSecretsManager:
                         self._cache[name] = value
                         os.environ[key] = value
 
-    def list_secrets(self) -> List[str]:
+    def list_secrets(self) -> list[str]:
         """List all secret names."""
         return [
             key[len(self.prefix):].lower()
@@ -393,8 +394,8 @@ class EnvSecretsManager:
 
 
 # Global instances
-_secrets_manager: Optional[SecretsManager] = None
-_env_secrets: Optional[EnvSecretsManager] = None
+_secrets_manager: SecretsManager | None = None
+_env_secrets: EnvSecretsManager | None = None
 
 
 def get_secrets_manager() -> SecretsManager:

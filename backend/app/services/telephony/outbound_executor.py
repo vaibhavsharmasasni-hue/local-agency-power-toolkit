@@ -23,36 +23,29 @@ from __future__ import annotations
 import json
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime, time, timedelta, timezone
-from typing import Any, Optional
-from zoneinfo import ZoneInfo
+from datetime import datetime, timedelta
+from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.campaign import Campaign, CampaignStatus, CallingPreference
-from app.models.contact import Contact
+from app.models.campaign import CallingPreference, Campaign, CampaignStatus
 from app.models.consent import (
-    ConsentRecord,
-    ConsentStatus,
     CommunicationChannel,
     CommunicationPurpose,
     DoNotContactRecord,
 )
+from app.models.contact import Contact
 from app.models.scheduler import (
-    ScheduledCallJob,
     JobStatus,
-    JobPriority,
+    ScheduledCallJob,
 )
 from app.services.consent.authorization import ConsentAuthorizationService
 from app.services.scheduler.queue import DurableCallScheduler
 from app.services.telephony.mock_provider import MockTelephonyProvider
 from app.services.telephony.provider import (
-    CallEvent,
     CallRequest,
-    CallResult,
     CallState,
-    TelephonyProvider,
 )
 
 
@@ -69,7 +62,7 @@ class OutboundCallResult:
     """Result of outbound call execution."""
     success: bool
     job_id: str
-    call_id: Optional[str] = None
+    call_id: str | None = None
     outcome: str = ""
     state: str = ""
     message: str = ""
@@ -78,7 +71,7 @@ class OutboundCallResult:
     dnc_blocked: bool = False
     business_hours_blocked: bool = False
     retry_scheduled: bool = False
-    next_retry_at: Optional[datetime] = None
+    next_retry_at: datetime | None = None
 
 
 @dataclass
@@ -104,8 +97,8 @@ class OutboundCallExecutor:
         session: AsyncSession,
         tenant_id: str,
         worker_id: str = "worker-1",
-        scheduler: Optional[DurableCallScheduler] = None,
-        provider: Optional[MockTelephonyProvider] = None,
+        scheduler: DurableCallScheduler | None = None,
+        provider: MockTelephonyProvider | None = None,
     ):
         self.session = session
         self.tenant_id = tenant_id
@@ -418,7 +411,7 @@ class OutboundCallExecutor:
 
     # ---- Private helpers ----
 
-    async def _get_job(self, job_id: str) -> Optional[ScheduledCallJob]:
+    async def _get_job(self, job_id: str) -> ScheduledCallJob | None:
         result = await self.session.execute(
             select(ScheduledCallJob).where(
                 ScheduledCallJob.id == job_id,
@@ -427,7 +420,7 @@ class OutboundCallExecutor:
         )
         return result.scalar_one_or_none()
 
-    async def _get_campaign(self, campaign_id: str) -> Optional[Campaign]:
+    async def _get_campaign(self, campaign_id: str) -> Campaign | None:
         result = await self.session.execute(
             select(Campaign).where(
                 Campaign.id == campaign_id,
@@ -436,7 +429,7 @@ class OutboundCallExecutor:
         )
         return result.scalar_one_or_none()
 
-    async def _get_contact(self, contact_id: str) -> Optional[Contact]:
+    async def _get_contact(self, contact_id: str) -> Contact | None:
         result = await self.session.execute(
             select(Contact).where(Contact.id == contact_id)
         )
@@ -510,11 +503,10 @@ class OutboundCallExecutor:
         entity_type: str,
         entity_id: str,
         event_type: str,
-        correlation_id: Optional[str] = None,
-        payload: Optional[dict[str, Any]] = None,
+        correlation_id: str | None = None,
+        payload: dict[str, Any] | None = None,
     ) -> None:
         """Create an audit event for the outbound call."""
-        import json
         from app.models.audit_event import AuditEvent
 
         event = AuditEvent(

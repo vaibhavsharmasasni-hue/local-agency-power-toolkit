@@ -7,15 +7,15 @@ applied across the voice pipeline without changing sales logic.
 
 from __future__ import annotations
 
+import logging
 import os
 import re
 import time
-import logging
 from abc import ABC, abstractmethod
-from typing import Any, Dict, List, Optional, Callable, TypeVar, Generic
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import wraps
-from contextlib import contextmanager
+from typing import Any, Generic, TypeVar
 
 logger = logging.getLogger(__name__)
 
@@ -59,7 +59,7 @@ class VoiceConfig:
     target_p95_latency_ms: int = 5000
 
     # TTS Configuration
-    tts_models_dir: Optional[str] = None
+    tts_models_dir: str | None = None
     tts_voice_en: str = "en_US-lessac-medium.onnx"
     tts_voice_hi: str = "hi_IN-priyamvada-medium.onnx"
 
@@ -69,7 +69,7 @@ class VoiceConfig:
     confidence_threshold: float = 0.55
 
     @classmethod
-    def from_env(cls) -> "VoiceConfig":
+    def from_env(cls) -> VoiceConfig:
         """Create config from environment variables with defaults."""
         return cls(
             stt_model_en=os.environ.get("VOICE_STT_MODEL_EN", "base"),
@@ -97,7 +97,7 @@ class LatencyMetrics:
     tts_latency_ms: float = 0.0
     total_latency_ms: float = 0.0
 
-    def to_dict(self) -> Dict[str, float]:
+    def to_dict(self) -> dict[str, float]:
         return {
             "stt_latency_ms": round(self.stt_latency_ms, 1),
             "intent_latency_ms": round(self.intent_latency_ms, 1),
@@ -116,7 +116,7 @@ class QualityMetrics:
     confidence: float = 0.0
     requires_clarification: bool = False
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "intent_correct": self.intent_correct,
             "numbers_correct": self.numbers_correct,
@@ -131,9 +131,9 @@ class MetricsCollector:
     """Thread-safe metrics collector for pipeline observability."""
 
     def __init__(self):
-        self._latencies: List[LatencyMetrics] = []
-        self._quality: List[QualityMetrics] = []
-        self._errors: List[Dict[str, Any]] = []
+        self._latencies: list[LatencyMetrics] = []
+        self._quality: list[QualityMetrics] = []
+        self._errors: list[dict[str, Any]] = []
         self._lock = __import__('threading').Lock()
 
     def record_latency(self, metrics: LatencyMetrics) -> None:
@@ -144,7 +144,7 @@ class MetricsCollector:
         with self._lock:
             self._quality.append(metrics)
 
-    def record_error(self, error: Exception, context: Dict[str, Any]) -> None:
+    def record_error(self, error: Exception, context: dict[str, Any]) -> None:
         with self._lock:
             self._errors.append({
                 "error": str(error),
@@ -153,12 +153,12 @@ class MetricsCollector:
                 "timestamp": time.time(),
             })
 
-    def get_summary(self) -> Dict[str, Any]:
+    def get_summary(self) -> dict[str, Any]:
         with self._lock:
             if not self._latencies:
                 return {"error": "No metrics collected"}
 
-            def pct(arr: List[float], p: float) -> float:
+            def pct(arr: list[float], p: float) -> float:
                 s = sorted(arr)
                 return s[int(len(s) * p / 100)]
 
@@ -193,7 +193,7 @@ class MetricsCollector:
 
 
 # Global metrics collector instance
-_metrics_collector: Optional[MetricsCollector] = None
+_metrics_collector: MetricsCollector | None = None
 
 
 def get_metrics_collector() -> MetricsCollector:
@@ -215,7 +215,7 @@ class PipelineContext:
     language: str
     config: VoiceConfig
     metrics: LatencyMetrics
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
 
 
 class PipelineStage(ABC, Generic[T]):
@@ -225,14 +225,14 @@ class PipelineStage(ABC, Generic[T]):
     def process(self, ctx: PipelineContext) -> T:
         pass
 
-    def __or__(self, other: "PipelineStage") -> "Pipeline":
+    def __or__(self, other: PipelineStage) -> Pipeline:
         return Pipeline([self, other])
 
 
 class Pipeline:
     """Composable pipeline of stages."""
 
-    def __init__(self, stages: List[PipelineStage]):
+    def __init__(self, stages: list[PipelineStage]):
         self.stages = stages
 
     def run(self, ctx: PipelineContext) -> Any:
@@ -248,7 +248,7 @@ class Pipeline:
 
         return result
 
-    def __or__(self, other: PipelineStage) -> "Pipeline":
+    def __or__(self, other: PipelineStage) -> Pipeline:
         return Pipeline(self.stages + [other])
 
 
@@ -284,7 +284,7 @@ class CircuitBreaker:
         self.recovery_timeout = recovery_timeout
         self.expected_exception = expected_exception
         self._failure_count = 0
-        self._last_failure_time: Optional[float] = None
+        self._last_failure_time: float | None = None
         self._state = "closed"  # closed, open, half-open
         self._lock = __import__('threading').Lock()
 
@@ -306,7 +306,7 @@ class CircuitBreaker:
                 self._failure_count = 0
                 self._state = "closed"
             return result
-        except self.expected_exception as e:
+        except self.expected_exception:
             with self._lock:
                 self._failure_count += 1
                 self._last_failure_time = time.time()
@@ -363,9 +363,10 @@ class AudioPreprocessor:
 
     def process(self, audio_bytes: bytes) -> bytes:
         """Process audio bytes and return enhanced WAV bytes."""
+        import io
+
         import numpy as np
         import soundfile as sf
-        import io
 
         # Decode
         arr, sr = sf.read(io.BytesIO(audio_bytes), dtype="float32")
@@ -432,7 +433,7 @@ class AudioPreprocessor:
 class ModelCache:
     """Verified model cache with integrity checking."""
 
-    def __init__(self, cache_dir: Optional[str] = None):
+    def __init__(self, cache_dir: str | None = None):
         self.cache_dir = cache_dir or os.path.join(
             os.path.dirname(__file__), "..", "..", "..", "..", "voice_engine", "stt_models"
         )
@@ -458,7 +459,7 @@ class ModelCache:
         # Return model name for HF cache fallback
         return model_name
 
-    def verify_all(self) -> Dict[str, Dict[str, Any]]:
+    def verify_all(self) -> dict[str, dict[str, Any]]:
         """Verify all models in cache."""
         results = {}
         for name, manifest in self._manifest.items():
@@ -489,11 +490,11 @@ class ModelCache:
 class GuardrailResult:
     """Result of commercial guardrail checks."""
     allowed: bool
-    guardrails_applied: List[str] = field(default_factory=list)
+    guardrails_applied: list[str] = field(default_factory=list)
     requires_clarification: bool = False
-    clarification_reason: Optional[str] = None
+    clarification_reason: str | None = None
     escalation_required: bool = False
-    max_allowed_discount: Optional[float] = None
+    max_allowed_discount: float | None = None
 
 
 class CommercialGuardrails:
@@ -514,7 +515,7 @@ class CommercialGuardrails:
         self,
         intent: str,
         transcript: str,
-        detected_numbers: List[int],
+        detected_numbers: list[int],
         requires_clarification: bool = False,
     ) -> GuardrailResult:
         """Run all commercial guardrails on a response."""
@@ -574,7 +575,7 @@ class CommercialGuardrails:
 # Factory Functions for Easy Integration
 # =============================================================================
 
-def create_voice_pipeline(config: Optional[VoiceConfig] = None) -> Dict[str, Any]:
+def create_voice_pipeline(config: VoiceConfig | None = None) -> dict[str, Any]:
     """Create a fully configured voice pipeline with all improvements."""
     config = config or VoiceConfig.from_env()
 
@@ -590,20 +591,20 @@ def create_voice_pipeline(config: Optional[VoiceConfig] = None) -> Dict[str, Any
 
 
 __all__ = [
-    "VoiceConfig",
+    "AudioPreprocessor",
+    "CircuitBreaker",
+    "CommercialGuardrails",
+    "GuardrailResult",
     "LatencyMetrics",
-    "QualityMetrics",
     "MetricsCollector",
-    "get_metrics_collector",
+    "ModelCache",
+    "Pipeline",
     "PipelineContext",
     "PipelineStage",
-    "Pipeline",
-    "timed_stage",
-    "CircuitBreaker",
-    "with_retry",
-    "AudioPreprocessor",
-    "ModelCache",
-    "GuardrailResult",
-    "CommercialGuardrails",
+    "QualityMetrics",
+    "VoiceConfig",
     "create_voice_pipeline",
+    "get_metrics_collector",
+    "timed_stage",
+    "with_retry",
 ]

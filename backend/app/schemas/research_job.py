@@ -1,19 +1,20 @@
 """Pydantic schemas for research jobs."""
 
 from datetime import datetime
-from typing import Optional, Generic, TypeVar
+from typing import Generic, TypeVar
+
 from pydantic import BaseModel, Field
 
 
 class ResearchJobBase(BaseModel):
-    target_industry: Optional[str] = Field(None, max_length=100)
-    target_geography: Optional[str] = Field(None, max_length=100)
-    target_product_service: Optional[str] = Field(None, max_length=255)
+    target_industry: str | None = Field(None, max_length=100)
+    target_geography: str | None = Field(None, max_length=100)
+    target_product_service: str | None = Field(None, max_length=255)
     max_candidates: int = Field(25, ge=1, le=500)
-    research_status: Optional[str] = Field(None, max_length=50)
-    error_details: Optional[str] = None
-    business_profile_id: Optional[str] = Field(None, max_length=36)
-    icp_id: Optional[str] = Field(None, max_length=36)
+    research_status: str | None = Field(None, max_length=50)
+    error_details: str | None = None
+    business_profile_id: str | None = Field(None, max_length=36)
+    icp_id: str | None = Field(None, max_length=36)
 
 
 class ResearchJobCreate(ResearchJobBase):
@@ -21,20 +22,20 @@ class ResearchJobCreate(ResearchJobBase):
 
 
 class ResearchJobUpdate(BaseModel):
-    target_industry: Optional[str] = Field(None, max_length=100)
-    target_geography: Optional[str] = Field(None, max_length=100)
-    target_product_service: Optional[str] = Field(None, max_length=255)
-    max_candidates: Optional[int] = Field(None, ge=1, le=500)
-    research_status: Optional[str] = Field(None, max_length=50)
-    error_details: Optional[str] = None
+    target_industry: str | None = Field(None, max_length=100)
+    target_geography: str | None = Field(None, max_length=100)
+    target_product_service: str | None = Field(None, max_length=255)
+    max_candidates: int | None = Field(None, ge=1, le=500)
+    research_status: str | None = Field(None, max_length=50)
+    error_details: str | None = None
 
 
 class ResearchJobRead(ResearchJobBase):
     id: str
     client_company_id: str
-    icp_snapshot: Optional[dict] = None
+    icp_snapshot: dict | None = None
     is_deleted: bool
-    deleted_at: Optional[datetime] = None
+    deleted_at: datetime | None = None
     created_at: datetime
     updated_at: datetime
 

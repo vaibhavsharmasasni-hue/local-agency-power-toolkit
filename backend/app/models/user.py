@@ -1,13 +1,13 @@
 """User model for authentication and authorization."""
 
-from typing import Optional
-from datetime import datetime
 import enum
+from datetime import datetime
 
-from sqlalchemy import String, ForeignKey, UniqueConstraint, Boolean, Enum as SQLEnum
+from sqlalchemy import Boolean, ForeignKey, String, UniqueConstraint
+from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.models.base import Base, UUIDPk, CreatedUtc, UpdatedUtc
+from app.models.base import Base, CreatedUtc, UUIDPk
 
 
 class UserRole(str, enum.Enum):
@@ -44,7 +44,7 @@ class User(Base):
         Boolean, nullable=False, default=True
     )
     created_at: Mapped[CreatedUtc]
-    updated_at: Mapped[Optional[datetime]] = mapped_column(
+    updated_at: Mapped[datetime | None] = mapped_column(
         nullable=True, default=None
     )
 

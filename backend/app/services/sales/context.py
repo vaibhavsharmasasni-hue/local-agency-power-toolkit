@@ -10,18 +10,14 @@ A high research priority does not mean a customer intends to buy.
 Default customer-confirmed information remains empty or UNKNOWN.
 """
 
-import json
 from datetime import datetime, timezone
-from typing import Any, Optional, Dict, List
 
 from sqlalchemy.orm import Session
 
-from app.crud import research_candidate, research_job, sales_opportunity_context
 from app.services.research.opportunity_brief import (
-    OPPORTUNITY_BRIEF_POLICY_VERSION,
     NOT_GRANTED,
+    OPPORTUNITY_BRIEF_POLICY_VERSION,
 )
-
 
 # ---------------------------------------------------------------------------
 # Policy version
@@ -40,7 +36,7 @@ def build_sales_opportunity_context(
     candidate_id: str,
     client_company_id: str,
     opportunity_brief: dict,
-    crm_opportunity_reference: Optional[str] = None,
+    crm_opportunity_reference: str | None = None,
 ) -> dict:
     """Build a versioned sales opportunity context from the Stage 14 brief.
 

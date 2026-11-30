@@ -20,12 +20,11 @@ All simulation-only. Distinguishes simulated cost from actual incurred cost.
 from __future__ import annotations
 
 import asyncio
-import json
 import time
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
-from typing import Any, Optional
+from datetime import datetime, timezone, timedelta
 from enum import Enum
+from typing import Any
 
 
 class CircuitState(str, Enum):
@@ -111,8 +110,8 @@ class CostAccountingService:
 
     def get_cost_summary(
         self,
-        period_start: Optional[datetime] = None,
-        period_end: Optional[datetime] = None,
+        period_start: datetime | None = None,
+        period_end: datetime | None = None,
     ) -> CostSummary:
         """Get cost summary for a period."""
         if period_start is None:
@@ -165,7 +164,7 @@ class CircuitBreaker:
         self.recovery_timeout = recovery_timeout
         self._state = CircuitState.CLOSED
         self._failure_count = 0
-        self._last_failure_time: Optional[float] = None
+        self._last_failure_time: float | None = None
         self._half_open_calls = 0
 
     @property
@@ -233,7 +232,7 @@ class CircuitBreaker:
             result = await func(*args, **kwargs) if asyncio.iscoroutinefunction(func) else func(*args, **kwargs)
             self.record_success()
             return result
-        except Exception as e:
+        except Exception:
             self.record_failure()
             raise
 
@@ -242,7 +241,6 @@ class CircuitBreaker:
 ProviderCircuitBreaker = CircuitBreaker
 
 
-import asyncio  # noqa: E402
 
 
 class ReliabilityMonitor:
@@ -255,7 +253,7 @@ class ReliabilityMonitor:
         self,
         tenant_id: str,
         worker_id: str,
-        circuit_breaker: Optional[ProviderCircuitBreaker] = None,
+        circuit_breaker: ProviderCircuitBreaker | None = None,
     ):
         self.tenant_id = tenant_id
         self.worker_id = worker_id
@@ -309,7 +307,7 @@ class ReliabilityMonitor:
         for job in jobs:
             if job.status in {"QUEUED", "IN_PROGRESS"}:
                 started_at = job.started_at
-                if started_at and started_at.replace(tzinfo=timezone.utc) < threshold:
+                if started_at and started_at.replace(tzinfo=UTC) < threshold:
                     stuck.append(job)
 
         return stuck
@@ -347,7 +345,7 @@ class ResourceGuard:
     execution time, memory, and cost budgets.
     """
 
-    def __init__(self, budget: Optional[ResourceBudget] = None):
+    def __init__(self, budget: ResourceBudget | None = None):
         self.budget = budget or ResourceBudget()
         self._semaphore = asyncio.Semaphore(self.budget.max_concurrent_jobs)
         self._usage = ResourceUsage()

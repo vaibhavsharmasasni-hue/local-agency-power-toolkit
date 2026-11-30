@@ -1,38 +1,36 @@
 """P-05: Refund & Reconciliation Engine API endpoints."""
 
-import uuid
 from datetime import datetime, timezone
-from typing import Optional, List
 
-from fastapi import APIRouter, Depends, HTTPException, status, Query
-from sqlalchemy import select, func, or_, and_
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.database_async import get_db_session
 from app.api.deps import get_current_user
+from app.database_async import get_db_session
 from app.models.payment import (
-    PaymentTransaction,
-    RevenueLedgerEntry,
-    RefundRequest,
-    RefundAuditLog,
-    ReconciliationException,
-    Invoice,
     CommissionCalculation,
+    Invoice,
+    PaymentTransaction,
+    ReconciliationException,
+    RefundAuditLog,
+    RefundRequest,
+    RevenueLedgerEntry,
 )
 from app.schemas.payment import (
-    RefundRequestCreate,
-    RefundRequestRead,
-    RefundRequestListResponse,
-    RefundReviewRequest,
-    RefundApproveRequest,
-    RefundProcessRequest,
-    RefundRejectRequest,
-    RefundAuditLogRead,
-    RefundAuditLogListResponse,
-    ReconciliationExceptionRead,
     ReconciliationExceptionListResponse,
+    ReconciliationExceptionRead,
     ReconciliationExceptionResolveRequest,
     ReconciliationReportResponse,
+    RefundApproveRequest,
+    RefundAuditLogListResponse,
+    RefundAuditLogRead,
+    RefundProcessRequest,
+    RefundRejectRequest,
+    RefundRequestCreate,
+    RefundRequestListResponse,
+    RefundRequestRead,
+    RefundReviewRequest,
 )
 
 router = APIRouter(tags=["Refunds & Reconciliation"])
@@ -49,9 +47,9 @@ async def _create_refund_audit_log(
     event_type: str,
     actor_id: str,
     actor_role: str,
-    from_status: Optional[str] = None,
-    to_status: Optional[str] = None,
-    details: Optional[dict] = None,
+    from_status: str | None = None,
+    to_status: str | None = None,
+    details: dict | None = None,
 ) -> RefundAuditLog:
     """Create an audit log entry for a refund request."""
     audit_log = RefundAuditLog(
@@ -74,12 +72,12 @@ async def _create_reconciliation_exception(
     tenant_id: str,
     exception_type: str,
     description: str,
-    payment_transaction_id: Optional[str] = None,
-    ledger_entry_id: Optional[str] = None,
-    expected_amount_cents: Optional[int] = None,
-    actual_amount_cents: Optional[int] = None,
+    payment_transaction_id: str | None = None,
+    ledger_entry_id: str | None = None,
+    expected_amount_cents: int | None = None,
+    actual_amount_cents: int | None = None,
     severity: str = "WARNING",
-    metadata: Optional[dict] = None,
+    metadata: dict | None = None,
 ) -> ReconciliationException:
     """Create a reconciliation exception."""
     exception = ReconciliationException(
@@ -247,9 +245,9 @@ async def create_refund_request(
 
 @router.get("", response_model=RefundRequestListResponse)
 async def list_refund_requests(
-    status: Optional[str] = Query(None, pattern="^(REQUESTED|UNDER_REVIEW|APPROVED|PROCESSING|COMPLETED|REJECTED|FAILED)$"),
-    payment_transaction_id: Optional[str] = Query(None),
-    invoice_id: Optional[str] = Query(None),
+    status: str | None = Query(None, pattern="^(REQUESTED|UNDER_REVIEW|APPROVED|PROCESSING|COMPLETED|REJECTED|FAILED)$"),
+    payment_transaction_id: str | None = Query(None),
+    invoice_id: str | None = Query(None),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(get_db_session),
@@ -666,8 +664,8 @@ async def list_refund_audit_logs(
 
 @router.get("/reconciliation/report", response_model=ReconciliationReportResponse)
 async def get_reconciliation_report(
-    start_date: Optional[datetime] = Query(None),
-    end_date: Optional[datetime] = Query(None),
+    start_date: datetime | None = Query(None),
+    end_date: datetime | None = Query(None),
     limit: int = Query(100, ge=1, le=500),
     offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(get_db_session),
@@ -787,9 +785,9 @@ async def get_reconciliation_report(
 
 @router.get("/reconciliation/exceptions", response_model=ReconciliationExceptionListResponse)
 async def list_reconciliation_exceptions(
-    status: Optional[str] = Query(None, pattern="^(OPEN|INVESTIGATING|RESOLVED|FALSE_POSITIVE)$"),
-    exception_type: Optional[str] = Query(None),
-    severity: Optional[str] = Query(None),
+    status: str | None = Query(None, pattern="^(OPEN|INVESTIGATING|RESOLVED|FALSE_POSITIVE)$"),
+    exception_type: str | None = Query(None),
+    severity: str | None = Query(None),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(get_db_session),

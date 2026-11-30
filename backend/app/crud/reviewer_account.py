@@ -4,7 +4,6 @@ Tenant-scoped. Password hashing is handled by the service layer; this CRUD
 stores only the bcrypt hash.
 """
 
-from typing import Optional
 
 from sqlalchemy.orm import Session
 
@@ -15,7 +14,7 @@ from app.models.reviewer_account import ReviewerAccount
 class ReviewerAccountCRUD(CRUDBase[ReviewerAccount, dict, dict]):
     def get_by_username(
         self, db: Session, *, client_company_id: str, username: str
-    ) -> Optional[ReviewerAccount]:
+    ) -> ReviewerAccount | None:
         return (
             db.query(ReviewerAccount)
             .filter(

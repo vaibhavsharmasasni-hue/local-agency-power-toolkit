@@ -4,16 +4,14 @@ Scans code and dependencies for security vulnerabilities.
 """
 
 import ast
+import json
+import logging
 import os
 import re
-import json
 import subprocess
-import asyncio
-from typing import Dict, Any, List, Optional, Set
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from pathlib import Path
-import logging
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -30,10 +28,10 @@ class SecurityFinding:
     line_number: int
     code_snippet: str
     recommendation: str
-    cwe_id: Optional[str] = None
-    cve_id: Optional[str] = None
+    cwe_id: str | None = None
+    cve_id: str | None = None
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "id": self.id,
             "severity": self.severity,
@@ -55,12 +53,12 @@ class ScanResult:
     scan_id: str
     target: str
     start_time: datetime
-    end_time: Optional[datetime] = None
+    end_time: datetime | None = None
     duration_seconds: float = 0.0
-    findings: List[SecurityFinding] = field(default_factory=list)
-    summary: Dict[str, int] = field(default_factory=dict)
+    findings: list[SecurityFinding] = field(default_factory=list)
+    summary: dict[str, int] = field(default_factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "scan_id": self.scan_id,
             "target": self.target,
@@ -79,9 +77,9 @@ class SecurityScanner:
 
     def __init__(self):
         self._patterns = self._load_patterns()
-        self._scan_history: List[ScanResult] = []
+        self._scan_history: list[ScanResult] = []
 
-    def _load_patterns(self) -> List[Dict[str, Any]]:
+    def _load_patterns(self) -> list[dict[str, Any]]:
         """Load security vulnerability patterns."""
         return [
             # SQL Injection
@@ -283,7 +281,7 @@ class SecurityScanner:
             },
         ]
 
-    async def scan_file(self, file_path: str) -> List[SecurityFinding]:
+    async def scan_file(self, file_path: str) -> list[SecurityFinding]:
         """Scan a single Python file for vulnerabilities."""
         findings = []
 
@@ -322,7 +320,7 @@ class SecurityScanner:
 
         return findings
 
-    def _scan_ast(self, file_path: str, content: str) -> List[SecurityFinding]:
+    def _scan_ast(self, file_path: str, content: str) -> list[SecurityFinding]:
         """Scan using AST for deeper analysis."""
         findings = []
 
@@ -378,8 +376,8 @@ class SecurityScanner:
     async def scan_directory(
         self,
         directory: str,
-        extensions: List[str] = None,
-        exclude_dirs: List[str] = None,
+        extensions: list[str] = None,
+        exclude_dirs: list[str] = None,
     ) -> ScanResult:
         """Scan an entire directory."""
         scan_id = f"scan-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}"
@@ -492,18 +490,18 @@ class SecurityScanner:
         }
         return mapping.get(severity.lower(), "medium")
 
-    def get_scan_history(self, limit: int = 10) -> List[ScanResult]:
+    def get_scan_history(self, limit: int = 10) -> list[ScanResult]:
         """Get recent scan history."""
         return self._scan_history[-limit:]
 
-    def get_findings_by_severity(self, severity: str, limit: int = 50) -> List[SecurityFinding]:
+    def get_findings_by_severity(self, severity: str, limit: int = 50) -> list[SecurityFinding]:
         """Get all findings of a specific severity."""
         findings = []
         for scan in self._scan_history:
             findings.extend([f for f in scan.findings if f.severity == severity])
         return findings[:limit]
 
-    def generate_report(self, scan_result: ScanResult) -> Dict[str, Any]:
+    def generate_report(self, scan_result: ScanResult) -> dict[str, Any]:
         """Generate a detailed security report."""
         by_category = {}
         for finding in scan_result.findings:
@@ -534,7 +532,7 @@ class SecurityScanner:
 
 
 # Global security scanner
-_security_scanner: Optional[SecurityScanner] = None
+_security_scanner: SecurityScanner | None = None
 
 
 def get_security_scanner() -> SecurityScanner:

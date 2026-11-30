@@ -5,16 +5,22 @@ candidate carries extracted facts, verification status, qualification
 score, and duplicate detection state before human review.
 """
 
-from typing import Optional
-from datetime import datetime, timezone
+from datetime import datetime
+
 from sqlalchemy import (
-    String, Text, Integer, ForeignKey, UniqueConstraint, ForeignKeyConstraint,
-    DateTime, Boolean,
+    Boolean,
+    DateTime,
+    ForeignKey,
+    ForeignKeyConstraint,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.types import JSON
 
-from app.models.base import Base, UUIDPk, CreatedUtc, UpdatedUtc
+from app.models.base import Base, CreatedUtc, UpdatedUtc, UUIDPk
 
 
 class ResearchCandidate(Base):
@@ -42,17 +48,17 @@ class ResearchCandidate(Base):
     )
     company_name: Mapped[str] = mapped_column(String(255), nullable=False)
     normalized_name: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
-    website: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
-    domain: Mapped[Optional[str]] = mapped_column(String(100), nullable=True, index=True)
-    industry: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
-    city: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
-    region: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
-    business_description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    published_services: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    data_source: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
-    source_url: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
-    registration_id: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
-    registration_namespace: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    website: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    domain: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
+    industry: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    city: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    region: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    business_description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    published_services: Mapped[str | None] = mapped_column(Text, nullable=True)
+    data_source: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    source_url: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    registration_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    registration_namespace: Mapped[str | None] = mapped_column(String(255), nullable=True)
     research_status: Mapped[str] = mapped_column(
         String(50), nullable=False, default="discovered"
     )
@@ -62,26 +68,26 @@ class ResearchCandidate(Base):
     qualification_score: Mapped[int] = mapped_column(
         Integer, nullable=False, default=0
     )
-    qualification_explanation: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    qualification_explanation: Mapped[str | None] = mapped_column(Text, nullable=True)
     qualification_confidence: Mapped[str] = mapped_column(
         String(50), nullable=False, default="low"
     )
-    icp_assessment: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
-    intelligence_dossier: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
+    icp_assessment: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    intelligence_dossier: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     is_duplicate: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False
     )
-    duplicate_of: Mapped[Optional[str]] = mapped_column(
+    duplicate_of: Mapped[str | None] = mapped_column(
         String(36), nullable=True
     )
     is_imported_to_crm: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False
     )
-    crm_prospect_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
+    crm_prospect_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     is_deleted: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False
     )
-    deleted_at: Mapped[Optional[datetime]] = mapped_column(
+    deleted_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
 

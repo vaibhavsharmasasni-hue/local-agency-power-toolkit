@@ -1,19 +1,14 @@
 """Call recording models for simulated calls."""
 
-from datetime import datetime
-from typing import Optional
 
 from sqlalchemy import (
-    DateTime,
-    ForeignKey,
     Index,
     Integer,
     String,
-    Text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.models.base import Base, UUIDPk, CreatedUtc, UpdatedUtc
+from app.models.base import Base, CreatedUtc, UUIDPk
 
 
 class CallRecording(Base):
@@ -39,7 +34,7 @@ class CallRecording(Base):
     storage_path: Mapped[str] = mapped_column(String(500), nullable=False)
 
     # Encryption
-    encryption_key_id: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+    encryption_key_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
     is_encrypted: Mapped[bool] = mapped_column(default=True, nullable=False)
 
     # Metadata

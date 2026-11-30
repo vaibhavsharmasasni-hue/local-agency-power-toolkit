@@ -5,13 +5,21 @@ businesses matching specific criteria. Each job drives one or more
 research candidates through the Lead Hunter pipeline.
 """
 
-from typing import Optional
-from datetime import datetime, timezone
-from sqlalchemy import String, Text, Integer, ForeignKey, DateTime, Boolean, UniqueConstraint
+from datetime import datetime
+
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.types import JSON
 
-from app.models.base import Base, UUIDPk, CreatedUtc, UpdatedUtc
+from app.models.base import Base, CreatedUtc, UpdatedUtc, UUIDPk
 
 
 class ResearchJob(Base):
@@ -26,9 +34,9 @@ class ResearchJob(Base):
         nullable=False,
         index=True,
     )
-    target_industry: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
-    target_geography: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
-    target_product_service: Mapped[Optional[str]] = mapped_column(
+    target_industry: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    target_geography: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    target_product_service: Mapped[str | None] = mapped_column(
         String(255), nullable=True
     )
     max_candidates: Mapped[int] = mapped_column(
@@ -37,15 +45,15 @@ class ResearchJob(Base):
     research_status: Mapped[str] = mapped_column(
         String(50), nullable=False, default="pending"
     )
-    error_details: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    business_profile_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
-    icp_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
-    icp_snapshot: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
-    service_snapshot: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
+    error_details: Mapped[str | None] = mapped_column(Text, nullable=True)
+    business_profile_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    icp_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    icp_snapshot: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    service_snapshot: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     is_deleted: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False
     )
-    deleted_at: Mapped[Optional[datetime]] = mapped_column(
+    deleted_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
 

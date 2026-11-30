@@ -7,12 +7,10 @@ All campaigns default to SIMULATION_ONLY. No live activation permitted.
 
 from datetime import datetime
 from enum import Enum
-from typing import Optional
 
 from sqlalchemy import (
     Boolean,
     DateTime,
-    Enum as SQLEnum,
     ForeignKey,
     Index,
     Integer,
@@ -20,9 +18,12 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
 )
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import (
+    Enum as SQLEnum,
+)
+from sqlalchemy.orm import Mapped, mapped_column
 
-from app.models.base import Base, UUIDPk, CreatedUtc, UpdatedUtc
+from app.models.base import Base, CreatedUtc, UpdatedUtc, UUIDPk
 
 
 class CampaignStatus(str, Enum):
@@ -87,14 +88,14 @@ class Campaign(Base):
 
     # Basic configuration
     name: Mapped[str] = mapped_column(String(255), nullable=False)
-    description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
     purpose: Mapped[str] = mapped_column(String(100), nullable=False)  # e.g., "payroll_sales_outreach"
 
     # Client and opportunity targeting
     client_company_id: Mapped[str] = mapped_column(
         String(36), ForeignKey("client_companies.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    approved_opportunity_cohort: Mapped[Optional[str]] = mapped_column(
+    approved_opportunity_cohort: Mapped[str | None] = mapped_column(
         Text, nullable=True
     )  # JSON array of opportunity IDs or filter criteria
 
@@ -138,13 +139,13 @@ class Campaign(Base):
     calling_preference: Mapped[CallingPreference] = mapped_column(
         SQLEnum(CallingPreference), default=CallingPreference.BUSINESS_HOURS, nullable=False
     )
-    custom_window_start: Mapped[Optional[str]] = mapped_column(String(5), nullable=True)  # HH:MM
-    custom_window_end: Mapped[Optional[str]] = mapped_column(String(5), nullable=True)   # HH:MM
+    custom_window_start: Mapped[str | None] = mapped_column(String(5), nullable=True)  # HH:MM
+    custom_window_end: Mapped[str | None] = mapped_column(String(5), nullable=True)   # HH:MM
     timezone: Mapped[str] = mapped_column(String(50), default="UTC", nullable=False)
 
     # Language preferences
     primary_language: Mapped[str] = mapped_column(String(10), default="en", nullable=False)
-    supported_languages: Mapped[Optional[str]] = mapped_column(Text, nullable=True)  # JSON array
+    supported_languages: Mapped[str | None] = mapped_column(Text, nullable=True)  # JSON array
 
     # Priority and scheduling
     priority_rule: Mapped[PriorityRule] = mapped_column(
@@ -157,26 +158,26 @@ class Campaign(Base):
     escalation_policy: Mapped[EscalationPolicy] = mapped_column(
         SQLEnum(EscalationPolicy), default=EscalationPolicy.QUEUE_FOR_REVIEW, nullable=False
     )
-    escalation_contact_ids: Mapped[Optional[str]] = mapped_column(Text, nullable=True)  # JSON array
+    escalation_contact_ids: Mapped[str | None] = mapped_column(Text, nullable=True)  # JSON array
 
     # Budget limits (simulation only)
-    budget_limit: Mapped[Optional[float]] = mapped_column(nullable=True)
+    budget_limit: Mapped[float | None] = mapped_column(nullable=True)
     budget_spent: Mapped[float] = mapped_column(default=0.0, nullable=False)
     budget_currency: Mapped[str] = mapped_column(String(3), default="INR", nullable=False)
 
     # Control
-    pause_reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    termination_reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    emergency_stop_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    pause_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    termination_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    emergency_stop_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
     # Approval workflow
     requires_approval: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
-    approved_by: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
-    approved_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    approved_by: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    approved_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
     # Metadata
     created_by: Mapped[str] = mapped_column(String(36), nullable=False)
-    updated_by: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
+    updated_by: Mapped[str | None] = mapped_column(String(36), nullable=True)
 
     created_at: Mapped[CreatedUtc]
     updated_at: Mapped[UpdatedUtc]
@@ -227,8 +228,8 @@ class CampaignSchedule(Base):
     timezone: Mapped[str] = mapped_column(String(50), default="UTC", nullable=False)
 
     # Active window
-    start_date: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
-    end_date: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    start_date: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    end_date: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
     # Execution config
     max_calls_per_window: Mapped[int] = mapped_column(Integer, default=50, nullable=False)
@@ -236,8 +237,8 @@ class CampaignSchedule(Base):
 
     # Status
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
-    last_run_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
-    next_run_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True, index=True)
+    last_run_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    next_run_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True, index=True)
 
     created_at: Mapped[CreatedUtc]
     updated_at: Mapped[UpdatedUtc]

@@ -9,7 +9,7 @@ LOCAL-DEVELOPMENT ONLY. Backed by the reviewer_sessions table.
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone, timedelta
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -68,7 +68,7 @@ def is_session_active(db: Session, jti: str) -> bool:
         except ValueError:
             return False
     if expires_at is not None and expires_at.tzinfo is None:
-        expires_at = expires_at.replace(tzinfo=timezone.utc)
+        expires_at = expires_at.replace(tzinfo=UTC)
     if expires_at is not None and expires_at < _now():
         return False
     return True

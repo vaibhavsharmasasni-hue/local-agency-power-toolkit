@@ -5,7 +5,8 @@ Follows existing API conventions: reviewer auth, RBAC, CSRF, session protections
 """
 
 import json
-from typing import Any, Optional
+from datetime import datetime, timezone
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
@@ -16,8 +17,8 @@ from app.schemas.product_service_intelligence import (
     ClientProductServiceCreate,
     ClientProductServiceRead,
     ClientProductServiceUpdate,
-    ProductKnowledgeRetrievalResult,
     PaginatedClientProductService,
+    ProductKnowledgeRetrievalResult,
 )
 from app.services import product_service_intelligence as psi
 
@@ -86,9 +87,9 @@ def list_products(
     current_client_id: str = Depends(deps.get_current_client_id),
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
-    approval_status: Optional[str] = Query(None),
-    knowledge_lifecycle: Optional[str] = Query(None),
-    category: Optional[str] = Query(None),
+    approval_status: str | None = Query(None),
+    knowledge_lifecycle: str | None = Query(None),
+    category: str | None = Query(None),
 ):
     items = client_product_service_catalog.list_by_tenant(
         db, current_client_id, limit=limit, offset=offset,
@@ -167,7 +168,7 @@ def approve_product(
     reviewer: dict = Depends(deps.review_permission),
     _csrf: None = Depends(deps.require_csrf),
 ):
-    from datetime import datetime, timezone
+    from datetime import datetime
     record = client_product_service_catalog.update_approval_status(
         db, record_id, current_client_id,
         new_status="APPROVED",
@@ -204,7 +205,7 @@ def revoke_product(
 def retrieve_knowledge(
     db: Session = Depends(deps.get_db),
     current_client_id: str = Depends(deps.get_current_client_id),
-    candidate_id: Optional[str] = Query(None),
+    candidate_id: str | None = Query(None),
 ):
     result = psi.retrieve_product_knowledge(
         db, client_company_id=current_client_id, candidate_id=candidate_id,

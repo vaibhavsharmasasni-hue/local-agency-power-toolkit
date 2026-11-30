@@ -1,17 +1,17 @@
 """Lead CRUD routes."""
 
-from typing import Any, Optional
+from typing import Any
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.api import deps
-from app.crud import lead, prospect_company, contact, client_company, audit_event
+from app.crud import audit_event, client_company, contact, lead, prospect_company
 from app.schemas import (
+    AuditEventBase,
     LeadCreate,
     LeadRead,
-    LeadUpdate,
     PaginatedResponse,
-    AuditEventBase,
 )
 
 router = APIRouter()
@@ -85,7 +85,7 @@ def list_leads(
     current_client_id: str = Depends(deps.get_current_client_id),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
-    lead_stage: Optional[str] = Query(None, max_length=50),
+    lead_stage: str | None = Query(None, max_length=50),
 ) -> Any:
     if lead_stage:
         items = lead.get_multi_by_stage(

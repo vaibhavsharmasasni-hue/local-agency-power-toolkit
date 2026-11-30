@@ -1,7 +1,6 @@
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
-
 
 SOLUTION_MATCH_DISPOSITIONS = [
     "STRONG_MATCH",
@@ -14,24 +13,24 @@ SOLUTION_MATCH_DISPOSITIONS = [
 
 
 class SolutionMatchCreate(BaseModel):
-    customer_discovery_id: Optional[str] = None
-    sales_opportunity_context_id: Optional[str] = None
-    sales_preparation_session_id: Optional[str] = None
-    product_service_catalog_id: Optional[str] = None
+    customer_discovery_id: str | None = None
+    sales_opportunity_context_id: str | None = None
+    sales_preparation_session_id: str | None = None
+    product_service_catalog_id: str | None = None
     disposition: str = "INSUFFICIENT_INFORMATION"
-    matched_requirements: List[Any] = Field(default_factory=list)
-    unmatched_requirements: List[Any] = Field(default_factory=list)
-    supporting_evidence: List[Any] = Field(default_factory=list)
-    proposed_benefit: Optional[str] = None
-    known_limitations: List[Any] = Field(default_factory=list)
-    unresolved_dependencies: List[Any] = Field(default_factory=list)
-    clarification_questions: List[Any] = Field(default_factory=list)
+    matched_requirements: list[Any] = Field(default_factory=list)
+    unmatched_requirements: list[Any] = Field(default_factory=list)
+    supporting_evidence: list[Any] = Field(default_factory=list)
+    proposed_benefit: str | None = None
+    known_limitations: list[Any] = Field(default_factory=list)
+    unresolved_dependencies: list[Any] = Field(default_factory=list)
+    clarification_questions: list[Any] = Field(default_factory=list)
     human_approval_required: bool = True
     match_score: float = 0.0
     is_stale: bool = False
-    stale_reason: Optional[str] = None
-    product_version: Optional[str] = None
-    discovery_version: Optional[int] = None
+    stale_reason: str | None = None
+    product_version: str | None = None
+    discovery_version: int | None = None
     matching_policy_version: str = "1.0"
 
 
@@ -40,49 +39,49 @@ class SolutionMatchRead(BaseModel):
 
     id: str
     client_company_id: str
-    customer_discovery_id: Optional[str] = None
-    sales_opportunity_context_id: Optional[str] = None
-    sales_preparation_session_id: Optional[str] = None
-    product_service_catalog_id: Optional[str] = None
+    customer_discovery_id: str | None = None
+    sales_opportunity_context_id: str | None = None
+    sales_preparation_session_id: str | None = None
+    product_service_catalog_id: str | None = None
     disposition: str
-    matched_requirements: List[Any] = Field(default_factory=list)
-    unmatched_requirements: List[Any] = Field(default_factory=list)
-    supporting_evidence: List[Any] = Field(default_factory=list)
-    proposed_benefit: Optional[str] = None
-    known_limitations: List[Any] = Field(default_factory=list)
-    unresolved_dependencies: List[Any] = Field(default_factory=list)
-    clarification_questions: List[Any] = Field(default_factory=list)
+    matched_requirements: list[Any] = Field(default_factory=list)
+    unmatched_requirements: list[Any] = Field(default_factory=list)
+    supporting_evidence: list[Any] = Field(default_factory=list)
+    proposed_benefit: str | None = None
+    known_limitations: list[Any] = Field(default_factory=list)
+    unresolved_dependencies: list[Any] = Field(default_factory=list)
+    clarification_questions: list[Any] = Field(default_factory=list)
     human_approval_required: bool = True
     match_score: float = 0.0
     is_stale: bool = False
-    stale_reason: Optional[str] = None
-    product_version: Optional[str] = None
-    discovery_version: Optional[int] = None
+    stale_reason: str | None = None
+    product_version: str | None = None
+    discovery_version: int | None = None
     matching_policy_version: str = "1.0"
-    audit_history: List[Any] = Field(default_factory=list)
-    version_history: List[Any] = Field(default_factory=list)
+    audit_history: list[Any] = Field(default_factory=list)
+    version_history: list[Any] = Field(default_factory=list)
     is_active: bool = True
-    created_at: Optional[str] = None
-    updated_at: Optional[str] = None
+    created_at: str | None = None
+    updated_at: str | None = None
 
 
 class SolutionMatchUpdate(BaseModel):
-    disposition: Optional[str] = None
-    matched_requirements: Optional[List[Any]] = None
-    unmatched_requirements: Optional[List[Any]] = None
-    supporting_evidence: Optional[List[Any]] = None
-    proposed_benefit: Optional[str] = None
-    known_limitations: Optional[List[Any]] = None
-    unresolved_dependencies: Optional[List[Any]] = None
-    clarification_questions: Optional[List[Any]] = None
-    human_approval_required: Optional[bool] = None
-    match_score: Optional[float] = None
-    is_stale: Optional[bool] = None
-    stale_reason: Optional[str] = None
+    disposition: str | None = None
+    matched_requirements: list[Any] | None = None
+    unmatched_requirements: list[Any] | None = None
+    supporting_evidence: list[Any] | None = None
+    proposed_benefit: str | None = None
+    known_limitations: list[Any] | None = None
+    unresolved_dependencies: list[Any] | None = None
+    clarification_questions: list[Any] | None = None
+    human_approval_required: bool | None = None
+    match_score: float | None = None
+    is_stale: bool | None = None
+    stale_reason: str | None = None
 
 
 class PaginatedSolutionMatch(BaseModel):
-    items: List[SolutionMatchRead]
+    items: list[SolutionMatchRead]
     total: int
     limit: int
     offset: int

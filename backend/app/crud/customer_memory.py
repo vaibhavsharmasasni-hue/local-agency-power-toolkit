@@ -1,7 +1,6 @@
 import json
 import uuid
 from datetime import datetime, timezone
-from typing import List, Optional
 
 from sqlalchemy.orm import Session
 
@@ -34,20 +33,20 @@ class CustomerMemoryCRUD:
         db.refresh(record)
         return record
 
-    def get_by_id(self, db: Session, record_id: str, client_company_id: str) -> Optional[CustomerMemory]:
+    def get_by_id(self, db: Session, record_id: str, client_company_id: str) -> CustomerMemory | None:
         return db.query(CustomerMemory).filter(
             CustomerMemory.id == record_id,
             CustomerMemory.client_company_id == client_company_id,
         ).first()
 
-    def list_by_customer(self, db: Session, client_company_id: str, customer_id: str) -> List[CustomerMemory]:
+    def list_by_customer(self, db: Session, client_company_id: str, customer_id: str) -> list[CustomerMemory]:
         return db.query(CustomerMemory).filter(
             CustomerMemory.client_company_id == client_company_id,
             CustomerMemory.customer_id == customer_id,
             CustomerMemory.is_archived == 0,
         ).order_by(CustomerMemory.created_at.desc()).all()
 
-    def supersede(self, db: Session, old_id: str, new_id: str, client_company_id: str) -> Optional[CustomerMemory]:
+    def supersede(self, db: Session, old_id: str, new_id: str, client_company_id: str) -> CustomerMemory | None:
         old = self.get_by_id(db, old_id, client_company_id)
         if not old:
             return None

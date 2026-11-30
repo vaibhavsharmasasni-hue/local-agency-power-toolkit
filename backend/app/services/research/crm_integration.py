@@ -12,11 +12,7 @@ PERMITTED or ELIGIBLE.
 
 from __future__ import annotations
 
-from typing import Optional
-from uuid import uuid4
-
 from app.crud import prospect_company
-from app.models.research_candidate import ResearchCandidate
 from app.models.research_review import ResearchReview
 from app.schemas.research_candidate import ResearchCandidateUpdate
 from app.schemas.research_review import ResearchReviewCreate
@@ -42,7 +38,7 @@ class CRMIntegration:
         candidate_id: str,
         reviewer_actor: str,
         decision: str,
-        reason: Optional[str] = None,
+        reason: str | None = None,
     ) -> object:
         """Submit a human review decision for a candidate.
 
@@ -50,7 +46,6 @@ class CRMIntegration:
         and 'pending' decisions do not import.
         """
         from app.crud.research_candidate import research_candidate
-        from app.schemas.research_review import ResearchReviewCreate
 
         candidate = research_candidate.get(
             self.db,
@@ -97,7 +92,6 @@ class CRMIntegration:
         Returns the created prospect company.
         """
         from app.crud.research_candidate import research_candidate
-        from app.models.research_review import ResearchReview
         from app.schemas import ProspectCompanyCreate
 
         candidate = research_candidate.get(
@@ -180,7 +174,6 @@ class CRMIntegration:
         review_in: object,
         candidate_id: str,
     ) -> object:
-        from app.models.research_review import ResearchReview
 
         review = ResearchReview(
             client_company_id=self.client_company_id,

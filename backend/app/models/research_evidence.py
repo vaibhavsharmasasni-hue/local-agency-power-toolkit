@@ -5,12 +5,20 @@ observation, preserving provenance for every extracted fact. Every
 factual attribute on a candidate must retain supporting evidence.
 """
 
-from typing import Optional
 from datetime import datetime, timezone
-from sqlalchemy import String, Text, ForeignKey, UniqueConstraint, ForeignKeyConstraint, DateTime, Boolean
+
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    ForeignKey,
+    ForeignKeyConstraint,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.models.base import Base, UUIDPk, CreatedUtc, UpdatedUtc
+from app.models.base import Base, CreatedUtc, UpdatedUtc, UUIDPk
 
 
 class ResearchEvidence(Base):
@@ -37,8 +45,8 @@ class ResearchEvidence(Base):
         index=True,
     )
     source_url: Mapped[str] = mapped_column(String(255), nullable=False)
-    source_title: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
-    source_classification: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
+    source_title: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    source_classification: Mapped[str | None] = mapped_column(String(50), nullable=True)
     fact_supported: Mapped[str] = mapped_column(Text, nullable=False)
     observation_timestamp: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc)
@@ -52,7 +60,7 @@ class ResearchEvidence(Base):
     is_deleted: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False
     )
-    deleted_at: Mapped[Optional[datetime]] = mapped_column(
+    deleted_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
 

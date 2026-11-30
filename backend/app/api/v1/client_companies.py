@@ -5,19 +5,20 @@ Creation does not require an X-Client-Id header; the created record's
 own id becomes the tenant context for all child records.
 """
 
-from typing import Any, Optional
+from typing import Any
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.api import deps
 from app.core.config import settings
-from app.crud import client_company, audit_event
+from app.crud import audit_event, client_company
 from app.schemas import (
+    AuditEventBase,
     ClientCompanyCreate,
     ClientCompanyRead,
     ClientCompanyUpdate,
     PaginatedResponse,
-    AuditEventBase,
 )
 
 router = APIRouter()

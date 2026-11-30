@@ -5,20 +5,13 @@ historical decisions are never overwritten. All feedback references the
 immutable job context and applicable policy version.
 """
 
-from datetime import datetime, timezone
-from typing import Optional, List, Dict, Any
+from datetime import datetime
+from typing import Any
+
 from sqlalchemy.orm import Session
-from sqlalchemy import func, and_
 
 from app.crud import research_feedback as feedback_crud
 from app.models.research_feedback import ResearchFeedback
-from app.schemas.research_monitoring import (
-    ResearchFeedbackCreate,
-    ResearchFeedbackRead,
-    PaginatedResearchFeedback,
-    FeedbackReasonCount,
-)
-
 
 FEEDBACK_REASONS = {
     "incorrect_identity": "Incorrect company identity",
@@ -52,9 +45,9 @@ class ResearchFeedbackService:
         feedback_reason: str,
         review_decision: str,
         policy_version: str = "1.0",
-        evidence_references: Optional[List[str]] = None,
-        feedback_reason_other: Optional[str] = None,
-        job_context: Optional[Dict[str, Any]] = None,
+        evidence_references: list[str] | None = None,
+        feedback_reason_other: str | None = None,
+        job_context: dict[str, Any] | None = None,
     ) -> ResearchFeedback:
         """Create a new feedback record. Append-only — never overwrites."""
 
@@ -85,7 +78,7 @@ class ResearchFeedbackService:
         candidate_id: str,
         limit: int = 50,
         offset: int = 0,
-    ) -> List[ResearchFeedback]:
+    ) -> list[ResearchFeedback]:
         return feedback_crud.get_by_candidate(
             db=self.db,
             client_company_id=self.client_company_id,
@@ -100,7 +93,7 @@ class ResearchFeedbackService:
         research_job_id: str,
         limit: int = 50,
         offset: int = 0,
-    ) -> List[ResearchFeedback]:
+    ) -> list[ResearchFeedback]:
         return feedback_crud.get_by_job(
             db=self.db,
             client_company_id=self.client_company_id,
@@ -114,7 +107,7 @@ class ResearchFeedbackService:
         *,
         limit: int = 50,
         offset: int = 0,
-    ) -> List[ResearchFeedback]:
+    ) -> list[ResearchFeedback]:
         return feedback_crud.list_recent(
             db=self.db,
             client_company_id=self.client_company_id,
@@ -125,8 +118,8 @@ class ResearchFeedbackService:
     def count_all(
         self,
         *,
-        since: Optional[datetime] = None,
-        until: Optional[datetime] = None,
+        since: datetime | None = None,
+        until: datetime | None = None,
     ) -> int:
         return feedback_crud.count_all(
             db=self.db,
@@ -139,7 +132,7 @@ class ResearchFeedbackService:
         self,
         *,
         research_job_id: str,
-        feedback_reason: Optional[str] = None,
+        feedback_reason: str | None = None,
     ) -> int:
         return feedback_crud.count_by_job_and_reason(
             db=self.db,
@@ -148,7 +141,7 @@ class ResearchFeedbackService:
             feedback_reason=feedback_reason,
         )
 
-    def get_feedback_reasons(self) -> Dict[str, str]:
+    def get_feedback_reasons(self) -> dict[str, str]:
         """Return the catalog of valid feedback reasons."""
         return dict(FEEDBACK_REASONS)
 

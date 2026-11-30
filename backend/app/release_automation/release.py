@@ -4,13 +4,14 @@ Orchestrates the complete release process: versioning, changelog, tagging, build
 """
 
 import asyncio
+import logging
 import subprocess
-from typing import Dict, Any, List, Optional, Callable
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from pathlib import Path
 from enum import Enum
-import logging
+from pathlib import Path
+from typing import Any, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -55,7 +56,7 @@ class ReleaseConfig:
     push_branch: bool = True
     deploy: bool = False
     deploy_command: str = ""
-    notify_webhooks: List[str] = field(default_factory=list)
+    notify_webhooks: list[str] = field(default_factory=list)
     sign_commits: bool = False
     sign_tags: bool = False
     dry_run: bool = False
@@ -67,11 +68,11 @@ class ReleaseResult:
     success: bool
     version: str = ""
     tag: str = ""
-    stages_completed: List[str] = field(default_factory=list)
-    stages_failed: List[str] = field(default_factory=list)
+    stages_completed: list[str] = field(default_factory=list)
+    stages_failed: list[str] = field(default_factory=list)
     error: str = ""
     duration_seconds: float = 0.0
-    artifacts: List[str] = field(default_factory=list)
+    artifacts: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -85,7 +86,7 @@ class ReleaseContext:
     start_time: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     current_stage: ReleaseStage = ReleaseStage.PREPARE
     status: ReleaseStatus = ReleaseStatus.PENDING
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
 
 
 class ReleaseManager:
@@ -106,7 +107,7 @@ class ReleaseManager:
         self.changelog_generator = changelog_generator
 
         # Stage handlers
-        self._stage_handlers: Dict[ReleaseStage, Callable] = {
+        self._stage_handlers: dict[ReleaseStage, Callable] = {
             ReleaseStage.PREPARE: self._stage_prepare,
             ReleaseStage.VERSION_BUMP: self._stage_version_bump,
             ReleaseStage.CHANGELOG: self._stage_changelog,
@@ -119,7 +120,7 @@ class ReleaseManager:
         }
 
         # Callbacks
-        self._stage_callbacks: List[Callable] = []
+        self._stage_callbacks: list[Callable] = []
 
     def add_stage_callback(self, callback: Callable[[ReleaseStage, ReleaseContext], None]) -> None:
         """Add callback for stage transitions."""
@@ -185,7 +186,7 @@ class ReleaseManager:
 
         return result
 
-    def _get_stage_sequence(self) -> List[ReleaseStage]:
+    def _get_stage_sequence(self) -> list[ReleaseStage]:
         """Get the sequence of stages to execute."""
         stages = [
             ReleaseStage.PREPARE,
@@ -453,7 +454,7 @@ class ReleaseManager:
 
     async def _run_command(
         self,
-        cmd: List[str],
+        cmd: list[str],
         timeout: int = 60,
     ) -> subprocess.CompletedProcess:
         """Run a command asynchronously."""
@@ -469,7 +470,7 @@ class ReleaseManager:
             ),
         )
 
-    async def _get_recent_commits(self, limit: int = 20) -> List[str]:
+    async def _get_recent_commits(self, limit: int = 20) -> list[str]:
         """Get recent commit messages."""
         result = await self._run_command([
             "git", "log", f"-{limit}", "--pretty=format:%s"
@@ -478,7 +479,7 @@ class ReleaseManager:
             return result.stdout.strip().split("\n")
         return []
 
-    async def _get_commits_since_last_tag(self) -> List:
+    async def _get_commits_since_last_tag(self) -> list:
         """Get commits since last tag for changelog."""
         if not self.changelog_generator:
             return []
@@ -488,7 +489,7 @@ class ReleaseManager:
             return self.changelog_generator.get_commits_since_tag(tags[0])
         return self.changelog_generator.get_commits_since_tag(None)
 
-    def create_release_plan(self, version_strategy: str = None) -> Dict[str, Any]:
+    def create_release_plan(self, version_strategy: str = None) -> dict[str, Any]:
         """Create a release plan without executing."""
         config = self.config
         if version_strategy:

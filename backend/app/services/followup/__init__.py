@@ -6,23 +6,23 @@ and task generation for sales workflow automation.
 """
 
 from .intelligence import (
-    FollowUpIntelligenceService,
-    CreateTemplateRequest,
-    CreateSequenceRequest,
     AddSequenceStepRequest,
-    TriggerSequenceRequest,
-    TemplateResult,
+    CreateSequenceRequest,
+    CreateTemplateRequest,
+    FollowUpIntelligenceService,
     SequenceResult,
+    TemplateResult,
     TriggerResult,
+    TriggerSequenceRequest,
 )
 
 __all__ = [
-    "FollowUpIntelligenceService",
-    "CreateTemplateRequest",
-    "CreateSequenceRequest",
     "AddSequenceStepRequest",
-    "TriggerSequenceRequest",
-    "TemplateResult",
+    "CreateSequenceRequest",
+    "CreateTemplateRequest",
+    "FollowUpIntelligenceService",
     "SequenceResult",
+    "TemplateResult",
     "TriggerResult",
+    "TriggerSequenceRequest",
 ]

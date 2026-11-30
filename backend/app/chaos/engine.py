@@ -4,16 +4,17 @@ Core engine for running chaos experiments and fault injection.
 """
 
 import asyncio
+import logging
 import random
 import time
 import uuid
-from typing import Dict, Any, List, Optional, Callable, Awaitable
-from dataclasses import dataclass, field
-from enum import Enum
-from datetime import datetime, timezone
+from collections.abc import Callable
 from contextlib import asynccontextmanager
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from enum import Enum
 from functools import wraps
-import logging
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -46,7 +47,7 @@ class ChaosExperimentConfig:
     target: str  # Service/component target
     intensity: float = 0.1  # 0.0 to 1.0
     duration_seconds: int = 60
-    labels: Dict[str, str] = field(default_factory=dict)
+    labels: dict[str, str] = field(default_factory=dict)
     rollback_on_failure: bool = True
 
 
@@ -57,13 +58,13 @@ class ChaosExperimentResult:
     config: ChaosExperimentConfig
     status: ExperimentStatus
     start_time: datetime
-    end_time: Optional[datetime] = None
-    metrics_before: Dict[str, Any] = field(default_factory=dict)
-    metrics_after: Dict[str, Any] = field(default_factory=dict)
-    error: Optional[str] = None
-    observations: List[str] = field(default_factory=list)
+    end_time: datetime | None = None
+    metrics_before: dict[str, Any] = field(default_factory=dict)
+    metrics_after: dict[str, Any] = field(default_factory=dict)
+    error: str | None = None
+    observations: list[str] = field(default_factory=list)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "experiment_id": self.experiment_id,
             "name": self.config.name,
@@ -87,7 +88,7 @@ class ChaosInjection:
     def __init__(self, config: ChaosExperimentConfig):
         self.config = config
         self.active = False
-        self._original_functions: Dict[str, Callable] = {}
+        self._original_functions: dict[str, Callable] = {}
 
     async def inject(self) -> None:
         """Activate the chaos injection."""
@@ -115,7 +116,7 @@ class LatencyInjection(ChaosInjection):
         super().__init__(config)
         self.min_ms = min_ms
         self.max_ms = max_ms
-        self._patched_functions: Dict[str, Callable] = {}
+        self._patched_functions: dict[str, Callable] = {}
 
     def patch_function(self, func: Callable, name: str = None) -> Callable:
         """Patch a function to add latency."""
@@ -156,8 +157,8 @@ class ErrorInjection(ChaosInjection):
     def __init__(
         self,
         config: ChaosExperimentConfig,
-        error_types: List[type] = None,
-        error_messages: List[str] = None,
+        error_types: list[type] = None,
+        error_messages: list[str] = None,
     ):
         super().__init__(config)
         self.error_types = error_types or [Exception, ConnectionError, TimeoutError]
@@ -166,7 +167,7 @@ class ErrorInjection(ChaosInjection):
             "Chaos injection: connection timeout",
             "Chaos injection: service unavailable",
         ]
-        self._patched_functions: Dict[str, Callable] = {}
+        self._patched_functions: dict[str, Callable] = {}
 
     def patch_function(self, func: Callable, name: str = None) -> Callable:
         """Patch a function to randomly raise errors."""
@@ -206,7 +207,7 @@ class ErrorInjection(ChaosInjection):
 class NetworkPartitionInjection(ChaosInjection):
     """Simulates network partitions by blocking specific hosts."""
 
-    def __init__(self, config: ChaosExperimentConfig, blocked_hosts: List[str] = None):
+    def __init__(self, config: ChaosExperimentConfig, blocked_hosts: list[str] = None):
         super().__init__(config)
         self.blocked_hosts = blocked_hosts or []
         self._original_connect = None
@@ -249,7 +250,6 @@ class ResourceExhaustionInjection(ChaosInjection):
     async def _activate(self) -> None:
         if self.resource_type == "memory":
             # Allocate memory to simulate pressure
-            import sys
             target_bytes = int(self.target_usage * 1024 * 1024 * 1024)  # GB
             chunk_size = 10 * 1024 * 1024  # 10MB chunks
             while len(self._allocated_resources) * chunk_size < target_bytes:
@@ -286,7 +286,7 @@ class DependencyFailureInjection(ChaosInjection):
         super().__init__(config)
         self.dependency_name = dependency_name
         self.failure_mode = failure_mode
-        self._patched_clients: Dict[str, Any] = {}
+        self._patched_clients: dict[str, Any] = {}
 
     def patch_client(self, client: Any, method_name: str) -> Any:
         """Patch a client method to simulate failures."""
@@ -339,14 +339,14 @@ class ChaosEngine:
 
     def __init__(self, metrics_collector=None):
         self.metrics_collector = metrics_collector
-        self._experiments: Dict[str, ChaosExperimentResult] = {}
-        self._active_injections: Dict[str, ChaosInjection] = {}
-        self._history: List[ChaosExperimentResult] = []
+        self._experiments: dict[str, ChaosExperimentResult] = {}
+        self._active_injections: dict[str, ChaosInjection] = {}
+        self._history: list[ChaosExperimentResult] = []
 
     async def run_experiment(
         self,
         config: ChaosExperimentConfig,
-        custom_injection: Optional[ChaosInjection] = None,
+        custom_injection: ChaosInjection | None = None,
     ) -> ChaosExperimentResult:
         """Run a chaos experiment."""
         experiment_id = str(uuid.uuid4())
@@ -448,18 +448,18 @@ class ChaosEngine:
             logger.error(f"Failed to abort experiment: {e}")
             return False
 
-    def get_experiment(self, experiment_id: str) -> Optional[ChaosExperimentResult]:
+    def get_experiment(self, experiment_id: str) -> ChaosExperimentResult | None:
         """Get experiment result by ID."""
         return self._experiments.get(experiment_id)
 
-    def get_active_experiments(self) -> List[ChaosExperimentResult]:
+    def get_active_experiments(self) -> list[ChaosExperimentResult]:
         """Get all currently running experiments."""
         return [
             r for r in self._experiments.values()
             if r.status == ExperimentStatus.RUNNING
         ]
 
-    def get_history(self, limit: int = 100) -> List[ChaosExperimentResult]:
+    def get_history(self, limit: int = 100) -> list[ChaosExperimentResult]:
         """Get experiment history."""
         return self._history[-limit:]
 
@@ -475,7 +475,7 @@ class ChaosEngine:
 
 
 # Global chaos engine
-_chaos_engine: Optional[ChaosEngine] = None
+_chaos_engine: ChaosEngine | None = None
 
 
 def get_chaos_engine() -> ChaosEngine:

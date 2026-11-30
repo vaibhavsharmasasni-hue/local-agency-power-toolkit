@@ -1,7 +1,6 @@
 """Schemas for Business DNA (Stage 01) and ICP (Stage 02)."""
 
 from datetime import datetime
-from typing import Optional
 
 from pydantic import BaseModel, Field
 
@@ -15,13 +14,13 @@ def _str_list(v) -> list:
 
 
 class BusinessProfileBase(BaseModel):
-    business_name: Optional[str] = Field(None, max_length=255)
+    business_name: str | None = Field(None, max_length=255)
     product_categories: list = Field(default_factory=list)
     offerings: list = Field(default_factory=list)
     problems_solved: list = Field(default_factory=list)
     target_markets: list = Field(default_factory=list)
     target_geography: list = Field(default_factory=list)
-    positioning: Optional[str] = None
+    positioning: str | None = None
     value_propositions: list = Field(default_factory=list)
     exclusions: list = Field(default_factory=list)
     delivery_constraints: list = Field(default_factory=list)
@@ -35,19 +34,19 @@ class BusinessProfileCreate(BusinessProfileBase):
 
 
 class BusinessProfileUpdate(BaseModel):
-    business_name: Optional[str] = Field(None, max_length=255)
-    product_categories: Optional[list] = None
-    offerings: Optional[list] = None
-    problems_solved: Optional[list] = None
-    target_markets: Optional[list] = None
-    target_geography: Optional[list] = None
-    positioning: Optional[str] = None
-    value_propositions: Optional[list] = None
-    exclusions: Optional[list] = None
-    delivery_constraints: Optional[list] = None
-    differentiators: Optional[list] = None
-    required_qualifications: Optional[list] = None
-    missing_fields: Optional[list] = None
+    business_name: str | None = Field(None, max_length=255)
+    product_categories: list | None = None
+    offerings: list | None = None
+    problems_solved: list | None = None
+    target_markets: list | None = None
+    target_geography: list | None = None
+    positioning: str | None = None
+    value_propositions: list | None = None
+    exclusions: list | None = None
+    delivery_constraints: list | None = None
+    differentiators: list | None = None
+    required_qualifications: list | None = None
+    missing_fields: list | None = None
 
 
 class BusinessProfileRead(BusinessProfileBase):
@@ -55,7 +54,7 @@ class BusinessProfileRead(BusinessProfileBase):
     client_company_id: str
     version: int
     created_at: datetime
-    updated_at: Optional[datetime] = None
+    updated_at: datetime | None = None
 
     class Config:
         from_attributes = True
@@ -73,7 +72,7 @@ class IdealCustomerProfileBase(BaseModel):
     positive_fit: list = Field(default_factory=list)
     negative_fit: list = Field(default_factory=list)
     required_criteria: list = Field(default_factory=list)
-    min_evidence: Optional[str] = Field(None, max_length=255)
+    min_evidence: str | None = Field(None, max_length=255)
 
 
 class IdealCustomerProfileCreate(IdealCustomerProfileBase):
@@ -81,18 +80,18 @@ class IdealCustomerProfileCreate(IdealCustomerProfileBase):
 
 
 class IdealCustomerProfileUpdate(BaseModel):
-    name: Optional[str] = Field(None, min_length=1, max_length=255)
-    target_industries: Optional[list] = None
-    target_geography: Optional[list] = None
-    size_bands: Optional[list] = None
-    business_activities: Optional[list] = None
-    legal_status: Optional[list] = None
-    company_types: Optional[list] = None
-    buyer_roles: Optional[list] = None
-    positive_fit: Optional[list] = None
-    negative_fit: Optional[list] = None
-    required_criteria: Optional[list] = None
-    min_evidence: Optional[str] = Field(None, max_length=255)
+    name: str | None = Field(None, min_length=1, max_length=255)
+    target_industries: list | None = None
+    target_geography: list | None = None
+    size_bands: list | None = None
+    business_activities: list | None = None
+    legal_status: list | None = None
+    company_types: list | None = None
+    buyer_roles: list | None = None
+    positive_fit: list | None = None
+    negative_fit: list | None = None
+    required_criteria: list | None = None
+    min_evidence: str | None = Field(None, max_length=255)
 
 
 class IdealCustomerProfileRead(IdealCustomerProfileBase):
@@ -101,7 +100,7 @@ class IdealCustomerProfileRead(IdealCustomerProfileBase):
     business_profile_id: str
     version: int
     created_at: datetime
-    updated_at: Optional[datetime] = None
+    updated_at: datetime | None = None
 
     class Config:
         from_attributes = True

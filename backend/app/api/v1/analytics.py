@@ -1,51 +1,46 @@
 """P-06: Revenue Analytics Intelligence API endpoints."""
 
-import uuid
 from datetime import datetime, timezone, timedelta
-from typing import Optional, List, Dict, Any
-from decimal import Decimal
 
-from fastapi import APIRouter, Depends, HTTPException, status, Query
-from sqlalchemy import select, func, and_, or_, case
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.database_async import get_db_session
 from app.api.deps import get_current_user
+from app.database_async import get_db_session
 from app.models.payment import (
-    PaymentTransaction,
-    RevenueLedgerEntry,
-    RefundRequest,
-    Invoice,
     CommissionCalculation,
-    CommissionRule,
-    SubscriptionPlan,
+    ConversionMetrics,
     CustomerSubscription,
+    DashboardConfig,
+    Invoice,
+    PaymentTransaction,
+    RecurringRevenueMetrics,
+    RefundRequest,
     RevenueAnalytics,
     RevenueAttribution,
-    RecurringRevenueMetrics,
-    ConversionMetrics,
-    DashboardConfig,
+    SubscriptionPlan,
 )
 from app.schemas.payment import (
-    RevenueAnalyticsRead,
-    RevenueAnalyticsListResponse,
-    RevenueAttributionRead,
-    RevenueAttributionListResponse,
-    RecurringRevenueMetricsRead,
-    RecurringRevenueMetricsListResponse,
-    ConversionMetricsRead,
-    ConversionMetricsListResponse,
-    DashboardConfigCreate,
-    DashboardConfigUpdate,
-    DashboardConfigRead,
-    DashboardConfigListResponse,
-    FinancialSummaryResponse,
-    RevenueTrendResponse,
-    RevenueTrendPoint,
-    RevenueBreakdownResponse,
-    RecurringRevenueSummaryResponse,
-    ConversionFunnelResponse,
     ComputeAnalyticsRequest,
+    ConversionFunnelResponse,
+    ConversionMetricsListResponse,
+    ConversionMetricsRead,
+    DashboardConfigCreate,
+    DashboardConfigListResponse,
+    DashboardConfigRead,
+    DashboardConfigUpdate,
+    FinancialSummaryResponse,
+    RecurringRevenueMetricsListResponse,
+    RecurringRevenueMetricsRead,
+    RecurringRevenueSummaryResponse,
+    RevenueAnalyticsListResponse,
+    RevenueAnalyticsRead,
+    RevenueAttributionListResponse,
+    RevenueAttributionRead,
+    RevenueBreakdownResponse,
+    RevenueTrendPoint,
+    RevenueTrendResponse,
 )
 
 router = APIRouter(prefix="/analytics", tags=["Revenue Analytics"])
@@ -55,7 +50,7 @@ router = APIRouter(prefix="/analytics", tags=["Revenue Analytics"])
 # Helper Functions
 # =============================================================================
 
-def _parse_period(period: str, custom_start: Optional[datetime] = None, custom_end: Optional[datetime] = None) -> tuple[datetime, datetime]:
+def _parse_period(period: str, custom_start: datetime | None = None, custom_end: datetime | None = None) -> tuple[datetime, datetime]:
     """Parse period string into start and end datetimes."""
     now = datetime.now(timezone.utc)
     
@@ -240,7 +235,6 @@ async def _compute_revenue_trend(
         refunds = refunds_result.scalar_one() or 0
         
         # MRR - join with SubscriptionPlan to get amount
-        from app.models.payment import SubscriptionPlan
         mrr_result = await db.execute(
             select(func.coalesce(func.sum(SubscriptionPlan.amount_cents), 0)).select_from(
                 CustomerSubscription.__table__.join(SubscriptionPlan, CustomerSubscription.plan_id == SubscriptionPlan.id)
@@ -333,7 +327,6 @@ async def _compute_recurring_revenue_summary(
     period_end: datetime,
 ) -> RecurringRevenueSummaryResponse:
     """Compute recurring revenue summary from subscriptions."""
-    from app.models.payment import SubscriptionPlan
     
     # Active subscriptions
     active_result = await db.execute(
@@ -402,9 +395,8 @@ async def _compute_conversion_funnel(
     """Compute conversion funnel from CRM data."""
     
     # Import CRM models
-    from app.models.lead import Lead
     from app.models.deal import Deal
-    from app.models.prospect_company import ProspectCompany
+    from app.models.lead import Lead
     
     # Leads created in period
     leads_result = await db.execute(
@@ -522,8 +514,8 @@ async def _compute_conversion_funnel(
 @router.get("/financial-summary", response_model=FinancialSummaryResponse)
 async def get_financial_summary(
     period: str = Query("THIS_MONTH"),
-    custom_start: Optional[datetime] = Query(None),
-    custom_end: Optional[datetime] = Query(None),
+    custom_start: datetime | None = Query(None),
+    custom_end: datetime | None = Query(None),
     db: AsyncSession = Depends(get_db_session),
     current_user: dict = Depends(get_current_user),
 ):
@@ -538,8 +530,8 @@ async def get_financial_summary(
 async def get_revenue_trend(
     period: str = Query("THIS_MONTH"),
     granularity: str = Query("DAILY", pattern="^(DAILY|WEEKLY|MONTHLY|QUARTERLY|YEARLY)$"),
-    custom_start: Optional[datetime] = Query(None),
-    custom_end: Optional[datetime] = Query(None),
+    custom_start: datetime | None = Query(None),
+    custom_end: datetime | None = Query(None),
     db: AsyncSession = Depends(get_db_session),
     current_user: dict = Depends(get_current_user),
 ):
@@ -553,8 +545,8 @@ async def get_revenue_trend(
 @router.get("/revenue-breakdown", response_model=RevenueBreakdownResponse)
 async def get_revenue_breakdown(
     period: str = Query("THIS_MONTH"),
-    custom_start: Optional[datetime] = Query(None),
-    custom_end: Optional[datetime] = Query(None),
+    custom_start: datetime | None = Query(None),
+    custom_end: datetime | None = Query(None),
     db: AsyncSession = Depends(get_db_session),
     current_user: dict = Depends(get_current_user),
 ):
@@ -568,8 +560,8 @@ async def get_revenue_breakdown(
 @router.get("/recurring-revenue", response_model=RecurringRevenueSummaryResponse)
 async def get_recurring_revenue(
     period: str = Query("THIS_MONTH"),
-    custom_start: Optional[datetime] = Query(None),
-    custom_end: Optional[datetime] = Query(None),
+    custom_start: datetime | None = Query(None),
+    custom_end: datetime | None = Query(None),
     db: AsyncSession = Depends(get_db_session),
     current_user: dict = Depends(get_current_user),
 ):
@@ -583,8 +575,8 @@ async def get_recurring_revenue(
 @router.get("/conversion-funnel", response_model=ConversionFunnelResponse)
 async def get_conversion_funnel(
     period: str = Query("THIS_MONTH"),
-    custom_start: Optional[datetime] = Query(None),
-    custom_end: Optional[datetime] = Query(None),
+    custom_start: datetime | None = Query(None),
+    custom_end: datetime | None = Query(None),
     db: AsyncSession = Depends(get_db_session),
     current_user: dict = Depends(get_current_user),
 ):
@@ -689,9 +681,9 @@ async def compute_analytics(
 
 @router.get("", response_model=RevenueAnalyticsListResponse)
 async def list_analytics(
-    granularity: Optional[str] = Query(None, pattern="^(DAILY|WEEKLY|MONTHLY|QUARTERLY|YEARLY)$"),
-    period_start: Optional[datetime] = Query(None),
-    period_end: Optional[datetime] = Query(None),
+    granularity: str | None = Query(None, pattern="^(DAILY|WEEKLY|MONTHLY|QUARTERLY|YEARLY)$"),
+    period_start: datetime | None = Query(None),
+    period_end: datetime | None = Query(None),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(get_db_session),
@@ -728,11 +720,11 @@ async def list_analytics(
 
 @router.get("/attribution", response_model=RevenueAttributionListResponse)
 async def list_attribution(
-    source: Optional[str] = Query(None),
-    channel: Optional[str] = Query(None),
-    campaign_id: Optional[str] = Query(None),
-    period_start: Optional[datetime] = Query(None),
-    period_end: Optional[datetime] = Query(None),
+    source: str | None = Query(None),
+    channel: str | None = Query(None),
+    campaign_id: str | None = Query(None),
+    period_start: datetime | None = Query(None),
+    period_end: datetime | None = Query(None),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(get_db_session),
@@ -773,11 +765,11 @@ async def list_attribution(
 
 @router.get("/recurring-revenue", response_model=RecurringRevenueMetricsListResponse)
 async def list_recurring_revenue(
-    subscription_id: Optional[str] = Query(None),
-    status: Optional[str] = Query(None),
-    change_type: Optional[str] = Query(None),
-    period_start: Optional[datetime] = Query(None),
-    period_end: Optional[datetime] = Query(None),
+    subscription_id: str | None = Query(None),
+    status: str | None = Query(None),
+    change_type: str | None = Query(None),
+    period_start: datetime | None = Query(None),
+    period_end: datetime | None = Query(None),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(get_db_session),
@@ -818,9 +810,9 @@ async def list_recurring_revenue(
 
 @router.get("/conversion-metrics", response_model=ConversionMetricsListResponse)
 async def list_conversion_metrics(
-    granularity: Optional[str] = Query(None, pattern="^(DAILY|WEEKLY|MONTHLY|QUARTERLY)$"),
-    period_start: Optional[datetime] = Query(None),
-    period_end: Optional[datetime] = Query(None),
+    granularity: str | None = Query(None, pattern="^(DAILY|WEEKLY|MONTHLY|QUARTERLY)$"),
+    period_start: datetime | None = Query(None),
+    period_end: datetime | None = Query(None),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(get_db_session),

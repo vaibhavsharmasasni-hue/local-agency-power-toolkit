@@ -1,24 +1,24 @@
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
-from pydantic import BaseModel
-from typing import List, Optional
 import json
 
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
+from sqlalchemy.orm import Session
+
 from app.api import deps
-from app.crud.escalation import escalation as esc_crud, VALID_ESCALATION_TRANSITIONS
+from app.crud.escalation import escalation as esc_crud
 
 router = APIRouter(prefix="/escalations", tags=["escalations"])
 
 
 class EscalationCreate(BaseModel):
-    customer_id: Optional[str] = None
-    opportunity_id: Optional[str] = None
+    customer_id: str | None = None
+    opportunity_id: str | None = None
     originating_workflow: str
     escalation_category: str
-    priority: Optional[str] = "MEDIUM"
+    priority: str | None = "MEDIUM"
     reason: str
-    supporting_evidence: Optional[list] = None
-    blocking_conditions: Optional[list] = None
+    supporting_evidence: list | None = None
+    blocking_conditions: list | None = None
     requested_action: str
     required_permission: str
 
@@ -26,21 +26,21 @@ class EscalationCreate(BaseModel):
 class EscalationRead(BaseModel):
     id: str
     client_company_id: str
-    customer_id: Optional[str]
-    opportunity_id: Optional[str]
+    customer_id: str | None
+    opportunity_id: str | None
     originating_workflow: str
     escalation_category: str
     priority: str
     reason: str
-    supporting_evidence: Optional[list]
-    blocking_conditions: Optional[list]
+    supporting_evidence: list | None
+    blocking_conditions: list | None
     requested_action: str
     required_permission: str
-    assigned_reviewer: Optional[str]
+    assigned_reviewer: str | None
     status: str
     created_at: str
-    resolved_at: Optional[str]
-    resolution_history: Optional[list]
+    resolved_at: str | None
+    resolution_history: list | None
 
 
 def _to_read(r):
@@ -89,7 +89,7 @@ def create_escalation(
     return _to_read(record)
 
 
-@router.get("/pending", response_model=List[EscalationRead])
+@router.get("/pending", response_model=list[EscalationRead])
 def list_pending(
     db: Session = Depends(deps.get_db),
     current_client_id: str = Depends(deps.get_current_client_id),

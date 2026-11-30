@@ -1,7 +1,7 @@
 """Objection Handling API routes (Week 4, SE-06, Command 019-R6)."""
 
 import json
-from typing import Any, Optional
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
@@ -11,7 +11,6 @@ from app.crud import objection_record as or_crud
 from app.schemas.objection_handling import (
     ObjectionRecordCreate,
     ObjectionRecordRead,
-    ObjectionRecordUpdate,
     PaginatedObjectionRecord,
 )
 from app.services import objection_handling as oh_svc
@@ -52,9 +51,9 @@ def list_objections(
     current_client_id: str = Depends(deps.get_current_client_id),
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
-    category: Optional[str] = Query(None),
-    status: Optional[str] = Query(None),
-    session_id: Optional[str] = Query(None),
+    category: str | None = Query(None),
+    status: str | None = Query(None),
+    session_id: str | None = Query(None),
 ):
     items = or_crud.list_by_tenant(db, current_client_id, limit=limit, offset=offset, category=category, status=status, session_id=session_id)
     total = or_crud.count_by_tenant(db, current_client_id)

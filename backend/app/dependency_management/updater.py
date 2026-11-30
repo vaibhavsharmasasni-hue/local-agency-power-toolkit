@@ -5,14 +5,14 @@ Provides automated dependency updates with safety checks.
 
 import asyncio
 import json
+import logging
+import os
 import subprocess
 import tempfile
-import os
-from typing import Dict, Any, List, Optional, Tuple
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-import logging
+from typing import Any, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -60,10 +60,10 @@ class DependencyUpdater:
 
     async def create_update_plan(
         self,
-        packages: List[str] = None,
+        packages: list[str] = None,
         strategy: str = "patch",  # patch, minor, major, latest
         dry_run: bool = True,
-    ) -> List[UpdatePlan]:
+    ) -> list[UpdatePlan]:
         """Create a plan for updating dependencies."""
         # Get current versions
         current = await self._get_current_versions()
@@ -89,10 +89,10 @@ class DependencyUpdater:
 
     async def execute_update_plan(
         self,
-        plans: List[UpdatePlan],
+        plans: list[UpdatePlan],
         run_tests: bool = True,
         auto_rollback: bool = True,
-    ) -> List[UpdateResult]:
+    ) -> list[UpdateResult]:
         """Execute an update plan."""
         results = []
 
@@ -113,7 +113,7 @@ class DependencyUpdater:
 
         return results
 
-    async def _get_current_versions(self) -> Dict[str, str]:
+    async def _get_current_versions(self) -> dict[str, str]:
         """Get currently installed package versions."""
         result = subprocess.run(
             ["pip", "list", "--format=json"],
@@ -133,7 +133,7 @@ class DependencyUpdater:
 
         return versions
 
-    async def _get_latest_version(self, package: str, strategy: str) -> Optional[str]:
+    async def _get_latest_version(self, package: str, strategy: str) -> str | None:
         """Get latest version based on strategy."""
         try:
             result = await asyncio.create_subprocess_exec(
@@ -274,7 +274,7 @@ class DependencyUpdater:
         except Exception:
             return False
 
-    async def check_compatibility(self, plans: List[UpdatePlan]) -> Dict[str, Any]:
+    async def check_compatibility(self, plans: list[UpdatePlan]) -> dict[str, Any]:
         """Check compatibility of planned updates."""
         # This would check for known breaking changes, conflicts, etc.
         # For now, return basic info

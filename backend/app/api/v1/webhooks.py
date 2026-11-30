@@ -1,18 +1,18 @@
 """Webhook management API routes."""
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
-from pydantic import BaseModel
-from typing import Optional, List
+import base64
 import uuid
 from datetime import datetime
-import base64
 
-from app.database_async import get_db_session
+from fastapi import APIRouter, Depends, HTTPException, Request, status
+from pydantic import BaseModel
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.api.deps import get_current_user
-from app.models.webhook import WebhookEndpoint, WebhookDelivery
 from app.core.rate_limit import limiter
+from app.database_async import get_db_session
+from app.models.webhook import WebhookDelivery, WebhookEndpoint
 
 router = APIRouter(prefix="/webhooks", tags=["webhooks"])
 
@@ -35,21 +35,21 @@ def decrypt_secret(encrypted: str) -> str:
 class WebhookEndpointCreate(BaseModel):
     name: str
     url: str
-    events: List[str]
+    events: list[str]
     secret: str
     active: bool = True
-    retry_policy: Optional[dict] = None
+    retry_policy: dict | None = None
 
 
 class WebhookEndpointResponse(BaseModel):
     id: str
     name: str
     url: str
-    events: List[str]
+    events: list[str]
     active: bool
     retry_policy: dict
     tenant_id: str
-    created_at: Optional[str] = None
+    created_at: str | None = None
 
 
 class WebhookDeliveryResponse(BaseModel):
@@ -57,16 +57,16 @@ class WebhookDeliveryResponse(BaseModel):
     webhook_id: str
     event_type: str
     payload: dict
-    response_status: Optional[int] = None
-    response_body: Optional[str] = None
+    response_status: int | None = None
+    response_body: str | None = None
     attempt: int
     status: str
-    created_at: Optional[str] = None
+    created_at: str | None = None
 
 
-@router.get("", response_model=List[WebhookEndpointResponse])
+@router.get("", response_model=list[WebhookEndpointResponse])
 async def list_webhook_endpoints(
-    active: Optional[bool] = None,
+    active: bool | None = None,
     limit: int = 50,
     offset: int = 0,
     db: AsyncSession = Depends(get_db_session),
@@ -142,10 +142,10 @@ async def create_webhook_endpoint(
     )
 
 
-@router.get("/{webhook_id}/deliveries", response_model=List[WebhookDeliveryResponse])
+@router.get("/{webhook_id}/deliveries", response_model=list[WebhookDeliveryResponse])
 async def list_webhook_deliveries(
     webhook_id: str,
-    status_filter: Optional[str] = None,
+    status_filter: str | None = None,
     limit: int = 50,
     offset: int = 0,
     db: AsyncSession = Depends(get_db_session),
@@ -196,12 +196,14 @@ async def receive_webhook(
     webhook_id: str,
     request: Request,
     payload: dict,
-    x_webhook_signature: Optional[str] = None,
+    x_webhook_signature: str | None = None,
     db: AsyncSession = Depends(get_db_session),
 ):
     """Receive webhook payload from external service."""
-    import hmac, hashlib, json
-    from fastapi import Header
+    import hashlib
+    import hmac
+    import json
+
 
     # Also try to get signature from header directly
     if x_webhook_signature is None:
@@ -231,7 +233,6 @@ async def receive_webhook(
 
     # Create delivery record
     import uuid
-    from datetime import datetime
     delivery = WebhookDelivery(
         id=str(uuid.uuid4()),
         tenant_id=webhook.tenant_id,
@@ -270,9 +271,8 @@ async def test_webhook(
         raise HTTPException(status_code=404, detail="Webhook not found")
 
     # Create a test delivery
-    import uuid
-    from datetime import datetime
     import json
+    import uuid
     delivery = WebhookDelivery(
         id=str(uuid.uuid4()),
         tenant_id=tenant_id,

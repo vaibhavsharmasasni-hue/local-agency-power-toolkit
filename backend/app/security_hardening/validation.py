@@ -3,15 +3,17 @@ Input Validation - Kilo Area 4
 Provides comprehensive input validation and sanitization.
 """
 
-import re
 import html
 import json
-from typing import Any, Dict, List, Optional, Union, Callable
-from dataclasses import dataclass
-from urllib.parse import urlparse
-import phonenumbers
-from email_validator import validate_email, EmailNotValidError
 import logging
+import re
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Any
+from urllib.parse import urlparse
+
+import phonenumbers
+from email_validator import EmailNotValidError, validate_email
 
 logger = logging.getLogger(__name__)
 
@@ -21,7 +23,7 @@ class ValidationResult:
     """Result of input validation."""
     valid: bool
     value: Any = None
-    errors: List[str] = None
+    errors: list[str] = None
     sanitized: Any = None
 
     def __post_init__(self):
@@ -35,13 +37,13 @@ class InputValidator:
     """
 
     def __init__(self):
-        self._custom_validators: Dict[str, Callable] = {}
+        self._custom_validators: dict[str, Callable] = {}
 
     def register_validator(self, name: str, validator: Callable[[Any], ValidationResult]) -> None:
         """Register a custom validator."""
         self._custom_validators[name] = validator
 
-    def validate(self, value: Any, rules: List[str], **kwargs) -> ValidationResult:
+    def validate(self, value: Any, rules: list[str], **kwargs) -> ValidationResult:
         """
         Validate a value against a list of rules.
 
@@ -145,7 +147,7 @@ class InputValidator:
             pattern = arg or kwargs.get("pattern")
             if pattern and isinstance(value, str):
                 if not re.match(pattern, value):
-                    return ValidationResult(valid=False, errors=[f"Does not match required pattern"])
+                    return ValidationResult(valid=False, errors=["Does not match required pattern"])
             return ValidationResult(valid=True, value=value)
 
         if rule == "regex":
@@ -269,10 +271,10 @@ class InputValidator:
 
     def validate_dict(
         self,
-        data: Dict[str, Any],
-        schema: Dict[str, List[str]],
+        data: dict[str, Any],
+        schema: dict[str, list[str]],
         **kwargs
-    ) -> Dict[str, ValidationResult]:
+    ) -> dict[str, ValidationResult]:
         """
         Validate a dictionary against a schema.
 
@@ -290,21 +292,21 @@ class InputValidator:
             results[field] = self.validate(value, rules, **kwargs)
         return results
 
-    def is_valid(self, data: Dict[str, Any], schema: Dict[str, List[str]]) -> bool:
+    def is_valid(self, data: dict[str, Any], schema: dict[str, list[str]]) -> bool:
         """Check if all fields in schema are valid."""
         results = self.validate_dict(data, schema)
         return all(r.valid for r in results.values())
 
-    def get_errors(self, data: Dict[str, Any], schema: Dict[str, List[str]]) -> Dict[str, List[str]]:
+    def get_errors(self, data: dict[str, Any], schema: dict[str, list[str]]) -> dict[str, list[str]]:
         """Get validation errors for all fields."""
         results = self.validate_dict(data, schema)
         return {field: r.errors for field, r in results.items() if r.errors}
 
     def sanitize_dict(
         self,
-        data: Dict[str, Any],
-        schema: Dict[str, List[str]],
-    ) -> Dict[str, Any]:
+        data: dict[str, Any],
+        schema: dict[str, list[str]],
+    ) -> dict[str, Any]:
         """Sanitize a dictionary according to schema."""
         results = self.validate_dict(data, schema)
         sanitized = {}
@@ -363,7 +365,7 @@ SCHEMAS = {
 }
 
 
-def validate_request(data: Dict[str, Any], schema_name: str) -> ValidationResult:
+def validate_request(data: dict[str, Any], schema_name: str) -> ValidationResult:
     """Convenience function to validate against a pre-built schema."""
     validator = get_input_validator()
     schema = SCHEMAS.get(schema_name)
@@ -384,7 +386,7 @@ def validate_request(data: Dict[str, Any], schema_name: str) -> ValidationResult
 
 
 # Global input validator
-_input_validator: Optional[InputValidator] = None
+_input_validator: InputValidator | None = None
 
 
 def get_input_validator() -> InputValidator:

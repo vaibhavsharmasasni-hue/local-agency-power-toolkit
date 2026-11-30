@@ -1,5 +1,5 @@
 import json
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from sqlalchemy.orm import Session
 
@@ -11,7 +11,7 @@ class SolutionMatchCRUD(CRUDBase):
     def __init__(self):
         super().__init__(SolutionMatch)
 
-    def get_by_id(self, db: Session, record_id: str, client_company_id: str) -> Optional[SolutionMatch]:
+    def get_by_id(self, db: Session, record_id: str, client_company_id: str) -> SolutionMatch | None:
         return db.query(self.model).filter(
             self.model.id == record_id,
             self.model.client_company_id == client_company_id,
@@ -19,20 +19,20 @@ class SolutionMatchCRUD(CRUDBase):
 
     def list_by_tenant(
         self, db: Session, client_company_id: str, *, limit: int = 50, offset: int = 0,
-        disposition: Optional[str] = None,
-    ) -> List[SolutionMatch]:
+        disposition: str | None = None,
+    ) -> list[SolutionMatch]:
         q = db.query(self.model).filter(self.model.client_company_id == client_company_id)
         if disposition:
             q = q.filter(self.model.disposition == disposition)
         return q.order_by(self.model.created_at.desc()).offset(offset).limit(limit).all()
 
-    def count_by_tenant(self, db: Session, client_company_id: str, *, disposition: Optional[str] = None) -> int:
+    def count_by_tenant(self, db: Session, client_company_id: str, *, disposition: str | None = None) -> int:
         q = db.query(self.model).filter(self.model.client_company_id == client_company_id)
         if disposition:
             q = q.filter(self.model.disposition == disposition)
         return q.count()
 
-    def create_record(self, db: Session, *, data: Dict[str, Any], client_company_id: str) -> SolutionMatch:
+    def create_record(self, db: Session, *, data: dict[str, Any], client_company_id: str) -> SolutionMatch:
         import uuid
         record = SolutionMatch(
             id=str(uuid.uuid4()),

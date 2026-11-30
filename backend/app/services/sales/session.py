@@ -7,11 +7,10 @@ No fabricated conversations or simulated customer interactions.
 """
 
 from datetime import datetime, timezone
-from typing import Any, Optional
 
 from sqlalchemy.orm import Session
 
-from app.crud import sales_opportunity_context, sales_preparation_session
+from app.crud import sales_preparation_session
 from app.services.sales.context import SALES_CONTEXT_POLICY_VERSION
 
 
@@ -83,7 +82,7 @@ def get_session_state(
     *,
     session_id: str,
     client_company_id: str,
-) -> Optional[dict]:
+) -> dict | None:
     """Retrieve session state. Returns None if not found or cross-tenant."""
     session = sales_preparation_session.get_by_id(
         db, id=session_id, client_company_id=client_company_id
@@ -109,7 +108,7 @@ def update_session_state(
     session_id: str,
     client_company_id: str,
     new_state: str,
-) -> Optional[dict]:
+) -> dict | None:
     """Update session state. Revoked sessions cannot be reactivated."""
     session = sales_preparation_session.get_by_id(
         db, id=session_id, client_company_id=client_company_id

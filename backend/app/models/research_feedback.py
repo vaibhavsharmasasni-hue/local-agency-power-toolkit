@@ -4,13 +4,11 @@ Stores structured human feedback on research quality. Append-only —
 historical decisions are never overwritten. Tenant-scoped.
 """
 
-from typing import Optional
-from datetime import datetime
 
-from sqlalchemy import String, ForeignKey, Text, Integer
+from sqlalchemy import ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.models.base import Base, UUIDPk, CreatedUtc
+from app.models.base import Base, CreatedUtc, UUIDPk
 
 
 class ResearchFeedback(Base):
@@ -38,17 +36,17 @@ class ResearchFeedback(Base):
     reviewer_id: Mapped[str] = mapped_column(String(36), nullable=False)
     reviewer_actor: Mapped[str] = mapped_column(String(255), nullable=False)
     feedback_reason: Mapped[str] = mapped_column(String(100), nullable=False)
-    feedback_reason_other: Mapped[Optional[str]] = mapped_column(
+    feedback_reason_other: Mapped[str | None] = mapped_column(
         String(255), nullable=True, default=None
     )
-    evidence_references: Mapped[Optional[str]] = mapped_column(
+    evidence_references: Mapped[str | None] = mapped_column(
         Text, nullable=True, default=None
     )  # JSON array of evidence IDs
     review_decision: Mapped[str] = mapped_column(String(50), nullable=False)
     policy_version: Mapped[str] = mapped_column(
         String(50), nullable=False, default="1.0"
     )
-    job_context: Mapped[Optional[str]] = mapped_column(
+    job_context: Mapped[str | None] = mapped_column(
         Text, nullable=True, default=None
     )  # JSON immutable snapshot of job context
     created_at: Mapped[CreatedUtc]

@@ -3,8 +3,7 @@
 Tenant-scoped. Append-only: feedback records are never overwritten.
 """
 
-from typing import Optional, List
-from datetime import datetime, timezone
+from datetime import datetime
 
 from sqlalchemy.orm import Session
 
@@ -25,9 +24,9 @@ class ResearchFeedbackCRUD(CRUDBase[ResearchFeedback, dict, dict]):
         feedback_reason: str,
         review_decision: str,
         policy_version: str = "1.0",
-        evidence_references: Optional[List[str]] = None,
-        feedback_reason_other: Optional[str] = None,
-        job_context: Optional[dict] = None,
+        evidence_references: list[str] | None = None,
+        feedback_reason_other: str | None = None,
+        job_context: dict | None = None,
     ) -> ResearchFeedback:
         import json
 
@@ -59,7 +58,7 @@ class ResearchFeedbackCRUD(CRUDBase[ResearchFeedback, dict, dict]):
         candidate_id: str,
         limit: int = 50,
         offset: int = 0,
-    ) -> List[ResearchFeedback]:
+    ) -> list[ResearchFeedback]:
         return (
             db.query(ResearchFeedback)
             .filter(
@@ -80,7 +79,7 @@ class ResearchFeedbackCRUD(CRUDBase[ResearchFeedback, dict, dict]):
         research_job_id: str,
         limit: int = 50,
         offset: int = 0,
-    ) -> List[ResearchFeedback]:
+    ) -> list[ResearchFeedback]:
         return (
             db.query(ResearchFeedback)
             .filter(
@@ -99,7 +98,7 @@ class ResearchFeedbackCRUD(CRUDBase[ResearchFeedback, dict, dict]):
         *,
         client_company_id: str,
         research_job_id: str,
-        feedback_reason: Optional[str] = None,
+        feedback_reason: str | None = None,
     ) -> int:
         query = db.query(ResearchFeedback).filter(
             ResearchFeedback.client_company_id == client_company_id,
@@ -114,8 +113,8 @@ class ResearchFeedbackCRUD(CRUDBase[ResearchFeedback, dict, dict]):
         db: Session,
         *,
         client_company_id: str,
-        since: Optional[datetime] = None,
-        until: Optional[datetime] = None,
+        since: datetime | None = None,
+        until: datetime | None = None,
     ) -> int:
         query = db.query(ResearchFeedback).filter(
             ResearchFeedback.client_company_id == client_company_id
@@ -133,7 +132,7 @@ class ResearchFeedbackCRUD(CRUDBase[ResearchFeedback, dict, dict]):
         client_company_id: str,
         limit: int = 50,
         offset: int = 0,
-    ) -> List[ResearchFeedback]:
+    ) -> list[ResearchFeedback]:
         return (
             db.query(ResearchFeedback)
             .filter(ResearchFeedback.client_company_id == client_company_id)

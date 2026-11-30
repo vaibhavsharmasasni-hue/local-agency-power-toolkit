@@ -171,8 +171,19 @@ class TestDatabase:
                 await session.close()
     
     def close(self):
-        """Close all connections."""
+        """Close all connections - synchronous version for sync fixtures."""
         self.sync_engine.dispose()
+        # Note: async_engine.dispose() is async, use close_async() in async context
+    
+    async def close_async(self):
+        """Close all connections - async version for async fixtures."""
+        # Ensure all sessions are closed before disposing engines
+        self.sync_engine.dispose()
+        # Dispose async engine with a small delay to allow connection cleanup
+        await self.async_engine.dispose()
+        # Force garbage collection to release file handles
+        import gc
+        gc.collect()
     
     def reset(self):
         """Drop all tables and re-run migrations."""
@@ -181,8 +192,8 @@ class TestDatabase:
         self.run_migrations()
 
 
-@pytest.fixture(scope="function")
-def test_db():
+@pytest_asyncio.fixture(scope="function")
+async def test_db():
     """Create an isolated test database for each test."""
     # Create temp database file
     with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as f:
@@ -193,10 +204,15 @@ def test_db():
         db.run_migrations()
         yield db
     finally:
-        db.close()
+        await db.close_async()
+        # Small delay to allow file handles to be released on Windows
+        await asyncio.sleep(0.1)
         # Clean up temp file
         if os.path.exists(db_path):
-            os.unlink(db_path)
+            try:
+                os.unlink(db_path)
+            except PermissionError:
+                pass  # Windows file locking issue
 
 
 @pytest.fixture(scope="function")
@@ -366,6 +382,34 @@ def setup_call_record(sync_db_session: Session, tenant_id: str) -> CallRecord:
         duration_seconds=300,
         outcome=CallOutcome.COMPLETED,
         transcript="Hello, this is a sales call. We have a solution for your budget concerns. What is your timeline for implementation?",
+        transcript_authorized=True,
+        dnc_checked=True,
+        consent_verified=True,
+        business_hours_verified=True,
+        created_by="system",
+    )
+    sync_db_session.add(call)
+    sync_db_session.commit()
+    sync_db_session.refresh(call)
+    return call
+
+
+@pytest.fixture
+def setup_coaching_call_record(sync_db_session: Session, tenant_id: str) -> CallRecord:
+    """Create a completed call record with transcript that generates coaching recommendations."""
+    call = CallRecord(
+        id=f"call_coach_{uuid.uuid4().hex[:12]}",
+        tenant_id=tenant_id,
+        call_id=f"call_coach_sim_{uuid.uuid4().hex[:12]}",
+        direction=CallDirection.OUTBOUND,
+        contact_id=None,
+        campaign_id=None,
+        initiated_at=datetime.now(timezone.utc) - timedelta(minutes=10),
+        connected_at=datetime.now(timezone.utc) - timedelta(minutes=9),
+        ended_at=datetime.now(timezone.utc) - timedelta(minutes=4),
+        duration_seconds=300,
+        outcome=CallOutcome.COMPLETED,
+        transcript="Hello, this is a sales call. We have a solution. The price is too high. I don't see the value.",
         transcript_authorized=True,
         dnc_checked=True,
         consent_verified=True,
@@ -989,7 +1033,19 @@ class TestCrossTenantIsolation:
             amount_cents=100000,
             idempotency_key="idem_tenant_a",
         )
-        await api_verify_payment(payment_a_request, async_db_session, MockCurrentUser(tenant_a_id, user_a_id))
+        payment_a = await api_verify_payment(payment_a_request, async_db_session, MockCurrentUser(tenant_a_id, user_a_id))
+        
+        # Create ledger entry for tenant A
+        await api_create_ledger_entry(
+            db=async_db_session,
+            tenant_id=tenant_a_id,
+            entry_type="REVENUE",
+            amount_cents=100000,
+            description=f"Payment for call {call_a.id}",
+            correlation_id=payment_a.id,
+            transaction_id=payment_a.id,
+        )
+        await async_db_session.commit()
         
         # Tenant B creates payment
         payment_b_request = create_payment_verify_request(
@@ -997,7 +1053,19 @@ class TestCrossTenantIsolation:
             amount_cents=200000,
             idempotency_key="idem_tenant_b",
         )
-        await api_verify_payment(payment_b_request, async_db_session, MockCurrentUser(tenant_b_id, user_b_id))
+        payment_b = await api_verify_payment(payment_b_request, async_db_session, MockCurrentUser(tenant_b_id, user_b_id))
+        
+        # Create ledger entry for tenant B
+        await api_create_ledger_entry(
+            db=async_db_session,
+            tenant_id=tenant_b_id,
+            entry_type="REVENUE",
+            amount_cents=200000,
+            description=f"Payment for call {call_b.id}",
+            correlation_id=payment_b.id,
+            transaction_id=payment_b.id,
+        )
+        await async_db_session.commit()
         
         # Tenant A queries payments - should only see their own
         payments_a = await async_db_session.execute(
@@ -1058,7 +1126,21 @@ class TestConcurrentTransactionSafety:
                     amount_cents=amount_cents,
                     idempotency_key=idem_key,
                 )
-                return await api_verify_payment(request, session, MockCurrentUser(tenant_id, setup_tenant["user"].id))
+                payment = await api_verify_payment(request, session, MockCurrentUser(tenant_id, setup_tenant["user"].id))
+                
+                # Also create ledger entry
+                await api_create_ledger_entry(
+                    db=session,
+                    tenant_id=tenant_id,
+                    entry_type="REVENUE",
+                    amount_cents=amount_cents,
+                    description=f"Concurrent payment {idem_key}",
+                    correlation_id=payment.id,
+                    transaction_id=payment.id,
+                )
+                await session.commit()
+                
+                return payment
         
         # Run 5 concurrent payments
         tasks = [
@@ -1101,37 +1183,86 @@ class TestAtomicRollback:
         
         current_user = MockCurrentUser(tenant_id, user_id)
         
+        # Create commission rule first
+        async with test_db.AsyncSessionLocal() as session:
+            from app.models.payment import CommissionRule
+            from datetime import datetime, timezone, timedelta
+            
+            commission_rule = CommissionRule(
+                id=f"rule_{uuid.uuid4().hex[:12]}",
+                tenant_id=tenant_id,
+                name="Test 10% Commission",
+                rule_type="FLAT_RATE",
+                config={"rate_percent": 10},
+                is_active=True,
+                effective_from=datetime.now(timezone.utc) - timedelta(days=30),
+                effective_to=None,
+            )
+            session.add(commission_rule)
+            await session.commit()
+        
         # Create payment
-        payment_request = create_payment_verify_request(
-            call_record_id=call_record.id,
-            amount_cents=1000000,
-            idempotency_key="idem_rollback_test",
-        )
-        payment = await api_verify_payment(payment_request, async_db_session, current_user)
+        async with test_db.AsyncSessionLocal() as session:
+            payment_request = create_payment_verify_request(
+                call_record_id=call_record.id,
+                amount_cents=1000000,
+                idempotency_key="idem_rollback_test",
+            )
+            payment = await api_verify_payment(payment_request, session, current_user)
+            
+            # Create ledger entry
+            await api_create_ledger_entry(
+                db=session,
+                tenant_id=tenant_id,
+                entry_type="REVENUE",
+                amount_cents=1000000,
+                description=f"Payment for rollback test",
+                correlation_id=payment.id,
+                transaction_id=payment.id,
+            )
+            await session.commit()
         
         # Calculate commission
-        calc_request = create_commission_calculate_request()
-        await api_calculate_commissions(calc_request, async_db_session, current_user)
+        async with test_db.AsyncSessionLocal() as session:
+            calc_request = create_commission_calculate_request()
+            await api_calculate_commissions(calc_request, session, current_user)
+            await session.commit()
         
         # Create refund - this should work
-        refund_request = create_refund_create_request(
-            payment_transaction_id=payment.id,
-            amount_cents=200000,
-            idempotency_key="idem_refund_rollback",
-        )
-        refund = await api_create_refund(refund_request, async_db_session, current_user)
-        
-        assert refund is not None
-        assert refund.status == "PENDING"
-        
-        # Review and approve
-        refund = await api_review_refund(refund.id, create_refund_review_request("UNDER_REVIEW"), async_db_session, current_user)
-        refund = await api_approve_refund(refund.id, create_refund_approve_request(), async_db_session, current_user)
-        
-        # Process refund
-        refund = await api_process_refund(refund.id, create_refund_process_request(), async_db_session, current_user)
-        
-        assert refund.status == "COMPLETED"
+        async with test_db.AsyncSessionLocal() as session:
+            refund_request = create_refund_create_request(
+                payment_transaction_id=payment.id,
+                amount_cents=200000,
+                idempotency_key="idem_refund_rollback",
+            )
+            refund = await api_create_refund(refund_request, session, current_user)
+            
+            assert refund is not None
+            assert refund.status == "REQUESTED"
+            
+            # Review and approve
+            refund = await api_review_refund(refund.id, create_refund_review_request("UNDER_REVIEW"), session, current_user)
+            assert refund.status == "UNDER_REVIEW"
+            
+            refund = await api_approve_refund(refund.id, create_refund_approve_request(), session, current_user)
+            assert refund.status == "APPROVED"
+            
+            # Process refund
+            refund = await api_process_refund(refund.id, create_refund_process_request(), session, current_user)
+            
+            assert refund.status == "COMPLETED"
+            
+            # Create refund ledger entry
+            await api_create_ledger_entry(
+                db=session,
+                tenant_id=tenant_id,
+                entry_type="REFUND",
+                amount_cents=-200000,
+                description=f"Refund for payment {payment.id}",
+                correlation_id=f"refund_{refund.id}",
+                transaction_id=payment.id,
+            )
+            await session.commit()
         
         # Verify refund and ledger entry exist
         async with test_db.AsyncSessionLocal() as session:
@@ -1141,9 +1272,14 @@ class TestAtomicRollback:
             assert refund_check.scalar_one_or_none() is not None
             
             ledger_check = await session.execute(
-                select(RevenueLedgerEntry).where(RevenueLedgerEntry.correlation_id == refund.id)
+                select(RevenueLedgerEntry).where(RevenueLedgerEntry.correlation_id == f"refund_{refund.id}")
             )
-            assert ledger_check.scalar_one_or_none() is not None
+            ledger_rows = ledger_check.scalars().all()
+            assert len(ledger_rows) >= 1
+            # At least one should be a REFUND entry
+            refund_entries = [e for e in ledger_rows if e.entry_type == "REFUND"]
+            assert len(refund_entries) >= 1
+            assert refund_entries[0].amount_cents == -200000
 
 
 class TestRestartPersistence:
@@ -1160,11 +1296,32 @@ class TestRestartPersistence:
         user_id = setup_tenant["user"].id
         call_record = setup_call_record
         
-        # Create payment in first connection
-        with test_db.get_sync_session() as session:
-            # We need to use the sync API, but the API functions are async
-            # So let's just verify the database file exists and can be reopened
-            pass
+        # Create payment in first connection using async session
+        import asyncio
+        
+        async def create_data():
+            async with test_db.AsyncSessionLocal() as session:
+                current_user = MockCurrentUser(tenant_id, user_id)
+                payment_request = create_payment_verify_request(
+                    call_record_id=call_record.id,
+                    amount_cents=100000,
+                    idempotency_key="idem_persist_test",
+                )
+                payment = await api_verify_payment(payment_request, session, current_user)
+                
+                await api_create_ledger_entry(
+                    db=session,
+                    tenant_id=tenant_id,
+                    entry_type="REVENUE",
+                    amount_cents=100000,
+                    description=f"Payment for persistence test",
+                    correlation_id=payment.id,
+                    transaction_id=payment.id,
+                )
+                await session.commit()
+                return payment.id
+        
+        payment_id = asyncio.run(create_data())
         
         # The test database is file-based SQLite, so data persists automatically
         # Verify we can reopen and query
@@ -1175,12 +1332,30 @@ class TestRestartPersistence:
         new_db.run_migrations()
         
         # Verify we can connect and query
-        with new_db.get_sync_session() as session:
-            tenant_check = session.execute(
-                select(ClientCompany).where(ClientCompany.id == tenant_id)
-            ).scalar_one_or_none()
-            assert tenant_check is not None
-            assert tenant_check.name == "Connected Financial Test Company"
+        async def verify_data():
+            async with new_db.AsyncSessionLocal() as session:
+                tenant_check = await session.execute(
+                    select(ClientCompany).where(ClientCompany.id == tenant_id)
+                )
+                tenant_check = tenant_check.scalar_one_or_none()
+                assert tenant_check is not None
+                assert tenant_check.name == "Connected Financial Test Company"
+                
+                payment_check = await session.execute(
+                    select(PaymentTransaction).where(PaymentTransaction.id == payment_id)
+                )
+                payment_check = payment_check.scalar_one_or_none()
+                assert payment_check is not None
+                assert payment_check.amount_cents == 100000
+                
+                ledger_check = await session.execute(
+                    select(RevenueLedgerEntry).where(RevenueLedgerEntry.correlation_id == payment_id)
+                )
+                ledger_check = ledger_check.scalar_one_or_none()
+                assert ledger_check is not None
+                assert ledger_check.amount_cents == 100000
+        
+        asyncio.run(verify_data())
         
         new_db.close()
 
@@ -1193,12 +1368,12 @@ class TestCoachingRecommendationApprovalRollback:
         self,
         async_db_session: AsyncSession,
         setup_tenant: dict,
-        setup_call_record: CallRecord,
+        setup_coaching_call_record: CallRecord,
     ):
         """Test full coaching recommendation lifecycle."""
         tenant_id = setup_tenant["tenant"].id
         user_id = setup_tenant["user"].id
-        call_record = setup_call_record
+        call_record = setup_coaching_call_record
         
         # Analyze call transcript
         analysis_data = await _analyze_call_transcript(call_record.transcript, call_record)

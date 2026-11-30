@@ -6,7 +6,6 @@ exclusions, required human approvals. Missing pricing remains UNKNOWN.
 No invented quotations or discounts. No payment or contract execution.
 """
 
-from typing import List
 
 SALES_COMMERCIAL_GUARDRAILS_POLICY_VERSION = "1.0"
 

@@ -16,7 +16,7 @@ never counted as MATCH. Small samples are flagged INSUFFICIENT_EVIDENCE.
 
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import Any
 
 from sqlalchemy.orm import Session
 
@@ -33,7 +33,7 @@ UNVERIFIED = "UNVERIFIED"
 MIN_SAMPLE_FOR_COMPARISON = 3
 
 
-def _norm(v: Optional[str]) -> str:
+def _norm(v: str | None) -> str:
     return (v or "").strip().lower()
 
 
@@ -64,8 +64,8 @@ def compute_segments(
     db: Session,
     *,
     client_company_id: str,
-    industry: Optional[str] = None,
-    geography: Optional[str] = None,
+    industry: str | None = None,
+    geography: str | None = None,
 ) -> list[dict[str, Any]]:
     """Compute observed segment intelligence from persisted candidates.
 
@@ -74,7 +74,7 @@ def compute_segments(
     """
     q = db.query(ResearchCandidate).filter(
         ResearchCandidate.client_company_id == client_company_id,
-        getattr(ResearchCandidate, "is_deleted") == False,  # noqa: E712
+        ResearchCandidate.is_deleted == False,
     )
     if industry:
         q = q.filter(ResearchCandidate.industry.ilike(f"%{industry}%"))
@@ -204,7 +204,7 @@ def compare_segments(segments: list[dict[str, Any]]) -> dict[str, Any]:
 
     # If multiple distinct jobs exist, cross-job comparison is not valid.
     if len(by_job) > 1:
-        incomparable_jobs = [f"job {jid[:8]}" for jid in by_job.keys()]
+        incomparable_jobs = [f"job {jid[:8]}" for jid in by_job]
         hypotheses.append(
             "Segments come from multiple research jobs / ICP snapshots and are "
             "NOT directly comparable. Cross-job fit percentages are not ranked "

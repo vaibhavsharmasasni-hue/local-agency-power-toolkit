@@ -9,9 +9,9 @@ deleted_at=now) instead of a hard DELETE.
 """
 
 from datetime import datetime, timezone
-from typing import Any, Generic, Optional, TypeVar
-from sqlalchemy import select, func
-from sqlalchemy.orm import Session, DeclarativeBase
+from typing import Any, Generic, TypeVar
+
+from sqlalchemy.orm import DeclarativeBase, Session
 
 ModelType = TypeVar("ModelType", bound=DeclarativeBase)
 CreateSchemaType = TypeVar("CreateSchemaType")
@@ -29,12 +29,12 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
     def _active_filter(self):
         """Return a filter expression excluding soft-deleted records."""
         if _has_column(self.model, "is_deleted"):
-            return self.model.is_deleted == False  # noqa: E712
+            return self.model.is_deleted == False
         return True
 
     def get(
         self, db: Session, id: str, client_company_id: str
-    ) -> Optional[ModelType]:
+    ) -> ModelType | None:
         return (
             db.query(self.model)
             .filter(
@@ -53,7 +53,7 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         limit: int = 50,
         offset: int = 0,
         order_by=None,
-        search: Optional[str] = None,
+        search: str | None = None,
     ) -> list[ModelType]:
         query = db.query(self.model).filter(
             self.model.client_company_id == client_company_id,
@@ -70,7 +70,7 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         db: Session,
         client_company_id: str,
         *,
-        search: Optional[str] = None,
+        search: str | None = None,
     ) -> int:
         query = db.query(self.model).filter(
             self.model.client_company_id == client_company_id,
@@ -85,8 +85,8 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         db: Session,
         *,
         obj_in: CreateSchemaType,
-        client_company_id: Optional[str] = None,
-        extra: Optional[dict[str, Any]] = None,
+        client_company_id: str | None = None,
+        extra: dict[str, Any] | None = None,
     ) -> ModelType:
         data = obj_in.model_dump(exclude_unset=True) if hasattr(obj_in, "model_dump") else dict(obj_in)
         if client_company_id is not None:
@@ -106,7 +106,7 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         id: str,
         client_company_id: str,
         obj_in: UpdateSchemaType,
-    ) -> Optional[ModelType]:
+    ) -> ModelType | None:
         db_obj = self.get(db, id=id, client_company_id=client_company_id)
         if db_obj is None:
             return None
@@ -119,7 +119,7 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
 
     def remove(
         self, db: Session, *, id: str, client_company_id: str
-    ) -> Optional[ModelType]:
+    ) -> ModelType | None:
         """Soft-delete: set is_deleted=True and deleted_at=now instead of hard DELETE."""
         db_obj = self.get(db, id=id, client_company_id=client_company_id)
         if db_obj is None:

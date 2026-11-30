@@ -4,12 +4,20 @@ Contacts are people associated with prospect companies. Each contact
 has an explicit outreach eligibility state that defaults to UNKNOWN.
 """
 
-from typing import Optional, TYPE_CHECKING
-from datetime import datetime, timezone
-from sqlalchemy import String, Text, ForeignKey, Boolean, UniqueConstraint, ForeignKeyConstraint, DateTime
+from datetime import datetime
+from typing import TYPE_CHECKING
+
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    ForeignKey,
+    ForeignKeyConstraint,
+    String,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.models.base import Base, UUIDPk, CreatedUtc, UpdatedUtc
+from app.models.base import Base, CreatedUtc, UpdatedUtc, UUIDPk
 
 if TYPE_CHECKING:
     from app.models.consent import ConsentRecord
@@ -40,10 +48,10 @@ class Contact(Base):
         index=True,
     )
     name: Mapped[str] = mapped_column(String(255), nullable=False)
-    job_title: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
-    email: Mapped[Optional[str]] = mapped_column(String(255), nullable=True, index=True)
-    phone: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
-    source: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+    job_title: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    email: Mapped[str | None] = mapped_column(String(255), nullable=True, index=True)
+    phone: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    source: Mapped[str | None] = mapped_column(String(100), nullable=True)
     verification_status: Mapped[str] = mapped_column(
         String(50), nullable=False, default="unverified"
     )
@@ -52,7 +60,7 @@ class Contact(Base):
     )
     is_suppressed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     is_deleted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
-    deleted_at: Mapped[Optional[datetime]] = mapped_column(
+    deleted_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
 

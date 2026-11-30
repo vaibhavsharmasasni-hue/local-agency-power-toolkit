@@ -1,7 +1,6 @@
 """Customer Discovery & Requirement Analysis API routes (Week 4, SE-03, Command 019-R3)."""
 
-import json
-from typing import Any, Optional
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
@@ -30,7 +29,7 @@ def list_discoveries(
     current_client_id: str = Depends(deps.get_current_client_id),
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
-    readiness: Optional[str] = Query(None),
+    readiness: str | None = Query(None),
 ):
     items = cd_crud.list_by_tenant(db, current_client_id, limit=limit, offset=offset, readiness=readiness)
     total = cd_crud.count_by_tenant(db, current_client_id, readiness=readiness)

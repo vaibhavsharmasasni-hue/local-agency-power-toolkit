@@ -1,6 +1,5 @@
 """CRUD operations for research jobs."""
 
-from typing import Optional
 from sqlalchemy.orm import Session
 
 from app.crud.base import CRUDBase
@@ -23,7 +22,7 @@ class CRUDResearchJob(CRUDBase[ResearchJob, ResearchJobCreate, ResearchJobUpdate
             .filter(
                 ResearchJob.client_company_id == client_company_id,
                 ResearchJob.research_status == research_status,
-                ResearchJob.is_deleted == False,  # noqa: E712
+                ResearchJob.is_deleted == False,
             )
             .offset(offset)
             .limit(limit)

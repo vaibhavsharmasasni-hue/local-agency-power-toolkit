@@ -7,12 +7,11 @@ In production, bootstrap_enabled must remain False and tenant creation is
 handled by a separate authenticated administrative process.
 """
 
-from uuid import uuid4
 
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.crud import client_company, audit_event
+from app.crud import audit_event, client_company
 from app.models.client_company import ClientCompany
 from app.schemas import AuditEventBase
 

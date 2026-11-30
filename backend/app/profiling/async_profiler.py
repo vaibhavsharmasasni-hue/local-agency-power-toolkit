@@ -4,14 +4,15 @@ Provides async-specific profiling including event loop analysis.
 """
 
 import asyncio
+import logging
 import time
 import uuid
-from typing import Dict, Any, List, Optional, Callable
+from collections.abc import Callable
+from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from contextlib import asynccontextmanager
 from functools import wraps
-import logging
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -22,17 +23,17 @@ class AsyncProfileResult:
     profile_id: str
     name: str
     start_time: datetime
-    end_time: Optional[datetime] = None
+    end_time: datetime | None = None
     duration_seconds: float = 0.0
     tasks_created: int = 0
     tasks_completed: int = 0
     tasks_pending: int = 0
     total_await_time: float = 0.0
     max_await_time: float = 0.0
-    await_counts: Dict[str, int] = field(default_factory=dict)
-    slow_awaits: List[Dict[str, Any]] = field(default_factory=list)
+    await_counts: dict[str, int] = field(default_factory=dict)
+    slow_awaits: list[dict[str, Any]] = field(default_factory=list)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "profile_id": self.profile_id,
             "name": self.name,
@@ -56,10 +57,10 @@ class AsyncProfiler:
 
     def __init__(self, slow_threshold: float = 0.1):
         self.slow_threshold = slow_threshold
-        self._profiles: Dict[str, AsyncProfileResult] = {}
-        self._active_profile: Optional[AsyncProfileResult] = None
+        self._profiles: dict[str, AsyncProfileResult] = {}
+        self._active_profile: AsyncProfileResult | None = None
         self._task_factory_original = None
-        self._await_hooks: List[Callable] = []
+        self._await_hooks: list[Callable] = []
 
     @asynccontextmanager
     async def profile(self, name: str = "async_profile"):
@@ -167,8 +168,8 @@ class EventLoopProfiler:
 
     def __init__(self):
         self._running = False
-        self._metrics: Dict[str, Any] = {}
-        self._task: Optional[asyncio.Task] = None
+        self._metrics: dict[str, Any] = {}
+        self._task: asyncio.Task | None = None
 
     async def start(self, interval: float = 1.0) -> None:
         """Start event loop profiling."""
@@ -180,7 +181,7 @@ class EventLoopProfiler:
         }
         self._task = asyncio.create_task(self._profile_loop(interval))
 
-    async def stop(self) -> Dict[str, Any]:
+    async def stop(self) -> dict[str, Any]:
         """Stop profiling and return metrics."""
         self._running = False
         if self._task:
@@ -225,7 +226,7 @@ class EventLoopProfiler:
             self._metrics["samples"].append(loop_metrics)
             await asyncio.sleep(interval)
 
-    def _compute_summary(self) -> Dict[str, Any]:
+    def _compute_summary(self) -> dict[str, Any]:
         """Compute summary statistics."""
         samples = self._metrics.get("samples", [])
         if not samples:
@@ -243,8 +244,8 @@ class EventLoopProfiler:
 
 
 # Global async profiler
-_async_profiler: Optional[AsyncProfiler] = None
-_event_loop_profiler: Optional[EventLoopProfiler] = None
+_async_profiler: AsyncProfiler | None = None
+_event_loop_profiler: EventLoopProfiler | None = None
 
 
 def get_async_profiler() -> AsyncProfiler:

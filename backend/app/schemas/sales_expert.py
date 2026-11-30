@@ -1,9 +1,9 @@
 """Pydantic schemas for AI Sales Expert (Week 4, SE-01, Command 019-R1)."""
 
 from datetime import datetime
-from typing import Optional, List, Dict, Any
-from pydantic import BaseModel, Field
+from typing import Any
 
+from pydantic import BaseModel, Field
 
 # ---------------------------------------------------------------------------
 # Sales readiness gate constants
@@ -38,13 +38,13 @@ class SalesOpportunityContextRead(BaseModel):
     client_company_id: str
     candidate_id: str
     research_job_id: str
-    crm_opportunity_reference: Optional[str] = None
+    crm_opportunity_reference: str | None = None
     brief_schema_version: str = "1.0"
-    research_priority: Optional[str] = None
+    research_priority: str | None = None
     company_name: str
     readiness_state: str
     authorization_level: str = "NOT_GRANTED"
-    context_snapshot: Optional[Dict[str, Any]] = None
+    context_snapshot: dict[str, Any] | None = None
     created_at: datetime
     updated_at: datetime
 
@@ -55,19 +55,19 @@ class SalesOpportunityContextRead(BaseModel):
 class SalesOpportunityContextCreate(BaseModel):
     candidate_id: str = Field(..., max_length=36)
     research_job_id: str = Field(..., max_length=36)
-    crm_opportunity_reference: Optional[str] = Field(None, max_length=255)
+    crm_opportunity_reference: str | None = Field(None, max_length=255)
     brief_schema_version: str = Field("1.0", max_length=50)
-    research_priority: Optional[str] = Field(None, max_length=50)
+    research_priority: str | None = Field(None, max_length=50)
     company_name: str = Field(..., max_length=255)
 
 
 class SalesOpportunityContextReadWithBrief(SalesOpportunityContextRead):
     """Extended read that includes the linked opportunity brief summary."""
-    opportunity_brief_disposition: Optional[str] = None
+    opportunity_brief_disposition: str | None = None
     observed_facts_count: int = 0
     hypotheses_count: int = 0
     missing_information_count: int = 0
-    blocking_factors: List[str] = Field(default_factory=list)
+    blocking_factors: list[str] = Field(default_factory=list)
 
 
 # ---------------------------------------------------------------------------
@@ -103,8 +103,8 @@ class SalesReadinessGate(BaseModel):
     research_job_id: str
     readiness_state: str  # One of SALES_READINESS_STATES
     authorization_level: str = "NOT_GRANTED"
-    blocking_reasons: List[str] = Field(default_factory=list)
-    missing_prerequisites: List[str] = Field(default_factory=list)
+    blocking_reasons: list[str] = Field(default_factory=list)
+    missing_prerequisites: list[str] = Field(default_factory=list)
     evidence_ids_preserved: bool = True
     human_review_completed: bool = False
     identity_conflict_unresolved: bool = False
@@ -124,21 +124,21 @@ class SalesOpportunityIntake(BaseModel):
     candidate_id: str
     research_job_id: str
     tenant_id: str
-    crm_opportunity_reference: Optional[str] = None
-    opportunity_brief_reference: Optional[str] = None
+    crm_opportunity_reference: str | None = None
+    opportunity_brief_reference: str | None = None
     brief_schema_version: str = "1.0"
-    research_priority: Optional[str] = None
+    research_priority: str | None = None
     company_name: str
-    company_intelligence: Optional[dict] = None
-    business_need_hypotheses: List[dict] = Field(default_factory=list)
-    buyer_role_hypotheses: List[dict] = Field(default_factory=list)
-    supporting_evidence_ids: List[str] = Field(default_factory=list)
-    contextual_evidence_ids: List[str] = Field(default_factory=list)
-    suggested_discovery_questions: List[str] = Field(default_factory=list)
-    missing_information: List[str] = Field(default_factory=list)
-    identity_limitations: List[str] = Field(default_factory=list)
-    screening_restrictions: List[str] = Field(default_factory=list)
-    human_review_status: Optional[str] = None
+    company_intelligence: dict | None = None
+    business_need_hypotheses: list[dict] = Field(default_factory=list)
+    buyer_role_hypotheses: list[dict] = Field(default_factory=list)
+    supporting_evidence_ids: list[str] = Field(default_factory=list)
+    contextual_evidence_ids: list[str] = Field(default_factory=list)
+    suggested_discovery_questions: list[str] = Field(default_factory=list)
+    missing_information: list[str] = Field(default_factory=list)
+    identity_limitations: list[str] = Field(default_factory=list)
+    screening_restrictions: list[str] = Field(default_factory=list)
+    human_review_status: str | None = None
     authorization_level: str = "NOT_GRANTED"
     readiness_state: str = "RESEARCH_CONTEXT_AVAILABLE"
     sales_policy_version: str = "1.0"
@@ -152,12 +152,12 @@ class SalesOpportunityIntake(BaseModel):
 class SalesCommercialGuardrails(BaseModel):
     """Internal contract for future sales policies. All fields default to
     UNKNOWN/NOT_AUTHORIZED — no invented pricing or commitments."""
-    approved_products_services: List[str] = Field(default_factory=list)
-    approved_claims: List[str] = Field(default_factory=list)
+    approved_products_services: list[str] = Field(default_factory=list)
+    approved_claims: list[str] = Field(default_factory=list)
     pricing_available: bool = False
     discount_authority: str = "NONE"  # NONE | LIMITED | FULL
-    commercial_exclusions: List[str] = Field(default_factory=list)
-    required_human_approvals: List[str] = Field(default_factory=list)
+    commercial_exclusions: list[str] = Field(default_factory=list)
+    required_human_approvals: list[str] = Field(default_factory=list)
     pricing_unknown: bool = True
     no_invented_quotations: bool = True
     no_invented_discounts: bool = True
@@ -171,14 +171,14 @@ class SalesCommercialGuardrails(BaseModel):
 # ---------------------------------------------------------------------------
 
 class PaginatedSalesOpportunityContext(BaseModel):
-    items: List[SalesOpportunityContextRead]
+    items: list[SalesOpportunityContextRead]
     total: int
     limit: int
     offset: int
 
 
 class PaginatedSalesPreparationSession(BaseModel):
-    items: List[SalesPreparationSessionRead]
+    items: list[SalesPreparationSessionRead]
     total: int
     limit: int
     offset: int

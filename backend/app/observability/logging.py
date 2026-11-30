@@ -5,19 +5,18 @@ Configures JSON logging with correlation IDs, log levels, and structured fields.
 
 import logging
 import sys
-import json
 import uuid
-from datetime import datetime
-from typing import Any, Dict, Optional
 from contextvars import ContextVar
+from datetime import datetime
+from typing import Any
+
 from pythonjsonlogger import jsonlogger
 
-
 # Context variables for correlation tracking
-correlation_id_var: ContextVar[Optional[str]] = ContextVar("correlation_id", default=None)
-request_id_var: ContextVar[Optional[str]] = ContextVar("request_id", default=None)
-user_id_var: ContextVar[Optional[str]] = ContextVar("user_id", default=None)
-tenant_id_var: ContextVar[Optional[str]] = ContextVar("tenant_id", default=None)
+correlation_id_var: ContextVar[str | None] = ContextVar("correlation_id", default=None)
+request_id_var: ContextVar[str | None] = ContextVar("request_id", default=None)
+user_id_var: ContextVar[str | None] = ContextVar("user_id", default=None)
+tenant_id_var: ContextVar[str | None] = ContextVar("tenant_id", default=None)
 
 
 class CorrelationFilter(logging.Filter):
@@ -34,7 +33,7 @@ class CorrelationFilter(logging.Filter):
 class StructuredFormatter(jsonlogger.JsonFormatter):
     """JSON formatter with standard fields."""
 
-    def add_fields(self, log_record: Dict[str, Any], record: logging.LogRecord, message_dict: Dict[str, Any]) -> None:
+    def add_fields(self, log_record: dict[str, Any], record: logging.LogRecord, message_dict: dict[str, Any]) -> None:
         super().add_fields(log_record, record, message_dict)
 
         # Standard fields
@@ -115,7 +114,7 @@ def get_logger(name: str) -> logging.Logger:
     return logging.getLogger(name)
 
 
-def set_correlation_id(correlation_id: Optional[str] = None) -> str:
+def set_correlation_id(correlation_id: str | None = None) -> str:
     """Set correlation ID for current context. Returns the ID."""
     if correlation_id is None:
         correlation_id = str(uuid.uuid4())
@@ -123,7 +122,7 @@ def set_correlation_id(correlation_id: Optional[str] = None) -> str:
     return correlation_id
 
 
-def set_request_id(request_id: Optional[str] = None) -> str:
+def set_request_id(request_id: str | None = None) -> str:
     """Set request ID for current context. Returns the ID."""
     if request_id is None:
         request_id = str(uuid.uuid4())
@@ -150,10 +149,10 @@ class LogContext:
 
     def __init__(
         self,
-        correlation_id: Optional[str] = None,
-        request_id: Optional[str] = None,
-        user_id: Optional[str] = None,
-        tenant_id: Optional[str] = None,
+        correlation_id: str | None = None,
+        request_id: str | None = None,
+        user_id: str | None = None,
+        tenant_id: str | None = None,
         **extra_fields: Any
     ):
         self.correlation_id = correlation_id

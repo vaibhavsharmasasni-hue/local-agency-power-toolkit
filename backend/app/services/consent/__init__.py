@@ -5,9 +5,9 @@ Centralized deny-by-default communication permission engine.
 No regulatory compliance claims - technical controls only.
 """
 
-from .authorization import ConsentAuthorizationService, AuthorizationResult
+from .authorization import AuthorizationResult, ConsentAuthorizationService
 
 __all__ = [
-    "ConsentAuthorizationService",
     "AuthorizationResult",
+    "ConsentAuthorizationService",
 ]

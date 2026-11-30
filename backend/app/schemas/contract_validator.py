@@ -28,9 +28,8 @@ from __future__ import annotations
 import importlib
 import inspect
 import json
-import sys
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any
 
 from fastapi import APIRouter
 from pydantic import BaseModel
@@ -141,24 +140,24 @@ class ContractIssue:
     dimension: str
     severity: str  # "error", "warning", "info"
     message: str
-    details: Optional[Dict[str, Any]] = None
+    details: dict[str, Any] | None = None
 
 
 @dataclass
 class ContractReport:
     workspace: str
     module: str
-    endpoints: List[Dict[str, Any]]
-    issues: List[ContractIssue] = field(default_factory=list)
+    endpoints: list[dict[str, Any]]
+    issues: list[ContractIssue] = field(default_factory=list)
 
 
 def _is_pydantic_model(obj: Any) -> bool:
     return isinstance(obj, type) and issubclass(obj, BaseModel) and obj is not BaseModel
 
 
-def _extract_model_fields(model: type[BaseModel]) -> Dict[str, Dict[str, Any]]:
+def _extract_model_fields(model: type[BaseModel]) -> dict[str, dict[str, Any]]:
     """Extract field name -> {type, required, default, nested} from a Pydantic model."""
-    fields: Dict[str, Dict[str, Any]] = {}
+    fields: dict[str, dict[str, Any]] = {}
     for name, field_info in model.model_fields.items():
         annotation = field_info.annotation
         required = field_info.is_required()
@@ -172,8 +171,8 @@ def _extract_model_fields(model: type[BaseModel]) -> Dict[str, Dict[str, Any]]:
         elif hasattr(annotation, "__origin__"):
             origin = annotation.__origin__
             args = getattr(annotation, "__args__", ())
-            if origin in (list, List, dict, Dict) and args:
-                inner_arg = args[0] if origin in (list, List) else args[1]
+            if origin in (list, list, dict, dict) and args:
+                inner_arg = args[0] if origin in (list, list) else args[1]
                 if _is_pydantic_model(inner_arg):
                     nested = True
                     inner_type = inner_arg.__name__
@@ -187,9 +186,9 @@ def _extract_model_fields(model: type[BaseModel]) -> Dict[str, Dict[str, Any]]:
     return fields
 
 
-def _extract_endpoints(router: APIRouter) -> List[Dict[str, Any]]:
+def _extract_endpoints(router: APIRouter) -> list[dict[str, Any]]:
     """Extract endpoint info from a FastAPI router."""
-    endpoints: List[Dict[str, Any]] = []
+    endpoints: list[dict[str, Any]] = []
     for route in router.routes:
         if not hasattr(route, "endpoint"):
             continue
@@ -197,10 +196,10 @@ def _extract_endpoints(router: APIRouter) -> List[Dict[str, Any]]:
         if not inspect.isfunction(endpoint_func):
             continue
         sig = inspect.signature(endpoint_func)
-        deps: List[str] = []
-        body_params: List[str] = []
-        path_params: List[str] = []
-        query_params: List[str] = []
+        deps: list[str] = []
+        body_params: list[str] = []
+        path_params: list[str] = []
+        query_params: list[str] = []
         for pname, p in sig.parameters.items():
             if pname in ("db", "request", "response"):
                 continue
@@ -235,7 +234,7 @@ def _extract_endpoints(router: APIRouter) -> List[Dict[str, Any]]:
 
 
 def _check_required_fields(
-    endpoint: Dict[str, Any],
+    endpoint: dict[str, Any],
     report: ContractReport,
 ) -> None:
     """Check that create/update endpoints have required fields in body params."""
@@ -269,7 +268,7 @@ def _check_required_fields(
 
 
 def _check_nested_payloads(
-    endpoint: Dict[str, Any],
+    endpoint: dict[str, Any],
     report: ContractReport,
 ) -> None:
     """Check nested payload structures in body params."""
@@ -295,7 +294,7 @@ def _check_nested_payloads(
 
 
 def _check_field_names_and_types(
-    endpoint: Dict[str, Any],
+    endpoint: dict[str, Any],
     report: ContractReport,
 ) -> None:
     """Check field names and data types consistency between request and response."""
@@ -322,7 +321,7 @@ def _check_field_names_and_types(
 
 
 def _check_response_mapping(
-    endpoint: Dict[str, Any],
+    endpoint: dict[str, Any],
     report: ContractReport,
 ) -> None:
     """Check that response_model matches the actual return annotation."""
@@ -343,7 +342,7 @@ def _check_response_mapping(
 
 
 def _check_opportunity_id_propagation(
-    endpoint: Dict[str, Any],
+    endpoint: dict[str, Any],
     report: ContractReport,
 ) -> None:
     """Check that opportunity-related endpoints propagate opportunity IDs."""
@@ -354,7 +353,7 @@ def _check_opportunity_id_propagation(
     sig = inspect.signature(func)
 
     # Collect opportunity ID fields from path params and body model fields
-    opp_id_fields: Set[str] = set(path_params)
+    opp_id_fields: set[str] = set(path_params)
 
     # Check body model fields for opportunity ID fields
     for pname, p in sig.parameters.items():
@@ -406,7 +405,7 @@ def _check_opportunity_id_propagation(
 
 
 def _check_auth_and_permissions(
-    endpoint: Dict[str, Any],
+    endpoint: dict[str, Any],
     report: ContractReport,
 ) -> None:
     """Check that mutating endpoints have proper auth and CSRF deps."""
@@ -452,7 +451,7 @@ def _check_auth_and_permissions(
             endpoint=name,
             dimension="auth_permissions",
             severity="warning",
-            message=f"Mutating endpoint missing review_permission dependency",
+            message="Mutating endpoint missing review_permission dependency",
             details={"dependencies": list(dep_names)},
         ))
 
@@ -499,16 +498,16 @@ def validate_workspace(module_name: str) -> ContractReport:
     return report
 
 
-def validate_all_workspaces() -> List[ContractReport]:
+def validate_all_workspaces() -> list[ContractReport]:
     """Validate all Sales Expert workspaces and core CRM endpoints."""
-    reports: List[ContractReport] = []
+    reports: list[ContractReport] = []
     for module_name in WORKSPACE_MODULES:
         report = validate_workspace(module_name)
         reports.append(report)
     return reports
 
 
-def print_report(reports: List[ContractReport]) -> None:
+def print_report(reports: list[ContractReport]) -> None:
     """Print a formatted validation report."""
     print("=" * 80)
     print("SALES EXPERT CONTRACT VALIDATION REPORT")
@@ -545,12 +544,12 @@ def print_report(reports: List[ContractReport]) -> None:
     print("=" * 80)
 
 
-def fix_mismatches() -> List[str]:
+def fix_mismatches() -> list[str]:
     """Fix confirmed mismatches found during validation.
 
     Returns a list of fixes applied.
     """
-    fixes: List[str] = []
+    fixes: list[str] = []
 
     # Fix 1: client_companies.py - update_client_company missing tenant scoping
     # Added current_client_id = Depends(deps.get_current_client_id) and

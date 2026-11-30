@@ -4,12 +4,13 @@ Provides comprehensive health checking for all system components.
 """
 
 import asyncio
-import time
-from typing import Dict, Any, List, Optional, Callable, Awaitable
-from dataclasses import dataclass, field
-from enum import Enum
-from datetime import datetime, timezone
 import logging
+import time
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from enum import Enum
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -28,11 +29,11 @@ class HealthCheckResult:
     name: str
     status: HealthStatus
     message: str = ""
-    details: Dict[str, Any] = field(default_factory=dict)
+    details: dict[str, Any] = field(default_factory=dict)
     duration_ms: float = 0.0
     timestamp: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "name": self.name,
             "status": self.status.value,
@@ -47,7 +48,7 @@ class HealthCheckResult:
 class SystemHealth:
     """Overall system health status."""
     status: HealthStatus
-    checks: List[HealthCheckResult]
+    checks: list[HealthCheckResult]
     version: str = "1.0.0"
     uptime_seconds: float = 0.0
 
@@ -55,7 +56,7 @@ class SystemHealth:
     def is_healthy(self) -> bool:
         return self.status == HealthStatus.HEALTHY
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "status": self.status.value,
             "version": self.version,
@@ -81,7 +82,7 @@ class HealthCheck:
             duration = (time.perf_counter() - start) * 1000
             result.duration_ms = duration
             return result
-        except asyncio.TimeoutError:
+        except TimeoutError:
             duration = (time.perf_counter() - start) * 1000
             return HealthCheckResult(
                 name=self.name,
@@ -94,7 +95,7 @@ class HealthCheck:
             return HealthCheckResult(
                 name=self.name,
                 status=HealthStatus.UNHEALTHY,
-                message=f"Health check failed: {str(e)}",
+                message=f"Health check failed: {e!s}",
                 duration_ms=duration,
             )
 
@@ -126,7 +127,7 @@ class DatabaseHealthCheck(HealthCheck):
             return HealthCheckResult(
                 name=self.name,
                 status=HealthStatus.UNHEALTHY,
-                message=f"Database connection failed: {str(e)}",
+                message=f"Database connection failed: {e!s}",
             )
 
         return HealthCheckResult(
@@ -168,7 +169,7 @@ class RedisHealthCheck(HealthCheck):
             return HealthCheckResult(
                 name=self.name,
                 status=HealthStatus.UNHEALTHY,
-                message=f"Redis connection failed: {str(e)}",
+                message=f"Redis connection failed: {e!s}",
             )
 
 
@@ -210,7 +211,7 @@ class HTTPHealthCheck(HealthCheck):
             return HealthCheckResult(
                 name=self.name,
                 status=HealthStatus.UNHEALTHY,
-                message=f"HTTP check failed: {str(e)}",
+                message=f"HTTP check failed: {e!s}",
             )
 
 
@@ -261,7 +262,7 @@ class DiskSpaceHealthCheck(HealthCheck):
             return HealthCheckResult(
                 name=self.name,
                 status=HealthStatus.UNHEALTHY,
-                message=f"Disk check failed: {str(e)}",
+                message=f"Disk check failed: {e!s}",
             )
 
 
@@ -315,7 +316,7 @@ class MemoryHealthCheck(HealthCheck):
             return HealthCheckResult(
                 name=self.name,
                 status=HealthStatus.UNHEALTHY,
-                message=f"Memory check failed: {str(e)}",
+                message=f"Memory check failed: {e!s}",
             )
 
 
@@ -329,8 +330,8 @@ class SchedulerHealthCheck(HealthCheck):
     async def _check(self) -> HealthCheckResult:
         try:
             async for session in self.get_session_func():
-                from sqlalchemy import select, func
-                from backend.app.models.scheduler import ScheduledJob, JobStatus
+                from backend.app.models.scheduler import JobStatus, ScheduledJob
+                from sqlalchemy import func, select
 
                 # Check for stuck jobs
                 stuck_result = await session.execute(
@@ -390,7 +391,7 @@ class SchedulerHealthCheck(HealthCheck):
             return HealthCheckResult(
                 name=self.name,
                 status=HealthStatus.UNHEALTHY,
-                message=f"Scheduler check failed: {str(e)}",
+                message=f"Scheduler check failed: {e!s}",
             )
 
 
@@ -401,9 +402,9 @@ class HealthChecker:
 
     def __init__(self, version: str = "1.0.0"):
         self.version = version
-        self._checks: List[HealthCheck] = []
+        self._checks: list[HealthCheck] = []
         self._start_time = time.time()
-        self._last_result: Optional[SystemHealth] = None
+        self._last_result: SystemHealth | None = None
 
     def add_check(self, check: HealthCheck) -> None:
         """Add a health check."""
@@ -463,13 +464,13 @@ class HealthChecker:
         """Readiness probe - all checks."""
         return await self.run_checks(include_non_critical=True)
 
-    def get_cached_result(self) -> Optional[SystemHealth]:
+    def get_cached_result(self) -> SystemHealth | None:
         """Get the last health check result."""
         return self._last_result
 
 
 # Global health checker
-_health_checker: Optional[HealthChecker] = None
+_health_checker: HealthChecker | None = None
 
 
 def get_health_checker() -> HealthChecker:

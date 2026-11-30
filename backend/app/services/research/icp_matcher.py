@@ -28,7 +28,7 @@ intent, employee counts, revenue, or outreach eligibility.
 
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import Any
 
 MATCH = "MATCH"
 MISMATCH = "MISMATCH"
@@ -48,15 +48,15 @@ DEFAULT_REQUIRED = {"industry", "geography"}
 VALID_REQUIRED = {"industry", "geography", "size", "business_activity", "positive_fit"}
 
 
-def _norm(v: Optional[str]) -> str:
+def _norm(v: str | None) -> str:
     return (v or "").strip().lower()
 
 
-def _ci_contains(haystack: Optional[str], needle: str) -> bool:
+def _ci_contains(haystack: str | None, needle: str) -> bool:
     return _norm(needle) in _norm(haystack) if needle else True
 
 
-def _assess_list_condition(target: list[str], candidate_value: Optional[str]) -> str:
+def _assess_list_condition(target: list[str], candidate_value: str | None) -> str:
     if not target:
         return UNKNOWN
     if not candidate_value:
@@ -80,7 +80,7 @@ def _assess_positive_fit(target: list[str], candidate_blob: str) -> str:
     return MISMATCH
 
 
-def _assess_exclusion(target: list[str], candidate_blob: str, industry: Optional[str]) -> tuple[str, list[str]]:
+def _assess_exclusion(target: list[str], candidate_blob: str, industry: str | None) -> tuple[str, list[str]]:
     """Return (clearance, detected_exclusions).
 
     - No negative criteria -> CLEAR (nothing to exclude).
@@ -111,7 +111,7 @@ def _derive_decision(fit: str, clearance: str) -> str:
 
 def assess_candidate(
     candidate: dict[str, Any],
-    snapshot: Optional[dict[str, Any]],
+    snapshot: dict[str, Any] | None,
 ) -> dict[str, Any]:
     """Assess a candidate against an ICP snapshot. Returns an explainable dict."""
     if not snapshot:

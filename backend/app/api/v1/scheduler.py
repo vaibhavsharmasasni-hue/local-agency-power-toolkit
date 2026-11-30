@@ -1,18 +1,23 @@
 """Scheduler management API routes — SIMULATION_ONLY."""
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
-from pydantic import BaseModel, Field
-from typing import Optional, List
 import uuid
 from datetime import datetime, timezone
 
-from app.database_async import get_db_session
+from fastapi import APIRouter, Depends, HTTPException, Request, status
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.api.deps import get_current_user
-from app.models.scheduler import ScheduledCallJob as ScheduledJob, JobStatus, JobPriority
-from app.services.consent.authorization import ConsentAuthorizationService, CommunicationPurpose, CommunicationChannel
 from app.core.rate_limit import limiter
+from app.database_async import get_db_session
+from app.models.scheduler import JobStatus
+from app.models.scheduler import ScheduledCallJob as ScheduledJob
+from app.services.consent.authorization import (
+    CommunicationChannel,
+    CommunicationPurpose,
+    ConsentAuthorizationService,
+)
 
 router = APIRouter(prefix="/scheduler", tags=["scheduler"])
 
@@ -21,14 +26,14 @@ class ScheduledJobResponse(BaseModel):
     id: str
     job_type: str
     campaign_id: str
-    contact_id: Optional[str]
+    contact_id: str | None
     payload: dict
     priority: int
-    scheduled_at: Optional[str] = None
+    scheduled_at: str | None = None
     status: str
-    created_at: Optional[str] = None
-    started_at: Optional[str] = None
-    completed_at: Optional[str] = None
+    created_at: str | None = None
+    started_at: str | None = None
+    completed_at: str | None = None
     attempt_count: int = 0
     retry_count: int = 0
 
@@ -36,12 +41,12 @@ class ScheduledJobResponse(BaseModel):
 class ScheduledJobCreate(BaseModel):
     job_type: str = Field(..., pattern="^(OUTBOUND_CALL|TEST|FAILING_TEST)$")
     campaign_id: str
-    contact_id: Optional[str] = None
+    contact_id: str | None = None
     payload: dict = Field(default_factory=dict)
     priority: int = Field(100, ge=1, le=1000)
-    scheduled_at: Optional[str] = None
-    timezone: Optional[str] = None
-    idempotency_key: Optional[str] = None
+    scheduled_at: str | None = None
+    timezone: str | None = None
+    idempotency_key: str | None = None
     max_retries: int = Field(3, ge=0, le=10)
     retry_backoff_seconds: int = Field(60, ge=1, le=3600)
 
@@ -103,10 +108,10 @@ async def create_scheduled_job(
             except Exception:
                 # Fallback to UTC if timezone conversion fails
                 if scheduled_at.tzinfo is None:
-                    scheduled_at = scheduled_at.replace(tzinfo=timezone.utc)
-                scheduled_at = scheduled_at.astimezone(timezone.utc).replace(tzinfo=None)
+                    scheduled_at = scheduled_at.replace(tzinfo=UTC)
+                scheduled_at = scheduled_at.astimezone(UTC).replace(tzinfo=None)
         elif scheduled_at.tzinfo is None:
-            scheduled_at = scheduled_at.replace(tzinfo=timezone.utc)
+            scheduled_at = scheduled_at.replace(tzinfo=UTC)
     else:
         scheduled_at = datetime.now(timezone.utc)
 
@@ -205,11 +210,11 @@ async def create_scheduled_job(
     )
 
 
-@router.get("/jobs", response_model=List[ScheduledJobResponse])
+@router.get("/jobs", response_model=list[ScheduledJobResponse])
 async def list_scheduled_jobs(
-    campaign_id: Optional[str] = None,
-    status_filter: Optional[str] = None,
-    job_type: Optional[str] = None,
+    campaign_id: str | None = None,
+    status_filter: str | None = None,
+    job_type: str | None = None,
     limit: int = 50,
     offset: int = 0,
     db: AsyncSession = Depends(get_db_session),

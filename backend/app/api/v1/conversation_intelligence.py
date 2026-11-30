@@ -1,19 +1,20 @@
 """Conversation Intelligence API routes (Week 4, SE-05, Command 019-R5)."""
 
 import json
-from typing import Any, Optional
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.api import deps
-from app.crud import conversation_session as cs_crud, conversation_turn as ct_crud
+from app.crud import conversation_session as cs_crud
+from app.crud import conversation_turn as ct_crud
 from app.schemas.conversation_intelligence import (
+    ConversationResponseProposal,
     ConversationSessionCreate,
     ConversationSessionRead,
     ConversationTurnCreate,
     ConversationTurnRead,
-    ConversationResponseProposal,
     PaginatedConversationSession,
 )
 from app.services import conversation_intelligence as ci_svc

@@ -5,13 +5,12 @@ bcrypt hashes — never plaintext. Accounts are created via a trusted CLI
 enrollment procedure; no default users are seeded.
 """
 
-from typing import Optional
 from datetime import datetime
 
-from sqlalchemy import String, ForeignKey, UniqueConstraint, Boolean, Integer
+from sqlalchemy import Boolean, ForeignKey, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.models.base import Base, UUIDPk, CreatedUtc, UpdatedUtc
+from app.models.base import Base, CreatedUtc, UUIDPk
 
 
 class ReviewerAccount(Base):
@@ -35,7 +34,7 @@ class ReviewerAccount(Base):
         Boolean, nullable=False, default=True
     )
     created_at: Mapped[CreatedUtc]
-    updated_at: Mapped[Optional[datetime]] = mapped_column(
+    updated_at: Mapped[datetime | None] = mapped_column(
         nullable=True, default=None
     )
 

@@ -5,7 +5,7 @@ verification. A company mentioned on a website is not automatically
 VERIFIED — explicit identity evidence is required.
 """
 
-from typing import Any, Optional
+from typing import Any
 
 
 class IdentityVerifier:
@@ -60,7 +60,7 @@ class IdentityVerifier:
 
     def evaluate_source_credibility(
         self,
-        source_classification: Optional[str],
+        source_classification: str | None,
     ) -> str:
         """Evaluate source credibility separately from identity verification.
 

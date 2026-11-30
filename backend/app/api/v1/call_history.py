@@ -6,17 +6,18 @@ Tenant-scoped. Protects sensitive information.
 
 from __future__ import annotations
 
-from typing import Any, Optional
 import uuid
+from typing import Any
+
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
-from pydantic import BaseModel, Field
-from sqlalchemy import select, func, or_
+from pydantic import BaseModel
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_user
 from app.core.rate_limit import limiter
 from app.database_async import get_db_session
-from app.models.call_history import CallRecord, CallDirection, CallOutcome
+from app.models.call_history import CallDirection, CallOutcome, CallRecord
 
 router = APIRouter(prefix="/call-history", tags=["call-history"])
 
@@ -26,19 +27,19 @@ class CallRecordResponse(BaseModel):
     tenant_id: str
     direction: str
     call_id: str
-    provider_event_id: Optional[str] = None
-    contact_id: Optional[str] = None
-    campaign_id: Optional[str] = None
-    opportunity_id: Optional[str] = None
-    consent_record_id: Optional[str] = None
-    escalation_id: Optional[str] = None
-    follow_up_id: Optional[str] = None
-    initiated_at: Optional[str] = None
-    connected_at: Optional[str] = None
-    ended_at: Optional[str] = None
-    duration_seconds: Optional[int] = None
+    provider_event_id: str | None = None
+    contact_id: str | None = None
+    campaign_id: str | None = None
+    opportunity_id: str | None = None
+    consent_record_id: str | None = None
+    escalation_id: str | None = None
+    follow_up_id: str | None = None
+    initiated_at: str | None = None
+    connected_at: str | None = None
+    ended_at: str | None = None
+    duration_seconds: int | None = None
     outcome: str
-    disposition_notes: Optional[str] = None
+    disposition_notes: str | None = None
     transcript_authorized: bool = False
     dnc_checked: bool
     consent_verified: bool
@@ -56,20 +57,20 @@ class CallRecordListResponse(BaseModel):
 class CallRecordCreate(BaseModel):
     direction: CallDirection
     call_id: str
-    provider_event_id: Optional[str] = None
-    contact_id: Optional[str] = None
-    campaign_id: Optional[str] = None
-    opportunity_id: Optional[str] = None
-    consent_record_id: Optional[str] = None
-    escalation_id: Optional[str] = None
-    follow_up_id: Optional[str] = None
-    initiated_at: Optional[str] = None
-    connected_at: Optional[str] = None
-    ended_at: Optional[str] = None
-    duration_seconds: Optional[int] = None
+    provider_event_id: str | None = None
+    contact_id: str | None = None
+    campaign_id: str | None = None
+    opportunity_id: str | None = None
+    consent_record_id: str | None = None
+    escalation_id: str | None = None
+    follow_up_id: str | None = None
+    initiated_at: str | None = None
+    connected_at: str | None = None
+    ended_at: str | None = None
+    duration_seconds: int | None = None
     outcome: CallOutcome = CallOutcome.UNKNOWN
-    disposition_notes: Optional[str] = None
-    transcript: Optional[str] = None
+    disposition_notes: str | None = None
+    transcript: str | None = None
     transcript_authorized: bool = False
     dnc_checked: bool = False
     consent_verified: bool = False
@@ -106,7 +107,6 @@ async def create_call_record(
             detail=f"Call record {payload.call_id} already exists",
         )
 
-    import json
     record = CallRecord(
         id=str(uuid.uuid4()),
         tenant_id=tenant_id,
@@ -148,10 +148,10 @@ async def create_call_record(
 @limiter.limit("60/minute")
 async def list_call_records(
     request: Request,
-    direction: Optional[CallDirection] = Query(None),
-    outcome: Optional[CallOutcome] = Query(None),
-    contact_id: Optional[str] = Query(None),
-    campaign_id: Optional[str] = Query(None),
+    direction: CallDirection | None = Query(None),
+    outcome: CallOutcome | None = Query(None),
+    contact_id: str | None = Query(None),
+    campaign_id: str | None = Query(None),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(get_db_session),

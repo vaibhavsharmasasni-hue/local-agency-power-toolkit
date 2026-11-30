@@ -6,22 +6,21 @@ All campaigns are SIMULATION_ONLY by default and design.
 No live activation permitted.
 """
 
+import json
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Optional, List
-import json
 
-from sqlalchemy import select, func
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.campaign import (
-    Campaign,
-    CampaignStatus,
-    CampaignMode,
     CallingPreference,
-    PriorityRule,
-    EscalationPolicy,
+    Campaign,
+    CampaignMode,
     CampaignSchedule,
+    CampaignStatus,
+    EscalationPolicy,
+    PriorityRule,
 )
 from app.models.client_company import ClientCompany
 
@@ -30,23 +29,23 @@ from app.models.client_company import ClientCompany
 class CampaignConfig:
     """Campaign configuration data for creation/update."""
     name: str
-    description: Optional[str]
+    description: str | None
     purpose: str
     client_company_id: str
-    approved_opportunity_cohort: Optional[List[str]] = None
+    approved_opportunity_cohort: list[str] | None = None
 
     # Mode - always SIMULATION_ONLY
     mode: CampaignMode = CampaignMode.SIMULATION_ONLY
 
     # Calling preferences
     calling_preference: CallingPreference = CallingPreference.BUSINESS_HOURS
-    custom_window_start: Optional[str] = None
-    custom_window_end: Optional[str] = None
+    custom_window_start: str | None = None
+    custom_window_end: str | None = None
     timezone: str = "UTC"
 
     # Language
     primary_language: str = "en"
-    supported_languages: Optional[List[str]] = None
+    supported_languages: list[str] | None = None
 
     # Priority and scheduling
     priority_rule: PriorityRule = PriorityRule.SCORE_DESC
@@ -55,10 +54,10 @@ class CampaignConfig:
 
     # Escalation
     escalation_policy: EscalationPolicy = EscalationPolicy.QUEUE_FOR_REVIEW
-    escalation_contact_ids: Optional[List[str]] = None
+    escalation_contact_ids: list[str] | None = None
 
     # Budget (simulation only)
-    budget_limit: Optional[float] = None
+    budget_limit: float | None = None
     budget_currency: str = "INR"
 
     # Approval
@@ -69,7 +68,7 @@ class CampaignConfig:
 class CampaignResult:
     """Result of a campaign operation."""
     success: bool
-    campaign: Optional[Campaign] = None
+    campaign: Campaign | None = None
     message: str = ""
     errors: list[str] = None
 
@@ -205,7 +204,7 @@ class CampaignConfigurationService:
             return CampaignResult(success=False, message="Campaign not found")
 
         if campaign.status != CampaignStatus.PENDING_APPROVAL:
-            return CampaignResult(success=False, message=f"Campaign not in PENDING_APPROVAL status")
+            return CampaignResult(success=False, message="Campaign not in PENDING_APPROVAL status")
 
         # Double-check SIMULATION_ONLY
         if campaign.mode != CampaignMode.SIMULATION_ONLY:
@@ -293,14 +292,14 @@ class CampaignConfigurationService:
 
         return CampaignResult(success=True, campaign=campaign, message=f"Emergency stop activated, {cancelled_count} jobs cancelled")
 
-    async def get_campaign(self, campaign_id: str) -> Optional[Campaign]:
+    async def get_campaign(self, campaign_id: str) -> Campaign | None:
         """Get campaign by ID."""
         return await self._get_campaign(campaign_id)
 
     async def list_campaigns(
         self,
-        status: Optional[CampaignStatus] = None,
-        client_company_id: Optional[str] = None,
+        status: CampaignStatus | None = None,
+        client_company_id: str | None = None,
         limit: int = 50,
         offset: int = 0,
     ) -> list[Campaign]:
@@ -348,7 +347,7 @@ class CampaignConfigurationService:
 
     # Private helpers
 
-    async def _get_campaign(self, campaign_id: str) -> Optional[Campaign]:
+    async def _get_campaign(self, campaign_id: str) -> Campaign | None:
         result = await self.session.execute(
             select(Campaign).where(
                 Campaign.id == campaign_id,
@@ -357,7 +356,7 @@ class CampaignConfigurationService:
         )
         return result.scalar_one_or_none()
 
-    async def _get_campaign_by_name(self, name: str) -> Optional[Campaign]:
+    async def _get_campaign_by_name(self, name: str) -> Campaign | None:
         result = await self.session.execute(
             select(Campaign).where(
                 Campaign.tenant_id == self.tenant_id,
@@ -366,7 +365,7 @@ class CampaignConfigurationService:
         )
         return result.scalar_one_or_none()
 
-    async def _get_client_company(self, client_id: str) -> Optional[ClientCompany]:
+    async def _get_client_company(self, client_id: str) -> ClientCompany | None:
         result = await self.session.execute(
             select(ClientCompany).where(ClientCompany.id == client_id)
         )

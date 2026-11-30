@@ -4,12 +4,21 @@ Leads are qualified prospects handed from the Lead Hunter agent to the
 Sales Expert agent. Each lead carries a qualification score and stage.
 """
 
-from typing import Optional
-from datetime import datetime, timezone
-from sqlalchemy import String, Text, Integer, ForeignKey, UniqueConstraint, ForeignKeyConstraint, DateTime, Boolean
+from datetime import datetime
+
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    ForeignKey,
+    ForeignKeyConstraint,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column, validates
 
-from app.models.base import Base, UUIDPk, CreatedUtc, UpdatedUtc
+from app.models.base import Base, CreatedUtc, UpdatedUtc, UUIDPk
 
 
 class Lead(Base):
@@ -41,12 +50,12 @@ class Lead(Base):
         nullable=False,
         index=True,
     )
-    contact_id: Mapped[Optional[str]] = mapped_column(
+    contact_id: Mapped[str | None] = mapped_column(
         ForeignKey("contacts.id", ondelete="SET NULL"), nullable=True, index=True
     )
     source: Mapped[str] = mapped_column(String(100), nullable=False, default="manual")
     qualification_score: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
-    qualification_reasoning: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    qualification_reasoning: Mapped[str | None] = mapped_column(Text, nullable=True)
     lead_stage: Mapped[str] = mapped_column(String(50), nullable=False, default="new")
     verification_status: Mapped[str] = mapped_column(
         String(50), nullable=False, default="unverified"
@@ -54,9 +63,9 @@ class Lead(Base):
     contact_eligibility: Mapped[str] = mapped_column(
         String(50), nullable=False, default="UNKNOWN"
     )
-    assigned_agent: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
+    assigned_agent: Mapped[str | None] = mapped_column(String(50), nullable=True)
     is_deleted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
-    deleted_at: Mapped[Optional[datetime]] = mapped_column(
+    deleted_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
 

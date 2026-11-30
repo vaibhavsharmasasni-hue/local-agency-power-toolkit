@@ -21,7 +21,7 @@ INSUFFICIENT_INFORMATION / KNOWN_ICP_MISMATCH / RESEARCH_RESTRICTED.
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from typing import Any, Optional
+from typing import Any
 
 from app.models.research_candidate import ResearchCandidate
 from app.models.research_evidence import ResearchEvidence
@@ -46,15 +46,15 @@ def _now() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def _as_dt(v) -> Optional[datetime]:
+def _as_dt(v) -> datetime | None:
     if v is None:
         return None
     if isinstance(v, datetime):
-        return v if v.tzinfo else v.replace(tzinfo=timezone.utc)
+        return v if v.tzinfo else v.replace(tzinfo=UTC)
     if isinstance(v, str):
         try:
             dt = datetime.fromisoformat(v.replace("Z", "+00:00"))
-            return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+            return dt if dt.tzinfo else dt.replace(tzinfo=UTC)
         except ValueError:
             return None
     return None
@@ -64,10 +64,10 @@ def qualify_candidate(
     candidate: ResearchCandidate,
     evidence_rows: list[ResearchEvidence],
     *,
-    icp_assessment: Optional[dict] = None,
-    business_need: Optional[dict] = None,
-    buyer_roles: Optional[dict] = None,
-    icp_snapshot: Optional[dict] = None,
+    icp_assessment: dict | None = None,
+    business_need: dict | None = None,
+    buyer_roles: dict | None = None,
+    icp_snapshot: dict | None = None,
 ) -> dict[str, Any]:
     """Produce a multi-dimensional qualification assessment.
 

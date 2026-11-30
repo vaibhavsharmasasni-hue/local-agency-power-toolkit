@@ -3,7 +3,6 @@
 One profile per tenant. Supports create and upsert with version increment.
 """
 
-from typing import Optional
 
 from sqlalchemy.orm import Session
 
@@ -14,7 +13,7 @@ from app.models.business_profile import BusinessProfile
 class BusinessProfileCRUD(CRUDBase[BusinessProfile, dict, dict]):
     def get_by_client(
         self, db: Session, *, client_company_id: str
-    ) -> Optional[BusinessProfile]:
+    ) -> BusinessProfile | None:
         return (
             db.query(BusinessProfile)
             .filter(BusinessProfile.client_company_id == client_company_id)

@@ -21,12 +21,13 @@ Tests may override get_current_client_id via FastAPI dependency overrides
 to simulate different authenticated tenants for cross-tenant isolation testing.
 """
 
-from fastapi import Depends, HTTPException, Request, status, Header
-from typing import Optional
+
+from fastapi import Depends, Header, HTTPException, Request, status
+from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.database import SessionLocal, get_db as _get_db
+from app.database import SessionLocal
 from app.services.auth import decode_access_token
 
 
@@ -56,7 +57,7 @@ def get_current_client_id() -> str:
 
 
 def get_current_user(
-    authorization: Optional[str] = Header(None),
+    authorization: str | None = Header(None),
     client_id: str = Depends(get_current_client_id),
 ) -> dict:
     """Extract and validate current user from JWT token.
@@ -176,18 +177,19 @@ def require_research_execution(
 # Reviewer session authentication (Command 018-R8)
 # ---------------------------------------------------------------------------
 
-from app.services.auth_security import (  # noqa: E402
-    PERMISSION_VIEW_RESEARCH,
-    PERMISSION_REVIEW_CANDIDATE,
-    PERMISSION_IMPORT_APPROVED,
-    PERMISSION_MANAGE_COMMERCIAL_POLICY,
+from app.services.auth_security import (
     PERMISSION_APPROVE_COMMERCIAL_EXCEPTION,
     PERMISSION_APPROVE_PROPOSAL,
+    PERMISSION_IMPORT_APPROVED,
+    PERMISSION_MANAGE_COMMERCIAL_POLICY,
+    PERMISSION_REVIEW_CANDIDATE,
 )
 
 SESSION_COOKIE = "reviewer_session"
 CSRF_COOKIE = "reviewer_csrf"
 CSRF_HEADER = "x-csrf-token"
+
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 
 
 def get_current_reviewer_optional(request: Request, db: Session) -> dict | None:

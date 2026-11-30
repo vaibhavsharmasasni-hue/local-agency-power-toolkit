@@ -7,12 +7,10 @@ priority ordering, permission checks, duplicate prevention, and controlled retri
 
 from datetime import datetime
 from enum import Enum
-from typing import Optional
 
 from sqlalchemy import (
     Boolean,
     DateTime,
-    Enum as SQLEnum,
     ForeignKey,
     Index,
     Integer,
@@ -20,9 +18,12 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
 )
+from sqlalchemy import (
+    Enum as SQLEnum,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.models.base import Base, UUIDPk, CreatedUtc, UpdatedUtc
+from app.models.base import Base, CreatedUtc, UpdatedUtc, UUIDPk
 from app.models.campaign import Campaign
 
 
@@ -69,7 +70,7 @@ class ScheduledCallJob(Base):
     contact_id: Mapped[str] = mapped_column(
         String(36), ForeignKey("contacts.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    opportunity_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True, index=True)
+    opportunity_id: Mapped[str | None] = mapped_column(String(36), nullable=True, index=True)
 
     # Scheduling
     scheduled_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, index=True)
@@ -91,8 +92,8 @@ class ScheduledCallJob(Base):
     max_attempts: Mapped[int] = mapped_column(Integer, default=3, nullable=False)
     attempt_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     cooldown_duration_hours: Mapped[int] = mapped_column(Integer, default=24, nullable=False)
-    last_attempt_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
-    last_error: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    last_attempt_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    last_error: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     # Idempotency
     idempotency_key: Mapped[str] = mapped_column(String(100), nullable=False, unique=True, index=True)
@@ -103,24 +104,24 @@ class ScheduledCallJob(Base):
     )
 
     # Permission tracking
-    permission_checked_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
-    permission_result: Mapped[Optional[str]] = mapped_column(Text, nullable=True)  # JSON
-    consent_record_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
+    permission_checked_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    permission_result: Mapped[str | None] = mapped_column(Text, nullable=True)  # JSON
+    consent_record_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
 
     # Execution tracking
-    started_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
-    completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
-    call_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)  # Reference to actual call
+    started_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    call_id: Mapped[str | None] = mapped_column(String(36), nullable=True)  # Reference to actual call
 
     # Cancellation
-    cancelled_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
-    cancellation_reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    cancelled_by: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
+    cancelled_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    cancellation_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    cancelled_by: Mapped[str | None] = mapped_column(String(36), nullable=True)
 
     # Metadata
     created_by: Mapped[str] = mapped_column(String(36), nullable=False)
-    updated_by: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
-    job_metadata: Mapped[Optional[str]] = mapped_column(Text, nullable=True)  # JSON
+    updated_by: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    job_metadata: Mapped[str | None] = mapped_column(Text, nullable=True)  # JSON
 
     created_at: Mapped[CreatedUtc]
     updated_at: Mapped[UpdatedUtc]
@@ -178,7 +179,7 @@ class ScheduledCallJob(Base):
             JobStatus.EXPIRED,
         }
 
-    def is_ready_for_execution(self, at: Optional[datetime] = None) -> bool:
+    def is_ready_for_execution(self, at: datetime | None = None) -> bool:
         """Check if job is ready to be claimed for execution."""
         if at is None:
             at = datetime.utcnow()
@@ -207,7 +208,7 @@ class SchedulerState(Base):
     worker_id: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
 
     # Claimed jobs
-    claimed_job_ids: Mapped[Optional[str]] = mapped_column(Text, nullable=True)  # JSON array
+    claimed_job_ids: Mapped[str | None] = mapped_column(Text, nullable=True)  # JSON array
 
     # Heartbeat
     last_heartbeat: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.utcnow)
@@ -257,19 +258,19 @@ class CampaignPauseRecord(Base):
 
     # Pause details
     pause_type: Mapped[str] = mapped_column(String(50), nullable=False)  # "PAUSE" | "EMERGENCY_STOP"
-    reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    reason: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     # Affected jobs
     affected_job_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
-    cancelled_job_ids: Mapped[Optional[str]] = mapped_column(Text, nullable=True)  # JSON array
+    cancelled_job_ids: Mapped[str | None] = mapped_column(Text, nullable=True)  # JSON array
 
     # Initiator
     initiated_by: Mapped[str] = mapped_column(String(36), nullable=False)
 
     # Resolution
     resolved: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
-    resolved_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
-    resolved_by: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    resolved_by: Mapped[str | None] = mapped_column(String(36), nullable=True)
 
     created_at: Mapped[CreatedUtc]
     updated_at: Mapped[UpdatedUtc]

@@ -4,8 +4,7 @@ Tenant-scoped. Monitors are computed on-demand; this CRUD persists
 computed snapshots for cache/inspection purposes only.
 """
 
-from typing import Optional, List
-from datetime import datetime, timezone
+from datetime import datetime
 
 from sqlalchemy.orm import Session
 
@@ -26,7 +25,7 @@ class ResearchMonitoringCRUD(CRUDBase[ResearchMonitoringSnapshot, dict, dict]):
         sample_size: int = 0,
         period_start: datetime,
         period_end: datetime,
-        limitations: Optional[str] = None,
+        limitations: str | None = None,
     ) -> ResearchMonitoringSnapshot:
         snap = ResearchMonitoringSnapshot(
             client_company_id=client_company_id,
@@ -50,7 +49,7 @@ class ResearchMonitoringCRUD(CRUDBase[ResearchMonitoringSnapshot, dict, dict]):
         *,
         client_company_id: str,
         metric_name: str,
-    ) -> Optional[ResearchMonitoringSnapshot]:
+    ) -> ResearchMonitoringSnapshot | None:
         return (
             db.query(ResearchMonitoringSnapshot)
             .filter(
@@ -70,7 +69,7 @@ class ResearchMonitoringCRUD(CRUDBase[ResearchMonitoringSnapshot, dict, dict]):
         period_end: datetime,
         limit: int = 100,
         offset: int = 0,
-    ) -> List[ResearchMonitoringSnapshot]:
+    ) -> list[ResearchMonitoringSnapshot]:
         return (
             db.query(ResearchMonitoringSnapshot)
             .filter(

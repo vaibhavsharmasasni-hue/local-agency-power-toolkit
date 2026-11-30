@@ -1,18 +1,16 @@
 """Consultative Selling & Solution Matching API routes (Week 4, SE-04, Command 019-R4)."""
 
-from typing import Any, Optional
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.api import deps
 from app.crud import solution_match as sm_crud
-from app.crud import customer_discovery as cd_crud
 from app.schemas.solution_match import (
+    PaginatedSolutionMatch,
     SolutionMatchCreate,
     SolutionMatchRead,
-    SolutionMatchUpdate,
-    PaginatedSolutionMatch,
 )
 from app.services import solution_matching as sm_svc
 
@@ -29,7 +27,7 @@ def list_matches(
     current_client_id: str = Depends(deps.get_current_client_id),
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
-    disposition: Optional[str] = Query(None),
+    disposition: str | None = Query(None),
 ):
     items = sm_crud.list_by_tenant(db, current_client_id, limit=limit, offset=offset, disposition=disposition)
     total = sm_crud.count_by_tenant(db, current_client_id, disposition=disposition)

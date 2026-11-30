@@ -7,29 +7,28 @@ All metrics are computed on-demand from source tables. No live fetch,
 no autonomous policy changes, no fabricated outcomes.
 """
 
-from datetime import datetime, timedelta, timezone
-from typing import Optional, Dict, Any, List
-from sqlalchemy.orm import Session
-from sqlalchemy import func, and_, or_
+from datetime import datetime, timezone, timedelta
 
-from app.models.research_job import ResearchJob
+from sqlalchemy import and_, func
+from sqlalchemy.orm import Session
+
 from app.models.research_candidate import ResearchCandidate
 from app.models.research_evidence import ResearchEvidence
+from app.models.research_job import ResearchJob
 from app.models.research_review import ResearchReview
 from app.schemas.research_monitoring import (
-    ResearchMonitoringSummary,
+    FeedbackReasonCount,
+    HealthAlert,
+    LearningRecommendation,
+    LearningRecommendations,
     MetricResult,
-    ResearchQualityMetrics,
+    MonitoringQuery,
     QualityMetric,
     ResearchFeedbackSummary,
-    FeedbackReasonCount,
-    LearningRecommendations,
-    LearningRecommendation,
     ResearchHealthAlerts,
-    HealthAlert,
-    MonitoringQuery,
+    ResearchMonitoringSummary,
+    ResearchQualityMetrics,
 )
-
 
 NOT_AVAILABLE = None  # sentinel for missing denominators
 
@@ -95,7 +94,7 @@ class ResearchMonitoring:
         # Duplicate observations
         duplicate_observations = (
             self.db.query(ResearchCandidate)
-            .filter(cand_filter, ResearchCandidate.is_duplicate == True)  # noqa: E712
+            .filter(cand_filter, ResearchCandidate.is_duplicate == True)
             .count()
         )
 
@@ -170,7 +169,7 @@ class ResearchMonitoring:
         authorized_handoff_outcomes = self._compute_handoff_outcomes(cand_filter)
 
         # Derived metrics
-        metrics: List[MetricResult] = []
+        metrics: list[MetricResult] = []
         metrics.append(
             MetricResult(
                 metric_name="job_completion_rate",
@@ -306,7 +305,7 @@ class ResearchMonitoring:
         # Duplicate observation rate
         duplicates = (
             self.db.query(ResearchCandidate)
-            .filter(cand_filter, ResearchCandidate.is_duplicate == True)  # noqa: E712
+            .filter(cand_filter, ResearchCandidate.is_duplicate == True)
             .count()
         )
         duplicate_rate = self._rate(
@@ -483,8 +482,9 @@ class ResearchMonitoring:
     def get_learning_recommendations(
         self, query: MonitoringQuery
     ) -> LearningRecommendations:
-        from app.models.research_feedback import ResearchFeedback
         import uuid
+
+        from app.models.research_feedback import ResearchFeedback
 
         now = datetime.now(timezone.utc)
         period_start = query.period_start or (now - timedelta(days=30))
@@ -508,7 +508,7 @@ class ResearchMonitoring:
             .all()
         )
 
-        recommendations: List[LearningRecommendation] = []
+        recommendations: list[LearningRecommendation] = []
         min_sample = 3  # minimum feedback records to generate a recommendation
 
         for reason, count in reason_rows:
@@ -528,7 +528,7 @@ class ResearchMonitoring:
             support_ids = [r[0] for r in support_rows]
 
             # Get relevant evidence IDs from those feedback records
-            evidence_ids: List[str] = []
+            evidence_ids: list[str] = []
             fb_rows = (
                 self.db.query(ResearchFeedback.evidence_references)
                 .filter(
@@ -584,10 +584,10 @@ class ResearchMonitoring:
         period_start = query.period_start or (now - timedelta(days=30))
         period_end = query.period_end or now
 
-        alerts: List[HealthAlert] = []
+        alerts: list[HealthAlert] = []
         alert_id_counter = 0
 
-        def add_alert(alert_type: str, severity: str, desc: str, resources: List[str], action: bool):
+        def add_alert(alert_type: str, severity: str, desc: str, resources: list[str], action: bool):
             nonlocal alert_id_counter
             import uuid
             alert_id_counter += 1
@@ -772,7 +772,7 @@ class ResearchMonitoring:
             limitations=None,
         )
 
-    def _compute_qualification_dispositions(self, cand_filter) -> Dict[str, int]:
+    def _compute_qualification_dispositions(self, cand_filter) -> dict[str, int]:
         # Group by qualification score bands
         rows = (
             self.db.query(
@@ -783,7 +783,7 @@ class ResearchMonitoring:
             .group_by(ResearchCandidate.qualification_score)
             .all()
         )
-        dispositions: Dict[str, int] = {}
+        dispositions: dict[str, int] = {}
         for score, count in rows:
             if score >= 80:
                 key = "high_priority"
@@ -794,10 +794,10 @@ class ResearchMonitoring:
             dispositions[key] = dispositions.get(key, 0) + count
         return dispositions
 
-    def _compute_priority_distributions(self, cand_filter) -> Dict[str, int]:
+    def _compute_priority_distributions(self, cand_filter) -> dict[str, int]:
         return self._compute_qualification_dispositions(cand_filter)
 
-    def _compute_brief_outcomes(self, cand_filter) -> Dict[str, int]:
+    def _compute_brief_outcomes(self, cand_filter) -> dict[str, int]:
         # Brief outcomes derived from candidate data source and status
         rows = (
             self.db.query(
@@ -808,13 +808,13 @@ class ResearchMonitoring:
             .group_by(ResearchCandidate.data_source)
             .all()
         )
-        outcomes: Dict[str, int] = {}
+        outcomes: dict[str, int] = {}
         for source, count in rows:
             key = source or "unknown"
             outcomes[key] = outcomes.get(key, 0) + count
         return outcomes
 
-    def _compute_review_decisions(self, rev_filter) -> Dict[str, int]:
+    def _compute_review_decisions(self, rev_filter) -> dict[str, int]:
         rows = (
             self.db.query(
                 ResearchReview.decision,
@@ -826,7 +826,7 @@ class ResearchMonitoring:
         )
         return {r[0]: r[1] for r in rows}
 
-    def _compute_handoff_outcomes(self, cand_filter) -> Dict[str, int]:
+    def _compute_handoff_outcomes(self, cand_filter) -> dict[str, int]:
         imported = (
             self.db.query(ResearchCandidate)
             .filter(cand_filter, ResearchCandidate.crm_prospect_id.is_not(None))

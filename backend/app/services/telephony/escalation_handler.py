@@ -23,16 +23,15 @@ from __future__ import annotations
 
 import json
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Any, Optional
+from typing import Any
 
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.services.telephony.mock_provider import MockTelephonyProvider
-from app.services.telephony.provider import CallResult, CallState
 from app.models.audit_event import AuditEvent
+from app.services.telephony.mock_provider import MockTelephonyProvider
+from app.services.telephony.provider import CallState
 
 
 @dataclass
@@ -43,8 +42,8 @@ class EscalationRequest:
     reason: str
     category: str = "customer_requested"  # customer_requested, low_confidence, complex_objection, sensitive_commercial
     priority: str = "MEDIUM"  # LOW, MEDIUM, HIGH, CRITICAL
-    customer_message: Optional[str] = None
-    conversation_context: Optional[dict[str, Any]] = None
+    customer_message: str | None = None
+    conversation_context: dict[str, Any] | None = None
     requires_owner_approval: bool = False
 
 
@@ -55,9 +54,9 @@ class EscalationResult:
     escalation_id: str
     call_id: str
     status: str  # PENDING, TRANSFERRED, REJECTED, FAILED, COMPLETED
-    transfer_outcome: Optional[str] = None  # connected, busy, failed
+    transfer_outcome: str | None = None  # connected, busy, failed
     supervisor_acknowledged: bool = False
-    context_handoff: Optional[dict[str, Any]] = None
+    context_handoff: dict[str, Any] | None = None
     message: str = ""
     requires_owner_approval: bool = False
     owner_approval_pending: bool = False
@@ -73,7 +72,7 @@ class EscalationHandler:
         self,
         session: AsyncSession,
         tenant_id: str,
-        provider: Optional[MockTelephonyProvider] = None,
+        provider: MockTelephonyProvider | None = None,
     ):
         self.session = session
         self.tenant_id = tenant_id
@@ -345,7 +344,7 @@ class EscalationHandler:
 
     async def get_escalation_queue(
         self,
-        status_filter: Optional[str] = None,
+        status_filter: str | None = None,
     ) -> list[dict[str, Any]]:
         """Get the escalation queue, optionally filtered by status."""
         if status_filter:
@@ -355,7 +354,7 @@ class EscalationHandler:
     async def get_escalation_record(
         self,
         escalation_id: str,
-    ) -> Optional[dict[str, Any]]:
+    ) -> dict[str, Any] | None:
         """Get a specific escalation record."""
         return self._escalation_records.get(escalation_id)
 
@@ -469,10 +468,9 @@ class EscalationHandler:
         entity_type: str,
         entity_id: str,
         event_type: str,
-        payload: Optional[dict[str, Any]] = None,
+        payload: dict[str, Any] | None = None,
     ) -> None:
         """Create an audit event for the escalation."""
-        import json
         event = AuditEvent(
             id=str(uuid.uuid4()),
             client_company_id=self.tenant_id,

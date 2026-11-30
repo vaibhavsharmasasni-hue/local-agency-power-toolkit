@@ -15,9 +15,8 @@ for live access by this module — APPROVED_SOURCES (live) stays empty.
 from __future__ import annotations
 
 import re
-import uuid
-from dataclasses import dataclass, field
-from typing import Any, Optional
+from dataclasses import dataclass
+from typing import Any
 
 from app.services.research.provenance import Provenance
 
@@ -41,11 +40,11 @@ class SourceDefinition:
     retrieval_method: str
     permitted_fields: list[str]
     license_verified: bool = False
-    authorization_evidence: Optional[str] = None
-    access_restrictions: Optional[str] = None
-    rate_limit: Optional[int] = None
+    authorization_evidence: str | None = None
+    access_restrictions: str | None = None
+    rate_limit: int | None = None
     approval_status: str = "PENDING"  # PENDING / APPROVED / BLOCKED
-    attribution: Optional[str] = None
+    attribution: str | None = None
 
     @property
     def live_access_allowed(self) -> bool:
@@ -125,7 +124,7 @@ SYNTHETIC_BETA_ROWS = [
 ]
 
 
-def _split_location(loc: str) -> tuple[Optional[str], Optional[str]]:
+def _split_location(loc: str) -> tuple[str | None, str | None]:
     if not loc:
         return None, None
     parts = [p.strip() for p in loc.split(",")]
@@ -199,7 +198,7 @@ def normalize_record(raw: dict[str, Any]) -> dict[str, Any]:
 _SUFFIXES = {"inc", "llc", "ltd", "limited", "corp", "corporation", "company", "co", "pvt", "private"}
 
 
-def _normalize_name(name: Optional[str]) -> str:
+def _normalize_name(name: str | None) -> str:
     if not name:
         return ""
     tokens = re.findall(r"[a-z0-9]+", name.lower())
@@ -207,14 +206,14 @@ def _normalize_name(name: Optional[str]) -> str:
     return " ".join(tokens)
 
 
-def _reg_key(reg: Optional[str]) -> str:
+def _reg_key(reg: str | None) -> str:
     return (reg or "").strip().lower()
 
 
 def resolve_duplicate(
     existing: list[dict[str, Any]],
     candidate: dict[str, Any],
-) -> tuple[str, Optional[str]]:
+) -> tuple[str, str | None]:
     """Classify a candidate against existing records.
 
     Returns (classification, matched_source_record_id).

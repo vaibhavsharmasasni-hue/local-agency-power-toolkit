@@ -1,12 +1,12 @@
 """Payment models for P-01 Payment Verification, P-02 Revenue Ledger, P-03 Subscription & Invoice Management, P-04 Commission Calculation."""
 
-import uuid
-from datetime import datetime, timezone, date
-from typing import Annotated, Optional, List
-from sqlalchemy import DateTime, ForeignKey, Index, String, func, UniqueConstraint, JSON, Date
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+from datetime import datetime, timezone
+from typing import Optional
 
-from app.models.base import Base, UUIDPk, CreatedUtc, UpdatedUtc
+from sqlalchemy import JSON, DateTime, ForeignKey, Index, String, UniqueConstraint
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.models.base import Base, CreatedUtc, UpdatedUtc, UUIDPk
 
 
 class PaymentTransaction(Base):
@@ -25,7 +25,7 @@ class PaymentTransaction(Base):
         comment="Tenant that owns this payment"
     )
     
-    call_record_id: Mapped[Optional[str]] = mapped_column(
+    call_record_id: Mapped[str | None] = mapped_column(
         ForeignKey("call_records.id"),
         nullable=True,
         comment="Associated call record (if payment from call)"
@@ -57,7 +57,7 @@ class PaymentTransaction(Base):
         comment="SIMULATED, RAZORPAY, STRIPE"
     )
     
-    provider_transaction_id: Mapped[Optional[str]] = mapped_column(
+    provider_transaction_id: Mapped[str | None] = mapped_column(
         String(100),
         nullable=True,
         comment="External provider transaction ID"
@@ -81,7 +81,7 @@ class PaymentTransaction(Base):
     
     created_at: Mapped[CreatedUtc]
     
-    completed_at: Mapped[Optional[datetime]] = mapped_column(
+    completed_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,
         comment="When payment reached COMPLETED status"
@@ -195,7 +195,7 @@ class RevenueLedgerEntry(Base):
         comment="Tenant that owns this ledger entry"
     )
     
-    transaction_id: Mapped[Optional[str]] = mapped_column(
+    transaction_id: Mapped[str | None] = mapped_column(
         ForeignKey("payment_transactions.id"),
         nullable=True,
         comment="Source payment transaction"
@@ -339,7 +339,7 @@ class SubscriptionPlan(Base):
         comment="MONTHLY, QUARTERLY, ANNUAL"
     )
     
-    features: Mapped[List[str]] = mapped_column(
+    features: Mapped[list[str]] = mapped_column(
         JSON,
         default=[],
         nullable=False,
@@ -460,7 +460,7 @@ class Invoice(Base):
         comment="Associated subscription"
     )
     
-    payment_transaction_id: Mapped[Optional[str]] = mapped_column(
+    payment_transaction_id: Mapped[str | None] = mapped_column(
         ForeignKey("payment_transactions.id"),
         nullable=True,
         comment="Payment that settled this invoice"
@@ -515,13 +515,13 @@ class Invoice(Base):
         comment="Payment due date"
     )
     
-    paid_at: Mapped[Optional[datetime]] = mapped_column(
+    paid_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,
         comment="When invoice was paid"
     )
     
-    pdf_url: Mapped[Optional[str]] = mapped_column(
+    pdf_url: Mapped[str | None] = mapped_column(
         String(500),
         nullable=True,
         comment="URL to generated PDF invoice"
@@ -612,7 +612,7 @@ class CommissionRule(Base):
         comment="When rule becomes effective"
     )
     
-    effective_to: Mapped[Optional[datetime]] = mapped_column(
+    effective_to: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,
         comment="When rule expires (None = indefinite)"
@@ -658,7 +658,7 @@ class CommissionCalculation(Base):
         comment="Commission rule applied"
     )
     
-    call_record_id: Mapped[Optional[str]] = mapped_column(
+    call_record_id: Mapped[str | None] = mapped_column(
         ForeignKey("call_records.id"),
         nullable=True,
         comment="Associated call record"
@@ -696,19 +696,19 @@ class CommissionCalculation(Base):
     
     calculated_at: Mapped[CreatedUtc]
     
-    approved_at: Mapped[Optional[datetime]] = mapped_column(
+    approved_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,
         comment="When commission was approved for payout"
     )
     
-    paid_at: Mapped[Optional[datetime]] = mapped_column(
+    paid_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,
         comment="When commission was paid out"
     )
     
-    approved_by: Mapped[Optional[str]] = mapped_column(
+    approved_by: Mapped[str | None] = mapped_column(
         ForeignKey("reviewer_accounts.id"),
         nullable=True,
         comment="Reviewer who approved the commission"
@@ -777,13 +777,13 @@ class RefundRequest(Base):
         comment="Original payment transaction to refund"
     )
     
-    invoice_id: Mapped[Optional[str]] = mapped_column(
+    invoice_id: Mapped[str | None] = mapped_column(
         ForeignKey("invoices.id"),
         nullable=True,
         comment="Associated invoice if applicable"
     )
     
-    commission_calculation_id: Mapped[Optional[str]] = mapped_column(
+    commission_calculation_id: Mapped[str | None] = mapped_column(
         ForeignKey("commission_calculations.id"),
         nullable=True,
         comment="Associated commission calculation for reversal"
@@ -833,19 +833,19 @@ class RefundRequest(Base):
         comment="Reviewer who requested the refund"
     )
     
-    reviewed_by: Mapped[Optional[str]] = mapped_column(
+    reviewed_by: Mapped[str | None] = mapped_column(
         ForeignKey("reviewer_accounts.id"),
         nullable=True,
         comment="Reviewer who reviewed the refund"
     )
     
-    approved_by: Mapped[Optional[str]] = mapped_column(
+    approved_by: Mapped[str | None] = mapped_column(
         ForeignKey("reviewer_accounts.id"),
         nullable=True,
         comment="Reviewer who approved the refund"
     )
     
-    processed_by: Mapped[Optional[str]] = mapped_column(
+    processed_by: Mapped[str | None] = mapped_column(
         ForeignKey("reviewer_accounts.id"),
         nullable=True,
         comment="Reviewer who processed the refund"
@@ -853,43 +853,43 @@ class RefundRequest(Base):
     
     requested_at: Mapped[CreatedUtc]
     
-    reviewed_at: Mapped[Optional[datetime]] = mapped_column(
+    reviewed_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,
         comment="When refund was reviewed"
     )
     
-    approved_at: Mapped[Optional[datetime]] = mapped_column(
+    approved_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,
         comment="When refund was approved"
     )
     
-    processed_at: Mapped[Optional[datetime]] = mapped_column(
+    processed_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,
         comment="When refund was processed (simulated)"
     )
     
-    completed_at: Mapped[Optional[datetime]] = mapped_column(
+    completed_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,
         comment="When refund was completed"
     )
     
-    rejected_at: Mapped[Optional[datetime]] = mapped_column(
+    rejected_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,
         comment="When refund was rejected"
     )
     
-    rejection_reason: Mapped[Optional[str]] = mapped_column(
+    rejection_reason: Mapped[str | None] = mapped_column(
         String(500),
         nullable=True,
         comment="Reason for rejection"
     )
     
-    simulated_refund_transaction_id: Mapped[Optional[str]] = mapped_column(
+    simulated_refund_transaction_id: Mapped[str | None] = mapped_column(
         String(100),
         nullable=True,
         comment="Simulated refund transaction ID"
@@ -962,13 +962,13 @@ class RefundAuditLog(Base):
         comment="REQUESTED, UNDER_REVIEW, APPROVED, PROCESSING, COMPLETED, REJECTED, FAILED, REVIEWED, UPDATED"
     )
     
-    from_status: Mapped[Optional[str]] = mapped_column(
+    from_status: Mapped[str | None] = mapped_column(
         String(20),
         nullable=True,
         comment="Previous status"
     )
     
-    to_status: Mapped[Optional[str]] = mapped_column(
+    to_status: Mapped[str | None] = mapped_column(
         String(20),
         nullable=True,
         comment="New status"
@@ -1021,13 +1021,13 @@ class ReconciliationException(Base):
         comment="Tenant that owns this exception"
     )
     
-    payment_transaction_id: Mapped[Optional[str]] = mapped_column(
+    payment_transaction_id: Mapped[str | None] = mapped_column(
         ForeignKey("payment_transactions.id"),
         nullable=True,
         comment="Associated payment transaction"
     )
     
-    ledger_entry_id: Mapped[Optional[str]] = mapped_column(
+    ledger_entry_id: Mapped[str | None] = mapped_column(
         ForeignKey("revenue_ledger_entries.id"),
         nullable=True,
         comment="Associated ledger entry"
@@ -1052,12 +1052,12 @@ class ReconciliationException(Base):
         comment="Human-readable description of the exception"
     )
     
-    expected_amount_cents: Mapped[Optional[int]] = mapped_column(
+    expected_amount_cents: Mapped[int | None] = mapped_column(
         nullable=True,
         comment="Expected amount from payment"
     )
     
-    actual_amount_cents: Mapped[Optional[int]] = mapped_column(
+    actual_amount_cents: Mapped[int | None] = mapped_column(
         nullable=True,
         comment="Actual amount in ledger"
     )
@@ -1069,19 +1069,19 @@ class ReconciliationException(Base):
         comment="OPEN, INVESTIGATING, RESOLVED, FALSE_POSITIVE"
     )
     
-    resolved_by: Mapped[Optional[str]] = mapped_column(
+    resolved_by: Mapped[str | None] = mapped_column(
         ForeignKey("reviewer_accounts.id"),
         nullable=True,
         comment="Reviewer who resolved the exception"
     )
     
-    resolved_at: Mapped[Optional[datetime]] = mapped_column(
+    resolved_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,
         comment="When exception was resolved"
     )
     
-    resolution_notes: Mapped[Optional[str]] = mapped_column(
+    resolution_notes: Mapped[str | None] = mapped_column(
         String(500),
         nullable=True,
         comment="Resolution notes"
@@ -1360,13 +1360,13 @@ class RevenueAttribution(Base):
         comment="INBOUND, OUTBOUND, PARTNER, EVENT, WEBINAR, CONTENT"
     )
     
-    campaign_id: Mapped[Optional[str]] = mapped_column(
+    campaign_id: Mapped[str | None] = mapped_column(
         String(36),
         nullable=True,
         comment="Associated campaign ID"
     )
     
-    product_service_id: Mapped[Optional[str]] = mapped_column(
+    product_service_id: Mapped[str | None] = mapped_column(
         String(36),
         nullable=True,
         comment="Product/service identifier"
@@ -1457,7 +1457,7 @@ class RecurringRevenueMetrics(Base):
         comment="MRR from previous period for comparison"
     )
     
-    change_type: Mapped[Optional[str]] = mapped_column(
+    change_type: Mapped[str | None] = mapped_column(
         String(20),
         nullable=True,
         comment="NEW, EXPANSION, CONTRACTION, CHURN, REACTIVATION, NO_CHANGE"
@@ -1601,12 +1601,12 @@ class DashboardConfig(Base):
         comment="THIS_MONTH, LAST_MONTH, THIS_QUARTER, LAST_QUARTER, THIS_YEAR, CUSTOM"
     )
     
-    custom_period_start: Mapped[Optional[datetime]] = mapped_column(
+    custom_period_start: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,
     )
     
-    custom_period_end: Mapped[Optional[datetime]] = mapped_column(
+    custom_period_end: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,
     )

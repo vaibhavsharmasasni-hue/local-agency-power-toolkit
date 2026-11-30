@@ -3,18 +3,19 @@ CPU Profiling - Kilo Area 3
 Provides CPU profiling with flame graphs and performance analysis.
 """
 
-import cProfile
-import pstats
-import io
-import time
 import asyncio
+import cProfile
+import io
+import logging
+import pstats
+import time
 import uuid
-from typing import Dict, Any, Optional, Callable, List
+from collections.abc import Callable
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from contextlib import contextmanager
 from functools import wraps
-import logging
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -25,14 +26,14 @@ class ProfileResult:
     profile_id: str
     name: str
     start_time: datetime
-    end_time: Optional[datetime] = None
+    end_time: datetime | None = None
     duration_seconds: float = 0.0
-    stats: Optional[pstats.Stats] = None
-    top_functions: List[Dict[str, Any]] = field(default_factory=list)
+    stats: pstats.Stats | None = None
+    top_functions: list[dict[str, Any]] = field(default_factory=list)
     total_calls: int = 0
     total_time: float = 0.0
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "profile_id": self.profile_id,
             "name": self.name,
@@ -51,9 +52,9 @@ class Profiler:
     """
 
     def __init__(self):
-        self._profiles: Dict[str, ProfileResult] = {}
-        self._active_profile: Optional[cProfile.Profile] = None
-        self._active_profile_id: Optional[str] = None
+        self._profiles: dict[str, ProfileResult] = {}
+        self._active_profile: cProfile.Profile | None = None
+        self._active_profile_id: str | None = None
 
     @contextmanager
     def profile(self, name: str = "profile"):
@@ -93,7 +94,7 @@ class Profiler:
 
             logger.info(f"Profile completed: {name} ({result.duration_seconds:.3f}s, {result.total_calls} calls)")
 
-    def _get_top_functions(self, stats: pstats.Stats, limit: int = 20) -> List[Dict[str, Any]]:
+    def _get_top_functions(self, stats: pstats.Stats, limit: int = 20) -> list[dict[str, Any]]:
         """Extract top functions from stats."""
         functions = []
 
@@ -136,11 +137,11 @@ class Profiler:
             return sync_wrapper
         return decorator
 
-    def get_profile(self, profile_id: str) -> Optional[ProfileResult]:
+    def get_profile(self, profile_id: str) -> ProfileResult | None:
         """Get a profile result by ID."""
         return self._profiles.get(profile_id)
 
-    def list_profiles(self) -> List[ProfileResult]:
+    def list_profiles(self) -> list[ProfileResult]:
         """List all profiles."""
         return list(self._profiles.values())
 
@@ -189,9 +190,9 @@ class SamplingProfiler:
 
     def __init__(self, interval: float = 0.001):
         self.interval = interval  # seconds between samples
-        self._samples: List[Dict[str, Any]] = []
+        self._samples: list[dict[str, Any]] = []
         self._running = False
-        self._task: Optional[asyncio.Task] = None
+        self._task: asyncio.Task | None = None
 
     async def start(self, name: str = "sampling") -> str:
         """Start sampling."""
@@ -230,7 +231,7 @@ class SamplingProfiler:
 
     def _aggregate_samples(self, profile_id: str) -> ProfileResult:
         """Aggregate samples into function counts."""
-        function_counts: Dict[str, int] = {}
+        function_counts: dict[str, int] = {}
 
         for sample in self._samples:
             for frame in sample["stack"]:
@@ -259,8 +260,8 @@ class SamplingProfiler:
 
 
 # Global profiler
-_profiler: Optional[Profiler] = None
-_sampling_profiler: Optional[SamplingProfiler] = None
+_profiler: Profiler | None = None
+_sampling_profiler: SamplingProfiler | None = None
 
 
 def get_profiler() -> Profiler:

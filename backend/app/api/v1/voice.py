@@ -10,37 +10,32 @@ Prevents unauthorized remote audio transmission — all processing is local.
 
 from __future__ import annotations
 
-import base64
-import io
-import json
-import os
-import tempfile
-import time
 import uuid
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
+from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from sqlalchemy.orm import Session
 
 from app.api import deps
 from app.api.deps import get_db
-from app.crud import sales_opportunity_context, sales_preparation_session
+from app.crud import sales_opportunity_context
 from app.services.voice.engine import (
     AudioProcessingError,
-    SpeechToTextProvider,
-    TextToSpeechProvider,
     VoiceEngineManager,
     get_voice_engine,
 )
 from app.services.voice.multilingual import (
-    assess_stt_confidence,
     detect_intent as _detect_intent,
-    detect_spoken_language,
+)
+from app.services.voice.multilingual import (
     extract_currency as _extract_currency,
+)
+from app.services.voice.multilingual import (
     extract_employee_count,
+)
+from app.services.voice.multilingual import (
     extract_numbers as _extract_numbers,
-    normalize_multilingual_text,
 )
 
 router = APIRouter()
@@ -57,10 +52,10 @@ CURRENCY = "INR"
 # the opportunity context ID for traceability.
 # ---------------------------------------------------------------------------
 
-_CONVERSATION_STORE: Dict[str, List[Dict[str, Any]]] = {}
+_CONVERSATION_STORE: dict[str, list[dict[str, Any]]] = {}
 
 
-def _get_conversation(opportunity_context_id: str) -> List[Dict[str, Any]]:
+def _get_conversation(opportunity_context_id: str) -> list[dict[str, Any]]:
     """Get or create the conversation history for an opportunity context."""
     if opportunity_context_id not in _CONVERSATION_STORE:
         _CONVERSATION_STORE[opportunity_context_id] = []
@@ -72,11 +67,11 @@ def _add_turn(
     *,
     speaker: str,
     text: str,
-    intent: Optional[str] = None,
+    intent: str | None = None,
     language: str = "en-US",
-    response_text: Optional[str] = None,
-    guardrails_applied: Optional[List[str]] = None,
-) -> Dict[str, Any]:
+    response_text: str | None = None,
+    guardrails_applied: list[str] | None = None,
+) -> dict[str, Any]:
     """Add a turn to the conversation history."""
     turn = {
         "turn_id": str(uuid.uuid4()),
@@ -95,7 +90,7 @@ def _add_turn(
 
 def _get_recent_turns(
     opportunity_context_id: str, limit: int = 10
-) -> List[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     """Get the most recent turns for an opportunity context."""
     conv = _CONVERSATION_STORE.get(opportunity_context_id, [])
     return conv[-limit:] if conv else []
@@ -109,22 +104,22 @@ def _get_recent_turns(
 def _generate_response(
     intent: str,
     text: str,
-    context: Optional[Dict[str, Any]] = None,
+    context: dict[str, Any] | None = None,
     lang: str = "en-US",
-    recent_turns: Optional[List[Dict[str, Any]]] = None,
+    recent_turns: list[dict[str, Any]] | None = None,
     requires_clarification: bool = False,
-    uncertain_phrases: Optional[List[str]] = None,
-) -> Dict[str, Any]:
+    uncertain_phrases: list[str] | None = None,
+) -> dict[str, Any]:
     """Generate a deterministic response for the given intent.
 
     Returns {response_text, response_lang, suggested_module, guardrails_applied,
              clarification_questions, abstention_reason, next_step}.
     No invented quotations, no payment execution, no contract execution.
     """
-    guardrails_applied: List[str] = []
-    clarification_questions: List[str] = []
-    abstention_reason: Optional[str] = None
-    next_step: Optional[str] = None
+    guardrails_applied: list[str] = []
+    clarification_questions: list[str] = []
+    abstention_reason: str | None = None
+    next_step: str | None = None
 
     # Check escalation intent FIRST (before negation) to avoid false positives
     # from negation keywords matching substrings like "na" in "manager"
@@ -229,9 +224,9 @@ def _generate_response(
 
     elif intent == "negotiation":
         response = (
-            f"Negotiation is limited to a maximum 15% discount in INR. "
-            f"All pricing is authoritative — no invented quotations. "
-            f"Please provide the specific discount request for evaluation."
+            "Negotiation is limited to a maximum 15% discount in INR. "
+            "All pricing is authoritative — no invented quotations. "
+            "Please provide the specific discount request for evaluation."
         )
         guardrails_applied.append("max_discount_15_percent")
         guardrails_applied.append("no_invented_quotations")
@@ -336,7 +331,7 @@ def process_audio(
     db_session = Depends(deps.get_db),
     audio: UploadFile = File(...),
     language: str = Query("auto", pattern="^(auto|en-US|en-IN|hi-IN)$"),
-    opportunity_context_id: Optional[str] = Query(None),
+    opportunity_context_id: str | None = Query(None),
     synthesize_response: bool = Query(True),
     current_client_id: str = Depends(deps.get_current_client_id),
     reviewer: dict = Depends(deps.review_permission),
@@ -369,7 +364,7 @@ def process_audio(
     except AudioProcessingError as e:
         stt_error = str(e)
     except Exception as e:
-        stt_error = f"STT engine unavailable: {str(e)}"
+        stt_error = f"STT engine unavailable: {e!s}"
 
     if stt_error:
         return {
@@ -452,7 +447,7 @@ def process_audio(
         guardrails_applied=result.get("guardrails_applied", []),
     )
 
-    tts_payload: Dict[str, Any] = {}
+    tts_payload: dict[str, Any] = {}
     if synthesize_response:
         try:
             tts_res = engine.tts.synthesize(result["response_text"], language=result["response_lang"])
@@ -536,7 +531,7 @@ def synthesize_speech(
     except Exception as e:
         return {
             "status": "tts_unavailable",
-            "error": f"TTS engine error: {str(e)}",
+            "error": f"TTS engine error: {e!s}",
             "text": text,
             "language": language,
             "audio_base64": None,
@@ -772,7 +767,7 @@ def process_voice_transcript(
     db: Session = Depends(get_db),
     transcript: str = Query(..., min_length=1, max_length=2000),
     language: str = Query("en-US", pattern="^(en-US|en-IN|hi-IN)$"),
-    opportunity_context_id: Optional[str] = Query(None),
+    opportunity_context_id: str | None = Query(None),
     current_client_id: str = Depends(deps.get_current_client_id),
     reviewer: dict = Depends(deps.review_permission),
     _csrf: None = Depends(deps.require_csrf),

@@ -3,20 +3,18 @@ Distributed Tracing - Kilo Area 1
 Provides OpenTelemetry-compatible tracing with context propagation.
 """
 
-import uuid
 import time
-from typing import Optional, Dict, Any, List
-from dataclasses import dataclass, field
-from contextvars import ContextVar
+import uuid
 from contextlib import contextmanager
+from contextvars import ContextVar
+from dataclasses import dataclass, field
 from threading import Lock
-import json
-
+from typing import Any
 
 # Context variables for trace propagation
-trace_id_var: ContextVar[Optional[str]] = ContextVar("trace_id", default=None)
-span_id_var: ContextVar[Optional[str]] = ContextVar("span_id", default=None)
-parent_span_id_var: ContextVar[Optional[str]] = ContextVar("parent_span_id", default=None)
+trace_id_var: ContextVar[str | None] = ContextVar("trace_id", default=None)
+span_id_var: ContextVar[str | None] = ContextVar("span_id", default=None)
+parent_span_id_var: ContextVar[str | None] = ContextVar("parent_span_id", default=None)
 trace_flags_var: ContextVar[int] = ContextVar("trace_flags", default=0)
 
 
@@ -25,12 +23,12 @@ class Span:
     """Represents a single span in a trace."""
     trace_id: str
     span_id: str
-    parent_span_id: Optional[str]
+    parent_span_id: str | None
     name: str
     start_time: float
-    end_time: Optional[float] = None
-    attributes: Dict[str, Any] = field(default_factory=dict)
-    events: List[Dict[str, Any]] = field(default_factory=list)
+    end_time: float | None = None
+    attributes: dict[str, Any] = field(default_factory=dict)
+    events: list[dict[str, Any]] = field(default_factory=list)
     status: str = "OK"
     status_message: str = ""
 
@@ -44,7 +42,7 @@ class Span:
         """Set a span attribute."""
         self.attributes[key] = value
 
-    def add_event(self, name: str, attributes: Dict[str, Any] = None) -> None:
+    def add_event(self, name: str, attributes: dict[str, Any] = None) -> None:
         """Add an event to the span."""
         self.events.append({
             "name": name,
@@ -57,7 +55,7 @@ class Span:
         end = self.end_time or time.time()
         return (end - self.start_time) * 1000
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """Convert span to dictionary."""
         return {
             "trace_id": self.trace_id,
@@ -78,19 +76,19 @@ class Span:
 class Trace:
     """Represents a complete trace with multiple spans."""
     trace_id: str
-    spans: List[Span] = field(default_factory=list)
+    spans: list[Span] = field(default_factory=list)
 
     def add_span(self, span: Span) -> None:
         self.spans.append(span)
 
-    def get_root_span(self) -> Optional[Span]:
+    def get_root_span(self) -> Span | None:
         """Get the root span (no parent)."""
         for span in self.spans:
             if span.parent_span_id is None:
                 return span
         return None
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "trace_id": self.trace_id,
             "span_count": len(self.spans),
@@ -103,16 +101,16 @@ class InMemoryTracer:
 
     def __init__(self, service_name: str = "telephony-api"):
         self.service_name = service_name
-        self._traces: Dict[str, Trace] = {}
+        self._traces: dict[str, Trace] = {}
         self._lock = Lock()
         self._sampling_rate = 1.0  # Sample 100% by default
 
     def start_span(
         self,
         name: str,
-        trace_id: Optional[str] = None,
-        parent_span_id: Optional[str] = None,
-        attributes: Dict[str, Any] = None,
+        trace_id: str | None = None,
+        parent_span_id: str | None = None,
+        attributes: dict[str, Any] = None,
     ) -> Span:
         """Start a new span."""
         trace_id = trace_id or str(uuid.uuid4())
@@ -134,12 +132,12 @@ class InMemoryTracer:
 
         return span
 
-    def get_trace(self, trace_id: str) -> Optional[Trace]:
+    def get_trace(self, trace_id: str) -> Trace | None:
         """Get a trace by ID."""
         with self._lock:
             return self._traces.get(trace_id)
 
-    def get_all_traces(self) -> List[Trace]:
+    def get_all_traces(self) -> list[Trace]:
         """Get all traces."""
         with self._lock:
             return list(self._traces.values())
@@ -182,10 +180,12 @@ class Tracer:
         """Initialize OpenTelemetry tracer."""
         try:
             from opentelemetry import trace
+            from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import (
+                OTLPSpanExporter,
+            )
+            from opentelemetry.sdk.resources import SERVICE_NAME, Resource
             from opentelemetry.sdk.trace import TracerProvider
             from opentelemetry.sdk.trace.export import BatchSpanProcessor
-            from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
-            from opentelemetry.sdk.resources import Resource, SERVICE_NAME
 
             provider = TracerProvider(
                 resource=Resource.create({SERVICE_NAME: self.service_name})
@@ -204,15 +204,15 @@ class Tracer:
     def start_span(
         self,
         name: str,
-        trace_id: Optional[str] = None,
-        parent_span_id: Optional[str] = None,
-        attributes: Dict[str, Any] = None,
+        trace_id: str | None = None,
+        parent_span_id: str | None = None,
+        attributes: dict[str, Any] = None,
         kind: str = "INTERNAL",
     ) -> Span:
         """Start a new span."""
         if self.use_otel and self._otel_tracer:
             # Use OpenTelemetry
-            from opentelemetry.trace import SpanContext, TraceFlags, NonRecordingSpan
+            from opentelemetry.trace import NonRecordingSpan, SpanContext, TraceFlags
             from opentelemetry.trace.propagation import set_span_in_context
 
             # Create or use existing trace context
@@ -241,9 +241,9 @@ class Tracer:
     def span(
         self,
         name: str,
-        trace_id: Optional[str] = None,
-        parent_span_id: Optional[str] = None,
-        attributes: Dict[str, Any] = None,
+        trace_id: str | None = None,
+        parent_span_id: str | None = None,
+        attributes: dict[str, Any] = None,
     ):
         """Context manager for automatic span management."""
         span = self.start_span(name, trace_id, parent_span_id, attributes)
@@ -255,11 +255,11 @@ class Tracer:
         else:
             span.end()
 
-    def get_trace(self, trace_id: str) -> Optional[Trace]:
+    def get_trace(self, trace_id: str) -> Trace | None:
         """Get a trace by ID."""
         return self._memory_tracer.get_trace(trace_id)
 
-    def get_all_traces(self) -> List[Trace]:
+    def get_all_traces(self) -> list[Trace]:
         """Get all traces."""
         return self._memory_tracer.get_all_traces()
 
@@ -276,7 +276,6 @@ class _OtelSpanWrapper(Span):
     """Wrapper to make OpenTelemetry span compatible with our interface."""
 
     def __init__(self, otel_span):
-        from opentelemetry.trace import SpanContext
         ctx = otel_span.get_span_context()
         super().__init__(
             trace_id=format(ctx.trace_id, "032x"),
@@ -302,26 +301,26 @@ class _OtelSpanWrapper(Span):
         self._otel_span.set_attribute(key, str(value))
         super().set_attribute(key, value)
 
-    def add_event(self, name: str, attributes: Dict[str, Any] = None) -> None:
+    def add_event(self, name: str, attributes: dict[str, Any] = None) -> None:
         self._otel_span.add_event(name, attributes or {})
         super().add_event(name, attributes)
 
 
-def get_current_trace_id() -> Optional[str]:
+def get_current_trace_id() -> str | None:
     """Get the current trace ID from context."""
     return trace_id_var.get()
 
 
-def get_current_span_id() -> Optional[str]:
+def get_current_span_id() -> str | None:
     """Get the current span ID from context."""
     return span_id_var.get()
 
 
 def set_trace_context(
-    trace_id: Optional[str] = None,
-    span_id: Optional[str] = None,
-    parent_span_id: Optional[str] = None,
-) -> Dict[str, str]:
+    trace_id: str | None = None,
+    span_id: str | None = None,
+    parent_span_id: str | None = None,
+) -> dict[str, str]:
     """Set trace context variables. Returns the context dict."""
     ctx = {}
     if trace_id:
@@ -336,7 +335,7 @@ def set_trace_context(
     return ctx
 
 
-def extract_trace_context(headers: Dict[str, str]) -> Dict[str, str]:
+def extract_trace_context(headers: dict[str, str]) -> dict[str, str]:
     """Extract trace context from HTTP headers (W3C trace-context format)."""
     ctx = {}
 
@@ -356,7 +355,7 @@ def extract_trace_context(headers: Dict[str, str]) -> Dict[str, str]:
     return ctx
 
 
-def inject_trace_context(headers: Dict[str, str]) -> Dict[str, str]:
+def inject_trace_context(headers: dict[str, str]) -> dict[str, str]:
     """Inject current trace context into HTTP headers."""
     trace_id = get_current_trace_id()
     span_id = get_current_span_id()
@@ -368,7 +367,7 @@ def inject_trace_context(headers: Dict[str, str]) -> Dict[str, str]:
 
 
 # Global tracer
-_tracer: Optional[Tracer] = None
+_tracer: Tracer | None = None
 
 
 def get_tracer() -> Tracer:

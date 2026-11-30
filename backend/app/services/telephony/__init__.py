@@ -5,7 +5,9 @@ Simulation-only telephony infrastructure.
 No live provider activation permitted.
 """
 
+from .mock_provider import MockTelephonyProvider
 from .provider import (
+    VALID_TRANSITIONS,
     AudioStreamConfig,
     CallEvent,
     CallRequest,
@@ -14,9 +16,7 @@ from .provider import (
     CallStateError,
     TelephonyProvider,
     validate_transition,
-    VALID_TRANSITIONS,
 )
-from .mock_provider import MockTelephonyProvider
 
 
 class TelephonyProviderFactory:

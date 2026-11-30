@@ -1,9 +1,9 @@
 """Pydantic schemas for P-07: AI Sales Expert Coaching Engine."""
 
 from datetime import datetime
-from typing import Optional, List, Dict, Any
-from pydantic import BaseModel, Field
+from typing import Any
 
+from pydantic import BaseModel, Field
 
 # =============================================================================
 # Call Analysis Schemas
@@ -21,11 +21,11 @@ class CallAnalysisRead(BaseModel):
     call_record_id: str
     tenant_id: str
     overall_score: float
-    categories: Dict[str, float]
-    strengths: List[str]
-    improvements: List[str]
-    key_moments: List[Dict[str, Any]]
-    transcript_analysis: Dict[str, Any]
+    categories: dict[str, float]
+    strengths: list[str]
+    improvements: list[str]
+    key_moments: list[dict[str, Any]]
+    transcript_analysis: dict[str, Any]
     generated_at: datetime
 
     class Config:
@@ -34,7 +34,7 @@ class CallAnalysisRead(BaseModel):
 
 class CallAnalysisListResponse(BaseModel):
     """Paginated list of call analyses."""
-    items: List[CallAnalysisRead]
+    items: list[CallAnalysisRead]
     total: int
     limit: int
     offset: int
@@ -53,8 +53,8 @@ class CoachingRecommendationRead(BaseModel):
     priority: str
     title: str
     description: str
-    example_good: Optional[str]
-    example_bad: Optional[str]
+    example_good: str | None
+    example_bad: str | None
     status: str
     created_at: datetime
 
@@ -69,7 +69,7 @@ class CoachingRecommendationUpdate(BaseModel):
 
 class CoachingRecommendationListResponse(BaseModel):
     """Paginated list of coaching recommendations."""
-    items: List[CoachingRecommendationRead]
+    items: list[CoachingRecommendationRead]
     total: int
     limit: int
     offset: int
@@ -81,15 +81,15 @@ class CoachingRecommendationListResponse(BaseModel):
 
 class CoachingSessionCreate(BaseModel):
     """Create a new coaching session."""
-    recommendation_ids: List[str] = Field(default_factory=list)
-    notes: Optional[str] = None
+    recommendation_ids: list[str] = Field(default_factory=list)
+    notes: str | None = None
 
 
 class CoachingSessionUpdate(BaseModel):
     """Update schema for coaching session."""
-    recommendation_ids: Optional[List[str]] = None
-    notes: Optional[str] = None
-    completed_at: Optional[datetime] = None
+    recommendation_ids: list[str] | None = None
+    notes: str | None = None
+    completed_at: datetime | None = None
 
 
 class CoachingSessionRead(BaseModel):
@@ -97,9 +97,9 @@ class CoachingSessionRead(BaseModel):
     id: str
     tenant_id: str
     reviewer_id: str
-    recommendations: List[str]
-    notes: Optional[str]
-    completed_at: Optional[datetime]
+    recommendations: list[str]
+    notes: str | None
+    completed_at: datetime | None
     created_at: datetime
     updated_at: datetime
 
@@ -109,7 +109,7 @@ class CoachingSessionRead(BaseModel):
 
 class CoachingSessionListResponse(BaseModel):
     """Paginated list of coaching sessions."""
-    items: List[CoachingSessionRead]
+    items: list[CoachingSessionRead]
     total: int
     limit: int
     offset: int

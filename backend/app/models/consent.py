@@ -7,21 +7,22 @@ Deny-by-default: UNKNOWN, REVOKED, EXPIRED, OPTED_OUT, CROSS_TENANT = DENIED
 
 from datetime import datetime
 from enum import Enum
-from typing import Optional
 
 from sqlalchemy import (
     Boolean,
     DateTime,
-    Enum as SQLEnum,
     ForeignKey,
     Index,
     String,
     Text,
     UniqueConstraint,
 )
+from sqlalchemy import (
+    Enum as SQLEnum,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.models.base import Base, UUIDPk, CreatedUtc, UpdatedUtc
+from app.models.base import Base, CreatedUtc, UpdatedUtc, UUIDPk
 from app.models.contact import Contact
 
 
@@ -81,10 +82,10 @@ class ConsentRecord(Base):
     contact_id: Mapped[str] = mapped_column(
         String(36), ForeignKey("contacts.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    prospect_id: Mapped[Optional[str]] = mapped_column(
+    prospect_id: Mapped[str | None] = mapped_column(
         String(36), ForeignKey("prospect_companies.id", ondelete="SET NULL"), nullable=True, index=True
     )
-    client_id: Mapped[Optional[str]] = mapped_column(
+    client_id: Mapped[str | None] = mapped_column(
         String(36), ForeignKey("client_companies.id", ondelete="SET NULL"), nullable=True, index=True
     )
     tenant_id: Mapped[str] = mapped_column(
@@ -109,34 +110,34 @@ class ConsentRecord(Base):
     )
 
     # Contact value (encrypted/hashed for PII protection)
-    contact_value: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    contact_value: Mapped[str | None] = mapped_column(Text, nullable=True)
     contact_value_hash: Mapped[str] = mapped_column(String(64), nullable=False)
 
     # Expiration and windows
-    expires_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True, index=True)
-    preferred_window_start: Mapped[Optional[str]] = mapped_column(String(5), nullable=True)  # HH:MM
-    preferred_window_end: Mapped[Optional[str]] = mapped_column(String(5), nullable=True)   # HH:MM
-    timezone: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True, index=True)
+    preferred_window_start: Mapped[str | None] = mapped_column(String(5), nullable=True)  # HH:MM
+    preferred_window_end: Mapped[str | None] = mapped_column(String(5), nullable=True)   # HH:MM
+    timezone: Mapped[str | None] = mapped_column(String(50), nullable=True)
 
     # Revocation
-    revoked_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
-    revocation_reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    revoked_by: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)  # user/system ID
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    revocation_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    revoked_by: Mapped[str | None] = mapped_column(String(36), nullable=True)  # user/system ID
 
     # Verification
-    verified_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
-    verification_method: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
-    verification_reference: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    verification_method: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    verification_reference: Mapped[str | None] = mapped_column(String(200), nullable=True)
 
     # Human approval requirement
     requires_human_approval: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
-    approved_by: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
-    approved_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    approved_by: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    approved_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
     # Metadata
-    notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    source_campaign_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
-    source_opportunity_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    source_campaign_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    source_opportunity_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
 
     # Relationships
     contact: Mapped["Contact"] = relationship("Contact", back_populates="consent_records")
@@ -152,7 +153,7 @@ class ConsentRecord(Base):
         {"extend_existing": True},
     )
 
-    def is_valid(self, at: Optional[datetime] = None) -> bool:
+    def is_valid(self, at: datetime | None = None) -> bool:
         """Check if consent is currently valid (GRANTED and not expired/revoked)."""
         if self.status != ConsentStatus.GRANTED:
             return False
@@ -202,17 +203,17 @@ class DoNotContactRecord(Base):
 
     # Scope
     applies_to_all_channels: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
-    channels: Mapped[Optional[str]] = mapped_column(Text, nullable=True)  # JSON array of channels if not all
+    channels: Mapped[str | None] = mapped_column(Text, nullable=True)  # JSON array of channels if not all
     applies_to_all_purposes: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
-    purposes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)  # JSON array if not all
+    purposes: Mapped[str | None] = mapped_column(Text, nullable=True)  # JSON array if not all
 
     # Details
-    reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    source: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)  # "customer_request", "legal", "compliance"
-    reference: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    source: Mapped[str | None] = mapped_column(String(100), nullable=True)  # "customer_request", "legal", "compliance"
+    reference: Mapped[str | None] = mapped_column(String(200), nullable=True)
 
     # Expiration (optional - permanent if null)
-    expires_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True, index=True)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True, index=True)
 
     # Relationships
     contact: Mapped["Contact"] = relationship("Contact")
@@ -222,7 +223,7 @@ class DoNotContactRecord(Base):
         {"extend_existing": True},
     )
 
-    def is_active(self, at: Optional[datetime] = None) -> bool:
+    def is_active(self, at: datetime | None = None) -> bool:
         """Check if DNC is currently active."""
         if at is None:
             at = datetime.utcnow()

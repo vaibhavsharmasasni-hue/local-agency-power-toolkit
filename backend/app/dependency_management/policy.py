@@ -3,11 +3,11 @@ Dependency Policy - Kilo Area 5
 Defines and enforces dependency policies for the project.
 """
 
+import logging
 import re
-from typing import Dict, Any, List, Optional, Set
 from dataclasses import dataclass, field
 from enum import Enum
-import logging
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -33,7 +33,7 @@ class DependencyPolicyRule:
     name: str
     description: str
     action: PolicyAction
-    conditions: Dict[str, Any] = field(default_factory=dict)
+    conditions: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -75,13 +75,13 @@ class DependencyPolicy:
 
     def __init__(
         self,
-        allowed_licenses: Set[str] = None,
-        blocked_licenses: Set[str] = None,
-        blocked_packages: Dict[str, str] = None,
+        allowed_licenses: set[str] = None,
+        blocked_licenses: set[str] = None,
+        blocked_packages: dict[str, str] = None,
         max_vulnerability_severity: str = "high",
         require_pinned_versions: bool = True,
         allow_prereleases: bool = False,
-        custom_rules: List[DependencyPolicyRule] = None,
+        custom_rules: list[DependencyPolicyRule] = None,
     ):
         self.allowed_licenses = allowed_licenses or self.DEFAULT_ALLOWED_LICENSES.copy()
         self.blocked_licenses = blocked_licenses or self.DEFAULT_BLOCKED_LICENSES.copy()
@@ -105,9 +105,9 @@ class DependencyPolicy:
         name: str,
         version: str,
         license: str = "",
-        vulnerabilities: List[Dict[str, Any]] = None,
+        vulnerabilities: list[dict[str, Any]] = None,
         is_direct: bool = True,
-    ) -> List[PolicyViolation]:
+    ) -> list[PolicyViolation]:
         """Check a package against all policies."""
         violations = []
 
@@ -205,8 +205,8 @@ class DependencyPolicy:
         name: str,
         version: str,
         license: str,
-        vulnerabilities: List[Dict[str, Any]],
-    ) -> Optional[PolicyViolation]:
+        vulnerabilities: list[dict[str, Any]],
+    ) -> PolicyViolation | None:
         """Check a custom rule."""
         conditions = rule.conditions
 
@@ -240,7 +240,7 @@ class DependencyPolicy:
 
         return None
 
-    def check_requirements(self, requirements_file: str = "requirements.txt") -> List[PolicyViolation]:
+    def check_requirements(self, requirements_file: str = "requirements.txt") -> list[PolicyViolation]:
         """Check all packages in a requirements file."""
         violations = []
 
@@ -266,7 +266,7 @@ class DependencyPolicy:
 
         return violations
 
-    def check_environment(self) -> List[PolicyViolation]:
+    def check_environment(self) -> list[PolicyViolation]:
         """Check all installed packages in current environment."""
         violations = []
 
@@ -293,7 +293,7 @@ class DependencyPolicy:
 
         return violations
 
-    def get_policy_summary(self) -> Dict[str, Any]:
+    def get_policy_summary(self) -> dict[str, Any]:
         """Get summary of current policy configuration."""
         return {
             "allowed_licenses": list(self.allowed_licenses),
@@ -340,7 +340,7 @@ def create_development_policy() -> DependencyPolicy:
 
 
 # Global dependency policy
-_dependency_policy: Optional[DependencyPolicy] = None
+_dependency_policy: DependencyPolicy | None = None
 
 
 def get_dependency_policy() -> DependencyPolicy:

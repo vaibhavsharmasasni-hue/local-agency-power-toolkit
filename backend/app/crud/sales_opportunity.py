@@ -3,7 +3,6 @@
 Tenant-scoped CRUD for versioned internal sales opportunity context.
 """
 
-from typing import Optional, List
 
 from sqlalchemy.orm import Session
 
@@ -18,7 +17,7 @@ class SalesOpportunityContextCRUD(CRUDBase[SalesOpportunityContext, dict, dict])
         *,
         client_company_id: str,
         candidate_id: str,
-    ) -> Optional[SalesOpportunityContext]:
+    ) -> SalesOpportunityContext | None:
         return (
             db.query(SalesOpportunityContext)
             .filter(
@@ -35,7 +34,7 @@ class SalesOpportunityContextCRUD(CRUDBase[SalesOpportunityContext, dict, dict])
         *,
         id: str,
         client_company_id: str,
-    ) -> Optional[SalesOpportunityContext]:
+    ) -> SalesOpportunityContext | None:
         return (
             db.query(SalesOpportunityContext)
             .filter(
@@ -52,13 +51,13 @@ class SalesOpportunityContextCRUD(CRUDBase[SalesOpportunityContext, dict, dict])
         client_company_id: str,
         candidate_id: str,
         research_job_id: str,
-        crm_opportunity_reference: Optional[str] = None,
+        crm_opportunity_reference: str | None = None,
         brief_schema_version: str = "1.0",
-        research_priority: Optional[str] = None,
+        research_priority: str | None = None,
         company_name: str,
         readiness_state: str = "RESEARCH_CONTEXT_AVAILABLE",
         authorization_level: str = "NOT_GRANTED",
-        context_snapshot: Optional[str] = None,
+        context_snapshot: str | None = None,
     ) -> SalesOpportunityContext:
         ctx = SalesOpportunityContext(
             client_company_id=client_company_id,
@@ -84,7 +83,7 @@ class SalesOpportunityContextCRUD(CRUDBase[SalesOpportunityContext, dict, dict])
         client_company_id: str,
         limit: int = 50,
         offset: int = 0,
-    ) -> List[SalesOpportunityContext]:
+    ) -> list[SalesOpportunityContext]:
         return (
             db.query(SalesOpportunityContext)
             .filter(SalesOpportunityContext.client_company_id == client_company_id)
@@ -101,7 +100,7 @@ class SalesOpportunityContextCRUD(CRUDBase[SalesOpportunityContext, dict, dict])
         id: str,
         client_company_id: str,
         readiness_state: str,
-    ) -> Optional[SalesOpportunityContext]:
+    ) -> SalesOpportunityContext | None:
         ctx = self.get_by_id(db, id=id, client_company_id=client_company_id)
         if not ctx:
             return None

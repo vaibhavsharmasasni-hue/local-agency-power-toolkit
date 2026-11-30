@@ -1,17 +1,23 @@
 """Follow-up management API routes — SIMULATION_ONLY."""
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
-from pydantic import BaseModel, Field
-from typing import Optional, List
-import uuid
 import re
+import uuid
 from datetime import datetime
 
-from app.database_async import get_db_session
+from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.api.deps import get_current_user
-from app.models.followup import FollowUpTemplate, FollowUpSequence, FollowUpTask, FollowUpTaskStatus, FollowUpStatus, FollowUpChannel, FollowUpTemplateType
+from app.database_async import get_db_session
+from app.models.followup import (
+    FollowUpSequence,
+    FollowUpStatus,
+    FollowUpTask,
+    FollowUpTaskStatus,
+    FollowUpTemplate,
+)
 
 router = APIRouter(prefix="/followup", tags=["followup"])
 
@@ -21,41 +27,41 @@ class FollowUpTemplateResponse(BaseModel):
     name: str
     template_type: str
     channel: str
-    subject_template: Optional[str]
+    subject_template: str | None
     body_template: str
-    variables: Optional[str]
+    variables: str | None
     delay_hours: int
     priority: int
-    campaign_id: Optional[str]
+    campaign_id: str | None
     status: str
     version: int
-    created_at: Optional[str] = None
+    created_at: str | None = None
 
 
 class FollowUpSequenceResponse(BaseModel):
     id: str
     name: str
     campaign_id: str
-    description: Optional[str]
+    description: str | None
     trigger_type: str
     trigger_conditions: dict
     max_steps: int
     stop_on_reply: bool
     stop_on_meeting_booked: bool
     status: str
-    created_at: Optional[str] = None
+    created_at: str | None = None
 
 
 class FollowUpTemplateCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=255)
     template_type: str = Field(..., pattern="^(INITIAL|NURTURE|CUSTOM|OBJECTION_HANDLING|CLOSING)$")
     channel: str = Field(..., pattern="^(EMAIL|SMS|WHATSAPP|VOICE)$")
-    subject_template: Optional[str] = Field(None, max_length=500)
+    subject_template: str | None = Field(None, max_length=500)
     body_template: str = Field(..., min_length=1, max_length=10000)
-    variables: Optional[str] = None
+    variables: str | None = None
     delay_hours: int = Field(0, ge=0, le=8760)  # Max 1 year
     priority: int = Field(50, ge=1, le=100)
-    campaign_id: Optional[str] = None
+    campaign_id: str | None = None
 
 
 def sanitize_template_body(body: str) -> str:
@@ -124,10 +130,10 @@ async def create_followup_template(
     )
 
 
-@router.get("/templates", response_model=List[FollowUpTemplateResponse])
+@router.get("/templates", response_model=list[FollowUpTemplateResponse])
 async def list_followup_templates(
-    campaign_id: Optional[str] = None,
-    status_filter: Optional[str] = None,
+    campaign_id: str | None = None,
+    status_filter: str | None = None,
     limit: int = 50,
     offset: int = 0,
     db: AsyncSession = Depends(get_db_session),
@@ -167,10 +173,10 @@ async def list_followup_templates(
     ]
 
 
-@router.get("/sequences", response_model=List[FollowUpSequenceResponse])
+@router.get("/sequences", response_model=list[FollowUpSequenceResponse])
 async def list_followup_sequences(
-    campaign_id: Optional[str] = None,
-    status_filter: Optional[str] = None,
+    campaign_id: str | None = None,
+    status_filter: str | None = None,
     limit: int = 50,
     offset: int = 0,
     db: AsyncSession = Depends(get_db_session),
@@ -211,12 +217,12 @@ async def list_followup_sequences(
 class SequenceTriggerRequest(BaseModel):
     sequence_id: str
     contact_id: str
-    trigger_data: Optional[dict] = None
+    trigger_data: dict | None = None
 
 
 class SequenceTriggerResponse(BaseModel):
     tasks_created: int
-    tasks: List[dict]
+    tasks: list[dict]
 
 
 @router.post("/sequences/trigger", response_model=SequenceTriggerResponse)
@@ -346,7 +352,7 @@ async def activate_sequence(
 
 
 class TaskCompleteRequest(BaseModel):
-    execution_result: Optional[dict] = None
+    execution_result: dict | None = None
 
 
 class FollowUpTaskResponse(BaseModel):
@@ -355,15 +361,15 @@ class FollowUpTaskResponse(BaseModel):
     template_id: str
     contact_id: str
     channel: str
-    subject: Optional[str]
+    subject: str | None
     body: str
     status: str
-    scheduled_at: Optional[str] = None
-    completed_at: Optional[str] = None
+    scheduled_at: str | None = None
+    completed_at: str | None = None
     retry_count: int = 0
     max_retries: int = 3
-    variables_used: Optional[str] = None
-    created_at: Optional[str] = None
+    variables_used: str | None = None
+    created_at: str | None = None
 
 
 @router.post("/tasks/{task_id}/complete", response_model=FollowUpTaskResponse)
@@ -409,10 +415,10 @@ async def complete_followup_task(
     )
 
 
-@router.get("/tasks", response_model=List[FollowUpTaskResponse])
+@router.get("/tasks", response_model=list[FollowUpTaskResponse])
 async def list_followup_tasks(
-    contact_id: Optional[str] = None,
-    status_filter: Optional[str] = None,
+    contact_id: str | None = None,
+    status_filter: str | None = None,
     limit: int = 50,
     offset: int = 0,
     db: AsyncSession = Depends(get_db_session),

@@ -1,28 +1,22 @@
 """Payment Verification API routes (P-01)."""
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func
-from typing import Optional, List
+import hashlib
+import hmac
 import uuid
 from datetime import datetime, timezone
-import hmac
-import hashlib
 
-from app.database_async import get_db_session
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.api.deps import get_current_user
-from app.models.payment import PaymentTransaction, PaymentWebhookEvent
+from app.database_async import get_db_session
 from app.models.call_history import CallRecord
+from app.models.payment import PaymentTransaction, PaymentWebhookEvent
 from app.schemas.payment import (
-    PaymentVerifyRequest,
-    PaymentResponse,
     PaymentListResponse,
-    WebhookRequest,
-    LedgerEntryCreate,
-    LedgerEntryResponse,
-    LedgerListResponse,
-    LedgerSummaryResponse,
-    SnapshotResponse,
+    PaymentResponse,
+    PaymentVerifyRequest,
 )
 
 router = APIRouter(tags=["payments"])
@@ -133,7 +127,7 @@ async def verify_payment(
 
 @router.get("/", response_model=PaymentListResponse)
 async def list_payments(
-    status: Optional[str] = Query(None, pattern="^(PENDING|COMPLETED|FAILED|REFUNDED)$"),
+    status: str | None = Query(None, pattern="^(PENDING|COMPLETED|FAILED|REFUNDED)$"),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(get_db_session),

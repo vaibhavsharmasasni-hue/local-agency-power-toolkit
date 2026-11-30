@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import hashlib
 from datetime import datetime, timezone
-from typing import Any, Optional
+from typing import Any
 
 from app.models.research_candidate import ResearchCandidate
 from app.models.research_evidence import ResearchEvidence
@@ -45,15 +45,15 @@ def _now() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def _as_dt(v) -> Optional[datetime]:
+def _as_dt(v) -> datetime | None:
     if v is None:
         return None
     if isinstance(v, datetime):
-        return v if v.tzinfo else v.replace(tzinfo=timezone.utc)
+        return v if v.tzinfo else v.replace(tzinfo=UTC)
     if isinstance(v, str):
         try:
             dt = datetime.fromisoformat(v.replace("Z", "+00:00"))
-            return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+            return dt if dt.tzinfo else dt.replace(tzinfo=UTC)
         except ValueError:
             return None
     return None
@@ -88,7 +88,7 @@ def detect_events(
     obs_dates = [d for d in obs_dates if d]
     latest_obs = max(obs_dates) if obs_dates else None
 
-    def _freshness_for(obs: Optional[datetime]) -> dict[str, Any]:
+    def _freshness_for(obs: datetime | None) -> dict[str, Any]:
         if obs is None:
             return {"status": FRESHNESS_UNKNOWN, "observation_date": None, "age_days": None}
         age_days = (_now() - obs).days

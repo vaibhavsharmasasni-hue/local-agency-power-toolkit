@@ -1,13 +1,8 @@
 import json
-from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
+from typing import Any
 
-from sqlalchemy.orm import Session
-
-from app.crud.customer_discovery import customer_discovery as cd_crud
 from app.schemas.customer_discovery import (
     DiscoveryQuestionResult,
-    DISCOVERY_READINESS_STATES,
 )
 
 CUSTOMER_DISCOVERY_POLICY_VERSION = "1.0"
@@ -27,11 +22,11 @@ def _parse(value: Any) -> Any:
 
 def generate_discovery_questions(
     *,
-    business_situation: Optional[Dict] = None,
-    business_problems: Optional[Dict] = None,
-    requirements: Optional[Dict] = None,
-    commercial_context: Optional[Dict] = None,
-    opportunity_context: Optional[Dict] = None,
+    business_situation: dict | None = None,
+    business_problems: dict | None = None,
+    requirements: dict | None = None,
+    commercial_context: dict | None = None,
+    opportunity_context: dict | None = None,
 ) -> DiscoveryQuestionResult:
     bs = business_situation or {}
     bp = business_problems or {}
@@ -125,11 +120,11 @@ def generate_discovery_questions(
 
 def determine_discovery_readiness(
     *,
-    business_situation: Optional[Dict] = None,
-    business_problems: Optional[Dict] = None,
-    requirements: Optional[Dict] = None,
-    commercial_context: Optional[Dict] = None,
-    opportunity_context: Optional[Dict] = None,
+    business_situation: dict | None = None,
+    business_problems: dict | None = None,
+    requirements: dict | None = None,
+    commercial_context: dict | None = None,
+    opportunity_context: dict | None = None,
 ) -> str:
     bs = business_situation or {}
     bp = business_problems or {}
@@ -169,7 +164,7 @@ def determine_discovery_readiness(
     return "DISCOVERY_IN_PROGRESS"
 
 
-def _record_to_read_dict(record: Any) -> Dict[str, Any]:
+def _record_to_read_dict(record: Any) -> dict[str, Any]:
     return {
         "id": record.id,
         "client_company_id": record.client_company_id,

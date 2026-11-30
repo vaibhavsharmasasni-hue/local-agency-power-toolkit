@@ -3,16 +3,15 @@ Memory Profiling - Kilo Area 3
 Provides memory profiling with leak detection and allocation tracking.
 """
 
-import tracemalloc
-import gc
 import asyncio
+import gc
+import logging
+import tracemalloc
 import uuid
-import time
-from typing import Dict, Any, List, Optional, Tuple
+from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from contextlib import asynccontextmanager
-import logging
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -24,7 +23,7 @@ class MemorySnapshot:
     current_mb: float
     peak_mb: float
     allocations: int
-    top_allocations: List[Dict[str, Any]]
+    top_allocations: list[dict[str, Any]]
 
 
 @dataclass
@@ -33,17 +32,17 @@ class MemoryProfileResult:
     profile_id: str
     name: str
     start_time: datetime
-    end_time: Optional[datetime] = None
+    end_time: datetime | None = None
     duration_seconds: float = 0.0
     start_memory_mb: float = 0.0
     end_memory_mb: float = 0.0
     peak_memory_mb: float = 0.0
     memory_growth_mb: float = 0.0
-    snapshots: List[MemorySnapshot] = field(default_factory=list)
-    top_leaks: List[Dict[str, Any]] = field(default_factory=list)
-    gc_stats: Dict[str, int] = field(default_factory=dict)
+    snapshots: list[MemorySnapshot] = field(default_factory=list)
+    top_leaks: list[dict[str, Any]] = field(default_factory=list)
+    gc_stats: dict[str, int] = field(default_factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "profile_id": self.profile_id,
             "name": self.name,
@@ -68,10 +67,10 @@ class MemoryProfiler:
     def __init__(self, snapshot_interval: float = 1.0, top_n: int = 20):
         self.snapshot_interval = snapshot_interval
         self.top_n = top_n
-        self._profiles: Dict[str, MemoryProfileResult] = {}
-        self._active_profile: Optional[MemoryProfileResult] = None
+        self._profiles: dict[str, MemoryProfileResult] = {}
+        self._active_profile: MemoryProfileResult | None = None
         self._tracing = False
-        self._snapshot_task: Optional[asyncio.Task] = None
+        self._snapshot_task: asyncio.Task | None = None
 
     @asynccontextmanager
     async def profile(self, name: str = "memory_profile"):
@@ -190,7 +189,7 @@ class MemoryProfiler:
         self,
         start_snapshot: tracemalloc.Snapshot,
         end_snapshot: tracemalloc.Snapshot,
-    ) -> List[Dict[str, Any]]:
+    ) -> list[dict[str, Any]]:
         """Analyze memory growth between snapshots."""
         # Compare snapshots
         top_stats = end_snapshot.compare_to(start_snapshot, "lineno")
@@ -236,11 +235,11 @@ class MemoryProfiler:
             top_allocations=top_allocations,
         )
 
-    def get_profile(self, profile_id: str) -> Optional[MemoryProfileResult]:
+    def get_profile(self, profile_id: str) -> MemoryProfileResult | None:
         """Get a profile result by ID."""
         return self._profiles.get(profile_id)
 
-    def list_profiles(self) -> List[MemoryProfileResult]:
+    def list_profiles(self) -> list[MemoryProfileResult]:
         """List all profiles."""
         return list(self._profiles.values())
 
@@ -255,7 +254,7 @@ class AllocationTracker:
     """
 
     def __init__(self):
-        self._tracked_types: Dict[str, List[Any]] = {}
+        self._tracked_types: dict[str, list[Any]] = {}
         self._weakrefs = {}
 
     def track_type(self, type_name: str, obj: Any) -> None:
@@ -279,7 +278,7 @@ class AllocationTracker:
 
         return live
 
-    def get_all_counts(self) -> Dict[str, int]:
+    def get_all_counts(self) -> dict[str, int]:
         """Get counts for all tracked types."""
         return {k: self.get_live_count(k) for k in self._tracked_types}
 
@@ -289,8 +288,8 @@ class AllocationTracker:
 
 
 # Global memory profiler
-_memory_profiler: Optional[MemoryProfiler] = None
-_allocation_tracker: Optional[AllocationTracker] = None
+_memory_profiler: MemoryProfiler | None = None
+_allocation_tracker: AllocationTracker | None = None
 
 
 def get_memory_profiler() -> MemoryProfiler:

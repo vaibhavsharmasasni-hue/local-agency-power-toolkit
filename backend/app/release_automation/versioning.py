@@ -3,14 +3,14 @@ Version Management - Kilo Area 7
 Handles semantic versioning, version bumping, and version metadata.
 """
 
+import logging
 import re
 import subprocess
-from typing import Dict, Any, List, Optional, Tuple
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from enum import Enum
 from pathlib import Path
-from datetime import datetime, timezone
-import logging
+from typing import Any, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -41,7 +41,7 @@ class VersionInfo:
             version += f"+{self.build}"
         return version
 
-    def to_tuple(self) -> Tuple[int, int, int, str, str]:
+    def to_tuple(self) -> tuple[int, int, int, str, str]:
         """Convert to tuple for comparison."""
         return (self.major, self.minor, self.patch, self.pre_release, self.build)
 
@@ -104,7 +104,7 @@ class VersionConfig:
     changelog_file: str = "CHANGELOG.md"
     tag_prefix: str = "v"
     branch_pattern: str = r"^(main|master|release/.*|hotfix/.*)$"
-    pre_release_branches: List[str] = field(default_factory=lambda: ["develop", "feature/*"])
+    pre_release_branches: list[str] = field(default_factory=lambda: ["develop", "feature/*"])
     auto_tag: bool = True
     sign_tags: bool = False
 
@@ -117,7 +117,7 @@ class VersionManager:
     def __init__(self, project_root: str = ".", config: VersionConfig = None):
         self.project_root = Path(project_root).resolve()
         self.config = config or VersionConfig()
-        self._current_version: Optional[VersionInfo] = None
+        self._current_version: VersionInfo | None = None
 
     def get_current_version(self) -> VersionInfo:
         """Get current version from VERSION file or git tags."""
@@ -231,7 +231,7 @@ class VersionManager:
         except Exception:
             return False
 
-    def get_version_metadata(self) -> Dict[str, Any]:
+    def get_version_metadata(self) -> dict[str, Any]:
         """Get comprehensive version metadata."""
         version = self.get_current_version()
 
@@ -251,7 +251,7 @@ class VersionManager:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
-    def _get_git_info(self) -> Dict[str, Any]:
+    def _get_git_info(self) -> dict[str, Any]:
         """Get git repository information."""
         info = {}
 
@@ -300,7 +300,7 @@ class VersionManager:
 
         return info
 
-    def determine_bump_strategy(self, commit_messages: List[str] = None) -> VersionStrategy:
+    def determine_bump_strategy(self, commit_messages: list[str] = None) -> VersionStrategy:
         """Determine version bump strategy from commit messages (Conventional Commits)."""
         if not commit_messages:
             # Get recent commits

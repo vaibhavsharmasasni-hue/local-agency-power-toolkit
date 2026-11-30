@@ -11,7 +11,7 @@ completeness and identity certainty as SEPARATE concepts.
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from typing import Any, Optional
+from typing import Any
 
 from app.models.research_candidate import ResearchCandidate
 from app.models.research_evidence import ResearchEvidence
@@ -24,21 +24,21 @@ def _now() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def _as_dt(v) -> Optional[datetime]:
+def _as_dt(v) -> datetime | None:
     if v is None:
         return None
     if isinstance(v, datetime):
-        return v if v.tzinfo else v.replace(tzinfo=timezone.utc)
+        return v if v.tzinfo else v.replace(tzinfo=UTC)
     if isinstance(v, str):
         try:
             dt = datetime.fromisoformat(v)
-            return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+            return dt if dt.tzinfo else dt.replace(tzinfo=UTC)
         except ValueError:
             return None
     return None
 
 
-def _freshness(observation: Optional[datetime], imported: Optional[datetime]) -> dict[str, Any]:
+def _freshness(observation: datetime | None, imported: datetime | None) -> dict[str, Any]:
     """Conservative freshness. Observation date is authoritative; import date
     is NOT the fact's age. Missing observation -> UNKNOWN."""
     obs = _as_dt(observation)
@@ -77,7 +77,7 @@ def build_dossier(
     candidate: ResearchCandidate,
     evidence_rows: list[ResearchEvidence],
     *,
-    job_icp_snapshot: Optional[dict] = None,
+    job_icp_snapshot: dict | None = None,
 ) -> dict[str, Any]:
     """Build an evidence-grounded company intelligence dossier. Pure derivation."""
     # A. Identity
@@ -94,7 +94,7 @@ def build_dossier(
         source_ids.add(sid)
         if rid:
             record_ids.append(rid)
-        provenance_set.add((ev.source_classification or candidate.data_source or Provenance.UNKNOWN_OR_UNVERIFIED.value))
+        provenance_set.add(ev.source_classification or candidate.data_source or Provenance.UNKNOWN_OR_UNVERIFIED.value)
         # Original observed name is embedded in fact_supported for fixtures.
         observed_names.append({
             "source_id": sid,

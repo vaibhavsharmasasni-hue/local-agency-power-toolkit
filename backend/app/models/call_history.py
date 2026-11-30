@@ -21,21 +21,21 @@ from __future__ import annotations
 
 from datetime import datetime
 from enum import Enum
-from typing import Optional
 
 from sqlalchemy import (
     DateTime,
-    Enum as SQLEnum,
     ForeignKey,
     Index,
     Integer,
     String,
     Text,
 )
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import (
+    Enum as SQLEnum,
+)
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.models.base import Base, UUIDPk, CreatedUtc, UpdatedUtc
-from sqlalchemy.orm import relationship
+from app.models.base import Base, CreatedUtc, UpdatedUtc, UUIDPk
 
 
 class CallDirection(str, Enum):
@@ -84,30 +84,30 @@ class CallRecord(Base):
         SQLEnum(CallDirection), nullable=False, index=True
     )
     call_id: Mapped[str] = mapped_column(String(36), nullable=False, unique=True, index=True)
-    provider_event_id: Mapped[Optional[str]] = mapped_column(String(100), nullable=True, index=True)
+    provider_event_id: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
 
     # References
-    contact_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True, index=True)
-    campaign_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True, index=True)
-    opportunity_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
-    consent_record_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
-    escalation_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
-    follow_up_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
+    contact_id: Mapped[str | None] = mapped_column(String(36), nullable=True, index=True)
+    campaign_id: Mapped[str | None] = mapped_column(String(36), nullable=True, index=True)
+    opportunity_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    consent_record_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    escalation_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    follow_up_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
 
     # Session timing
-    initiated_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
-    connected_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
-    ended_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
-    duration_seconds: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    initiated_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    connected_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    duration_seconds: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
     # Outcome
     outcome: Mapped[CallOutcome] = mapped_column(
         SQLEnum(CallOutcome), default=CallOutcome.UNKNOWN, nullable=False, index=True
     )
-    disposition_notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    disposition_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     # Conversation (transcript where authorized)
-    transcript: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    transcript: Mapped[str | None] = mapped_column(Text, nullable=True)
     transcript_authorized: Mapped[bool] = mapped_column(default=False, nullable=False)
 
     # Security-relevant fields
@@ -121,7 +121,7 @@ class CallRecord(Base):
     updated_at: Mapped[UpdatedUtc]
     
     # Relationships
-    payment_transactions: Mapped[list["PaymentTransaction"]] = relationship(
+    payment_transactions: Mapped[list[PaymentTransaction]] = relationship(
         "PaymentTransaction",
         back_populates="call_record",
         lazy="selectin"

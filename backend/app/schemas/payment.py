@@ -1,9 +1,8 @@
 """Pydantic schemas for Payment, Subscription, Invoice, and Commission APIs."""
 
 from datetime import datetime
-from typing import Optional, List
-from pydantic import BaseModel, Field, ConfigDict
 
+from pydantic import BaseModel, ConfigDict, Field
 
 # =============================================================================
 # P-01: Payment Verification Schemas
@@ -15,26 +14,26 @@ class PaymentVerifyRequest(BaseModel):
     amount_cents: int = Field(..., gt=0, description="Amount in INR paise")
     currency: str = Field(default="INR", pattern="^[A-Z]{3}$")
     idempotency_key: str = Field(..., min_length=1, max_length=100)
-    metadata: Optional[dict] = None
+    metadata: dict | None = None
 
 
 class PaymentResponse(BaseModel):
     id: str
     tenant_id: str
-    call_record_id: Optional[str]
+    call_record_id: str | None
     amount_cents: int
     currency: str
     status: str
     provider: str
-    provider_transaction_id: Optional[str]
+    provider_transaction_id: str | None
     idempotency_key: str
     metadata: dict
     created_at: str
-    completed_at: Optional[str] = None
+    completed_at: str | None = None
 
 
 class PaymentListResponse(BaseModel):
-    payments: List[PaymentResponse]
+    payments: list[PaymentResponse]
     total: int
     limit: int
     offset: int
@@ -47,8 +46,8 @@ class WebhookRequest(BaseModel):
     amount_cents: int
     currency: str
     status: str
-    provider_transaction_id: Optional[str] = None
-    metadata: Optional[dict] = None
+    provider_transaction_id: str | None = None
+    metadata: dict | None = None
 
 
 # =============================================================================
@@ -60,13 +59,13 @@ class LedgerEntryCreate(BaseModel):
     amount_cents: int = Field(..., description="Signed amount: positive for revenue, negative for refund")
     description: str = Field(..., min_length=1, max_length=500)
     correlation_id: str = Field(..., min_length=1, max_length=100)
-    transaction_id: Optional[str] = None
+    transaction_id: str | None = None
 
 
 class LedgerEntryResponse(BaseModel):
     id: str
     tenant_id: str
-    transaction_id: Optional[str]
+    transaction_id: str | None
     entry_type: str
     amount_cents: int
     running_balance_cents: int
@@ -76,7 +75,7 @@ class LedgerEntryResponse(BaseModel):
 
 
 class LedgerListResponse(BaseModel):
-    entries: List[LedgerEntryResponse]
+    entries: list[LedgerEntryResponse]
     total: int
     limit: int
     offset: int
@@ -89,8 +88,8 @@ class LedgerSummaryResponse(BaseModel):
     total_refunds_cents: int
     net_revenue_cents: int
     entry_count: int
-    period_start: Optional[str] = None
-    period_end: Optional[str] = None
+    period_start: str | None = None
+    period_end: str | None = None
 
 
 class SnapshotResponse(BaseModel):
@@ -114,7 +113,7 @@ class SubscriptionPlanBase(BaseModel):
     amount_cents: int = Field(..., gt=0)
     currency: str = Field(default="INR", pattern="^[A-Z]{3}$")
     billing_cycle: str = Field(..., pattern="^(MONTHLY|QUARTERLY|ANNUAL)$")
-    features: List[str] = Field(default=[])
+    features: list[str] = Field(default=[])
     is_active: bool = True
 
 
@@ -131,7 +130,7 @@ class SubscriptionPlanRead(SubscriptionPlanBase):
 
 
 class SubscriptionPlanListResponse(BaseModel):
-    plans: List[SubscriptionPlanRead]
+    plans: list[SubscriptionPlanRead]
     total: int
     limit: int
     offset: int
@@ -143,12 +142,12 @@ class CustomerSubscriptionBase(BaseModel):
     current_period_start: datetime
     current_period_end: datetime
     cancel_at_period_end: bool = False
-    metadata: Optional[dict] = None
+    metadata: dict | None = None
 
 
 class CustomerSubscriptionCreate(BaseModel):
     plan_id: str
-    payment_metadata: Optional[dict] = None
+    payment_metadata: dict | None = None
 
 
 class CustomerSubscriptionRead(BaseModel):
@@ -167,14 +166,14 @@ class CustomerSubscriptionRead(BaseModel):
 
 
 class CustomerSubscriptionUpdate(BaseModel):
-    plan_id: Optional[str] = None
-    status: Optional[str] = Field(None, pattern="^(ACTIVE|PAUSED|CANCELLED|PAST_DUE)$")
-    cancel_at_period_end: Optional[bool] = None
-    payment_metadata: Optional[dict] = None
+    plan_id: str | None = None
+    status: str | None = Field(None, pattern="^(ACTIVE|PAUSED|CANCELLED|PAST_DUE)$")
+    cancel_at_period_end: bool | None = None
+    payment_metadata: dict | None = None
 
 
 class CustomerSubscriptionListResponse(BaseModel):
-    subscriptions: List[CustomerSubscriptionRead]
+    subscriptions: list[CustomerSubscriptionRead]
     total: int
     limit: int
     offset: int
@@ -187,7 +186,7 @@ class InvoiceCreate(BaseModel):
     period_start: datetime
     period_end: datetime
     due_date: datetime
-    payment_metadata: Optional[dict] = None
+    payment_metadata: dict | None = None
     draft: bool = True
 
 
@@ -196,7 +195,7 @@ class InvoiceRead(BaseModel):
     
     id: str
     subscription_id: str
-    payment_transaction_id: Optional[str]
+    payment_transaction_id: str | None
     amount_cents: int
     currency: str
     status: str
@@ -204,18 +203,18 @@ class InvoiceRead(BaseModel):
     period_start: datetime
     period_end: datetime
     due_date: datetime
-    paid_at: Optional[datetime] = None
-    pdf_url: Optional[str] = None
+    paid_at: datetime | None = None
+    pdf_url: str | None = None
     payment_metadata: dict
     created_at: datetime
 
 
 class InvoicePayRequest(BaseModel):
-    payment_metadata: Optional[dict] = None
+    payment_metadata: dict | None = None
 
 
 class InvoiceListResponse(BaseModel):
-    invoices: List[InvoiceRead]
+    invoices: list[InvoiceRead]
     total: int
     limit: int
     offset: int
@@ -231,7 +230,7 @@ class CommissionRuleBase(BaseModel):
     config: dict = Field(default={})
     is_active: bool = True
     effective_from: datetime
-    effective_to: Optional[datetime] = None
+    effective_to: datetime | None = None
 
 
 class CommissionRuleCreate(CommissionRuleBase):
@@ -248,7 +247,7 @@ class CommissionRuleRead(CommissionRuleBase):
 
 
 class CommissionRuleListResponse(BaseModel):
-    rules: List[CommissionRuleRead]
+    rules: list[CommissionRuleRead]
     total: int
     limit: int
     offset: int
@@ -260,29 +259,29 @@ class CommissionCalculationRead(BaseModel):
     id: str
     tenant_id: str
     rule_id: str
-    call_record_id: Optional[str]
+    call_record_id: str | None
     payment_transaction_id: str
     gross_amount_cents: int
     commission_amount_cents: int
     split_details: dict
     status: str
     calculated_at: datetime
-    approved_at: Optional[datetime] = None
-    paid_at: Optional[datetime] = None
-    approved_by: Optional[str] = None
+    approved_at: datetime | None = None
+    paid_at: datetime | None = None
+    approved_by: str | None = None
 
 
 class CommissionCalculationListResponse(BaseModel):
-    calculations: List[CommissionCalculationRead]
+    calculations: list[CommissionCalculationRead]
     total: int
     limit: int
     offset: int
 
 
 class CommissionCalculateRequest(BaseModel):
-    period_start: Optional[datetime] = None
-    period_end: Optional[datetime] = None
-    payment_ids: Optional[List[str]] = None
+    period_start: datetime | None = None
+    period_end: datetime | None = None
+    payment_ids: list[str] | None = None
 
 
 class CommissionApproveRequest(BaseModel):
@@ -290,7 +289,7 @@ class CommissionApproveRequest(BaseModel):
 
 
 class CommissionPayoutScheduleResponse(BaseModel):
-    payouts: List[CommissionCalculationRead]
+    payouts: list[CommissionCalculationRead]
     total: int
     total_amount_cents: int
     limit: int
@@ -303,8 +302,8 @@ class CommissionPayoutScheduleResponse(BaseModel):
 
 class RefundRequestBase(BaseModel):
     payment_transaction_id: str
-    invoice_id: Optional[str] = None
-    commission_calculation_id: Optional[str] = None
+    invoice_id: str | None = None
+    commission_calculation_id: str | None = None
     amount_cents: int = Field(..., gt=0)
     currency: str = Field(default="INR", pattern="^[A-Z]{3}$")
     refund_type: str = Field(..., pattern="^(FULL|PARTIAL)$")
@@ -322,8 +321,8 @@ class RefundRequestRead(BaseModel):
     id: str
     tenant_id: str
     payment_transaction_id: str
-    invoice_id: Optional[str]
-    commission_calculation_id: Optional[str]
+    invoice_id: str | None
+    commission_calculation_id: str | None
     amount_cents: int
     currency: str
     status: str
@@ -331,22 +330,22 @@ class RefundRequestRead(BaseModel):
     reason: str
     idempotency_key: str
     requested_by: str
-    reviewed_by: Optional[str] = None
-    approved_by: Optional[str] = None
-    processed_by: Optional[str] = None
+    reviewed_by: str | None = None
+    approved_by: str | None = None
+    processed_by: str | None = None
     requested_at: datetime
-    reviewed_at: Optional[datetime] = None
-    approved_at: Optional[datetime] = None
-    processed_at: Optional[datetime] = None
-    completed_at: Optional[datetime] = None
-    rejected_at: Optional[datetime] = None
-    rejection_reason: Optional[str] = None
-    simulated_refund_transaction_id: Optional[str] = None
+    reviewed_at: datetime | None = None
+    approved_at: datetime | None = None
+    processed_at: datetime | None = None
+    completed_at: datetime | None = None
+    rejected_at: datetime | None = None
+    rejection_reason: str | None = None
+    simulated_refund_transaction_id: str | None = None
     payment_metadata: dict
 
 
 class RefundRequestListResponse(BaseModel):
-    refunds: List[RefundRequestRead]
+    refunds: list[RefundRequestRead]
     total: int
     limit: int
     offset: int
@@ -354,7 +353,7 @@ class RefundRequestListResponse(BaseModel):
 
 class RefundReviewRequest(BaseModel):
     status: str = Field(..., pattern="^(UNDER_REVIEW|APPROVED|REJECTED)$")
-    rejection_reason: Optional[str] = Field(None, max_length=500)
+    rejection_reason: str | None = Field(None, max_length=500)
 
 
 class RefundApproveRequest(BaseModel):
@@ -376,8 +375,8 @@ class RefundAuditLogRead(BaseModel):
     tenant_id: str
     refund_request_id: str
     event_type: str
-    from_status: Optional[str] = None
-    to_status: Optional[str] = None
+    from_status: str | None = None
+    to_status: str | None = None
     actor_id: str
     actor_role: str
     details: dict
@@ -385,20 +384,20 @@ class RefundAuditLogRead(BaseModel):
 
 
 class RefundAuditLogListResponse(BaseModel):
-    logs: List[RefundAuditLogRead]
+    logs: list[RefundAuditLogRead]
     total: int
     limit: int
     offset: int
 
 
 class ReconciliationExceptionBase(BaseModel):
-    payment_transaction_id: Optional[str] = None
-    ledger_entry_id: Optional[str] = None
+    payment_transaction_id: str | None = None
+    ledger_entry_id: str | None = None
     exception_type: str = Field(..., pattern="^(MISSING_LEDGER_ENTRY|MISSING_PAYMENT|AMOUNT_MISMATCH|CURRENCY_MISMATCH|DUPLICATE_PAYMENT|OVER_REFUNDED|UNMATCHED_REFUND)$")
     severity: str = Field(default="WARNING", pattern="^(INFO|WARNING|ERROR|CRITICAL)$")
     description: str = Field(..., min_length=1, max_length=500)
-    expected_amount_cents: Optional[int] = None
-    actual_amount_cents: Optional[int] = None
+    expected_amount_cents: int | None = None
+    actual_amount_cents: int | None = None
 
 
 class ReconciliationExceptionRead(ReconciliationExceptionBase):
@@ -407,15 +406,15 @@ class ReconciliationExceptionRead(ReconciliationExceptionBase):
     id: str
     tenant_id: str
     status: str
-    resolved_by: Optional[str] = None
-    resolved_at: Optional[datetime] = None
-    resolution_notes: Optional[str] = None
+    resolved_by: str | None = None
+    resolved_at: datetime | None = None
+    resolution_notes: str | None = None
     payment_metadata: dict
     created_at: datetime
 
 
 class ReconciliationExceptionListResponse(BaseModel):
-    exceptions: List[ReconciliationExceptionRead]
+    exceptions: list[ReconciliationExceptionRead]
     total: int
     limit: int
     offset: int
@@ -423,7 +422,7 @@ class ReconciliationExceptionListResponse(BaseModel):
 
 class ReconciliationExceptionResolveRequest(BaseModel):
     status: str = Field(..., pattern="^(RESOLVED|FALSE_POSITIVE)$")
-    resolution_notes: Optional[str] = Field(None, max_length=500)
+    resolution_notes: str | None = Field(None, max_length=500)
 
 
 class ReconciliationReportResponse(BaseModel):
@@ -431,7 +430,7 @@ class ReconciliationReportResponse(BaseModel):
     total_ledger_entries: int
     matched_count: int
     exception_count: int
-    exceptions: List[ReconciliationExceptionRead]
+    exceptions: list[ReconciliationExceptionRead]
     total_mismatch_amount_cents: int
 
 
@@ -482,7 +481,7 @@ class RevenueAnalyticsRead(RevenueAnalyticsBase):
 
 
 class RevenueAnalyticsListResponse(BaseModel):
-    analytics: List[RevenueAnalyticsRead]
+    analytics: list[RevenueAnalyticsRead]
     total: int
     limit: int
     offset: int
@@ -496,8 +495,8 @@ class RevenueAttributionRead(BaseModel):
     payment_transaction_id: str
     attribution_source: str
     attribution_channel: str
-    campaign_id: Optional[str] = None
-    product_service_id: Optional[str] = None
+    campaign_id: str | None = None
+    product_service_id: str | None = None
     amount_cents: int
     currency: str
     attribution_date: datetime
@@ -506,7 +505,7 @@ class RevenueAttributionRead(BaseModel):
 
 
 class RevenueAttributionListResponse(BaseModel):
-    attributions: List[RevenueAttributionRead]
+    attributions: list[RevenueAttributionRead]
     total: int
     limit: int
     offset: int
@@ -524,13 +523,13 @@ class RecurringRevenueMetricsRead(BaseModel):
     arr_cents: int
     status: str
     previous_mrr_cents: int
-    change_type: Optional[str] = None
+    change_type: str | None = None
     change_amount_cents: int
     computed_at: datetime
 
 
 class RecurringRevenueMetricsListResponse(BaseModel):
-    metrics: List[RecurringRevenueMetricsRead]
+    metrics: list[RecurringRevenueMetricsRead]
     total: int
     limit: int
     offset: int
@@ -570,7 +569,7 @@ class ConversionMetricsRead(BaseModel):
 
 
 class ConversionMetricsListResponse(BaseModel):
-    metrics: List[ConversionMetricsRead]
+    metrics: list[ConversionMetricsRead]
     total: int
     limit: int
     offset: int
@@ -580,8 +579,8 @@ class DashboardConfigBase(BaseModel):
     config_name: str = Field(..., min_length=1, max_length=100)
     widgets: dict = Field(default_factory=dict)
     default_period: str = Field(default="THIS_MONTH", pattern="^(THIS_MONTH|LAST_MONTH|THIS_QUARTER|LAST_QUARTER|THIS_YEAR|CUSTOM)$")
-    custom_period_start: Optional[datetime] = None
-    custom_period_end: Optional[datetime] = None
+    custom_period_start: datetime | None = None
+    custom_period_end: datetime | None = None
     chart_type: str = Field(default="LINE", pattern="^(LINE|BAR|AREA|COMBO)$")
     currency: str = Field(default="INR", pattern="^[A-Z]{3}$")
     is_default: bool = False
@@ -606,7 +605,7 @@ class DashboardConfigRead(DashboardConfigBase):
 
 
 class DashboardConfigListResponse(BaseModel):
-    configs: List[DashboardConfigRead]
+    configs: list[DashboardConfigRead]
     total: int
     limit: int
     offset: int
@@ -636,17 +635,17 @@ class RevenueTrendPoint(BaseModel):
 
 
 class RevenueTrendResponse(BaseModel):
-    trend: List[RevenueTrendPoint]
+    trend: list[RevenueTrendPoint]
     period_start: datetime
     period_end: datetime
     granularity: str
 
 
 class RevenueBreakdownResponse(BaseModel):
-    by_source: List[dict]
-    by_channel: List[dict]
-    by_campaign: List[dict]
-    by_product: List[dict]
+    by_source: list[dict]
+    by_channel: list[dict]
+    by_campaign: list[dict]
+    by_product: list[dict]
 
 
 class RecurringRevenueSummaryResponse(BaseModel):
@@ -679,8 +678,8 @@ class ConversionFunnelResponse(BaseModel):
     proposal_to_win_rate: float
     overall_conversion_rate: float
     avg_sales_cycle_days: float
-    conversion_by_source: List[dict]
-    conversion_by_campaign: List[dict]
+    conversion_by_source: list[dict]
+    conversion_by_campaign: list[dict]
 
 
 class ComputeAnalyticsRequest(BaseModel):

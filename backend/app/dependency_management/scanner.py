@@ -3,15 +3,14 @@ Dependency Scanner - Kilo Area 5
 Scans project dependencies for vulnerabilities, outdated packages, and license issues.
 """
 
-import json
-import subprocess
 import asyncio
+import json
+import logging
 import re
-from typing import Dict, Any, List, Optional, Set
+import subprocess
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from pathlib import Path
-import logging
+from typing import Any, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -21,12 +20,12 @@ class Dependency:
     """A project dependency."""
     name: str
     version: str
-    latest_version: Optional[str] = None
+    latest_version: str | None = None
     required_version: str = ""
     is_direct: bool = True
     license: str = ""
     description: str = ""
-    vulnerabilities: List[Dict[str, Any]] = field(default_factory=list)
+    vulnerabilities: list[dict[str, Any]] = field(default_factory=list)
     outdated: bool = False
 
 
@@ -36,15 +35,15 @@ class ScanResult:
     scan_id: str
     target: str
     start_time: datetime
-    end_time: Optional[datetime] = None
+    end_time: datetime | None = None
     duration_seconds: float = 0.0
-    dependencies: List[Dependency] = field(default_factory=list)
-    vulnerabilities: List[Dict[str, Any]] = field(default_factory=list)
+    dependencies: list[Dependency] = field(default_factory=list)
+    vulnerabilities: list[dict[str, Any]] = field(default_factory=list)
     outdated_count: int = 0
     vulnerable_count: int = 0
-    license_issues: List[Dict[str, Any]] = field(default_factory=list)
+    license_issues: list[dict[str, Any]] = field(default_factory=list)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "scan_id": self.scan_id,
             "target": self.target,
@@ -78,7 +77,7 @@ class DependencyScanner:
     """
 
     def __init__(self):
-        self._scan_history: List[ScanResult] = []
+        self._scan_history: list[ScanResult] = []
 
     async def scan_requirements(self, requirements_file: str = "requirements.txt") -> ScanResult:
         """Scan a requirements.txt file."""
@@ -204,7 +203,7 @@ class DependencyScanner:
         self._scan_history.append(result)
         return result
 
-    def _parse_requirements(self, file_path: str) -> List[Dependency]:
+    def _parse_requirements(self, file_path: str) -> list[Dependency]:
         """Parse requirements.txt file."""
         dependencies = []
 
@@ -234,7 +233,7 @@ class DependencyScanner:
 
         return dependencies
 
-    def _parse_pyproject(self, file_path: str) -> List[Dependency]:
+    def _parse_pyproject(self, file_path: str) -> list[Dependency]:
         """Parse pyproject.toml for dependencies."""
         dependencies = []
 
@@ -287,7 +286,7 @@ class DependencyScanner:
 
         return dependencies
 
-    async def _check_vulnerabilities(self, dependencies: List[Dependency]) -> List[Dict[str, Any]]:
+    async def _check_vulnerabilities(self, dependencies: list[Dependency]) -> list[dict[str, Any]]:
         """Check dependencies for known vulnerabilities using pip-audit or safety."""
         all_vulnerabilities = []
 
@@ -358,7 +357,7 @@ class DependencyScanner:
 
         return all_vulnerabilities
 
-    async def _check_updates(self, dependencies: List[Dependency]) -> None:
+    async def _check_updates(self, dependencies: list[Dependency]) -> None:
         """Check for available updates using pip index versions."""
         # Get latest versions from PyPI
         package_names = [d.name for d in dependencies if d.is_direct]
@@ -391,7 +390,7 @@ class DependencyScanner:
         except FileNotFoundError:
             pass
 
-    async def _check_licenses(self, dependencies: List[Dependency]) -> List[Dict[str, Any]]:
+    async def _check_licenses(self, dependencies: list[Dependency]) -> list[dict[str, Any]]:
         """Check dependency licenses for compliance issues."""
         license_issues = []
 
@@ -443,11 +442,11 @@ class DependencyScanner:
 
         return license_issues
 
-    def get_scan_history(self, limit: int = 10) -> List[ScanResult]:
+    def get_scan_history(self, limit: int = 10) -> list[ScanResult]:
         """Get recent scan history."""
         return self._scan_history[-limit:]
 
-    def generate_report(self, scan_result: ScanResult) -> Dict[str, Any]:
+    def generate_report(self, scan_result: ScanResult) -> dict[str, Any]:
         """Generate a detailed dependency report."""
         direct_deps = [d for d in scan_result.dependencies if d.is_direct]
         transitive_deps = [d for d in scan_result.dependencies if not d.is_direct]

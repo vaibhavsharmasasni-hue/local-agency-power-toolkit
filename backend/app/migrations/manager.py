@@ -12,9 +12,8 @@ be compatible with both where possible.
 
 import os
 import re
-from typing import List
 
-from sqlalchemy import create_engine, text, Table, Column, String, MetaData
+from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
 MIGRATIONS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)))
@@ -22,7 +21,7 @@ MIGRATIONS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)))
 _VERSION_RE = re.compile(r"^(\d+)_.*\.sql$")
 
 
-def _migration_files() -> List[str]:
+def _migration_files() -> list[str]:
     """Return sorted list of migration file paths."""
     if not os.path.isdir(MIGRATIONS_DIR):
         return []
@@ -61,14 +60,14 @@ def _record_migration(engine: Engine, version: str) -> None:
         )
 
 
-def run_migrations(engine: Engine) -> List[str]:
+def run_migrations(engine: Engine) -> list[str]:
     """Apply all pending migrations and return the list of applied versions.
 
     Safe to call multiple times — already-applied migrations are skipped.
     """
     _ensure_migration_table(engine)
     applied = _applied_versions(engine)
-    newly_applied: List[str] = []
+    newly_applied: list[str] = []
 
     for path in _migration_files():
         filename = os.path.basename(path)

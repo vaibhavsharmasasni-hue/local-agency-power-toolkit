@@ -5,14 +5,14 @@ greenlet or external async driver required. Designed so the CRM can
 transition to PostgreSQL (production) by changing only DATABASE_URL.
 """
 
-from typing import Generator
+from collections.abc import Generator
+
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.bootstrap import ensure_dev_tenant
 from app.core.config import settings
 from app.migrations.manager import run_migrations
-
 
 engine = create_engine(
     settings.database_url.replace("+aiosqlite", ""),

@@ -21,7 +21,7 @@ Dispositions (ordered by precedence, highest first):
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from typing import Any, Optional
+from typing import Any
 
 # ---------------------------------------------------------------------------
 # Policy version
@@ -86,7 +86,7 @@ def _now() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def _iso(dt: Optional[datetime]) -> Optional[str]:
+def _iso(dt: datetime | None) -> str | None:
     return dt.isoformat() if dt else None
 
 
@@ -94,7 +94,7 @@ def _iso(dt: Optional[datetime]) -> Optional[str]:
 # Dimension assessment helpers (each dimension independent)
 # ---------------------------------------------------------------------------
 
-def _icp_relevance(icp_assessment: Optional[dict[str, Any]]) -> dict[str, Any]:
+def _icp_relevance(icp_assessment: dict[str, Any] | None) -> dict[str, Any]:
     """A. ICP relevance — from the job's immutable ICP snapshot assessment.
 
     Independent dimension. MATCH/MISMATCH/UNKNOWN; never a probability.
@@ -126,7 +126,7 @@ def _icp_relevance(icp_assessment: Optional[dict[str, Any]]) -> dict[str, Any]:
 
 def _evidence_quality_and_coverage(
     evidence_rows: list[Any],
-    dossier_coverage: Optional[dict[str, Any]] = None,
+    dossier_coverage: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """B. Evidence quality and coverage — independent dimension.
 
@@ -180,7 +180,7 @@ def _evidence_quality_and_coverage(
 
 
 def _source_reliability_and_freshness(
-    source_trust: Optional[dict[str, Any]],
+    source_trust: dict[str, Any] | None,
 ) -> dict[str, Any]:
     """C. Source reliability and freshness — independent dimension.
 
@@ -235,7 +235,7 @@ def _source_reliability_and_freshness(
 
 
 def _observed_business_developments(
-    signals: Optional[dict[str, Any]],
+    signals: dict[str, Any] | None,
 ) -> dict[str, Any]:
     """D. Observed business developments — independent dimension.
 
@@ -270,7 +270,7 @@ def _observed_business_developments(
 
 
 def _business_need_strength(
-    business_need: Optional[dict[str, Any]],
+    business_need: dict[str, Any] | None,
 ) -> dict[str, Any]:
     """E. Business need hypothesis strength — independent dimension.
 
@@ -302,7 +302,7 @@ def _business_need_strength(
 
 
 def _buyer_role_readiness(
-    buyer_roles: Optional[dict[str, Any]],
+    buyer_roles: dict[str, Any] | None,
 ) -> dict[str, Any]:
     """F. Buyer role research readiness — independent dimension.
 
@@ -451,7 +451,7 @@ def _research_completeness(
 
 
 def _exclusions_and_governance(
-    screening: Optional[dict[str, Any]],
+    screening: dict[str, Any] | None,
     source: dict[str, Any],
     icp: dict[str, Any],
 ) -> dict[str, Any]:
@@ -549,17 +549,17 @@ def prioritize_candidate(
     candidate: Any,
     evidence_rows: list[Any],
     *,
-    icp_assessment: Optional[dict[str, Any]] = None,
-    business_need: Optional[dict[str, Any]] = None,
-    buyer_roles: Optional[dict[str, Any]] = None,
-    qualification: Optional[dict[str, Any]] = None,
-    screening: Optional[dict[str, Any]] = None,
-    source_trust: Optional[dict[str, Any]] = None,
-    entity_relationships: Optional[list[dict[str, Any]]] = None,
-    dossier: Optional[dict[str, Any]] = None,
-    signals: Optional[dict[str, Any]] = None,
-    service_context: Optional[str] = None,
-    job_context: Optional[dict[str, Any]] = None,
+    icp_assessment: dict[str, Any] | None = None,
+    business_need: dict[str, Any] | None = None,
+    buyer_roles: dict[str, Any] | None = None,
+    qualification: dict[str, Any] | None = None,
+    screening: dict[str, Any] | None = None,
+    source_trust: dict[str, Any] | None = None,
+    entity_relationships: list[dict[str, Any]] | None = None,
+    dossier: dict[str, Any] | None = None,
+    signals: dict[str, Any] | None = None,
+    service_context: str | None = None,
+    job_context: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Produce an explainable research priority for one candidate.
 
@@ -756,7 +756,7 @@ def prioritize_candidate(
     }
 
 
-def _extract_record_id(source_url: Optional[str]) -> str:
+def _extract_record_id(source_url: str | None) -> str:
     if not source_url:
         return ""
     try:
@@ -798,16 +798,16 @@ def prioritize_job(
     ordering within tiers with a stable unique-ID tie-breaker. Restricted and
     excluded records are visible in separate outcomes, not ranked as actionable.
     """
-    from app.crud import research_candidate, research_evidence, research_job
+    from app.crud import research_evidence, research_job
     from app.models.research_candidate import ResearchCandidate
-    from app.services.research.entity_graph import build_entity_graph
-    from app.services.research.dossier import build_dossier
-    from app.services.research.source_trust import assess_source_trust
-    from app.services.research.signal_watchtower import assess_signals
     from app.services.research.business_need import assess_business_need
     from app.services.research.buyer_role_mapping import assess_buyer_roles
-    from app.services.research.qualification import qualify_candidate
+    from app.services.research.dossier import build_dossier
+    from app.services.research.entity_graph import build_entity_graph
     from app.services.research.negative_screening import screen_candidate
+    from app.services.research.qualification import qualify_candidate
+    from app.services.research.signal_watchtower import assess_signals
+    from app.services.research.source_trust import assess_source_trust
 
     job = research_job.get(db, id=job_id, client_company_id=client_company_id)
     if not job:
@@ -842,7 +842,7 @@ def prioritize_job(
     total_candidates = db.query(ResearchCandidate).filter(
         ResearchCandidate.client_company_id == client_company_id,
         ResearchCandidate.research_job_id == job_id,
-        ResearchCandidate.is_deleted == False,  # noqa: E712
+        ResearchCandidate.is_deleted == False,
     ).count()
 
     # Deterministic ordering by company_name, then id, BEFORE limit/offset.
@@ -851,7 +851,7 @@ def prioritize_job(
         .filter(
             ResearchCandidate.client_company_id == client_company_id,
             ResearchCandidate.research_job_id == job_id,
-            ResearchCandidate.is_deleted == False,  # noqa: E712
+            ResearchCandidate.is_deleted == False,
         )
         .order_by(ResearchCandidate.company_name.asc(), ResearchCandidate.id.asc())
         .limit(limit)

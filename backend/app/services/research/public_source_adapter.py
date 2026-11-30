@@ -27,11 +27,9 @@ from __future__ import annotations
 
 import socket
 import ssl
-from typing import Optional
 from urllib.parse import urljoin, urlparse
 
 from app.services.research.source_adapter import (
-    ALLOWED_CONTENT_TYPES,
     FETCH_TIMEOUT_SECONDS,
     MAX_REDIRECTS,
     MAX_RESPONSE_BYTES,
@@ -39,9 +37,9 @@ from app.services.research.source_adapter import (
     SourceAdapter,
     SourceFetchResult,
     _is_ip_private,
+    guard_response,
     is_safe_public_url,
     resolve_and_validate_host,
-    guard_response,
 )
 
 # Reserved hostnames that must never be fetched.
@@ -54,7 +52,7 @@ _RESERVED_HOSTS = {
 }
 
 
-def _validate_url_hard(url: str) -> Optional[str]:
+def _validate_url_hard(url: str) -> str | None:
     """Return an error string if the URL is unsafe, else None."""
     try:
         parsed = urlparse(url)
@@ -93,7 +91,7 @@ def _validate_url_hard(url: str) -> Optional[str]:
     return None
 
 
-def _resolve_public(hostname: str) -> Optional[str]:
+def _resolve_public(hostname: str) -> str | None:
     """Resolve hostname and return a safe public IP to pin to, else None."""
     is_safe, addresses = resolve_and_validate_host(hostname)
     if not is_safe or not addresses:
@@ -285,7 +283,7 @@ class PublicSourceAdapter(SourceAdapter):
     adapter_name = "public_source"
     source_classification = "business_directory"
 
-    def __init__(self, allowed_domains: Optional[set[str]] = None):
+    def __init__(self, allowed_domains: set[str] | None = None):
         # No approved sources by default => nothing is fetchable.
         self._allowed_domains = allowed_domains or set()
 
@@ -350,7 +348,7 @@ class PublicSourceAdapter(SourceAdapter):
                     port=port,
                     use_tls=use_tls,
                 )
-            except socket.timeout:
+            except TimeoutError:
                 return SourceFetchResult(
                     url=current, success=False, error_message="timeout"
                 )

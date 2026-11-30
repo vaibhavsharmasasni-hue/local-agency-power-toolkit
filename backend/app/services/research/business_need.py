@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import hashlib
 from datetime import datetime, timezone
-from typing import Any, Optional
+from typing import Any
 
 from app.models.research_candidate import ResearchCandidate
 from app.models.research_evidence import ResearchEvidence
@@ -33,7 +33,7 @@ def _now() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def _norm(v: Optional[str]) -> str:
+def _norm(v: str | None) -> str:
     return (v or "").strip().lower()
 
 
@@ -76,7 +76,7 @@ def assess_business_need(
     evidence_rows: list[ResearchEvidence],
     *,
     client_services: list[str],
-    icp_snapshot: Optional[dict] = None,
+    icp_snapshot: dict | None = None,
 ) -> dict[str, Any]:
     """Generate conservative business-need hypotheses for a candidate.
 

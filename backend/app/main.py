@@ -15,9 +15,9 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 
 from app.api.v1 import api_router
-from app.core.config import settings
 from app.core.rate_limit import limiter
 from app.database import init_db
+from app.security_hardening.headers import SecurityHeadersMiddleware
 
 
 def _register_api_routes(app: FastAPI) -> None:
@@ -67,6 +67,9 @@ def create_app() -> FastAPI:
     app.state.limiter = limiter
     app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
     app.add_middleware(SlowAPIMiddleware)
+
+    # Security headers middleware
+    app.add_middleware(SecurityHeadersMiddleware)
 
     # CORS is restricted to trusted localhost development origins only.
     # No wildcard production access is permitted.

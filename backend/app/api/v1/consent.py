@@ -1,19 +1,20 @@
 """Consent management API routes — SIMULATION_ONLY."""
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
-from pydantic import BaseModel, Field
-from typing import Optional, List
-import uuid
 import re
+import uuid
 from datetime import datetime
 
-from app.database_async import get_db_session
+from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.api.deps import get_current_user
-from app.models.consent import ConsentRecord, ConsentStatus, CommunicationChannel as ConsentChannel, ConsentProvenance
-from app.services.scheduler.queue import DurableCallScheduler
+from app.database_async import get_db_session
+from app.models.consent import CommunicationChannel as ConsentChannel
+from app.models.consent import ConsentRecord, ConsentStatus
 from app.models.followup import FollowUpTask, FollowUpTaskStatus
+from app.services.scheduler.queue import DurableCallScheduler
 
 router = APIRouter(prefix="/consent", tags=["consent"])
 
@@ -24,7 +25,7 @@ class ConsentRecordCreate(BaseModel):
     contact_value: str = Field(..., min_length=1, max_length=500)
     provenance: str = Field("EXPLICIT_OPT_IN", pattern="^(EXPLICIT_OPT_IN|IMPLIED_FROM_CONTEXT|VERBAL_CONFIRMATION|WRITTEN_AGREEMENT|THIRD_PARTY_SOURCE|LEGITIMATE_INTEREST|CONTRACTUAL_NECESSITY)$")
     status: ConsentStatus = ConsentStatus.GRANTED
-    purpose: Optional[str] = Field("SALES_OUTREACH", pattern="^(SALES_OUTREACH|CUSTOMER_SERVICE|APPOINTMENT_REMINDER|PROPOSAL_DELIVERY|CONTRACT_NEGOTIATION|ESCALATION|FOLLOW_UP|MARKETING|COMPLIANCE)$")
+    purpose: str | None = Field("SALES_OUTREACH", pattern="^(SALES_OUTREACH|CUSTOMER_SERVICE|APPOINTMENT_REMINDER|PROPOSAL_DELIVERY|CONTRACT_NEGOTIATION|ESCALATION|FOLLOW_UP|MARKETING|COMPLIANCE)$")
 
 
 def validate_email(email: str) -> bool:
@@ -49,16 +50,16 @@ class ConsentRecordResponse(BaseModel):
     contact_value_hash: str
     consent_type: str
     status: str
-    created_at: Optional[str] = None
-    expires_at: Optional[str] = None
-    revoked_at: Optional[str] = None
+    created_at: str | None = None
+    expires_at: str | None = None
+    revoked_at: str | None = None
 
 
-@router.get("/records", response_model=List[ConsentRecordResponse])
+@router.get("/records", response_model=list[ConsentRecordResponse])
 async def list_consent_records(
-    contact_id: Optional[str] = None,
-    status_filter: Optional[str] = None,
-    channel: Optional[str] = None,
+    contact_id: str | None = None,
+    status_filter: str | None = None,
+    channel: str | None = None,
     limit: int = 50,
     offset: int = 0,
     db: AsyncSession = Depends(get_db_session),
@@ -194,7 +195,7 @@ class RevokeConsentRequest(BaseModel):
     channel: ConsentChannel
 
 
-@router.post("/revoke", response_model=List[ConsentRecordResponse])
+@router.post("/revoke", response_model=list[ConsentRecordResponse])
 async def revoke_consent_by_contact(
     payload: RevokeConsentRequest,
     db: AsyncSession = Depends(get_db_session),
@@ -226,7 +227,6 @@ async def revoke_consent_by_contact(
 
     # Cancel pending follow-up tasks for this contact
     # When consent is revoked, any pending follow-up tasks (especially EMAIL) should be cancelled
-    from app.models.followup import FollowUpTask, FollowUpTaskStatus, FollowUpChannel
     result = await db.execute(
         select(FollowUpTask).where(
             FollowUpTask.contact_id == payload.contact_id,
@@ -243,8 +243,9 @@ async def revoke_consent_by_contact(
         task.error_message = f"Cancelled due to consent revocation for channel {payload.channel.value}"
 
     # Create audit event
-    from app.models.audit_event import AuditEvent
     import json
+
+    from app.models.audit_event import AuditEvent
     for record in records:
         audit = AuditEvent(
             client_company_id=tenant_id,

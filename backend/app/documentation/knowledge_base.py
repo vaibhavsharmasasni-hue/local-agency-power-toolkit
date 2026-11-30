@@ -3,15 +3,14 @@ Knowledge Base - Kilo Area 6
 Provides a searchable knowledge base for the telephony platform.
 """
 
-import asyncio
-import json
 import hashlib
-from typing import Dict, Any, List, Optional, Set
+import json
+import logging
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from pathlib import Path
 from enum import Enum
-import logging
+from pathlib import Path
+from typing import Any, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -45,14 +44,14 @@ class KnowledgeArticle:
     content: str
     category: ArticleCategory
     status: ArticleStatus = ArticleStatus.DRAFT
-    tags: List[str] = field(default_factory=list)
+    tags: list[str] = field(default_factory=list)
     author: str = ""
     created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     version: int = 1
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary."""
         return {
             "id": self.id,
@@ -69,7 +68,7 @@ class KnowledgeArticle:
         }
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "KnowledgeArticle":
+    def from_dict(cls, data: dict[str, Any]) -> "KnowledgeArticle":
         """Create from dictionary."""
         return cls(
             id=data["id"],
@@ -91,7 +90,7 @@ class SearchResult:
     """Search result."""
     article: KnowledgeArticle
     score: float
-    matched_terms: List[str] = field(default_factory=list)
+    matched_terms: list[str] = field(default_factory=list)
 
 
 class KnowledgeBase:
@@ -102,8 +101,8 @@ class KnowledgeBase:
     def __init__(self, storage_path: str = ".knowledge_base"):
         self.storage_path = Path(storage_path)
         self.storage_path.mkdir(exist_ok=True)
-        self._articles: Dict[str, KnowledgeArticle] = {}
-        self._index: Dict[str, Set[str]] = {}  # term -> article_ids
+        self._articles: dict[str, KnowledgeArticle] = {}
+        self._index: dict[str, set[str]] = {}  # term -> article_ids
         self._load()
 
     def _load(self) -> None:
@@ -158,10 +157,10 @@ class KnowledgeBase:
         title: str,
         content: str,
         category: ArticleCategory,
-        tags: List[str] = None,
+        tags: list[str] = None,
         author: str = "",
         status: ArticleStatus = ArticleStatus.DRAFT,
-        metadata: Dict[str, Any] = None,
+        metadata: dict[str, Any] = None,
     ) -> KnowledgeArticle:
         """Create a new article."""
         article_id = self._generate_id(title)
@@ -191,7 +190,7 @@ class KnowledgeBase:
         logger.info(f"Created article: {article_id}")
         return article
 
-    def get_article(self, article_id: str) -> Optional[KnowledgeArticle]:
+    def get_article(self, article_id: str) -> KnowledgeArticle | None:
         """Get article by ID."""
         return self._articles.get(article_id)
 
@@ -201,10 +200,10 @@ class KnowledgeBase:
         title: str = None,
         content: str = None,
         category: ArticleCategory = None,
-        tags: List[str] = None,
+        tags: list[str] = None,
         status: ArticleStatus = None,
-        metadata: Dict[str, Any] = None,
-    ) -> Optional[KnowledgeArticle]:
+        metadata: dict[str, Any] = None,
+    ) -> KnowledgeArticle | None:
         """Update an existing article."""
         article = self._articles.get(article_id)
         if not article:
@@ -258,10 +257,10 @@ class KnowledgeBase:
         self,
         category: ArticleCategory = None,
         status: ArticleStatus = None,
-        tags: List[str] = None,
+        tags: list[str] = None,
         limit: int = 100,
         offset: int = 0,
-    ) -> List[KnowledgeArticle]:
+    ) -> list[KnowledgeArticle]:
         """List articles with filters."""
         articles = list(self._articles.values())
 
@@ -284,15 +283,15 @@ class KnowledgeBase:
         category: ArticleCategory = None,
         status: ArticleStatus = ArticleStatus.PUBLISHED,
         limit: int = 20,
-    ) -> List[SearchResult]:
+    ) -> list[SearchResult]:
         """Search articles."""
         query_terms = query.lower().split()
         if not query_terms:
             return []
 
         # Find matching article IDs
-        matching_ids: Dict[str, int] = {}  # article_id -> match count
-        matched_terms_map: Dict[str, List[str]] = {}
+        matching_ids: dict[str, int] = {}  # article_id -> match count
+        matched_terms_map: dict[str, list[str]] = {}
 
         for term in query_terms:
             if term in self._index:
@@ -328,14 +327,14 @@ class KnowledgeBase:
 
         return results[:limit]
 
-    def get_categories(self) -> Dict[ArticleCategory, int]:
+    def get_categories(self) -> dict[ArticleCategory, int]:
         """Get count of articles per category."""
         counts = {}
         for article in self._articles.values():
             counts[article.category] = counts.get(article.category, 0) + 1
         return counts
 
-    def get_tags(self) -> Dict[str, int]:
+    def get_tags(self) -> dict[str, int]:
         """Get count of articles per tag."""
         counts = {}
         for article in self._articles.values():
@@ -393,7 +392,7 @@ class KnowledgeBase:
         logger.info(f"Imported {count} articles from {file_path}")
         return count
 
-    def get_stats(self) -> Dict[str, Any]:
+    def get_stats(self) -> dict[str, Any]:
         """Get knowledge base statistics."""
         status_counts = {}
         for article in self._articles.values():

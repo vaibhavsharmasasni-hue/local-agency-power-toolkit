@@ -15,8 +15,6 @@ Safety properties:
 
 from __future__ import annotations
 
-from typing import Optional
-
 from app.services.research.provenance import Provenance
 from app.services.research.source_adapter import (
     ExtractedCompany,
@@ -24,7 +22,6 @@ from app.services.research.source_adapter import (
     SourceFetchResult,
     is_safe_public_url,
 )
-
 
 # Synthetic fixture content keyed by URL. These are NOT real businesses.
 DEFAULT_FIXTURES: dict[str, dict] = {
@@ -80,7 +77,7 @@ class FixtureSourceAdapter(SourceAdapter):
     adapter_name = "fixture"
     source_classification = "business_directory"
 
-    def __init__(self, fixtures: Optional[dict[str, dict]] = None):
+    def __init__(self, fixtures: dict[str, dict] | None = None):
         self._fixtures = fixtures if fixtures is not None else DEFAULT_FIXTURES
 
     def can_fetch(self, url: str) -> bool:

@@ -13,20 +13,18 @@ import re
 import tempfile
 import time
 from abc import ABC, abstractmethod
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 import numpy as np
 
 # Kilo improvements integration
 from app.services.voice.kilo_improvements import (
-    VoiceConfig,
-    MetricsCollector,
-    get_metrics_collector,
     AudioPreprocessor,
-    ModelCache,
-    CommercialGuardrails,
     CircuitBreaker,
-    with_retry,
+    CommercialGuardrails,
+    ModelCache,
+    VoiceConfig,
+    get_metrics_collector,
 )
 
 # Audio constraints
@@ -44,7 +42,6 @@ ALLOWED_MIME_TYPES = {
 
 class AudioProcessingError(Exception):
     """Raised when audio validation, transcription or synthesis fails."""
-    pass
 
 
 class SpeechToTextProvider(ABC):
@@ -52,8 +49,8 @@ class SpeechToTextProvider(ABC):
 
     @abstractmethod
     def transcribe(
-        self, audio_bytes: bytes, language: Optional[str] = None
-    ) -> Dict[str, Any]:
+        self, audio_bytes: bytes, language: str | None = None
+    ) -> dict[str, Any]:
         """Transcribe audio bytes to normalized text.
         
         Returns dict with:
@@ -62,12 +59,10 @@ class SpeechToTextProvider(ABC):
         - duration_sec: audio duration
         - confidence: transcription confidence/probability
         """
-        pass
 
     @abstractmethod
     def is_available(self) -> bool:
         """Check if provider dependencies and models are loaded and available."""
-        pass
 
 
 class TextToSpeechProvider(ABC):
@@ -76,7 +71,7 @@ class TextToSpeechProvider(ABC):
     @abstractmethod
     def synthesize(
         self, text: str, language: str = "en-US"
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Synthesize text into PCM audio waveform.
         
         Returns dict with:
@@ -85,12 +80,10 @@ class TextToSpeechProvider(ABC):
         - duration_sec: audio duration in seconds
         - format: 'wav'
         """
-        pass
 
     @abstractmethod
     def is_available(self, language: str = "en-US") -> bool:
         """Check if provider and model for language are available."""
-        pass
 
 
 class FasterWhisperSTT(SpeechToTextProvider):
@@ -101,7 +94,7 @@ class FasterWhisperSTT(SpeechToTextProvider):
         model_size: str = "base",  # Default to base for English/Hinglish speed
         device: str = "cpu",
         compute_type: str = "int8",
-        models_root: Optional[str] = None,
+        models_root: str | None = None,
         beam_size: int = 5,
         cpu_threads: int = 0,  # 0 = auto-detect
     ):
@@ -118,7 +111,7 @@ class FasterWhisperSTT(SpeechToTextProvider):
         self._model = None
         self._initialized = False
 
-    def _resolve_model_source(self) -> Tuple[str, bool]:
+    def _resolve_model_source(self) -> tuple[str, bool]:
         """Prefer verified D-drive local model directory; fall back to HF cache."""
         local_dir = os.path.join(self.models_root, f"faster-whisper-{self.model_size}")
         if os.path.isdir(local_dir) and os.path.isfile(os.path.join(local_dir, "model.bin")):
@@ -153,7 +146,7 @@ class FasterWhisperSTT(SpeechToTextProvider):
             return False
 
     @staticmethod
-    def _decode_wav_to_16k(audio_bytes: bytes) -> Optional[Tuple[np.ndarray, float]]:
+    def _decode_wav_to_16k(audio_bytes: bytes) -> tuple[np.ndarray, float] | None:
         """Decode WAV bytes in memory and resample to 16 kHz mono float32."""
         try:
             import soundfile as sf
@@ -173,8 +166,8 @@ class FasterWhisperSTT(SpeechToTextProvider):
             return None
 
     def transcribe(
-        self, audio_bytes: bytes, language: Optional[str] = None
-    ) -> Dict[str, Any]:
+        self, audio_bytes: bytes, language: str | None = None
+    ) -> dict[str, Any]:
         if len(audio_bytes) > MAX_AUDIO_BYTES:
             raise AudioProcessingError(f"Audio payload exceeds maximum size limit of {MAX_AUDIO_BYTES} bytes")
         if len(audio_bytes) < 44:
@@ -190,7 +183,7 @@ class FasterWhisperSTT(SpeechToTextProvider):
         model = self._get_model()
 
         # Determine language & safe domain initial_prompt
-        lang_code: Optional[str] = None
+        lang_code: str | None = None
         prompt_key = "auto"
         if language and language.lower() != "auto":
             lang_code = language.split("-")[0].lower()
@@ -202,7 +195,7 @@ class FasterWhisperSTT(SpeechToTextProvider):
                 prompt_key = "en"
 
         decoded = self._decode_wav_to_16k(audio_bytes)
-        tmp_path: Optional[str] = None
+        tmp_path: str | None = None
         audio_input: Any
         wav_duration = 0.0
         if decoded is not None:
@@ -274,7 +267,7 @@ class FasterWhisperSTT(SpeechToTextProvider):
                 ],
             }
         except Exception as e:
-            raise AudioProcessingError(f"Transcription failed: {str(e)}") from e
+            raise AudioProcessingError(f"Transcription failed: {e!s}") from e
         finally:
             if tmp_path and os.path.exists(tmp_path):
                 os.remove(tmp_path)
@@ -289,7 +282,7 @@ class FasterWhisperSTT(SpeechToTextProvider):
 class PiperTTS(TextToSpeechProvider):
     """Offline neural TTS provider powered by Piper ONNX models."""
 
-    def __init__(self, models_dir: Optional[str] = None):
+    def __init__(self, models_dir: str | None = None):
         if models_dir is None:
             # Default to voice_engine/tts_models relative to repository root
             base_repo = os.path.abspath(
@@ -298,7 +291,7 @@ class PiperTTS(TextToSpeechProvider):
             self.models_dir = base_repo
         else:
             self.models_dir = models_dir
-        self._voices: Dict[str, Any] = {}
+        self._voices: dict[str, Any] = {}
 
     def _get_voice(self, language: str):
         is_hindi = language.startswith("hi")
@@ -335,7 +328,7 @@ class PiperTTS(TextToSpeechProvider):
 
     def synthesize(
         self, text: str, language: str = "en-US"
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         if not text or not text.strip():
             raise AudioProcessingError("Cannot synthesize empty text")
 
@@ -418,14 +411,14 @@ class VoiceEngineManager:
 
     def __init__(
         self,
-        tts_dir: Optional[str] = None,
-        stt_model: Optional[str] = None,
-        stt_model_hi: Optional[str] = None,
+        tts_dir: str | None = None,
+        stt_model: str | None = None,
+        stt_model_hi: str | None = None,
         device: str = "cpu",
         compute_type: str = "int8",
         beam_size: int = 3,  # Phase 3 - Latency Optimization: 3 maintains quality while improving speed
         warmup: bool = True,  # Phase 3 - Latency Optimization: warm up models at startup
-        config: Optional[VoiceConfig] = None,  # Kilo: Structured Configuration
+        config: VoiceConfig | None = None,  # Kilo: Structured Configuration
     ):
         # Kilo: Structured Configuration (Improvement 1)
         self.config = config or VoiceConfig.from_env()
@@ -458,7 +451,7 @@ class VoiceEngineManager:
         self.stt = FasterWhisperSTT(
             model_size=self.stt_model_name, device=device, compute_type=compute_type, beam_size=beam_size
         )
-        self._stt_hi: Optional[FasterWhisperSTT] = None
+        self._stt_hi: FasterWhisperSTT | None = None
         self.tts = PiperTTS(models_dir=tts_dir or self.config.tts_models_dir)
 
         # Warm up models at startup to avoid cold-start latency on first request
@@ -504,8 +497,8 @@ class VoiceEngineManager:
             pass
 
     def transcribe_multilingual(
-        self, audio_bytes: bytes, language: Optional[str] = None
-    ) -> Dict[str, Any]:
+        self, audio_bytes: bytes, language: str | None = None
+    ) -> dict[str, Any]:
         """
         Language-aware transcription with automatic model selection (Phase 3/7).
 
@@ -557,7 +550,7 @@ class VoiceEngineManager:
 
         return result
 
-    def get_capabilities(self) -> Dict[str, Any]:
+    def get_capabilities(self) -> dict[str, Any]:
         return {
             "stt_available": self.stt.is_available(),
             "stt_provider": "faster-whisper",
@@ -574,7 +567,7 @@ class VoiceEngineManager:
             "multilingual_routing": True,
         }
 
-    def verify_model_integrity(self) -> Dict[str, Any]:
+    def verify_model_integrity(self) -> dict[str, Any]:
         """
         Verify model files against manifest (Phase 7 - Git & Resource Safety).
         Returns verification results for each configured model.
@@ -585,7 +578,7 @@ class VoiceEngineManager:
         return cache_results
 
 
-_VOICE_ENGINE: Optional[VoiceEngineManager] = None
+_VOICE_ENGINE: VoiceEngineManager | None = None
 
 
 def get_voice_engine() -> VoiceEngineManager:

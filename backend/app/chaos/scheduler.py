@@ -4,12 +4,13 @@ Schedules and manages recurring chaos experiments.
 """
 
 import asyncio
+import logging
 import uuid
-from typing import Dict, Any, List, Optional, Callable, Awaitable
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timezone, timedelta
 from enum import Enum
-import logging
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -27,14 +28,14 @@ class ScheduledExperiment:
     """A scheduled chaos experiment."""
     id: str
     name: str
-    experiment_config: Dict[str, Any]
+    experiment_config: dict[str, Any]
     frequency: ScheduleFrequency
-    custom_cron: Optional[str] = None  # For custom schedules
+    custom_cron: str | None = None  # For custom schedules
     enabled: bool = True
-    last_run: Optional[datetime] = None
-    next_run: Optional[datetime] = None
+    last_run: datetime | None = None
+    next_run: datetime | None = None
     run_count: int = 0
-    max_runs: Optional[int] = None
+    max_runs: int | None = None
     created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
 
 
@@ -45,15 +46,15 @@ class ChaosScheduler:
 
     def __init__(self, chaos_engine):
         self.chaos_engine = chaos_engine
-        self._scheduled: Dict[str, ScheduledExperiment] = {}
+        self._scheduled: dict[str, ScheduledExperiment] = {}
         self._running = False
-        self._scheduler_task: Optional[asyncio.Task] = None
-        self._callbacks: List[Callable[[ScheduledExperiment, Any], Awaitable[None]]] = []
+        self._scheduler_task: asyncio.Task | None = None
+        self._callbacks: list[Callable[[ScheduledExperiment, Any], Awaitable[None]]] = []
 
     def schedule_experiment(
         self,
         name: str,
-        experiment_config: Dict[str, Any],
+        experiment_config: dict[str, Any],
         frequency: ScheduleFrequency = ScheduleFrequency.DAILY,
         custom_cron: str = None,
         max_runs: int = None,
@@ -101,11 +102,11 @@ class ChaosScheduler:
             return True
         return False
 
-    def get_scheduled(self, experiment_id: str) -> Optional[ScheduledExperiment]:
+    def get_scheduled(self, experiment_id: str) -> ScheduledExperiment | None:
         """Get a scheduled experiment by ID."""
         return self._scheduled.get(experiment_id)
 
-    def list_scheduled(self) -> List[ScheduledExperiment]:
+    def list_scheduled(self) -> list[ScheduledExperiment]:
         """List all scheduled experiments."""
         return list(self._scheduled.values())
 
@@ -244,7 +245,7 @@ class ChaosScheduler:
             scheduled.run_count += 1
             scheduled.next_run = self._calculate_next_run(scheduled)
 
-    async def run_now(self, experiment_id: str) -> Optional[Any]:
+    async def run_now(self, experiment_id: str) -> Any | None:
         """Manually trigger a scheduled experiment."""
         scheduled = self._scheduled.get(experiment_id)
         if not scheduled:
@@ -269,7 +270,7 @@ class ChaosScheduler:
 
 
 # Global chaos scheduler
-_chaos_scheduler: Optional[ChaosScheduler] = None
+_chaos_scheduler: ChaosScheduler | None = None
 
 
 def get_chaos_scheduler() -> ChaosScheduler:

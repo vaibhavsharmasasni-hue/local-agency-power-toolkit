@@ -5,12 +5,20 @@ qualification, approved calls, follow-ups, meetings). Calling is not
 implemented by this command.
 """
 
-from typing import Optional
-from datetime import datetime, timezone
-from sqlalchemy import String, Text, ForeignKey, UniqueConstraint, ForeignKeyConstraint, DateTime, Boolean
+from datetime import datetime
+
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    ForeignKey,
+    ForeignKeyConstraint,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.models.base import Base, UUIDPk, CreatedUtc, UpdatedUtc
+from app.models.base import Base, CreatedUtc, UpdatedUtc, UUIDPk
 
 
 class CrmActivity(Base):
@@ -37,21 +45,21 @@ class CrmActivity(Base):
         nullable=False,
         index=True,
     )
-    lead_id: Mapped[Optional[str]] = mapped_column(
+    lead_id: Mapped[str | None] = mapped_column(
         ForeignKey("leads.id", ondelete="SET NULL"), nullable=True, index=True
     )
-    deal_id: Mapped[Optional[str]] = mapped_column(
+    deal_id: Mapped[str | None] = mapped_column(
         ForeignKey("deals.id", ondelete="SET NULL"), nullable=True, index=True
     )
     activity_type: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
-    occurred_at: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
+    occurred_at: Mapped[str | None] = mapped_column(String(50), nullable=True)
     actor_type: Mapped[str] = mapped_column(String(50), nullable=False, default="system")
-    activity_summary: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    activity_summary: Mapped[str | None] = mapped_column(Text, nullable=True)
     execution_status: Mapped[str] = mapped_column(
         String(50), nullable=False, default="completed"
     )
     is_deleted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
-    deleted_at: Mapped[Optional[datetime]] = mapped_column(
+    deleted_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
 

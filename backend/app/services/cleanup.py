@@ -1,8 +1,8 @@
 """Cleanup services for data retention and archival."""
 
 from datetime import datetime, timedelta
-from typing import List, Optional
-from sqlalchemy import select, delete
+
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.audit import AuditLog
@@ -45,7 +45,7 @@ async def cleanup_recordings(
     session: AsyncSession,
     tenant_id: str,
     retention_days: int = 365,
-    storage_path: Optional[str] = None,
+    storage_path: str | None = None,
 ) -> int:
     """
     Clean up old call recordings.

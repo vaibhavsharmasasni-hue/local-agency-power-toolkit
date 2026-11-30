@@ -1,29 +1,28 @@
 """P-04: Commission Calculation API endpoints."""
 
-import uuid
-from datetime import datetime, timezone, timedelta
-from typing import Optional, List, Dict
-from fastapi import APIRouter, Depends, Query, status, HTTPException
-from sqlalchemy import select, desc, func, and_, or_
+from datetime import datetime, timezone
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import desc, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.database_async import get_db_session
 from app.api.deps import get_current_user
+from app.database_async import get_db_session
+from app.models.call_history import CallRecord
 from app.models.payment import (
-    CommissionRule,
     CommissionCalculation,
+    CommissionRule,
     PaymentTransaction,
 )
-from app.models.call_history import CallRecord
 from app.schemas.payment import (
-    CommissionRuleCreate,
-    CommissionRuleRead,
-    CommissionRuleListResponse,
-    CommissionCalculationRead,
-    CommissionCalculationListResponse,
-    CommissionCalculateRequest,
     CommissionApproveRequest,
+    CommissionCalculateRequest,
+    CommissionCalculationListResponse,
+    CommissionCalculationRead,
     CommissionPayoutScheduleResponse,
+    CommissionRuleCreate,
+    CommissionRuleListResponse,
+    CommissionRuleRead,
 )
 
 router = APIRouter(prefix="/commissions", tags=["commissions"])
@@ -61,8 +60,8 @@ async def create_commission_rule(
 
 @router.get("/rules", response_model=CommissionRuleListResponse)
 async def list_commission_rules(
-    is_active: Optional[bool] = Query(None),
-    rule_type: Optional[str] = Query(None, pattern="^(FLAT_RATE|TIERED|VOLUME_BASED|SPLIT)$"),
+    is_active: bool | None = Query(None),
+    rule_type: str | None = Query(None, pattern="^(FLAT_RATE|TIERED|VOLUME_BASED|SPLIT)$"),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(get_db_session),
@@ -129,7 +128,7 @@ async def get_commission_rule(
 # Commission Calculation
 # =============================================================================
 
-def _calculate_commission(rule: CommissionRule, gross_amount_cents: int) -> Dict:
+def _calculate_commission(rule: CommissionRule, gross_amount_cents: int) -> dict:
     """Calculate commission based on rule configuration."""
     rule_type = rule.rule_type
     config = rule.config
@@ -200,7 +199,7 @@ def _calculate_commission(rule: CommissionRule, gross_amount_cents: int) -> Dict
     return {"commission_amount_cents": 0, "split_details": {}}
 
 
-@router.post("/calculate", response_model=List[CommissionCalculationRead])
+@router.post("/calculate", response_model=list[CommissionCalculationRead])
 async def calculate_commissions(
     calc_request: CommissionCalculateRequest,
     db: AsyncSession = Depends(get_db_session),
@@ -312,9 +311,9 @@ async def calculate_commissions(
 
 @router.get("", response_model=CommissionCalculationListResponse)
 async def list_commission_calculations(
-    status: Optional[str] = Query(None, pattern="^(PENDING|APPROVED|PAID|CLAWED_BACK)$"),
-    rule_id: Optional[str] = Query(None),
-    payment_transaction_id: Optional[str] = Query(None),
+    status: str | None = Query(None, pattern="^(PENDING|APPROVED|PAID|CLAWED_BACK)$"),
+    rule_id: str | None = Query(None),
+    payment_transaction_id: str | None = Query(None),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(get_db_session),

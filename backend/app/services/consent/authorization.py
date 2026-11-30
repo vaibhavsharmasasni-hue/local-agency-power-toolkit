@@ -7,16 +7,15 @@ Used by every simulated communication action.
 
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Optional
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.consent import (
-    ConsentRecord,
-    ConsentStatus,
     CommunicationChannel,
     CommunicationPurpose,
+    ConsentRecord,
+    ConsentStatus,
     DoNotContactRecord,
 )
 from app.models.contact import Contact
@@ -27,8 +26,8 @@ class AuthorizationResult:
     """Result of a consent authorization check."""
     authorized: bool
     reason: str
-    consent_record: Optional[ConsentRecord] = None
-    dnc_record: Optional[DoNotContactRecord] = None
+    consent_record: ConsentRecord | None = None
+    dnc_record: DoNotContactRecord | None = None
     requires_human_approval: bool = False
 
 
@@ -56,9 +55,9 @@ class ConsentAuthorizationService:
         contact_id: str,
         purpose: CommunicationPurpose,
         channel: CommunicationChannel,
-        opportunity_id: Optional[str] = None,
-        campaign_id: Optional[str] = None,
-        check_time: Optional[datetime] = None,
+        opportunity_id: str | None = None,
+        campaign_id: str | None = None,
+        check_time: datetime | None = None,
     ) -> AuthorizationResult:
         """
         Authorize a communication action.
@@ -274,11 +273,11 @@ class ConsentAuthorizationService:
         purpose: CommunicationPurpose,
         channel: CommunicationChannel,
         provenance: str = "EXPLICIT_OPT_IN",
-        expires_at: Optional[datetime] = None,
+        expires_at: datetime | None = None,
         requires_human_approval: bool = False,
-        verified_by: Optional[str] = None,
-        verification_method: Optional[str] = None,
-        verification_reference: Optional[str] = None,
+        verified_by: str | None = None,
+        verification_method: str | None = None,
+        verification_reference: str | None = None,
     ) -> ConsentRecord:
         """Grant or update consent for a contact/purpose/channel."""
         consent = await self._get_consent_record(contact_id, purpose, channel)
@@ -313,7 +312,7 @@ class ConsentAuthorizationService:
 
     # Private helper methods
 
-    async def _get_contact(self, contact_id: str) -> Optional[Contact]:
+    async def _get_contact(self, contact_id: str) -> Contact | None:
         result = await self.session.execute(
             select(Contact).where(Contact.id == contact_id)
         )
@@ -324,7 +323,7 @@ class ConsentAuthorizationService:
         contact_id: str,
         purpose: CommunicationPurpose,
         channel: CommunicationChannel,
-    ) -> Optional[ConsentRecord]:
+    ) -> ConsentRecord | None:
         result = await self.session.execute(
             select(ConsentRecord).where(
                 ConsentRecord.tenant_id == self.tenant_id,
@@ -338,8 +337,8 @@ class ConsentAuthorizationService:
     async def _get_active_dnc(
         self,
         contact_id: str,
-        check_time: Optional[datetime] = None,
-    ) -> Optional[DoNotContactRecord]:
+        check_time: datetime | None = None,
+    ) -> DoNotContactRecord | None:
         if check_time is None:
             check_time = datetime.utcnow()
 

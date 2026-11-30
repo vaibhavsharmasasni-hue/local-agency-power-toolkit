@@ -8,7 +8,6 @@ paid APIs, no fabricated data.
 from __future__ import annotations
 
 import re
-from typing import Optional
 from urllib.parse import urlparse
 
 from app.services.research.source_adapter import ExtractedCompany
@@ -89,8 +88,8 @@ class CompanyExtractor:
     @staticmethod
     def _strip_html(html: str) -> str:
         """Very basic HTML tag removal."""
-        text = re.sub(r"<script[^>]*>.*?</script>", " ", html, flags=re.S | re.I)
-        text = re.sub(r"<style[^>]*>.*?</style>", " ", text, flags=re.S | re.I)
+        text = re.sub(r"<script[^>]*>.*?</script>", " ", html, flags=re.DOTALL | re.IGNORECASE)
+        text = re.sub(r"<style[^>]*>.*?</style>", " ", text, flags=re.DOTALL | re.IGNORECASE)
         text = re.sub(r"<[^>]+>", " ", text)
         text = re.sub(r"&nbsp;", " ", text)
         text = re.sub(r"&amp;", "&", text)
@@ -100,9 +99,9 @@ class CompanyExtractor:
         return text.strip()
 
     @staticmethod
-    def _extract_title(html: str) -> Optional[str]:
+    def _extract_title(html: str) -> str | None:
         match = re.search(
-            r"<title[^>]*>(.*?)</title>", html, flags=re.S | re.I
+            r"<title[^>]*>(.*?)</title>", html, flags=re.DOTALL | re.IGNORECASE
         )
         if match:
             return match.group(1).strip()
@@ -110,8 +109,8 @@ class CompanyExtractor:
 
     @staticmethod
     def _infer_company_name(
-        text: str, title: Optional[str], domain: Optional[str]
-    ) -> Optional[str]:
+        text: str, title: str | None, domain: str | None
+    ) -> str | None:
         if title:
             # Strip common suffixes
             name = title.strip()
@@ -119,8 +118,7 @@ class CompanyExtractor:
                 " - Home", " | Home", " - Official Website",
                 " | Official Website", " - Homepage",
             ):
-                if name.endswith(suffix):
-                    name = name[: -len(suffix)]
+                name = name.removesuffix(suffix)
             if len(name) > 2:
                 return name
         if domain:
@@ -128,7 +126,7 @@ class CompanyExtractor:
         return None
 
     @staticmethod
-    def _infer_industry(text: str) -> Optional[str]:
+    def _infer_industry(text: str) -> str | None:
         text_lower = text.lower()
         scores = {}
         for industry, keywords in CompanyExtractor.INDUSTRY_KEYWORDS.items():
@@ -140,7 +138,7 @@ class CompanyExtractor:
         return max(scores, key=scores.get)
 
     @staticmethod
-    def _extract_description(text: str) -> Optional[str]:
+    def _extract_description(text: str) -> str | None:
         # Return first meaningful sentence block
         sentences = re.split(r"[.!?]+", text)
         for s in sentences:
@@ -150,7 +148,7 @@ class CompanyExtractor:
         return None
 
     @staticmethod
-    def _extract_domain(url: str) -> Optional[str]:
+    def _extract_domain(url: str) -> str | None:
         try:
             parsed = urlparse(url)
             return parsed.hostname

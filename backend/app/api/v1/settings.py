@@ -1,11 +1,12 @@
 """System settings API routes."""
 
-from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, Field
-from typing import Dict, Any, Optional
 import re
 from datetime import datetime
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.api.deps import get_current_user
 from app.database_async import get_db_session
 
@@ -25,13 +26,13 @@ class SystemSettingsResponse(BaseModel):
 
 class SystemSettingsUpdate(BaseModel):
     """System settings update request."""
-    timezone: Optional[str] = Field(None, pattern="^[A-Za-z_\/+-]+$")
-    business_hours_start: Optional[str] = Field(None, pattern="^\d{2}:\d{2}$")
-    business_hours_end: Optional[str] = Field(None, pattern="^\d{2}:\d{2}$")
-    default_language: Optional[str] = Field(None, pattern="^[a-z]{2}(-[A-Z]{2})?$")
-    max_discount_percent: Optional[int] = Field(None, ge=0, le=100)
-    currency: Optional[str] = Field(None, pattern="^[A-Z]{3}$")
-    recording_storage_path: Optional[str] = None
+    timezone: str | None = Field(None, pattern=r"^[A-Za-z_\/+-]+$")
+    business_hours_start: str | None = Field(None, pattern=r"^\d{2}:\d{2}$")
+    business_hours_end: str | None = Field(None, pattern=r"^\d{2}:\d{2}$")
+    default_language: str | None = Field(None, pattern="^[a-z]{2}(-[A-Z]{2})?$")
+    max_discount_percent: int | None = Field(None, ge=0, le=100)
+    currency: str | None = Field(None, pattern="^[A-Z]{3}$")
+    recording_storage_path: str | None = None
 
 
 def validate_storage_path(path: str) -> bool:
@@ -69,8 +70,9 @@ async def update_system_settings(
         raise HTTPException(status_code=400, detail="Invalid storage path: path traversal detected")
 
     # Create audit event
-    from app.models.audit_event import AuditEvent
     import json
+
+    from app.models.audit_event import AuditEvent
     tenant_id = current_user["tenant_id"]
     audit = AuditEvent(
         client_company_id=tenant_id,

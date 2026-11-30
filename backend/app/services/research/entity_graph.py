@@ -15,7 +15,7 @@ Relationships: SAME_ENTITY_SUPPORTED / POSSIBLE_DUPLICATE / IDENTITY_CONFLICT
 from __future__ import annotations
 
 import re
-from typing import Any, Optional
+from typing import Any
 
 from app.models.research_candidate import ResearchCandidate
 from app.models.research_evidence import ResearchEvidence
@@ -36,18 +36,18 @@ UNRESOLVED = "UNRESOLVED"
 _SUFFIXES = {"inc", "llc", "ltd", "limited", "corp", "corporation", "company", "co", "pvt", "private"}
 
 
-def _norm_name(name: Optional[str]) -> str:
+def _norm_name(name: str | None) -> str:
     if not name:
         return ""
     tokens = re.findall(r"[a-z0-9]+", name.lower())
     return " ".join(t for t in tokens if t not in _SUFFIXES)
 
 
-def _reg_key(reg: Optional[str]) -> str:
+def _reg_key(reg: str | None) -> str:
     return (reg or "").strip().lower()
 
 
-def _ns_key(ns: Optional[str]) -> str:
+def _ns_key(ns: str | None) -> str:
     return (ns or "").strip().lower()
 
 

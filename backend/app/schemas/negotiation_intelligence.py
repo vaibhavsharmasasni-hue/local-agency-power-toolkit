@@ -1,7 +1,6 @@
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
-
 
 NEGOTIATION_REQUEST_TYPES = [
     "PRICE_NEGOTIATION", "DISCOUNT_REQUEST", "BUDGET_MISMATCH",
@@ -23,19 +22,19 @@ NEGOTIATION_STATUSES = [
 
 
 class NegotiationPolicyCreate(BaseModel):
-    product_service_catalog_id: Optional[str] = None
+    product_service_catalog_id: str | None = None
     base_price_paise: int
     currency: str = "INR"
-    pricing_unit: Optional[str] = None
+    pricing_unit: str | None = None
     max_discount_percent: float = 0.0
     min_approved_price_paise: int
-    approved_payment_terms: Optional[str] = None
-    contract_duration_months: Optional[int] = None
-    offer_validity_days: Optional[int] = None
-    approved_concessions: List[Any] = Field(default_factory=list)
-    commercial_restrictions: List[Any] = Field(default_factory=list)
-    human_approval_threshold: Optional[float] = None
-    knowledge_version: Optional[str] = None
+    approved_payment_terms: str | None = None
+    contract_duration_months: int | None = None
+    offer_validity_days: int | None = None
+    approved_concessions: list[Any] = Field(default_factory=list)
+    commercial_restrictions: list[Any] = Field(default_factory=list)
+    human_approval_threshold: float | None = None
+    knowledge_version: str | None = None
     status: str = "APPROVED"
 
 
@@ -44,38 +43,38 @@ class NegotiationPolicyRead(BaseModel):
 
     id: str
     client_company_id: str
-    product_service_catalog_id: Optional[str] = None
+    product_service_catalog_id: str | None = None
     base_price_paise: int
     currency: str = "INR"
-    pricing_unit: Optional[str] = None
+    pricing_unit: str | None = None
     max_discount_percent: float = 0.0
     min_approved_price_paise: int
-    approved_payment_terms: Optional[str] = None
-    contract_duration_months: Optional[int] = None
-    offer_validity_days: Optional[int] = None
-    approved_concessions: List[Any] = Field(default_factory=list)
-    commercial_restrictions: List[Any] = Field(default_factory=list)
-    human_approval_threshold: Optional[float] = None
-    knowledge_version: Optional[str] = None
+    approved_payment_terms: str | None = None
+    contract_duration_months: int | None = None
+    offer_validity_days: int | None = None
+    approved_concessions: list[Any] = Field(default_factory=list)
+    commercial_restrictions: list[Any] = Field(default_factory=list)
+    human_approval_threshold: float | None = None
+    knowledge_version: str | None = None
     status: str = "APPROVED"
-    audit_history: List[Any] = Field(default_factory=list)
-    version_history: List[Any] = Field(default_factory=list)
+    audit_history: list[Any] = Field(default_factory=list)
+    version_history: list[Any] = Field(default_factory=list)
     is_active: bool = True
-    created_at: Optional[str] = None
-    updated_at: Optional[str] = None
+    created_at: str | None = None
+    updated_at: str | None = None
 
 
 class NegotiationRecordCreate(BaseModel):
-    negotiation_policy_id: Optional[str] = None
-    conversation_session_id: Optional[str] = None
-    conversation_turn_id: Optional[str] = None
-    objection_record_id: Optional[str] = None
+    negotiation_policy_id: str | None = None
+    conversation_session_id: str | None = None
+    conversation_turn_id: str | None = None
+    objection_record_id: str | None = None
     request_type: str = "UNKNOWN"
     customer_request: str
-    requested_price: Optional[float] = None
-    requested_discount_percent: Optional[float] = None
-    knowledge_version: Optional[str] = None
-    policy_version: Optional[str] = None
+    requested_price: float | None = None
+    requested_discount_percent: float | None = None
+    knowledge_version: str | None = None
+    policy_version: str | None = None
 
 
 class NegotiationRecordRead(BaseModel):
@@ -83,43 +82,43 @@ class NegotiationRecordRead(BaseModel):
 
     id: str
     client_company_id: str
-    negotiation_policy_id: Optional[str] = None
-    conversation_session_id: Optional[str] = None
-    conversation_turn_id: Optional[str] = None
-    objection_record_id: Optional[str] = None
+    negotiation_policy_id: str | None = None
+    conversation_session_id: str | None = None
+    conversation_turn_id: str | None = None
+    objection_record_id: str | None = None
     request_type: str
     customer_request: str
-    requested_price_paise: Optional[int] = None
-    requested_discount_percent: Optional[float] = None
-    calculated_price_paise: Optional[int] = None
-    calculated_discount_percent: Optional[float] = None
+    requested_price_paise: int | None = None
+    requested_discount_percent: float | None = None
+    calculated_price_paise: int | None = None
+    calculated_discount_percent: float | None = None
     disposition: str
-    suggested_alternative: Optional[str] = None
-    required_approvals: List[Any] = Field(default_factory=list)
-    supporting_evidence: List[Any] = Field(default_factory=list)
-    missing_information: List[Any] = Field(default_factory=list)
-    recommended_action: Optional[str] = None
+    suggested_alternative: str | None = None
+    required_approvals: list[Any] = Field(default_factory=list)
+    supporting_evidence: list[Any] = Field(default_factory=list)
+    missing_information: list[Any] = Field(default_factory=list)
+    recommended_action: str | None = None
     status: str
-    approval_actor: Optional[str] = None
-    approval_timestamp: Optional[str] = None
-    knowledge_version: Optional[str] = None
-    policy_version: Optional[str] = None
-    audit_history: List[Any] = Field(default_factory=list)
-    version_history: List[Any] = Field(default_factory=list)
+    approval_actor: str | None = None
+    approval_timestamp: str | None = None
+    knowledge_version: str | None = None
+    policy_version: str | None = None
+    audit_history: list[Any] = Field(default_factory=list)
+    version_history: list[Any] = Field(default_factory=list)
     is_active: bool = True
-    created_at: Optional[str] = None
-    updated_at: Optional[str] = None
+    created_at: str | None = None
+    updated_at: str | None = None
 
 
 class NegotiationRecordUpdate(BaseModel):
-    status: Optional[str] = None
-    disposition: Optional[str] = None
-    suggested_alternative: Optional[str] = None
-    recommended_action: Optional[str] = None
+    status: str | None = None
+    disposition: str | None = None
+    suggested_alternative: str | None = None
+    recommended_action: str | None = None
 
 
 class PaginatedNegotiationRecord(BaseModel):
-    items: List[NegotiationRecordRead]
+    items: list[NegotiationRecordRead]
     total: int
     limit: int
     offset: int

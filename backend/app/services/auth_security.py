@@ -19,7 +19,6 @@ import hmac
 import json
 import time
 from dataclasses import dataclass
-from typing import Optional
 
 import bcrypt
 
@@ -128,7 +127,7 @@ def create_session_token(
     return f"{payload_b64}.{sig}"
 
 
-def verify_session_token(token: str, secret: str) -> Optional[dict]:
+def verify_session_token(token: str, secret: str) -> dict | None:
     """Verify signature + expiry. Returns payload dict or None (fail closed)."""
     if not secret:
         return None

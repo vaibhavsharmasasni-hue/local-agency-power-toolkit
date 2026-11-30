@@ -6,9 +6,9 @@ No live provider configuration or activation.
 """
 
 import asyncio
+import uuid
 from datetime import datetime
 from typing import Any
-import uuid
 
 from .provider import (
     AudioStreamConfig,

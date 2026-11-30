@@ -4,13 +4,23 @@ Deals represent sales opportunities associated with a lead. A deal
 marked WON does not imply a verified payment.
 """
 
-from typing import Optional
-from datetime import date, datetime, timezone
+from datetime import date, datetime
 from decimal import Decimal
-from sqlalchemy import String, Text, Numeric, Date, DateTime, ForeignKey, UniqueConstraint, ForeignKeyConstraint, Boolean
+
+from sqlalchemy import (
+    Boolean,
+    Date,
+    DateTime,
+    ForeignKey,
+    ForeignKeyConstraint,
+    Numeric,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column, validates
 
-from app.models.base import Base, UUIDPk, CreatedUtc, UpdatedUtc
+from app.models.base import Base, CreatedUtc, UpdatedUtc, UUIDPk
 
 
 class Deal(Base):
@@ -34,17 +44,17 @@ class Deal(Base):
     lead_id: Mapped[str] = mapped_column(
         ForeignKey("leads.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    product_service: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
-    quoted_amount: Mapped[Optional[Decimal]] = mapped_column(
+    product_service: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    quoted_amount: Mapped[Decimal | None] = mapped_column(
         Numeric(12, 2), nullable=True
     )
     currency: Mapped[str] = mapped_column(String(10), nullable=False, default="USD")
     deal_stage: Mapped[str] = mapped_column(String(50), nullable=False, default="open")
-    expected_close_date: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
-    actual_close_date: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
-    lost_reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    expected_close_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    actual_close_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    lost_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
     is_deleted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
-    deleted_at: Mapped[Optional[datetime]] = mapped_column(
+    deleted_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
 

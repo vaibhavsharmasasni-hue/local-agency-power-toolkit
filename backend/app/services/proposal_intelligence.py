@@ -1,9 +1,4 @@
-import json
-from typing import Any, Dict, List, Optional
-
-from sqlalchemy.orm import Session
-
-from app.crud.proposal_intelligence import proposal as prop_crud
+from typing import Any
 
 PROPOSAL_POLICY_VERSION = "1.0"
 
@@ -11,12 +6,12 @@ PROPOSAL_POLICY_VERSION = "1.0"
 def generate_proposal_draft(
     *,
     title: str,
-    line_items: List[Dict[str, Any]],
-    scope_of_work: Optional[str] = None,
-    deliverables: Optional[List[str]] = None,
-    exclusions: Optional[List[str]] = None,
-    supporting_evidence: Optional[List[str]] = None,
-) -> Dict[str, Any]:
+    line_items: list[dict[str, Any]],
+    scope_of_work: str | None = None,
+    deliverables: list[str] | None = None,
+    exclusions: list[str] | None = None,
+    supporting_evidence: list[str] | None = None,
+) -> dict[str, Any]:
     # Calculate subtotal from line items
     subtotal = 0
     for item in line_items:

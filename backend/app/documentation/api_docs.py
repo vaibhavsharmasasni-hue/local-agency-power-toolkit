@@ -4,12 +4,11 @@ Generates OpenAPI/Swagger documentation from FastAPI routes and runtime.
 """
 
 import inspect
-from typing import Dict, Any, List, Optional, Set, Callable
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from pathlib import Path
 import json
 import logging
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -22,11 +21,11 @@ class RouteInfo:
     name: str
     summary: str = ""
     description: str = ""
-    tags: List[str] = field(default_factory=list)
-    parameters: List[Dict[str, Any]] = field(default_factory=list)
-    request_body: Optional[Dict[str, Any]] = None
-    responses: Dict[str, Dict[str, Any]] = field(default_factory=dict)
-    security: List[Dict[str, Any]] = field(default_factory=list)
+    tags: list[str] = field(default_factory=list)
+    parameters: list[dict[str, Any]] = field(default_factory=list)
+    request_body: dict[str, Any] | None = None
+    responses: dict[str, dict[str, Any]] = field(default_factory=dict)
+    security: list[dict[str, Any]] = field(default_factory=list)
     deprecated: bool = False
 
 
@@ -35,8 +34,8 @@ class SchemaInfo:
     """Information about a schema/model."""
     name: str
     type: str
-    properties: Dict[str, Any] = field(default_factory=dict)
-    required: List[str] = field(default_factory=list)
+    properties: dict[str, Any] = field(default_factory=dict)
+    required: list[str] = field(default_factory=list)
     description: str = ""
     example: Any = None
 
@@ -51,15 +50,15 @@ class APIDocGenerator:
         self.title = title
         self.version = version
         self.description = "Telephony Infrastructure API"
-        self._routes: List[RouteInfo] = []
-        self._schemas: Dict[str, SchemaInfo] = {}
-        self._security_schemes: Dict[str, Dict[str, Any]] = {}
+        self._routes: list[RouteInfo] = []
+        self._schemas: dict[str, SchemaInfo] = {}
+        self._security_schemes: dict[str, dict[str, Any]] = {}
 
     def set_app(self, app) -> None:
         """Set the FastAPI app."""
         self.app = app
 
-    def extract_routes(self) -> List[RouteInfo]:
+    def extract_routes(self) -> list[RouteInfo]:
         """Extract routes from FastAPI app."""
         if not self.app:
             return []
@@ -75,7 +74,7 @@ class APIDocGenerator:
 
         return self._routes
 
-    def _extract_route_info(self, route, method: str) -> Optional[RouteInfo]:
+    def _extract_route_info(self, route, method: str) -> RouteInfo | None:
         """Extract information from a route."""
         try:
             # Get endpoint function
@@ -120,7 +119,7 @@ class APIDocGenerator:
             logger.debug(f"Failed to extract route info: {e}")
             return None
 
-    def _extract_parameters(self, endpoint, route) -> List[Dict[str, Any]]:
+    def _extract_parameters(self, endpoint, route) -> list[dict[str, Any]]:
         """Extract parameters from endpoint signature and route."""
         parameters = []
 
@@ -157,7 +156,7 @@ class APIDocGenerator:
 
         return parameters
 
-    def _get_param_schema(self, param: inspect.Parameter) -> Dict[str, Any]:
+    def _get_param_schema(self, param: inspect.Parameter) -> dict[str, Any]:
         """Get schema for a parameter."""
         annotation = param.annotation
         if annotation == inspect.Parameter.empty:
@@ -175,12 +174,12 @@ class APIDocGenerator:
         elif hasattr(annotation, "__origin__"):
             # Handle generics like List[str], Optional[int]
             origin = annotation.__origin__
-            if origin == list or origin == List:
+            if origin == list or origin == list:
                 args = annotation.__args__
                 if args:
                     return {"type": "array", "items": self._get_type_schema(args[0])}
                 return {"type": "array", "items": {"type": "string"}}
-            elif origin == dict or origin == Dict:
+            elif origin == dict or origin == dict:
                 return {"type": "object"}
             elif origin == Optional or str(origin).startswith("typing.Union"):
                 # Optional[T] is Union[T, None]
@@ -195,11 +194,11 @@ class APIDocGenerator:
 
         return {"type": "string"}
 
-    def _get_type_schema(self, annotation) -> Dict[str, Any]:
+    def _get_type_schema(self, annotation) -> dict[str, Any]:
         """Get schema for a type annotation."""
         return self._get_param_schema(type("Param", (), {"annotation": annotation, "default": inspect.Parameter.empty})())
 
-    def _extract_request_body(self, endpoint) -> Optional[Dict[str, Any]]:
+    def _extract_request_body(self, endpoint) -> dict[str, Any] | None:
         """Extract request body schema."""
         sig = inspect.signature(endpoint)
         for param_name, param in sig.parameters.items():
@@ -222,7 +221,7 @@ class APIDocGenerator:
 
         return None
 
-    def _extract_responses(self, endpoint, route) -> Dict[str, Dict[str, Any]]:
+    def _extract_responses(self, endpoint, route) -> dict[str, dict[str, Any]]:
         """Extract response schemas."""
         responses = {}
 
@@ -261,7 +260,7 @@ class APIDocGenerator:
 
         return responses
 
-    def _extract_security(self, route) -> List[Dict[str, Any]]:
+    def _extract_security(self, route) -> list[dict[str, Any]]:
         """Extract security requirements."""
         security = getattr(route, "security", None)
         if security:
@@ -273,7 +272,7 @@ class APIDocGenerator:
                 return [{"BearerAuth": []}]
         return []
 
-    def _model_to_schema(self, model) -> Dict[str, Any]:
+    def _model_to_schema(self, model) -> dict[str, Any]:
         """Convert Pydantic model to JSON schema."""
         if hasattr(model, "model_json_schema"):
             # Pydantic v2
@@ -283,7 +282,7 @@ class APIDocGenerator:
             return model.schema()
         return {"type": "object"}
 
-    def extract_schemas(self) -> Dict[str, SchemaInfo]:
+    def extract_schemas(self) -> dict[str, SchemaInfo]:
         """Extract all schemas from routes."""
         self._schemas = {}
 
@@ -313,11 +312,11 @@ class APIDocGenerator:
 
         return self._schemas
 
-    def add_security_scheme(self, name: str, scheme: Dict[str, Any]) -> None:
+    def add_security_scheme(self, name: str, scheme: dict[str, Any]) -> None:
         """Add a security scheme."""
         self._security_schemes[name] = scheme
 
-    def generate_openapi(self) -> Dict[str, Any]:
+    def generate_openapi(self) -> dict[str, Any]:
         """Generate complete OpenAPI specification."""
         # Extract routes if not done
         if not self._routes:
@@ -381,7 +380,7 @@ class APIDocGenerator:
             "tags": self._get_unique_tags(),
         }
 
-    def _get_unique_tags(self) -> List[Dict[str, str]]:
+    def _get_unique_tags(self) -> list[dict[str, str]]:
         """Get unique tags from all routes."""
         tags_set = set()
         for route in self._routes:

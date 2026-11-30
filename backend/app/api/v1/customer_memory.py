@@ -1,7 +1,7 @@
+
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
 from pydantic import BaseModel
-from typing import List, Optional
+from sqlalchemy.orm import Session
 
 from app.api import deps
 from app.crud.customer_memory import customer_memory as cm_crud
@@ -11,32 +11,32 @@ router = APIRouter(prefix="/customer-memory", tags=["customer-memory"])
 
 class MemoryCreate(BaseModel):
     customer_id: str
-    contact_id: Optional[str] = None
-    opportunity_id: Optional[str] = None
+    contact_id: str | None = None
+    opportunity_id: str | None = None
     memory_category: str
     memory_content: str
     source_type: str
-    source_record_id: Optional[str] = None
-    supporting_evidence: Optional[list] = None
-    verification_status: Optional[str] = "HYPOTHESIS"
+    source_record_id: str | None = None
+    supporting_evidence: list | None = None
+    verification_status: str | None = "HYPOTHESIS"
 
 
 class MemoryRead(BaseModel):
     id: str
     client_company_id: str
     customer_id: str
-    contact_id: Optional[str]
-    opportunity_id: Optional[str]
+    contact_id: str | None
+    opportunity_id: str | None
     memory_category: str
     memory_content: str
     source_type: str
-    source_record_id: Optional[str]
-    supporting_evidence: Optional[list]
+    source_record_id: str | None
+    supporting_evidence: list | None
     verification_status: str
     created_at: str
-    last_verified_at: Optional[str]
-    validity_expires_at: Optional[str]
-    superseded_by: Optional[str]
+    last_verified_at: str | None
+    validity_expires_at: str | None
+    superseded_by: str | None
     is_archived: int
 
 
@@ -85,7 +85,7 @@ def create_memory(
     return _to_read(record)
 
 
-@router.get("/memories/{customer_id}", response_model=List[MemoryRead])
+@router.get("/memories/{customer_id}", response_model=list[MemoryRead])
 def list_memories(
     customer_id: str,
     db: Session = Depends(deps.get_db),
