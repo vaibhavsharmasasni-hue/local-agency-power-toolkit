@@ -37,16 +37,24 @@ from mcp.types import ToolAnnotations
 from starlette.requests import Request
 from starlette.responses import HTMLResponse, RedirectResponse, PlainTextResponse, JSONResponse
 
-BASE = "http://127.0.0.1:8002"
+LOCAL_BASE = "http://127.0.0.1:8002"
+EXPECTED_PUBLIC_BASE = "https://desktop-mcrdme9.tail1de630.ts.net:8443"
+BASE = os.environ.get("VAM_MCP_PUBLIC_BASE", LOCAL_BASE).rstrip("/")
+if BASE not in {LOCAL_BASE, EXPECTED_PUBLIC_BASE}:
+    raise RuntimeError("Unapproved MCP issuer; do not infer it from request headers")
+REMOTE = BASE != LOCAL_BASE
+ISSUER = BASE + "/"
+HOST = urlsplit(BASE).netloc
 RESOURCE = BASE + "/mcp"
 BACKEND = "http://127.0.0.1:8001"
 SCOPE = "vam:read"
 LOCAL_CALLBACK = "http://127.0.0.1:9999/callback"
-# This local acceptance build does not accept public redirect targets.
-# Configure exact ChatGPT callback only after local certification and HTTPS setup.
-CALLBACKS = {LOCAL_CALLBACK}
+# Remote mode allows only the documented stable ChatGPT OAuth callback.
+CHATGPT_CALLBACK = "https://chatgpt.com/connector_platform_oauth_redirect"
+CALLBACKS = {CHATGPT_CALLBACK} if REMOTE else {LOCAL_CALLBACK}
 AUDIT = logging.getLogger("vam.mcp.audit")
 OWNER_PATH = Path(__file__).resolve().parents[3] / ".mcp-venv" / "vam_owner_identity.json"
+DCR_PATH = OWNER_PATH.with_name("vam_approved_oauth_clients.dpapi")
 SEC_HEADERS = {
     "Cache-Control": "no-store",
     "Referrer-Policy": "no-referrer",
@@ -162,13 +170,46 @@ class Access(AccessToken):
     grant: str
     issuer: str
 
+class ProtectedClientStore:
+    """Windows user-scoped DPAPI, only owner-approved OAuth clients persisted.
+    No VAM password, upstream session token, MCP access token or refresh token.
+    Fail closed on load/identity mismatch. Atomic replacement.
+    """
+    def __init__(self, owner):
+        self.owner = owner
+        import win32crypt
+        self.crypto = win32crypt
+    def load(self):
+        if not DCR_PATH.exists():
+            return {}
+        _, raw = self.crypto.CryptUnprotectData(DCR_PATH.read_bytes(),None,None,None,1)
+        d = json.loads(raw)
+        if d.get("issuer")!=ISSUER or d.get("owner")!=self.owner.__dict__:
+            raise RuntimeError("Stored OAuth client identity/issuer mismatch")
+        result = {x["client_id"]:OAuthClientInformationFull.model_validate(x) for x in d["clients"]}
+        if len(result)>8 or any(not c.client_secret or not c.redirect_uris or set(map(str,c.redirect_uris))!=CALLBACKS for c in result.values()):
+            raise RuntimeError("Stored OAuth client policy mismatch")
+        return result
+    def save(self, clients):
+        if len(clients)>8:
+            raise RuntimeError("Approved OAuth client limit reached")
+        raw=json.dumps({"issuer":ISSUER,"owner":self.owner.__dict__,"clients":[x.model_dump(mode="json") for x in clients.values()]}).encode()
+        encrypted=self.crypto.CryptProtectData(raw,"VAM OAuth clients",None,None,None,1)
+        tmp=DCR_PATH.with_name(DCR_PATH.name+"."+secrets.token_hex(8)+".tmp")
+        tmp.write_bytes(encrypted)
+        os.replace(tmp,DCR_PATH)
+
 class Provider:
     """One process, bounded stores, hashed grant handles, atomic consume.
     SDK supplies discovery, redirect validation, PKCE and token HTTP handlers.
     """
-    def __init__(self, owner: Owner, backend: Backend):
+    def __init__(self, owner: Owner, backend: Backend, client_store=None):
         self.owner, self.backend = owner, backend
-        self.clients: dict[str, OAuthClientInformationFull] = {}
+        self.client_store = client_store
+        self.clients: dict[str, OAuthClientInformationFull] = client_store.load() if client_store else {}
+        self.approved_clients = set(self.clients)
+        self.unapproved_until = {}
+        self.registration_attempts = deque()
         self.pending: dict[str, Pending] = {}
         self.codes: dict[str, Code] = {}
         self.access: dict[str, Access] = {}
@@ -183,9 +224,14 @@ class Provider:
                               (self.refresh, lambda v:v.expires_at or 0)):
             for k in [k for k,v in store.items() if expiry(v) <= now]:
                 del store[k]
+        for key in [k for k,v in self.unapproved_until.items() if v <= now]:
+            self.clients.pop(key,None)
+            self.unapproved_until.pop(key,None)
         for key in [k for k,v in self.clients.items()
                     if v.client_secret_expires_at and v.client_secret_expires_at <= now]:
             del self.clients[key]
+            self.approved_clients.discard(key)
+            self.unapproved_until.pop(key,None)
 
     async def get_client(self, client_id):
         self.prune()
@@ -193,7 +239,10 @@ class Provider:
 
     async def register_client(self, client_info):
         self.prune()
-        if (len(self.clients) >= 32 or not client_info.client_id or
+        now=time.monotonic()
+        while self.registration_attempts and self.registration_attempts[0]<now-60:
+            self.registration_attempts.popleft()
+        if (len(self.registration_attempts)>=10 or len(self.clients) >= 32 or not client_info.client_id or
             not client_info.redirect_uris or
             any(str(u) not in CALLBACKS for u in client_info.redirect_uris) or
             client_info.token_endpoint_auth_method not in {"client_secret_post", "client_secret_basic"} or
@@ -201,7 +250,9 @@ class Provider:
             set(client_info.grant_types) != {"authorization_code", "refresh_token"} or
             set(client_info.response_types) != {"code"}):
             raise RegistrationError("invalid_client_metadata", "Only approved local callback and read-only OAuth client allowed")
+        self.registration_attempts.append(now)
         self.clients[client_info.client_id] = client_info
+        self.unapproved_until[client_info.client_id]=time.time()+600
         AUDIT.info("client_registered")
 
     async def authorize(self, client, params):
@@ -235,7 +286,7 @@ class Provider:
                 '<button type="submit">Sign in and approve read-only access</button></form>'
             )
             response = HTMLResponse(body, headers=SEC_HEADERS)
-            response.set_cookie("vam_consent",handle,max_age=300,httponly=True,samesite="strict",secure=False,path="/owner/consent")
+            response.set_cookie("vam_consent",handle,max_age=300,httponly=True,samesite="strict",secure=REMOTE,path="/owner/consent")
             return response
         if request.headers.get("origin") not in {None,BASE}:
             return PlainTextResponse("Origin rejected",403,headers=SEC_HEADERS)
@@ -269,6 +320,19 @@ class Provider:
             AUDIT.warning("owner_consent_denied")
             return PlainTextResponse("Owner login failed. Restart authorization to retry.",401,headers=SEC_HEADERS)
         self.prune()
+        if p.client_id not in self.clients:
+            return PlainTextResponse("Client registration expired",400,headers=SEC_HEADERS)
+        if p.client_id not in self.approved_clients:
+            if len(self.approved_clients)>=8:
+                return PlainTextResponse("Approved client capacity reached",503,headers=SEC_HEADERS)
+            if self.client_store:
+                try:
+                    self.client_store.save({k:self.clients[k] for k in self.approved_clients|{p.client_id}})
+                except Exception:
+                    AUDIT.error("approved_client_persistence_failed")
+                    return PlainTextResponse("Client security storage unavailable",503,headers=SEC_HEADERS)
+            self.approved_clients.add(p.client_id)
+            self.unapproved_until.pop(p.client_id,None)
         if len(self.codes)>=64 or identity.expires<=time.time():
             return PlainTextResponse("Authorization capacity or session expired",503,headers=SEC_HEADERS)
         code=secrets.token_urlsafe(32); params=p.params
@@ -277,9 +341,9 @@ class Provider:
             redirect_uri_provided_explicitly=params.redirect_uri_provided_explicitly,resource=RESOURCE,
             subject=self.owner.subject,tenant=self.owner.tenant,grant=secrets.token_urlsafe(24),upstream_exp=identity.expires)
         uri=urlsplit(str(params.redirect_uri))
-        query=parse_qsl(uri.query,keep_blank_values=True)+[("code",code),("state",params.state)]
+        query=parse_qsl(uri.query,keep_blank_values=True)+[("code",code),("state",params.state),("iss",ISSUER)]
         response=RedirectResponse(urlunsplit(uri._replace(query=urlencode(query))),status_code=302,headers=SEC_HEADERS)
-        response.delete_cookie("vam_consent",path="/owner/consent")
+        response.delete_cookie("vam_consent",path="/owner/consent",secure=REMOTE,httponly=True,samesite="strict")
         AUDIT.info("owner_consent_approved")
         return response
 
@@ -290,10 +354,10 @@ class Provider:
             raise TokenError("invalid_grant","Expired grant or capacity reached")
         at,rt=secrets.token_urlsafe(32),secrets.token_urlsafe(32)
         self.access[digest(at)]=Access(token=digest(at),client_id=client,scopes=[SCOPE],expires_at=expiry,
-            resource=RESOURCE,subject=self.owner.subject,tenant=self.owner.tenant,grant=grant,issuer=BASE,
-            claims={"iss":BASE,"aud":RESOURCE,"tenant":self.owner.tenant})
+            resource=RESOURCE,subject=self.owner.subject,tenant=self.owner.tenant,grant=grant,issuer=ISSUER,
+            claims={"iss":ISSUER,"aud":RESOURCE,"tenant":self.owner.tenant})
         self.refresh[digest(rt)]=Refresh(token=digest(rt),client_id=client,scopes=[SCOPE],expires_at=min(now+3600,upstream_exp),
-            resource=RESOURCE,subject=self.owner.subject,tenant=self.owner.tenant,grant=grant,issuer=BASE,upstream_exp=upstream_exp)
+            resource=RESOURCE,subject=self.owner.subject,tenant=self.owner.tenant,grant=grant,issuer=ISSUER,upstream_exp=upstream_exp)
         AUDIT.info("oauth_tokens_issued")
         return OAuthToken(access_token=at,refresh_token=rt,expires_in=expiry-now,scope=SCOPE)
 
@@ -316,7 +380,7 @@ class Provider:
 
     async def exchange_refresh_token(self,client,refresh_token,scopes):
         item=self.refresh.pop(refresh_token.token,None)
-        if item!=refresh_token or item.expires_at<=time.time() or item.client_id!=client.client_id or item.issuer!=BASE or item.resource!=RESOURCE or item.tenant!=self.owner.tenant or item.subject!=self.owner.subject or set(scopes)!={SCOPE}:
+        if item!=refresh_token or item.expires_at<=time.time() or item.client_id!=client.client_id or item.issuer!=ISSUER or item.resource!=RESOURCE or item.tenant!=self.owner.tenant or item.subject!=self.owner.subject or set(scopes)!={SCOPE}:
             raise TokenError("invalid_grant","Refresh grant invalid or consumed")
         self.revoke_grant(item.grant)
         return self.issue(item.client_id,item.grant,item.upstream_exp)
@@ -325,8 +389,8 @@ class Provider:
         self.prune()
         item=self.access.get(digest(token))
         if (not item or item.client_id not in self.clients or item.expires_at<=time.time() or
-            item.issuer!=BASE or item.resource!=RESOURCE or item.tenant!=self.owner.tenant or
-            item.subject!=self.owner.subject or item.claims!={"iss":BASE,"aud":RESOURCE,"tenant":self.owner.tenant}):
+            item.issuer!=ISSUER or item.resource!=RESOURCE or item.tenant!=self.owner.tenant or
+            item.subject!=self.owner.subject or item.claims!={"iss":ISSUER,"aud":RESOURCE,"tenant":self.owner.tenant}):
             return None
         return item.model_copy(update={"token":token})
 
@@ -347,20 +411,21 @@ def route_evidence(schema):
             for path,methods in sorted(paths.items()) if isinstance(methods,dict)
             for method,op in methods.items() if method in {"get","post","put","patch","delete"} and isinstance(op,dict)]
 
-def create_server(owner: Owner, backend: Backend | None = None):
+def create_server(owner: Owner, backend: Backend | None = None, client_store=None):
     backend=backend or Backend()
-    provider=Provider(owner,backend)
+    provider=Provider(owner,backend,client_store)
+    auth_extra={"validate_token_resource": True} if "validate_token_resource" in AuthSettings.model_fields else {}
     mcp=FastMCP("VAM AI Agency",instructions="Owner-only local diagnostic integration. Read-only. No active calls, payments or messages.",
         host="127.0.0.1",port=8002,streamable_http_path="/mcp",json_response=True,stateless_http=True,
         auth_server_provider=provider,
-        auth=AuthSettings(issuer_url=BASE,resource_server_url=RESOURCE,required_scopes=[SCOPE],
-            client_registration_options=ClientRegistrationOptions(enabled=True,valid_scopes=[SCOPE],default_scopes=[SCOPE],client_secret_expiry_seconds=86400),
+        auth=AuthSettings(issuer_url=ISSUER,resource_server_url=RESOURCE,required_scopes=[SCOPE],**auth_extra,
+            client_registration_options=ClientRegistrationOptions(enabled=True,valid_scopes=[SCOPE],default_scopes=[SCOPE],client_secret_expiry_seconds=None),
             revocation_options=RevocationOptions(enabled=True)),
         transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=True,
-            allowed_hosts=["127.0.0.1:8002"],allowed_origins=[BASE]))
+            allowed_hosts=[HOST],allowed_origins=[BASE,"https://chatgpt.com"] if REMOTE else [BASE]))
     def authorized():
         a=get_access_token()
-        if not isinstance(a,Access) or a.subject!=owner.subject or a.tenant!=owner.tenant or a.issuer!=BASE or a.resource!=RESOURCE or SCOPE not in a.scopes:
+        if not isinstance(a,Access) or a.subject!=owner.subject or a.tenant!=owner.tenant or a.issuer!=ISSUER or a.resource!=RESOURCE or SCOPE not in a.scopes:
             raise AuthFailure("Read-only owner authorization required")
     async def safe_get(path):
         try:
@@ -368,14 +433,14 @@ def create_server(owner: Owner, backend: Backend | None = None):
         except (httpx.HTTPError,ValueError,AuthFailure):
             raise AuthFailure("VAM backend diagnostic request failed") from None
     annotation=ToolAnnotations(readOnlyHint=True,destructiveHint=False,openWorldHint=False,idempotentHint=True)
-    @mcp.tool(annotations=annotation)
+    @mcp.tool(annotations=annotation,meta={"securitySchemes":[{"type":"oauth2","scopes":[SCOPE]}]})
     async def vam_health_check() -> dict:
         """Read the actual local VAM backend health endpoint. Not agent readiness."""
         authorized()
         d=await safe_get("/health")
         AUDIT.info("tool=health")
         return {k:d[k] for k in ("status","service","stage") if k in d}
-    @mcp.tool(annotations=annotation)
+    @mcp.tool(annotations=annotation,meta={"securitySchemes":[{"type":"oauth2","scopes":[SCOPE]}]})
     async def vam_status() -> dict:
         """Get live backend health, version and registered API operations."""
         authorized()
@@ -385,14 +450,14 @@ def create_server(owner: Owner, backend: Backend | None = None):
                 "version":schema.get("info",{}).get("version"),
                 "registered_operations":len(route_evidence(schema)),
                 "scope":"localhost diagnostics; not commercial readiness"}
-    @mcp.tool(annotations=annotation)
+    @mcp.tool(annotations=annotation,meta={"securitySchemes":[{"type":"oauth2","scopes":[SCOPE]}]})
     async def vam_capabilities() -> dict:
         """List actual registered API routes. Registration is not proof of functional acceptance."""
         authorized()
         routes=route_evidence(await safe_get("/openapi.json"))
         AUDIT.info("tool=capabilities")
         return {"registered_operations":len(routes),"routes":routes,"evidence":"live OpenAPI schema"}
-    @mcp.tool(annotations=annotation)
+    @mcp.tool(annotations=annotation,meta={"securitySchemes":[{"type":"oauth2","scopes":[SCOPE]}]})
     async def vam_agent_status() -> dict:
         """Discover registered Lead Hunter and Sales Expert API surfaces; never invent running state."""
         authorized()
@@ -409,8 +474,8 @@ def create_server(owner: Owner, backend: Backend | None = None):
     return mcp,provider
 
 class LocalOnly:
-    """Reject unexpected Host, non-loopback callers and bounded request bodies.
-    No reverse proxy trust; external tunnel setup needs a separate security review.
+    """Fixed issuer, loopback-only listener, strict proxy headers, bounded body.
+    No authentication or tenant identity derived from proxy headers.
     """
     def __init__(self,app): self.app=app
     async def __call__(self,scope,receive,send):
@@ -418,8 +483,42 @@ class LocalOnly:
             return await self.app(scope,receive,send)
         headers=dict(scope.get("headers",[]))
         client=(scope.get("client") or ("",0))[0]
-        if client not in {"127.0.0.1","::1"} or headers.get(b"host")!=b"127.0.0.1:8002" or any(k in headers for k in (b"forwarded",b"x-forwarded-for",b"x-forwarded-host",b"x-forwarded-proto")):
+        if client not in {"127.0.0.1","::1"}:
+            return await PlainTextResponse("Loopback transport only",403)(scope,receive,send)
+        if REMOTE:
+            # Host must identify the configured public endpoint. Permit proxy
+            # implementations which rewrite Host to loopback but supply exact
+            # X-Forwarded-Host. No identity/auth claims are accepted from headers.
+            expected=HOST.encode()
+            forwarded_host=headers.get(b"x-forwarded-host")
+            forwarded_proto=headers.get(b"x-forwarded-proto")
+            raw_host=headers.get(b"host")
+            if (forwarded_proto!=b"https" or forwarded_host not in {None,expected} or
+                not (raw_host==expected or (raw_host==b"127.0.0.1:8002" and forwarded_host==expected)) or b"forwarded" in headers):
+                return await PlainTextResponse("Invalid HTTPS proxy boundary",403)(scope,receive,send)
+            scope=dict(scope)
+            scope["scheme"]="https"
+            scope["headers"]=[(k,v) for k,v in scope.get("headers",[]) if k!=b"host"]+[(b"host",expected)]
+        elif headers.get(b"host")!=HOST.encode() or any(k in headers for k in (b"forwarded",b"x-forwarded-for",b"x-forwarded-host",b"x-forwarded-proto")):
             return await PlainTextResponse("Local access only",403)(scope,receive,send)
+        # Add exact RFC 9207 issuer to redirects back to the approved client.
+        # The internal owner-consent redirect stays unchanged.
+        original_send=send
+        async def oauth_send(message):
+            if message["type"]=="http.response.start" and scope.get("path") in {"/authorize","/owner/consent"}:
+                replacement=[]
+                for k,v in message.get("headers",[]):
+                    if k==b"location":
+                        u=urlsplit(v.decode())
+                        clean=urlunsplit(u._replace(query="",fragment=""))
+                        if clean in CALLBACKS:
+                            params=[(a,b) for a,b in parse_qsl(u.query,keep_blank_values=True) if a!="iss"]
+                            params.append(("iss",ISSUER))
+                            v=urlunsplit(u._replace(query=urlencode(params))).encode()
+                    replacement.append((k,v))
+                message=dict(message,headers=replacement)
+            await original_send(message)
+        send=oauth_send
         # Hard cap even for chunked bodies.
         if scope.get("method") in {"POST","PUT","PATCH"}:
             chunks=[];total=0
@@ -445,6 +544,25 @@ class LocalOnly:
             return await self.app(scope,replay,send)
         return await self.app(scope,receive,send)
 
+def create_http_app(mcp):
+    from mcp.server.auth.routes import build_metadata
+    from starlette.routing import Route
+    app=mcp.streamable_http_app()
+    settings=mcp.settings.auth
+    metadata=build_metadata(settings.issuer_url,settings.service_documentation_url,
+                            settings.client_registration_options,settings.revocation_options).model_dump(mode="json",exclude_none=True)
+    metadata["issuer"]=ISSUER
+    metadata["authorization_response_iss_parameter_supported"]=True
+    async def auth_metadata(request):
+        return JSONResponse(metadata,headers={"Cache-Control":"no-store"})
+    for i,route in enumerate(app.routes):
+        if getattr(route,"path",None)=="/.well-known/oauth-authorization-server":
+            app.router.routes[i]=Route(route.path,auth_metadata,methods=["GET"])
+            break
+    else:
+        raise RuntimeError("SDK authorization metadata route missing")
+    return LocalOnly(app)
+
 async def enroll():
     if OWNER_PATH.exists():
         raise SystemExit("Owner already enrolled. Existing identity preserved; no automatic replacement.")
@@ -466,10 +584,10 @@ def main():
         return
     if not OWNER_PATH.is_file(): raise SystemExit("Enroll existing VAM admin first: server.py --enroll")
     owner=checked_owner(json.loads(OWNER_PATH.read_text(encoding="utf-8")))
-    mcp,_=create_server(owner)
+    mcp,_=create_server(owner,client_store=ProtectedClientStore(owner) if REMOTE else None)
     import uvicorn
-    print("VAM MCP LOCAL ONLY; owner OAuth; no tunnel; restart invalidates sessions",flush=True)
-    uvicorn.run(LocalOnly(mcp.streamable_http_app()),host="127.0.0.1",port=8002,
+    print("VAM MCP:", BASE, "owner read-only OAuth; tokens expire/restart revokes sessions",flush=True)
+    uvicorn.run(create_http_app(mcp),host="127.0.0.1",port=8002,
                 proxy_headers=False,access_log=False,log_level="info")
 
 if __name__=="__main__":
