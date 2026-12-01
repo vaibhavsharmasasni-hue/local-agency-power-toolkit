@@ -85,14 +85,41 @@ async def run_checks(username,password,isolated=False,provider=None,test_transpo
         check("authorize redirect",r.status_code==302 and r.headers["location"].startswith(BASE+"/owner/consent?"))
         consent_url=r.headers["location"]
         handle=parse_qs(urlsplit(consent_url).query)["request"][0]
-        r=await c.post("/owner/consent",data={"request":handle,"username":username,"password":"invalid"})
-        check("missing consent cookie rejected",r.status_code==403,f"HTTP {r.status_code}")
+        data={"request":handle,"username":username,"password":password}
+        r=await c.post("/owner/consent",data=data,headers={"Origin":BASE})
+        check("missing consent nonce rejected",r.status_code==403)
         r=await c.get(consent_url)
-        check("owner consent page",r.status_code==200 and "vam_consent" in r.cookies,f"HTTP {r.status_code}")
-        if REMOTE:
-            check("HTTPS secure consent cookie","secure" in r.headers.get("set-cookie","").lower())
-        r=await c.post("/owner/consent",data={"request":handle,"username":username,"password":password},headers={"Origin":BASE})
-        check("owner backend login / consent",r.status_code==302,f"HTTP {r.status_code}")
+        nonce_match=re.search(r'name="csrf" value="([A-Za-z0-9_-]{43})"',r.text)
+        check("cookie-independent consent form",r.status_code==200 and nonce_match is not None and "set-cookie" not in r.headers)
+        check("browser origin policy",r.headers.get("referrer-policy")=="strict-origin")
+        data["csrf"]=nonce_match.group(1)
+        again=await c.get(consent_url)
+        check("same-request repeated GET stable",again.status_code==200 and nonce_match.group(1) in again.text)
+
+        for origin in (None,"null","https://untrusted.invalid"):
+            h={} if origin is None else {"Origin":origin}
+            bad=await c.post("/owner/consent",data=data,headers=h)
+            check("invalid browser origin rejected",bad.status_code==403)
+        bad=await c.post("/owner/consent",data={**data,"csrf":secrets.token_urlsafe(32)},headers={"Origin":BASE})
+        check("wrong nonce rejected",bad.status_code==403)
+        r2=await c.get("/authorize",params={**params,"state":secrets.token_urlsafe(24)})
+        second=await c.get(r2.headers["location"])
+        check("parallel forms independent",second.status_code==200 and nonce_match.group(1) not in second.text)
+        callback_origin=urlsplit(CALLBACK).scheme+"://"+urlsplit(CALLBACK).netloc
+        # Re-read the still-pending form; only the allowlisted callback origin is allowed.
+        consent=await c.get(consent_url)
+        csp=consent.headers.get("content-security-policy","")
+        check("consent CSP permits registered callback",callback_origin in csp and "form-action 'self'" in csp and "*" not in csp)
+        browser_headers={"Origin":BASE,"Sec-Fetch-Site":"same-origin"}
+        r,replay=await asyncio.gather(
+            c.post("/owner/consent",data=data,headers=browser_headers),
+            c.post("/owner/consent",data=data,headers=browser_headers))
+        check("owner backend login / consent",r.status_code==303,f"HTTP {r.status_code}")
+        check("exact concurrent duplicates reuse one callback",replay.status_code==303 and replay.headers["location"]==r.headers["location"])
+        if isolated:
+            check("exactly one authorization code issued",len(provider.codes)==1)
+        bad=await c.post("/owner/consent",data={**data,"password":"different-password"},headers=browser_headers)
+        check("different credential replay rejected",bad.status_code==403)
         q=parse_qs(urlsplit(r.headers["location"]).query)
         check("OAuth state returned",q["state"][0]==state)
         check("successful callback issuer",q.get("iss")==[ISSUER])
@@ -107,6 +134,9 @@ async def run_checks(username,password,isolated=False,provider=None,test_transpo
         tokens=r.json(); at=tokens["access_token"]
         r=await c.post("/token",data=token_req)
         check("code replay rejected",r.status_code==400,f"HTTP {r.status_code}")
+        after_exchange=await c.post("/owner/consent",data=data,headers=browser_headers)
+        check("consent replay after token exchange rejected",after_exchange.status_code==403)
+
         r=await c.post("/mcp",json=rpc_init(),headers={**headers,"Authorization":"Bearer invalid"})
         check("invalid bearer rejected",r.status_code==401,f"HTTP {r.status_code}")
         async with httpx.AsyncClient(headers={**proxy_headers,"Authorization":"Bearer "+at},timeout=20,trust_env=False,transport=test_transport) as mc:
@@ -203,6 +233,7 @@ async def preflight():
     password=secrets.token_urlsafe(20)
     class Fixture(m.Backend):
         async def authenticate(self,username,pw):
+            await asyncio.sleep(0.05)
             if username!=owner.email or pw!=password:
                 raise m.AuthFailure("Wrong credentials")
             return m.Identity(owner,int(time.time())+3600)

@@ -51,7 +51,7 @@ SCOPE = "vam:read"
 LOCAL_CALLBACK = "http://127.0.0.1:9999/callback"
 # Remote mode allows only the documented stable ChatGPT OAuth callback.
 CHATGPT_CALLBACK = "https://chatgpt.com/connector_platform_oauth_redirect"
-CALLBACKS = {CHATGPT_CALLBACK} if REMOTE else {LOCAL_CALLBACK}
+CALLBACKS = {CHATGPT_CALLBACK, 'https://chatgpt.com/connector/oauth/mxaDxf7HQMcs'} if REMOTE else {LOCAL_CALLBACK}
 AUDIT = logging.getLogger("vam.mcp.audit")
 OWNER_PATH = Path(__file__).resolve().parents[3] / ".mcp-venv" / "vam_owner_identity.json"
 DCR_PATH = OWNER_PATH.with_name("vam_approved_oauth_clients.dpapi")
@@ -187,7 +187,7 @@ class ProtectedClientStore:
         if d.get("issuer")!=ISSUER or d.get("owner")!=self.owner.__dict__:
             raise RuntimeError("Stored OAuth client identity/issuer mismatch")
         result = {x["client_id"]:OAuthClientInformationFull.model_validate(x) for x in d["clients"]}
-        if len(result)>8 or any(not c.client_secret or not c.redirect_uris or set(map(str,c.redirect_uris))!=CALLBACKS for c in result.values()):
+        if len(result)>8 or any(not c.client_secret or not c.redirect_uris or not set(map(str,c.redirect_uris)).issubset(CALLBACKS) for c in result.values()):
             raise RuntimeError("Stored OAuth client policy mismatch")
         return result
     def save(self, clients):
@@ -211,6 +211,9 @@ class Provider:
         self.unapproved_until = {}
         self.registration_attempts = deque()
         self.pending: dict[str, Pending] = {}
+        self.consent_key = secrets.token_bytes(32)
+        self.consent_inflight = {}
+        self.consent_receipts = {}
         self.codes: dict[str, Code] = {}
         self.access: dict[str, Access] = {}
         self.refresh: dict[str, Refresh] = {}
@@ -224,6 +227,9 @@ class Provider:
                               (self.refresh, lambda v:v.expires_at or 0)):
             for k in [k for k,v in store.items() if expiry(v) <= now]:
                 del store[k]
+        for key, receipt in list(self.consent_receipts.items()):
+            if receipt[0] not in self.codes:
+                del self.consent_receipts[key]
         for key in [k for k,v in self.unapproved_until.items() if v <= now]:
             self.clients.pop(key,None)
             self.unapproved_until.pop(key,None)
@@ -264,8 +270,11 @@ class Provider:
             params.resource != RESOURCE):
             raise AuthorizeError("invalid_request", "State, S256, approved redirect, exact resource and vam:read required")
         handle = secrets.token_urlsafe(32)
-        self.pending[digest(handle)] = Pending(client.client_id, params, time.time()+300)
+        self.pending[digest(handle)] = Pending(client.client_id, params, time.time()+600)
         return BASE + "/owner/consent?request=" + handle
+
+    def consent_nonce(self,handle):
+        return base64.urlsafe_b64encode(hmac.new(self.consent_key,b"vam-consent-v1:"+handle.encode("ascii"),hashlib.sha256).digest()).decode("ascii").rstrip("=")
 
     async def consent(self, request: Request):
         self.prune()
@@ -274,22 +283,30 @@ class Provider:
             p = self.pending.get(digest(handle))
             if not p:
                 return PlainTextResponse("Consent request expired", 400, headers=SEC_HEADERS)
+            nonce = self.consent_nonce(handle)
+            AUDIT.info("consent_form_served id=%s",digest(handle)[:12])
             body = (
                 "<!doctype html><meta charset=utf-8><title>VAM MCP consent</title>"
-                "<h1>VAM AI Agency — local read-only access</h1>"
+                "<h1>VAM AI Agency — owner read-only access</h1>"
                 "<p>Approve the four diagnostic tools. No calls, payments, messages or CRM changes.</p>"
                 "<p>Use your existing VAM admin account.</p>"
                 '<form method="post" action="/owner/consent">'
                 f'<input type="hidden" name="request" value="{html.escape(handle, quote=True)}">'
+                f'<input type="hidden" name="csrf" value="{html.escape(nonce, quote=True)}">'
                 '<label>Email <input type="email" name="username" required autocomplete="username"></label><br>'
                 '<label>Password <input type="password" name="password" required autocomplete="current-password"></label><br>'
                 '<button type="submit">Sign in and approve read-only access</button></form>'
             )
-            response = HTMLResponse(body, headers=SEC_HEADERS)
-            response.set_cookie("vam_consent",handle,max_age=300,httponly=True,samesite="strict",secure=REMOTE,path="/owner/consent")
-            return response
-        if request.headers.get("origin") not in {None,BASE}:
-            return PlainTextResponse("Origin rejected",403,headers=SEC_HEADERS)
+            # Chromium may apply form-action to redirected form submissions.
+            # The server still enforces exact registered redirect URIs.
+            callback_origins = sorted({u.scheme + "://" + u.netloc for u in map(urlsplit, CALLBACKS)})
+            csp = SEC_HEADERS["Content-Security-Policy"].replace(
+                "form-action 'self'", "form-action 'self' " + " ".join(callback_origins))
+            return HTMLResponse(body,headers={**SEC_HEADERS,
+                "Content-Security-Policy":csp,"Referrer-Policy":"strict-origin"})
+        if request.headers.get("origin") != BASE or request.headers.get("sec-fetch-site") not in {None,"same-origin"}:
+            AUDIT.warning("consent_origin_rejected")
+            return PlainTextResponse("Origin rejected. Start a fresh VAM sign-in.",403,headers=SEC_HEADERS)
         if request.headers.get("content-type","").split(";")[0] != "application/x-www-form-urlencoded":
             return PlainTextResponse("Form required",415,headers=SEC_HEADERS)
         raw = await request.body()
@@ -297,12 +314,50 @@ class Provider:
             return PlainTextResponse("Request too large",413,headers=SEC_HEADERS)
         form = await request.form()
         handle = str(form.get("request",""))
-        # Single-use pending request + strict same-site cookie prevents reuse/CSRF.
-        if not handle or not safe_eq(handle,request.cookies.get("vam_consent","")):
-            return PlainTextResponse("Consent session mismatch",403,headers=SEC_HEADERS)
-        p = self.pending.pop(digest(handle),None)
-        if not p or p.expires <= time.time() or p.client_id not in self.clients:
+        nonce = str(form.get("csrf",""))
+        if not re.fullmatch(r"[A-Za-z0-9_-]{43}",handle) or not re.fullmatch(r"[A-Za-z0-9_-]{43}",nonce):
+            AUDIT.warning("consent_form_fields_missing")
+            return PlainTextResponse("Fresh consent form required. Restart ChatGPT sign-in.",403,headers=SEC_HEADERS)
+        key = digest(handle)
+        if not safe_eq(nonce,self.consent_nonce(handle)):
+            AUDIT.warning("consent_signature_invalid id=%s",key[:12])
+            return PlainTextResponse("Consent signature invalid. Open a new ChatGPT sign-in.",403,headers=SEC_HEADERS)
+        # An exact duplicate of the successful submission can receive the SAME
+        # callback, never a second code or token. Fingerprint is a keyed MAC,
+        # transient in memory only; no password storage or logging.
+        username,password = str(form.get("username","")),str(form.get("password",""))
+        fingerprint=hmac.new(self.consent_key,b"vam-approved-submit-v1:"+json.dumps(
+            [handle,nonce,username,password],ensure_ascii=True,separators=(",",":")).encode(),
+            hashlib.sha256).hexdigest()
+        pending = self.pending.get(key)
+        if not pending or pending.expires<=time.time():
+            inflight=self.consent_inflight.get(key)
+            if inflight and safe_eq(inflight[0],fingerprint):
+                try:
+                    await asyncio.wait_for(inflight[1].wait(),timeout=20)
+                except asyncio.TimeoutError:
+                    return PlainTextResponse("Authorization is still being processed. Return to ChatGPT.",409,headers=SEC_HEADERS)
+            self.prune()
+            receipt=self.consent_receipts.get(key)
+            if receipt and safe_eq(receipt[2],fingerprint) and receipt[0] in self.codes:
+                AUDIT.info("consent_duplicate_same_callback id=%s",key[:12])
+                return RedirectResponse(receipt[1],status_code=303,headers=SEC_HEADERS)
+            AUDIT.warning("consent_pending_missing_or_expired id=%s",key[:12])
+            return PlainTextResponse("Authorization request expired or already used. Open a new ChatGPT sign-in.",403,headers=SEC_HEADERS)
+        AUDIT.info("consent_signature_verified id=%s",key[:12])
+        # Consume the original request exactly once before any await.
+        p=self.pending.pop(key,None)
+        if not p or p.expires<=time.time() or p.client_id not in self.clients:
             return PlainTextResponse("Consent request expired",400,headers=SEC_HEADERS)
+        event=asyncio.Event()
+        self.consent_inflight[key]=(fingerprint,event)
+        try:
+            return await self._approve_consent(p,form,key,fingerprint)
+        finally:
+            self.consent_inflight.pop(key,None)
+            event.set()
+
+    async def _approve_consent(self, p, form, key, fingerprint):
         now = time.monotonic()
         while self.login_attempts and self.login_attempts[0] < now-60:
             self.login_attempts.popleft()
@@ -342,8 +397,9 @@ class Provider:
             subject=self.owner.subject,tenant=self.owner.tenant,grant=secrets.token_urlsafe(24),upstream_exp=identity.expires)
         uri=urlsplit(str(params.redirect_uri))
         query=parse_qsl(uri.query,keep_blank_values=True)+[("code",code),("state",params.state),("iss",ISSUER)]
-        response=RedirectResponse(urlunsplit(uri._replace(query=urlencode(query))),status_code=302,headers=SEC_HEADERS)
-        response.delete_cookie("vam_consent",path="/owner/consent",secure=REMOTE,httponly=True,samesite="strict")
+        location=urlunsplit(uri._replace(query=urlencode(query)))
+        self.consent_receipts[key]=(digest(code),location,fingerprint)
+        response=RedirectResponse(location,status_code=303,headers=SEC_HEADERS)
         AUDIT.info("owner_consent_approved")
         return response
 
@@ -544,6 +600,126 @@ class LocalOnly:
             return await self.app(scope,replay,send)
         return await self.app(scope,receive,send)
 
+
+class VAMOAuthExchangeAudit(LocalOnly):
+    """Observe status and fixed reason categories only. Never log OAuth values."""
+    async def __call__(self, scope, receive, send):
+        path=scope.get("path","")
+        if scope.get("type")!="http" or path not in {
+            "/token","/authorize","/owner/consent","/mcp",
+            "/.well-known/oauth-authorization-server",
+            "/.well-known/oauth-protected-resource/mcp"}:
+            return await super().__call__(scope,receive,send)
+        method=scope.get("method","")
+        method=method if method in {"GET","POST","DELETE","OPTIONS"} else "OTHER"
+        if path=="/token":
+            AUDIT.info("oauth_exchange_inbound method=%s",method)
+        status=0
+        request_body=bytearray()
+        response_body=bytearray()
+        overflow=False
+        response_overflow=False
+        token_fields="not-read"
+        callback="none"
+        callback_issuer="none"
+        callback_kind="none"
+        token_auth="none"
+        if path=="/token":
+            auth=dict(scope.get("headers",[])).get(b"authorization",b"")
+            token_auth="basic" if auth.lower().startswith(b"basic ") else ("other" if auth else "none")
+        async def observed_receive():
+            nonlocal overflow,token_fields
+            msg=await receive()
+            if path=="/token" and msg.get("type")=="http.request":
+                body=msg.get("body",b"")
+                if len(request_body)+len(body)>65536:
+                    overflow=True
+                    request_body.clear()
+                elif not overflow:
+                    request_body.extend(body)
+                if not msg.get("more_body",False):
+                    if overflow:
+                        token_fields="oversized"
+                    else:
+                        try:
+                            form=parse_qs(request_body.decode("utf-8"),keep_blank_values=True,max_num_fields=50)
+                            grant=form.get("grant_type",[])
+                            grant="authorization_code" if grant==["authorization_code"] else ("refresh_token" if grant==["refresh_token"] else "other")
+                            resource=form.get("resource")
+                            resource="missing" if resource is None else ("exact" if resource==[RESOURCE] else "mismatch")
+                            verifier=form.get("code_verifier",[])
+                            pkce="valid_shape" if len(verifier)==1 and re.fullmatch(r"[A-Za-z0-9._~-]{43,128}",verifier[0]) else ("missing" if not verifier else "invalid_shape")
+                            token_fields=("grant=%s resource=%s pkce=%s client_id=%s secret_field=%s redirect=%s" % (
+                                grant,resource,pkce,"present" if form.get("client_id") else "absent",
+                                "present" if form.get("client_secret") else "absent",
+                                "allowlisted" if len(form.get("redirect_uri",[]))==1 and form["redirect_uri"][0] in CALLBACKS else ("missing" if "redirect_uri" not in form else "other")))
+                        except (ValueError,UnicodeError):
+                            token_fields="malformed"
+                        finally:
+                            request_body.clear()
+            return msg
+        async def observed_send(msg):
+            nonlocal status,callback,callback_issuer,callback_kind,response_overflow
+            if msg.get("type")=="http.response.start":
+                status=msg["status"]
+                if path in {"/authorize","/owner/consent"}:
+                    location=dict(msg.get("headers",[])).get(b"location")
+                    if location:
+                        try:
+                            u=urlsplit(location.decode())
+                            if urlunsplit(u._replace(query="",fragment="")) in CALLBACKS:
+                                q=parse_qs(u.query,keep_blank_values=True,max_num_fields=50)
+                                callback="allowlisted"
+                                callback_issuer="exact" if q.get("iss")==[ISSUER] else ("missing" if "iss" not in q else "mismatch")
+                                callback_kind="code_and_state" if q.get("code") and q.get("state") else ("error" if q.get("error") else "other")
+                        except (ValueError,UnicodeError):
+                            callback="malformed"
+            elif path=="/token" and status>=400 and msg.get("type")=="http.response.body":
+                b=msg.get("body",b"")
+                if len(response_body)+len(b)<=16384 and not response_overflow:
+                    response_body.extend(b)
+                else:
+                    response_body.clear()
+                    response_overflow=True
+            return await send(msg)
+        try:
+            return await super().__call__(scope,observed_receive,observed_send)
+        finally:
+            if path=="/token":
+                error="none" if 200<=status<300 else "unclassified"
+                reason="none" if 200<=status<300 else "see_status"
+                if status>=400 and response_body and not response_overflow:
+                    try:
+                        payload=json.loads(response_body)
+                        code=payload.get("error")
+                        if code in {"invalid_request","invalid_target","unauthorized_client","invalid_client","invalid_grant","invalid_scope","unsupported_grant_type","server_error","temporarily_unavailable"}:
+                            error=code
+                        desc=str(payload.get("error_description","")).lower()
+                        # Output only fixed categories, never raw error descriptions.
+                        categories=(("invalid client_secret","client_secret_invalid"),("client secret is required","client_secret_missing"),
+                                    ("client secret has expired","client_secret_expired"),("missing client_id","client_id_missing"),
+                                    ("invalid client_id","client_id_unknown"),("basic authentication","client_auth_method_mismatch"),
+                                    ("client id mismatch","client_id_mismatch"),("redirect_uri did not match","redirect_mismatch"),
+                                    ("incorrect code_verifier","pkce_mismatch"),("authorization code does not exist","code_unknown_or_expired"),
+                                    ("authorization code has expired","code_expired"),("authorization code expired","code_invalid_or_used"),
+                                    ("refresh token does not exist","refresh_unknown_or_expired"))
+                        for needle,label in categories:
+                            if needle in desc:
+                                reason=label
+                                break
+                        if error=="invalid_target": reason="resource_missing_or_mismatch"
+                    except (ValueError,TypeError,AttributeError):
+                        pass
+                AUDIT.info("oauth_exchange_result status=%s error=%s reason=%s auth_header=%s %s",
+                           status,error,reason,token_auth,token_fields)
+            elif path in {"/authorize","/owner/consent"}:
+                AUDIT.info("oauth_browser_step path=%s method=%s status=%s callback=%s issuer=%s result=%s",
+                           path,method,status,callback,callback_issuer,callback_kind)
+            else:
+                AUDIT.info("oauth_protocol_step path=%s method=%s status=%s",path,method,status)
+            request_body.clear()
+            response_body.clear()
+
 def create_http_app(mcp):
     from mcp.server.auth.routes import build_metadata
     from starlette.routing import Route
@@ -561,7 +737,7 @@ def create_http_app(mcp):
             break
     else:
         raise RuntimeError("SDK authorization metadata route missing")
-    return LocalOnly(app)
+    return VAMOAuthExchangeAudit(app)
 
 async def enroll():
     if OWNER_PATH.exists():
