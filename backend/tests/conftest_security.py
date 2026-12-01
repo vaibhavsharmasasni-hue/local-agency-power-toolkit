@@ -105,7 +105,7 @@ async def async_db_session():
 
 
 @pytest_asyncio.fixture
-async def async_client(async_db_session) -> AsyncGenerator[AsyncClient, None]:
+async def async_client(async_db_session, test_client_company) -> AsyncGenerator[AsyncClient, None]:
     """Provide an async HTTP client for API testing with test database override."""
     from app.database_async import get_db_session
     from app.database import get_db
@@ -131,7 +131,7 @@ async def async_client(async_db_session) -> AsyncGenerator[AsyncClient, None]:
 
     # Override the tenant/client ID dependency to use test tenant
     def override_get_current_client_id():
-        return "dev-client-00000000-0000-0000-0000-000000000001"
+        return str(test_client_company.id)
 
     # Override the current user dependency to extract from auth header
     def override_get_current_user(authorization: str = Header(None)):

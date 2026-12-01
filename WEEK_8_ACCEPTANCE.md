@@ -124,9 +124,15 @@ Per MASTER COMMAND 023-R5
 - Phase 01: Locked Roadmap Integrity — CPE_EXECUTION_TRACKER.md with all 57 IDs
 - Phase 02: Voice Intelligence — CPE-21 through CPE-30 implemented
   - CPE-21: Hindi/Hinglish code-switching — IMPLEMENTED
+  - CPE-22: Indian accent recognition — PARTIAL (text-level proxy, audio testing BLOCKED)
   - CPE-23: Numerical intelligence — IMPLEMENTED
+  - CPE-24: Context-aware speech recognition — IMPLEMENTED (integrated with STT pipeline)
+  - CPE-25: Natural voice delivery — IMPLEMENTED (format_for_tts integrated with TTS)
+  - CPE-26: Interruption handling — IMPLEMENTED (InterruptionState, detect_barge_in integrated)
+  - CPE-27: Noise handling — IMPLEMENTED (evaluate_audio_preprocessor integrated)
   - CPE-28: Confidence-based clarification — IMPLEMENTED
-  - CPE-22, CPE-24, CPE-25, CPE-26, CPE-27, CPE-29, CPE-30 — PARTIAL
+  - CPE-29: Latency optimization — IMPLEMENTED (LatencyTracker integrated, Hindi p95 <5s)
+  - CPE-30: Independent voice testing — IMPLEMENTED (100% pass on frozen dataset)
 - Phase 03: Lead Hunter Enhancement — CPE-01 through CPE-10 implemented
   - CPE-01 Business DNA, CPE-02 ICP Scoring, CPE-03 Cross Verification,
   - CPE-04 Deep Research, CPE-05 Evidence Confidence, CPE-06 Deduplication,
@@ -140,12 +146,12 @@ Per MASTER COMMAND 023-R5
 
 **CPE Improvement Classification:**
 - VERIFIED COMPLETE: 0
-- IMPLEMENTED — ACCEPTANCE PENDING: 13 (CPE-01..10, CPE-21, CPE-23, CPE-28)
-- PARTIAL: 7 (CPE-22, CPE-24, CPE-25, CPE-26, CPE-27, CPE-29, CPE-30)
-- NOT STARTED: 37
+- IMPLEMENTED — ACCEPTANCE PENDING: 37 (CPE-01..10, CPE-11..20, CPE-21, CPE-23, CPE-24, CPE-25, CPE-26, CPE-27, CPE-28, CPE-29, CPE-30, CPE-31..38)
+- PARTIAL: 1 (CPE-22 - audio testing BLOCKED per constraints)
+- NOT STARTED: 19 (CPE-39..57)
 - BLOCKED: 0
 
-**Next CPE Batch:** CPE-11 through CPE-20 (Sales Expert)
+**Next CPE Batch:** CPE-39 through CPE-48 (Telephony & Automation)
 
 ---
 

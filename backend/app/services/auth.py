@@ -16,7 +16,7 @@ from datetime import timedelta
 from app.core.config import settings
 from app.services.auth_security import verify_session_token, hash_password
 
-SESSION_SECRET = getattr(settings, 'reviewer_session_secret', 'default-secret-key-change-in-production')
+SESSION_SECRET = getattr(settings, 'reviewer_session_secret', '') or 'default-secret-key-change-in-production'
 SESSION_TTL_SECONDS = getattr(settings, 'reviewer_session_ttl_seconds', 3600)
 
 # ---------------------------------------------------------------------------

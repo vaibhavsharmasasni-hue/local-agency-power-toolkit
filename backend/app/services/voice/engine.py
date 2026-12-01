@@ -166,7 +166,7 @@ class FasterWhisperSTT(SpeechToTextProvider):
             return None
 
     def transcribe(
-        self, audio_bytes: bytes, language: str | None = None
+        self, audio_bytes: bytes, language: str | None = None, intent: str | None = None
     ) -> dict[str, Any]:
         if len(audio_bytes) > MAX_AUDIO_BYTES:
             raise AudioProcessingError(f"Audio payload exceeds maximum size limit of {MAX_AUDIO_BYTES} bytes")
@@ -177,7 +177,10 @@ class FasterWhisperSTT(SpeechToTextProvider):
             DOMAIN_INITIAL_PROMPTS,
             assess_stt_confidence,
             detect_spoken_language,
+            detect_indian_accent_markers,
+            get_context_aware_prompt,
             normalize_multilingual_text,
+            validate_no_invented_info,
         )
 
         model = self._get_model()
@@ -193,6 +196,13 @@ class FasterWhisperSTT(SpeechToTextProvider):
                 prompt_key = "hi"
             else:
                 prompt_key = "en"
+
+        # CPE-24: Context-aware prompt - combine domain prompt with conversation context
+        domain_prompt = DOMAIN_INITIAL_PROMPTS.get(prompt_key, "")
+        context_prompt = get_context_aware_prompt(intent, lang_code or "en") if intent else ""
+        combined_prompt = domain_prompt
+        if context_prompt:
+            combined_prompt = f"{domain_prompt} {context_prompt}".strip()
 
         decoded = self._decode_wav_to_16k(audio_bytes)
         tmp_path: str | None = None
@@ -214,7 +224,7 @@ class FasterWhisperSTT(SpeechToTextProvider):
                 beam_size=self.beam_size,
                 vad_filter=True,
                 vad_parameters={"min_silence_duration_ms": 300},
-                initial_prompt=DOMAIN_INITIAL_PROMPTS.get(prompt_key),
+                initial_prompt=combined_prompt,
                 condition_on_previous_text=False,
                 word_timestamps=False,  # Disable for speed
             )
@@ -242,6 +252,13 @@ class FasterWhisperSTT(SpeechToTextProvider):
                 language_probability=prob,
             )
 
+            # CPE-22: Indian Accent Recognition markers
+            accent_markers = detect_indian_accent_markers(normalized_text)
+
+            # CPE-24: Validate no invented commercial information
+            context_for_validation = {"intent": intent} if intent else {}
+            invented_warnings = validate_no_invented_info(normalized_text, context_for_validation)
+
             return {
                 "text": normalized_text,
                 "raw_text": raw_text,
@@ -265,6 +282,10 @@ class FasterWhisperSTT(SpeechToTextProvider):
                     }
                     for s in seg_list
                 ],
+                # CPE-22: Indian accent markers
+                "indian_accent_markers": accent_markers,
+                # CPE-24: Invented information warnings
+                "invented_info_warnings": invented_warnings,
             }
         except Exception as e:
             raise AudioProcessingError(f"Transcription failed: {e!s}") from e
@@ -497,7 +518,7 @@ class VoiceEngineManager:
             pass
 
     def transcribe_multilingual(
-        self, audio_bytes: bytes, language: str | None = None
+        self, audio_bytes: bytes, language: str | None = None, intent: str | None = None
     ) -> dict[str, Any]:
         """
         Language-aware transcription with automatic model selection (Phase 3/7).
@@ -509,6 +530,9 @@ class VoiceEngineManager:
         - Audio preprocessing (Improvement 5)
         - Circuit breaker resilience (Improvement 4)
         - Metrics collection (Improvement 2)
+        - Context-aware STT prompts (CPE-24)
+        - Indian accent markers (CPE-22)
+        - Invented information validation (CPE-24)
         """
         import time
         start_total = time.perf_counter()
@@ -533,7 +557,7 @@ class VoiceEngineManager:
 
         # Kilo: Circuit Breaker for STT resilience (Improvement 4)
         try:
-            result = self._stt_circuit_breaker.call(stt.transcribe, processed_audio, language=language)
+            result = self._stt_circuit_breaker.call(stt.transcribe, processed_audio, language=language, intent=intent)
         except Exception as e:
             # Fail-closed: return error structure
             self.metrics.record_error(e, {"stage": "stt", "language": language, "model": model_used})

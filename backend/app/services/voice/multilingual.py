@@ -668,6 +668,127 @@ def detect_intent(text: str) -> str:
     if any(re.search(p, t) for p in refusal_patterns):
         return "general"
 
+    # 3. Objection (before negotiation so "mehnga hai, discount chahiye" -> objection)
+    objection_words = [
+        "objection", "expensive", "cost too", "price too", "concern", "issue with",
+        "problem with", "costly", "mehnga", "mehengi", "kam hai", "बजट से बाहर",
+        "महंगा", "महंगी", "कीमत ज़्यादा", "दाम ज़्यादा", "अफोर्ड नहीं",
+        "comparison", "manual process", "exceeds", "significantly", "over budget",
+        "bahut zyada", "बहुत ज्यादा", "बहुत ज़्यादा", "अधिक", "अधिक है", "ज़्यादा",
+        # CPE-21: Additional objection patterns
+        "costly hai", "mehnga hai", "mehengi hai", "bahut mehnga", "bahut cost",
+        "price bahut", "cost bahut", "budget se bahar", "बहुत महंगा", "बहुत महंगी",
+        "कीमत ज्यादा", "दाम ज्यादा", "बहुत costly", "बहुत expensive",
+    ]
+    if any(w in t for w in objection_words):
+        return "objection"
+
+    # 4. Negotiation
+    negotiation_words = [
+        "discount", "lower price", "better deal", "haggle", "negotiate",
+        "छूट", "सस्ता", "कम दाम", "भाव कम", "बातचीत", "सौदेबाजी",
+        "percent", "%", "प्रतिशत", "शुप दे", "जूट",
+        # CPE-21: Additional negotiation patterns
+        "discount chahiye", "discount dein", "kam karein", "price kam",
+        "sasta karein", "cheap karein", "discount do", "negotiate kare",
+        "छूट दे", "सस्ता करे", "कम दाम", "भाव काम",
+    ]
+    if any(w in t for w in negotiation_words):
+        return "negotiation"
+
+    # 5. Proposal (explicit proposal/quotation or timeline+cost estimate)
+    # Must have explicit proposal language OR timeline + cost together
+    explicit_proposal_words = [
+        "proposal", "quotation", "quote", "statement of work", "sow", "draft contract",
+        "प्रस्ताव", "कोटेशन", "प्रस्ताल", "चोटेशन",
+        "banaiye", "बनाइए", "बनाएं", "बनाई",
+        "months and cost", "mahine lagenge", "do mahine", "महीने लगेंगे",
+    ]
+
+    # Check for explicit proposal words first
+    if any(w in t for w in explicit_proposal_words):
+        return "proposal"
+
+    # Check for timeline + cost combination (e.g., "implementation will take X months and cost Y")
+    # This avoids false positives on standalone "implementation" or "लागत" / "cost"
+    timeline_cost_patterns = [
+        r"\b(implementation|कार्यान्वयन)\b.*\b(months?|mahine)\b.*\b(cost|लागत|लगभग|lagbhag)\b",
+        r"\b(months?|mahine)\b.*\b(cost|लागत|लगभग|lagbhag)\b.*\b(implementation|कार्यान्वयन)\b",
+    ]
+    for pat in timeline_cost_patterns:
+        if re.search(pat, t):
+            return "proposal"
+
+    # 6. Memory
+    memory_words = [
+        "memory", "remember", "customer history", "previous interaction", "past conversation",
+        "याद", "स्मृति", "स्मती", "रिकॉर्ड", "रेकोर", "सेव कर", "सेव करो", "रख लो",
+        "सुरक्षित", "पिछली बातचीत",
+        # CPE-21: Additional memory patterns
+        "save karo", "save karna", "remember karo", "yaad rakho", "record save",
+        "ग्राहक स्मृति", "ग्राहक इतिहास", "पिछली बातचीत सेव",
+    ]
+    if any(w in t for w in memory_words):
+        return "memory"
+
+    # 7. Progression
+    progression_words = [
+        "progress", "stage", "advance", "move forward", "next step", "close deal",
+        "स्टेज", "आगे बढ़ाओ", "अगला कदम", "डील बंद", "प्रगति",
+    ]
+    if any(w in t for w in progression_words):
+        return "progression"
+
+    # 8. Matching (solution matching & statutory compliance queries)
+    # Only match when asking "do you handle" / "can you" / "recommend" - not when stating requirements
+    matching_patterns = [
+        rf"{_WB_START}do you{_WB_END}.*{_WB_START}(handle|manage|offer|provide){_WB_END}",
+        rf"{_WB_START}can you{_WB_END}.*{_WB_START}(handle|manage|offer|provide|recommend){_WB_END}",
+        rf"{_WB_START}recommend{_WB_END}",
+        rf"{_WB_START}solution{_WB_END}.*{_WB_START}for{_WB_END}",
+        rf"{_WB_START}match{_WB_END}",
+        # Devanagari
+        r"क्या\s+आप.*?(संभालते|हैंडल|ऑफर|प्रदान|सुझा|करते|हैंडल करते)",
+        r"(संभालते|हैंडल करते|करते हैं|प्रदान करते).*?(जीएसटी|टीडीएस|ईपीएफ|ईएसआईसी|जी एस टी|टी डी एस)",
+        r"अनुपालन",
+        r"सुझाव",
+        r"सुझा",
+        # Latin (Hinglish)
+        r"kya\s+aap.*?(sambhalte|handle|offer|pradan|suggestion|karte|handle karte)",
+        r"(sambhalte|handle karte|karte hain|pradan karte).*(gst|tds|epf|esic|compliance)",
+        r"anupalan",
+        r"suggestion",
+        r"sujhava",
+        r"handle.*(gst|tds|epf|esic|compliance)",
+        r"compliance",
+    ]
+    if any(re.search(p, t, re.IGNORECASE) for p in matching_patterns):
+        return "matching"
+
+    # 9. Discovery
+    discovery_words = [
+        "discover", "requirement", "need", "problem", "challenge", "business situation",
+        "current process", "discovery", "payroll", "recruitment", "contract staffing",
+        "employee", "employees", "cost", "costs", "pricing", "price", "budget",
+        "मासिक", "मूल्य", "चाहिए", "जाहीए", "ज़रूरत", "आवश्यकता", "आवश्व्ष्ख्ता", "समस्या", "चुनौती",
+        "पेरोल", "कर्मचारी", "बजट", "लागत", "भर्ती",
+        "chahiye", "zarurat", "samasya", "chunauti",
+        # CPE-21: Additional discovery patterns for code-switching
+        "mujhe chahiye", "humhe chahiye", "aapko chahiye", "humhe zarurat",
+        "mujhe pata", "aap batao", "humhe batao", "payroll chahiye",
+        "payroll ki jankari", "payroll system chahiye", "payroll ki information",
+        "automated payroll", "payroll automation", "payroll system",
+        "employee count", "employees count", "staff count",
+        "budget kya hai", "price kya hai", "cost kya hai",
+        "zarurat hai", "chahiye hai", "chahiye tha", "chahiye thi",
+        "janana chahuta", "janana chahuti", "janana chahiye",
+        "business situation", "current process", "problem statement",
+    ]
+    if any(w in t for w in discovery_words):
+        return "discovery"
+
+    return "general"
+
 # =============================================================================
 # CPE-22 through CPE-30: Voice Intelligence Enhancements
 # =============================================================================
@@ -1120,125 +1241,5 @@ def run_independent_evaluation(
             and (currency_correct / total >= 0.95 if total > 0 else False)
         ),
     }
-
-
-    # 3. Objection (before negotiation so "mehnga hai, discount chahiye" -> objection)
-    objection_words = [
-        "objection", "expensive", "cost too", "price too", "concern", "issue with",
-        "problem with", "costly", "mehnga", "mehengi", "kam hai", "बजट से बाहर",
-        "महंगा", "महंगी", "कीमत ज़्यादा", "दाम ज़्यादा", "अफोर्ड नहीं",
-        "comparison", "manual process", "exceeds", "significantly", "over budget",
-        "bahut zyada", "बहुत ज्यादा", "बहुत ज़्यादा", "अधिक", "अधिक है", "ज़्यादा",
-        # CPE-21: Additional objection patterns
-        "costly hai", "mehnga hai", "mehengi hai", "bahut mehnga", "bahut cost",
-        "price bahut", "cost bahut", "budget se bahar", "बहुत महंगा", "बहुत महंगी",
-        "कीमत ज्यादा", "दाम ज्यादा", "बहुत costly", "बहुत expensive",
-    ]
-    if any(w in t for w in objection_words):
-        return "objection"
-
-    # 4. Negotiation
-    negotiation_words = [
-        "discount", "lower price", "better deal", "haggle", "negotiate",
-        "छूट", "सस्ता", "कम दाम", "भाव कम", "बातचीत", "सौदेबाजी",
-        "percent", "%", "प्रतिशत", "शुप दे", "जूट",
-        # CPE-21: Additional negotiation patterns
-        "discount chahiye", "discount dein", "kam karein", "price kam",
-        "sasta karein", "cheap karein", "discount do", "negotiate kare",
-        "छूट दे", "सस्ता करे", "कम दाम", "भाव काम",
-    ]
-    if any(w in t for w in negotiation_words):
-        return "negotiation"
-
-    # 5. Proposal (explicit proposal/quotation or timeline+cost estimate)
-    # Must have explicit proposal language OR timeline + cost together
-    explicit_proposal_words = [
-        "proposal", "quotation", "quote", "statement of work", "sow", "draft contract",
-        "प्रस्ताव", "कोटेशन", "प्रस्ताल", "चोटेशन",
-        "banaiye", "बनाइए", "बनाएं", "बनाई",
-        "months and cost", "mahine lagenge", "do mahine", "महीने लगेंगे",
-    ]
-
-    # Check for explicit proposal words first
-    if any(w in t for w in explicit_proposal_words):
-        return "proposal"
-
-    # Check for timeline + cost combination (e.g., "implementation will take X months and cost Y")
-    # This avoids false positives on standalone "implementation" or "लागत" / "cost"
-    timeline_cost_patterns = [
-        r"\b(implementation|कार्यान्वयन)\b.*\b(months?|mahine)\b.*\b(cost|लागत|लगभग|lagbhag)\b",
-        r"\b(months?|mahine)\b.*\b(cost|लागत|लगभग|lagbhag)\b.*\b(implementation|कार्यान्वयन)\b",
-    ]
-    for pat in timeline_cost_patterns:
-        if re.search(pat, t):
-            return "proposal"
-
-    # 6. Memory
-    memory_words = [
-        "memory", "remember", "customer history", "previous interaction", "past conversation",
-        "याद", "स्मृति", "स्मती", "रिकॉर्ड", "रेकोर", "सेव कर", "सेव करो", "रख लो",
-        "सुरक्षित", "पिछली बातचीत",
-        # CPE-21: Additional memory patterns
-        "save karo", "save karna", "remember karo", "yaad rakho", "record save",
-        "ग्राहक स्मृति", "ग्राहक इतिहास", "पिछली बातचीत सेव",
-    ]
-    if any(w in t for w in memory_words):
-        return "memory"
-
-    # 7. Progression
-    progression_words = [
-        "progress", "stage", "advance", "move forward", "next step", "close deal",
-        "स्टेज", "आगे बढ़ाओ", "अगला कदम", "डील बंद", "प्रगति",
-    ]
-    if any(w in t for w in progression_words):
-        return "progression"
-
-    # 8. Matching (solution matching & statutory compliance queries)
-    # Only match when asking "do you handle" / "can you" / "recommend" - not when stating requirements
-    matching_patterns = [
-        rf"{_WB_START}do you{_WB_END}.*{_WB_START}(handle|manage|offer|provide){_WB_END}",
-        rf"{_WB_START}can you{_WB_END}.*{_WB_START}(handle|manage|offer|provide|recommend){_WB_END}",
-        rf"{_WB_START}recommend{_WB_END}",
-        rf"{_WB_START}solution{_WB_END}.*{_WB_START}for{_WB_END}",
-        rf"{_WB_START}match{_WB_END}",
-        # Devanagari
-        r"क्या\s+आप.*?(संभालते|हैंडल|ऑफर|प्रदान|सुझा|करते|हैंडल करते)",
-        r"(संभालते|हैंडल करते|करते हैं|प्रदान करते).*?(जीएसटी|टीडीएस|ईपीएफ|ईएसआईसी|जी एस टी|टी डी एस)",
-        r"अनुपालन",
-        r"सुझाव",
-        r"सुझा",
-        # Latin (Hinglish)
-        r"kya\s+aap.*?(sambhalte|handle|offer|pradan|suggestion|karte|handle karte)",
-        r"(sambhalte|handle karte|karte hain|pradan karte).*(gst|tds|epf|esic|compliance)",
-        r"anupalan",
-        r"suggestion",
-        r"sujhava",
-        r"handle.*(gst|tds|epf|esic|compliance)",
-        r"compliance",
-    ]
-    if any(re.search(p, t, re.IGNORECASE) for p in matching_patterns):
-        return "matching"
-
-    # 9. Discovery
-    discovery_words = [
-        "discover", "requirement", "need", "problem", "challenge", "business situation",
-        "current process", "discovery", "payroll", "recruitment", "contract staffing",
-        "employee", "employees", "cost", "costs", "pricing", "price", "budget",
-        "मासिक", "मूल्य", "चाहिए", "जाहीए", "ज़रूरत", "आवश्यकता", "आवश्व्ष्ख्ता", "समस्या", "चुनौती",
-        "पेरोल", "कर्मचारी", "बजट", "लागत", "भर्ती",
-        "chahiye", "zarurat", "samasya", "chunauti",
-        # CPE-21: Additional discovery patterns for code-switching
-        "mujhe chahiye", "humhe chahiye", "aapko chahiye", "humhe zarurat",
-        "mujhe pata", "aap batao", "humhe batao", "payroll chahiye",
-        "payroll ki jankari", "payroll system chahiye", "payroll ki information",
-        "automated payroll", "payroll automation", "payroll system",
-        "employee count", "employees count", "staff count",
-        "budget kya hai", "price kya hai", "cost kya hai",
-        "zarurat hai", "chahiye hai", "chahiye tha", "chahiye thi",
-        "janana chahuta", "janana chahuti", "janana chahiye",
-        "business situation", "current process", "problem statement",
-    ]
-    if any(w in t for w in discovery_words):
-        return "discovery"
 
     return "general"

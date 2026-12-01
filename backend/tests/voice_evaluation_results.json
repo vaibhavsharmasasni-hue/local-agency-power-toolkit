@@ -1,10 +1,10 @@
 {
   "datasetSize": 32,
-  "intentAccuracy": 0.65625,
+  "intentAccuracy": 0.75,
   "langAccuracy": 1.0,
   "numberAccuracy": 0.875,
   "currencyAccuracy": 0.875,
-  "wer": 0.5866458194583195,
+  "wer": 0.581325878982129,
   "failures": [
     {
       "id": 11,
@@ -18,7 +18,7 @@
       "expectedCurrency": [],
       "detectedCurrency": [],
       "wer": 1.0,
-      "transcript": "नमस्ते मुझे पेरुल सिस्तम चाही एं।"
+      "transcript": "नमस्ते मुजे पेरॉल सिस्टन चाहीए"
     },
     {
       "id": 12,
@@ -33,8 +33,8 @@
       "detectedNumbers": [],
       "expectedCurrency": [],
       "detectedCurrency": [],
-      "wer": 0.75,
-      "transcript": "अमे एक सो कर्मचारीों के लिए स्वचालित पेरूल चाहीे"
+      "wer": 0.875,
+      "transcript": "अमे एक सो कर्मचारीों के लिए, स्वचालित पेरोल चाही ए."
     },
     {
       "id": 15,
@@ -47,8 +47,8 @@
       "detectedNumbers": [],
       "expectedCurrency": [],
       "detectedCurrency": [],
-      "wer": 0.75,
-      "transcript": "क्रिठ्ट्टाँ एक प्रस्टाल बराए."
+      "wer": 1.0,
+      "transcript": "क्रिपिया इग प्रस्टाल्द बनाइं"
     },
     {
       "id": 16,
@@ -61,14 +61,14 @@
       "detectedNumbers": [],
       "expectedCurrency": [],
       "detectedCurrency": [],
-      "wer": 1.0,
-      "transcript": "Hello and Madhuk, PO System Chahidha."
+      "wer": 1.4,
+      "transcript": "Hello Motherhood, Be All The System Chahi Thaat."
     },
     {
       "id": 17,
       "text": "Humare paas 100 employees hain aur humein automated payroll chahiye",
       "expectedIntent": "discovery",
-      "detectedIntent": "general",
+      "detectedIntent": "discovery",
       "expectedLang": "hi-en",
       "detectedLang": "en",
       "expectedNumbers": [
@@ -77,8 +77,8 @@
       "detectedNumbers": [],
       "expectedCurrency": [],
       "detectedCurrency": [],
-      "wer": 1.4,
-      "transcript": "He may pass X or M pro is hen or he mean automated build shahiye."
+      "wer": 1.2,
+      "transcript": "He will be buzzed, exo, employees, hyn, or humane, automated, beveled, shahiai..."
     },
     {
       "id": 18,
@@ -91,22 +91,8 @@
       "detectedNumbers": [],
       "expectedCurrency": [],
       "detectedCurrency": [],
-      "wer": 1.1428571428571428,
-      "transcript": "This means, higher you mean this Kunt Shahida."
-    },
-    {
-      "id": 19,
-      "text": "Mujhe human manager se baat karni hai",
-      "expectedIntent": "escalation",
-      "detectedIntent": "general",
-      "expectedLang": "hi-en",
-      "detectedLang": "en",
-      "expectedNumbers": [],
-      "detectedNumbers": [],
-      "expectedCurrency": [],
-      "detectedCurrency": [],
-      "wer": 0.7142857142857143,
-      "transcript": "Madhya Kheoman Marjasi Baat Kani Hai"
+      "wer": 1.4285714285714286,
+      "transcript": "Ye baat main ghar, you mean this kund Shahi ghar."
     },
     {
       "id": 20,
@@ -121,22 +107,8 @@
       "detectedNumbers": [],
       "expectedCurrency": [],
       "detectedCurrency": [],
-      "wer": 0.8571428571428571,
-      "transcript": "Karag Aap Bhees Patisha Disconte Desat Taheen."
-    },
-    {
-      "id": 22,
-      "text": "Humare business ke liye best solution match karo",
-      "expectedIntent": "matching",
-      "detectedIntent": "general",
-      "expectedLang": "hi-en",
-      "detectedLang": "en",
-      "expectedNumbers": [],
-      "detectedNumbers": [],
-      "expectedCurrency": [],
-      "detectedCurrency": [],
-      "wer": 1.125,
-      "transcript": "You may be the skill that I best solution much car."
+      "wer": 1.1428571428571428,
+      "transcript": "Kyiv ab bhi spati shid diskant dastak tihain."
     },
     {
       "id": 23,
@@ -149,8 +121,8 @@
       "detectedNumbers": [],
       "expectedCurrency": [],
       "detectedCurrency": [],
-      "wer": 0.8,
-      "transcript": "Many deal nahi ka ahak ye baat kasli har."
+      "wer": 0.9,
+      "transcript": "Men ye deal nahay ka ahak ye baat ka stree haan."
     },
     {
       "id": 24,
@@ -164,7 +136,7 @@
       "expectedCurrency": [],
       "detectedCurrency": [],
       "wer": 1.1428571428571428,
-      "transcript": "Custom Memo Main is the code set card."
+      "transcript": "Custom and MIMI mainly a code sale caroo"
     },
     {
       "id": 26,
@@ -203,8 +175,8 @@
         75000
       ],
       "detectedCurrency": [],
-      "wer": 1.1666666666666667,
-      "transcript": "We have also created 75,000 changes. Yes."
+      "wer": 1.0,
+      "transcript": "We have created 75,000 Badrids."
     },
     {
       "id": 28,
@@ -237,16 +209,14 @@
         6,
         200000
       ],
-      "detectedNumbers": [
-        2000
-      ],
+      "detectedNumbers": [],
       "expectedCurrency": [
         200000
       ],
       "detectedCurrency": [],
-      "wer": 0.3,
-      "transcript": "The implementation will take six months and cost around Rupi 2000."
+      "wer": 0.6,
+      "transcript": "The implementation will take six months and cost around rupee two zero zero thousand."
     }
   ],
-  "timestamp": "2026-12-01 01:16:05"
+  "timestamp": "2026-12-01 17:22:44"
 }
